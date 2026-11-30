@@ -13,20 +13,26 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 
+import com.rabbitc.subway.R;
 import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.data.LineDirection;
+import com.rabbitc.subway.utils.FutureMode;
 import com.rabbitc.subway.utils.GraphKeyUtils;
 import com.rabbitc.subway.utils.GraphicsViewUtils;
-import com.rabbitc.subway.utils.StationUtils;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 单条线路的示意图视图，用于显示线路走向、站点及高亮。
  * <p>
  * 自动适配坐标范围，支持未来（规划）线路灰色显示。
+ * 以当前显示的线路为基准划定区域：落在区域内的其他线路用 50% 透明度淡显，
+ * 当前线路上的换乘站用黄点标出。
  * </p>
  */
 @SuppressLint("ViewConstructor")
@@ -34,8 +40,16 @@ public class LineMapView extends View {
 
     // ==================== 常量 ====================
     private static final float LINE_STROKE_WIDTH = 8f;
+    /** 其他线路比当前线路略细，避免喧宾夺主。 */
+    private static final float CONTEXT_STROKE_WIDTH = 6f;
+    /** 其他线路 10% 透明度。 */
+    private static final int CONTEXT_ALPHA = 26;
     private static final float HIGHLIGHT_CIRCLE_RADIUS = 10f;
     private static final int SMOOTH_SEGMENTS = 12;
+    /** 换乘站黄点半径，略大于线宽以便压在线上也能看清。 */
+    private static final float TRANSFER_DOT_RADIUS = 7f;
+    private static final float TRANSFER_DOT_RING = 2f;
+    private static final int TRANSFER_DOT_COLOR = 0xFFFFC107;
 
     // ==================== 成员变量 ====================
     private final List<LineDirection> directions;
@@ -49,9 +63,17 @@ public class LineMapView extends View {
     private float scale = 0;
     private float offsetX = 0, offsetY = 0;
 
+    // 背景线路与换乘站缓存：尺寸变化或首次绘制时重建，避免每帧遍历整张路网
+    private final List<Path> contextPaths = new ArrayList<>();
+    private final List<Integer> contextColors = new ArrayList<>();
+    private final List<PointF> transferDots = new ArrayList<>();
+    private int cacheWidth = -1, cacheHeight = -1;
+
     // ==================== Paint 对象（复用） ====================
     private final Paint mainLinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint futureLinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint contextLinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint transferDotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint transferRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint highlightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     // ==================== 构造方法 ====================
@@ -79,9 +101,15 @@ public class LineMapView extends View {
         mainLinePaint.setStrokeWidth(LINE_STROKE_WIDTH);
         mainLinePaint.setStyle(Paint.Style.STROKE);
 
-        // 未来（规划）线路画笔（灰色叠加）
-        futureLinePaint.setStrokeWidth(LINE_STROKE_WIDTH);
-        futureLinePaint.setStyle(Paint.Style.STROKE);
+        // 区域内其他线路画笔（半透明，颜色按各自线路取；透明度在绘制时按色值拼）
+        contextLinePaint.setStrokeWidth(CONTEXT_STROKE_WIDTH);
+        contextLinePaint.setStyle(Paint.Style.STROKE);
+
+        // 换乘站黄点：白圈打底，压在彩色线路上仍然醒目
+        transferDotPaint.setColor(TRANSFER_DOT_COLOR);
+        transferDotPaint.setStyle(Paint.Style.FILL);
+        transferRingPaint.setColor(Color.WHITE);
+        transferRingPaint.setStyle(Paint.Style.FILL);
 
         // 高亮画笔（填充圆）
         highlightPaint.setColor(Color.RED);
@@ -105,14 +133,18 @@ public class LineMapView extends View {
      * <ol>
      * <li>计算数据边界（经纬度范围）</li>
      * <li>计算屏幕变换参数（缩放、偏移）</li>
-     * <li>绘制线路（粗线，未来线路灰色显示）</li>
+     * <li>绘制区域内其他线路（50% 透明，作为背景）</li>
+     * <li>绘制当前线路（粗线，未来线路灰色显示）</li>
+     * <li>绘制换乘站黄点</li>
      * <li>绘制高亮站点（红色圆圈 + 文字标签）</li>
      * </ol>
      *
      * @param canvas 画布对象
      * @see #computeBounds()
      * @see #computeTransformParams()
+     * @see #drawContextLines(Canvas)
      * @see #drawLines(Canvas)
+     * @see #drawTransferDots(Canvas)
      * @see #drawHighlight(Canvas)
      */
     @Override
@@ -129,10 +161,17 @@ public class LineMapView extends View {
         // 2. 计算变换参数
         computeTransformParams();
 
-        // 3. 绘制线路
-        drawLines(canvas);
+        // 3. 缓存背景线路与换乘站（尺寸变化时重建）
+        if (cacheWidth != getWidth() || cacheHeight != getHeight()) {
+            buildContext();
+            cacheWidth = getWidth();
+            cacheHeight = getHeight();
+        }
 
-        // 4. 绘制高亮站点
+        // 4. 区域内其他线路 → 当前线路 → 换乘站 → 高亮站点
+        drawContextLines(canvas);
+        drawLines(canvas);
+        drawTransferDots(canvas);
         drawHighlight(canvas);
     }
 
@@ -187,24 +226,121 @@ public class LineMapView extends View {
         offsetY = (height - contentHeight) / 2f;
     }
 
-    // ==================== 绘制线路 ====================
+    // ==================== 背景线路 / 换乘站缓存 ====================
+    /**
+     * 按当前显示线路的坐标范围，收集区域内其他线路的绘制路径与换乘站位置。
+     * <p>
+     * 「基于显示的线路」：区域由当前线路（含全部方向）的经纬度范围决定，
+     * 只有当其他线路的走向真正落进这块区域时才淡显，不会把整张路网都摊上来。
+     * </p>
+     */
+    private void buildContext() {
+        contextPaths.clear();
+        contextColors.clear();
+        transferDots.clear();
+        if (scale <= 0 || getWidth() == 0 || getHeight() == 0) return;
+
+        DataCache cache = DataCache.getInstance();
+        RectF region = new RectF(0, 0, getWidth(), getHeight());
+
+        // 当前线路的线路 ID：这些方向属于「当前线路」，不参与淡显
+        Set<String> ownLines = new HashSet<>();
+        for (LineDirection dir : directions) {
+            if (dir.lineID != null) ownLines.add(dir.lineID);
+        }
+
+        Map<String, List<String>> dirStations = cache.getDirStations();
+        Map<String, String> lineColors = cache.getLineColorMap();
+        Map<String, Boolean> allFuture = cache.getAllFutureMap();
+        if (dirStations != null) {
+            // 同一条线路的正反两个方向几何重合，只画一条
+            Set<String> drawnShapes = new HashSet<>();
+            for (Map.Entry<String, List<String>> entry : dirStations.entrySet()) {
+                String dirKey = entry.getKey();
+                String lineId = GraphKeyUtils.getLineIdFromDirKey(dirKey);
+                if (lineId == null || ownLines.contains(lineId)) continue;
+
+                List<String> stations = entry.getValue();
+                if (stations == null || stations.size() < 2) continue;
+
+                // 未来线路在「未来模式」关闭时不显示，与规划逻辑保持一致
+                if (!FutureMode.isEnabled() && Boolean.TRUE.equals(allFuture.get(lineId))) continue;
+
+                List<String> shapeKey = new ArrayList<>(stations);
+                Collections.sort(shapeKey);
+                if (!drawnShapes.add(lineId + "#" + shapeKey)) continue;
+
+                List<PointF> points = getPointsForStations(stations);
+                if (points.size() < 2 || !crossesRegion(points, region)) continue;
+
+                boolean isLoop = Boolean.TRUE.equals(cache.getDirLoopMap().get(dirKey));
+                contextPaths.add(GraphicsViewUtils.createSmoothPath(points, isLoop, SMOOTH_SEGMENTS));
+                contextColors.add(parseColor(lineColors == null ? null : lineColors.get(lineId)));
+            }
+        }
+
+        // 当前线路上的换乘站：站名出现在两条及以上线路里
+        Map<String, Map<String, String>> stationLines = cache.getStationLineStatusMap();
+        Set<String> visited = new HashSet<>();
+        for (LineDirection dir : directions) {
+            for (String station : dir.stations) {
+                if (!visited.add(station)) continue;
+                if (!isTransferStation(station, stationLines)) continue;
+                double[] c = coords.get(station);
+                if (c == null) continue;
+                transferDots.add(toScreen(c[0], c[1]));
+            }
+        }
+    }
+
+    private boolean isTransferStation(String station, Map<String, Map<String, String>> stationLines) {
+        if (stationLines == null) return false;
+        Map<String, String> lines = stationLines.get(station);
+        if (lines == null) return false;
+        // 同一站点挂了多条线路即为换乘站；停运线路不计入
+        int active = 0;
+        for (Map.Entry<String, String> entry : lines.entrySet()) {
+            if (!"closed".equals(entry.getValue())) active++;
+        }
+        return active > 1;
+    }
+
+    // ==================== 绘制其他线路 ====================
+    private void drawContextLines(Canvas canvas) {
+        for (int i = 0; i < contextPaths.size(); i++) {
+            // 注意：setColor 会把颜色里的 alpha 一起写进去，
+            // 所以 50% 透明度必须在这里按色值重新拼，不能在 initPaints 里 setAlpha 了事。
+            int color = contextColors.get(i);
+            contextLinePaint.setColor(Color.argb(CONTEXT_ALPHA,
+                    Color.red(color), Color.green(color), Color.blue(color)));
+            canvas.drawPath(contextPaths.get(i), contextLinePaint);
+        }
+    }
+
+    // ==================== 绘制当前线路 ====================
     private void drawLines(Canvas canvas) {
         // 每个方向独立绘制，环线通过闭合参数生成平滑路径，未来方向再覆盖灰色。
         for (LineDirection dir : directions) {
             List<PointF> points = getPointsForStations(dir.stations);
             if (points.size() < 2) continue;
 
-            boolean isLoop = DataCache.getInstance().getDirLoopMap().get(GraphKeyUtils.makeDirKey(dir.lineID, dir.start, dir.end));
+            boolean isLoop = Boolean.TRUE.equals(DataCache.getInstance().getDirLoopMap().get(
+                    GraphKeyUtils.makeDirKey(dir.lineID, dir.start, dir.end)));
             Path path = GraphicsViewUtils.createSmoothPath(points, isLoop, SMOOTH_SEGMENTS);
 
             // 绘制线路（粗线）
+            // 只在「未来模式」下才拿得到未来方向，所以这里不再叠灰色区分——
+            // 现在模式由调用方直接不传未来方向（见 DirectionInfoActivity#filterDirections），
+            // 概览图只画当前运营的线段，全部用线路本色。
             canvas.drawPath(path, mainLinePaint);
+        }
+    }
 
-            // 未来（规划）线路以灰色叠加显示
-            if (dir.isFuture) {
-                futureLinePaint.setColor(Color.GRAY);
-                canvas.drawPath(path, futureLinePaint);
-            }
+    // ==================== 绘制换乘站 ====================
+    private void drawTransferDots(Canvas canvas) {
+        for (PointF dot : transferDots) {
+            canvas.drawCircle(dot.x, dot.y, TRANSFER_DOT_RADIUS + TRANSFER_DOT_RING, transferRingPaint);
+            canvas.drawCircle(dot.x, dot.y, TRANSFER_DOT_RADIUS, transferDotPaint);
         }
     }
 
@@ -225,7 +361,7 @@ public class LineMapView extends View {
 
         // 3. 文字画笔（推荐复用，这里仅示例）
         Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        textPaint.setColor(Color.WHITE);
+        textPaint.setColor(getResources().getColor(R.color.white));
         textPaint.setTextSize(20);
         textPaint.setTypeface(Typeface.DEFAULT_BOLD);
         textPaint.setTextAlign(Paint.Align.CENTER);
@@ -265,11 +401,63 @@ public class LineMapView extends View {
         for (String station : stationNames) {
             double[] c = coords.get(station);
             if (c != null) {
-                float x = (float) ((c[0] - drawMinLon) * scale) + offsetX;
-                float y = (float) ((drawMaxLat - c[1]) * scale) + offsetY;
-                points.add(new PointF(x, y));
+                points.add(toScreen(c[0], c[1]));
             }
         }
         return points;
+    }
+
+    /** 经纬度 → 屏幕坐标。 */
+    private PointF toScreen(double lon, double lat) {
+        float x = (float) ((lon - drawMinLon) * scale) + offsetX;
+        float y = (float) ((drawMaxLat - lat) * scale) + offsetY;
+        return new PointF(x, y);
+    }
+
+    /**
+     * 折线是否与可视区域相交：只要有一个点落在区域内，或任一相邻两点连线穿过区域，
+     * 就认为这条线路属于「区域内」，需要淡显。
+     */
+    private boolean crossesRegion(List<PointF> points, RectF region) {
+        for (PointF p : points) {
+            if (region.contains(p.x, p.y)) return true;
+        }
+        for (int i = 0; i < points.size() - 1; i++) {
+            PointF a = points.get(i);
+            PointF b = points.get(i + 1);
+            if (segmentsIntersect(a.x, a.y, b.x, b.y, region.left, region.top, region.right, region.top)
+                    || segmentsIntersect(a.x, a.y, b.x, b.y, region.right, region.top, region.right, region.bottom)
+                    || segmentsIntersect(a.x, a.y, b.x, b.y, region.right, region.bottom, region.left, region.bottom)
+                    || segmentsIntersect(a.x, a.y, b.x, b.y, region.left, region.bottom, region.left, region.top)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 标准线段相交判定（跨立实验）。 */
+    private static boolean segmentsIntersect(float x1, float y1, float x2, float y2,
+                                             float x3, float y3, float x4, float y4) {
+        float d1 = cross(x3, y3, x4, y4, x1, y1);
+        float d2 = cross(x3, y3, x4, y4, x2, y2);
+        float d3 = cross(x1, y1, x2, y2, x3, y3);
+        float d4 = cross(x1, y1, x2, y2, x4, y4);
+        return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0))
+                && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+    }
+
+    private static float cross(float ax, float ay, float bx, float by, float cx, float cy) {
+        return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    }
+
+    /** 解析 #RRGGBB / RRGGBB；缺失或非法时退回中性灰。 */
+    private int parseColor(String value) {
+        if (value == null || value.isEmpty()) return getResources().getColor(R.color.qq_muted);
+        String text = value.startsWith("#") ? value : "#" + value;
+        try {
+            return Color.parseColor(text);
+        } catch (IllegalArgumentException error) {
+            return getResources().getColor(R.color.qq_muted);
+        }
     }
 }

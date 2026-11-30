@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 关于作者：独立页面（原来是 AlertDialog），结构 = 浅蓝通栏标题 + 作者卡 + 相关链接卡 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/aboutRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    android:background="@color/qq_page_bg"
+    android:paddingStart="0dp"
+    android:paddingEnd="0dp"
+    android:paddingTop="0dp"
+    android:paddingBottom="12dp"
+    tools:ignore="HardcodedText"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <include layout="@layout/metro_editor_header" />
+
+    <!-- 作者 -->
+    <LinearLayout
+        style="@style/QqCard"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/QqCardTitle"
+            android:text="作者"
+            app:drawableStartCompat="@drawable/ic_info"
+            app:drawableTint="@color/qq_blue_dark" />
+
+        <LinearLayout style="@style/QqFieldLine">
+
+            <TextView
+                style="@style/QqFieldLabel"
+                android:text="名称" />
+
+            <TextView
+                android:id="@+id/aboutAuthorName"
+                style="@style/QqFieldValue"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="小兔糖糖_OvO" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/QqFieldLine">
+
+            <TextView
+                style="@style/QqFieldLabel"
+                android:text="版本" />
+
+            <TextView
+                android:id="@+id/aboutVersion"
+                style="@style/QqFieldValue"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="1.0" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 相关链接 -->
+    <LinearLayout
+        style="@style/QqCard"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/QqCardTitle"
+            android:text="相关链接"
+            app:drawableStartCompat="@drawable/ic_direction_external_link"
+            app:drawableTint="@color/qq_blue_dark" />
+
+        <LinearLayout
+            android:id="@+id/aboutGithubRow"
+            style="@style/QqFieldLine"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                style="@style/QqFieldLabel"
+                android:text="GitHub" />
+
+            <TextView
+                style="@style/QqFieldValue"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="rabbitc999/MetroAndroid"
+                android:textColor="@color/qq_blue" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/aboutBilibiliRow"
+            style="@style/QqFieldLine"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                style="@style/QqFieldLabel"
+                android:text="B站空间" />
+
+            <TextView
+                style="@style/QqFieldValue"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="291318539"
+                android:textColor="@color/qq_blue" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -6,5 +6,33 @@
     <color name="red">#c62828</color>
     <color name="blue">#0b3b5c</color>
     <color name="light_gray">#EEEEEE</color>
-    <color name="selected_item_bg">#E0E0E0</color>
+    <color name="selected_item_bg">@color/qq_blue_soft</color>
+
+    <!-- QQ 蓝扁平化配色（见 AGENTS.md） -->
+    <color name="qq_blue">#12B7F5</color>
+    <color name="qq_blue_dark">#0096D6</color>
+    <color name="qq_blue_soft">#E1F4FF</color>
+    <color name="qq_head">#EAF5FC</color>
+    <color name="qq_page_bg">#F5F6F8</color>
+    <color name="qq_text">#1A1A1A</color>
+    <color name="qq_muted">#8A8A8A</color>
+    <color name="qq_line">#ECECEC</color>
+    <color name="qq_field">#F1F2F4</color>
+    <color name="qq_danger">#E24B4A</color>
+    <color name="qq_warn">#E65100</color>
+    <color name="qq_warn_bg">#FFF3E0</color>
+
+    <!-- 覆盖预览地图的数据可视化色（设计稿 17：蓝线已测 / 紫线复测 / 橙点打卡） -->
+    <color name="qq_coverage_measured">#1E7DF7</color>
+    <color name="qq_coverage_repeated">#9549E1</color>
+    <color name="qq_coverage_checkin">#FF8B2B</color>
+
+    <!-- 主题映射色（沿用原资源名，避免大面积改布局） -->
+    <color name="metro_accent">#12B7F5</color>
+    <color name="metro_accent_container">#E1F4FF</color>
+    <color name="metro_surface">#FFFFFF</color>
+    <color name="metro_surface_variant">#F1F2F4</color>
+    <color name="metro_on_surface">#1A1A1A</color>
+    <color name="metro_on_surface_variant">#8A8A8A</color>
+    <color name="metro_error">#B3261E</color>
 </resources>

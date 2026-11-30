@@ -92,7 +92,7 @@ public class EditCheckInActivity extends AppCompatActivity {
         etEssay = findViewById(R.id.etEssay);
         imageListContainer = findViewById(R.id.imageListContainer);
 
-        tvStation.setText("📍 " + currentRecord.station + (TextUtils.isEmpty(currentRecord.city) ? "" : "（" + currentRecord.city + "）"));
+        tvStation.setText("" + currentRecord.station + (TextUtils.isEmpty(currentRecord.city) ? "" : "（" + currentRecord.city + "）"));
         tvDate.setText(pendingDate);
         etNote.setText(currentRecord.note);
         etEssay.setText(currentRecord.essay);

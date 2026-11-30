@@ -1,30 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 起终点栏：可选浅蓝通栏标题（titleText）+ 起终点选择行 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="12dp"
-    android:gravity="center_vertical">
+    android:orientation="vertical">
 
-    <!-- 第一行：返回按钮 + 起终点 -->
+    <!-- 设计稿 head：40dp 返回箭头 + 居中标题 + 40dp 占位 -->
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:id="@+id/headBar"
+        style="@style/QqHeadBar"
+        android:visibility="gone">
 
         <Button
             android:id="@+id/btn_back"
-            style="@style/BackButton"
-            android:text="← 返回"
+            style="@style/QqBackIconButton"
+            android:text=""
+            android:contentDescription="返回"
             android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tv_head_title"
+            style="@style/QqHeadTitle" />
+
+        <View
+            android:layout_width="@dimen/head_icon_size"
+            android:layout_height="@dimen/head_icon_size" />
+    </LinearLayout>
+
+    <!-- 起终点选择行：两端都没选站点时整行隐藏（详见 StartEndBar#updateSelectionVisibility） -->
+    <LinearLayout
+        android:id="@+id/selectionRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="@dimen/page_margin"
+        android:paddingEnd="@dimen/page_margin"
+        android:paddingTop="2dp">
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginStart="8dp">
+            android:orientation="vertical">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -37,16 +55,16 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="未选择"
-                    android:textSize="14sp"
-                    android:textColor="#0b3b5c"
+                    android:textSize="13sp"
+                    android:textColor="?attr/colorPrimary"
                     android:gravity="center" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="→"
-                    android:textSize="16sp"
-                    android:textColor="#999" />
+                    android:textSize="12sp"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <TextView
                     android:id="@+id/tv_end"
@@ -54,23 +72,22 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="未选择"
-                    android:textSize="14sp"
-                    android:textColor="#0b3b5c"
+                    android:textSize="13sp"
+                    android:textColor="?attr/colorPrimary"
                     android:gravity="center" />
             </LinearLayout>
 
-            <!-- 新增提示信息行 -->
+            <!-- 提示信息行 -->
             <TextView
                 android:id="@+id/tv_hint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:padding="8dp"
+                android:layout_marginTop="4dp"
+                android:padding="6dp"
                 android:background="@drawable/bg_route_content"
-                android:textSize="12sp"
-                android:textColor="#E65100"
+                android:textSize="11sp"
+                android:textColor="@color/qq_muted"
                 android:visibility="gone" />
-
         </LinearLayout>
     </LinearLayout>
 

@@ -105,11 +105,11 @@ public class CheckInDetailActivity extends AppCompatActivity {
         // 先刷新文本元数据，再重建图片容器，保证删除或新增图片后不会残留旧视图。
         tvStation.setText(currentRecord.station);
         StringBuilder meta = new StringBuilder();
-        if (!TextUtils.isEmpty(currentRecord.city)) meta.append("🏙️ ").append(currentRecord.city).append("  ");
-        meta.append("🕒 ").append(DATE_FORMAT.format(new Date(currentRecord.timestamp)));
-        if (!TextUtils.isEmpty(currentRecord.date)) meta.append("  📅 ").append(currentRecord.date);
+        if (!TextUtils.isEmpty(currentRecord.city)) meta.append("").append(currentRecord.city).append("  ");
+        meta.append("").append(DATE_FORMAT.format(new Date(currentRecord.timestamp)));
+        if (!TextUtils.isEmpty(currentRecord.date)) meta.append("").append(currentRecord.date);
         tvMeta.setText(meta.toString());
-        tvNote.setText(TextUtils.isEmpty(currentRecord.note) ? "📝 无备注" : "📝 " + currentRecord.note);
+        tvNote.setText(TextUtils.isEmpty(currentRecord.note) ? "无备注" : "" + currentRecord.note);
         if (TextUtils.isEmpty(currentRecord.essay)) {
             tvEssay.setVisibility(View.GONE);
         } else {
@@ -122,7 +122,7 @@ public class CheckInDetailActivity extends AppCompatActivity {
             TextView empty = new TextView(this);
             empty.setText("暂无照片");
             empty.setGravity(Gravity.CENTER);
-            empty.setTextColor(0xFF999999);
+            empty.setTextColor(getResources().getColor(R.color.qq_muted));
             empty.setPadding(0, dp(20), 0, dp(20));
             imageContainer.addView(empty);
             return;

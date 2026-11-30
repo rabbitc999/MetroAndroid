@@ -18,6 +18,18 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    flavorDimensions += listOf("edition")
+    productFlavors {
+        create("full") {
+            dimension = "edition"
+            versionNameSuffix = "-full"
+        }
+        create("lite") {
+            dimension = "edition"
+            versionNameSuffix = "-lite"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false

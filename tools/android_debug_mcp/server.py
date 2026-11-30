@@ -54,6 +54,12 @@ def save(serial: str, name: str, content: str | bytes) -> str:
     return str(path)
 
 
+def clean_ui(raw: str) -> str:
+    """uiautomator 会在 XML 后附加提示文字，截掉以便解析。"""
+    end = raw.find("</hierarchy>")
+    return raw[:end + len("</hierarchy>")] if end >= 0 else raw
+
+
 @mcp.tool()
 def android_devices() -> dict[str, Any]:
     """列出 ADB 设备及其状态。"""
@@ -103,7 +109,7 @@ def android_screenshot(serial: str | None = None) -> dict[str, Any]:
 def android_ui_dump(serial: str | None = None) -> dict[str, Any]:
     """导出当前窗口 UI hierarchy，并返回可定位节点摘要。"""
     device = choose_serial(serial)
-    raw = adb(device, "exec-out", "uiautomator", "dump", "/dev/tty", timeout=30)["stdout"]
+    raw = clean_ui(adb(device, "exec-out", "uiautomator", "dump", "/dev/tty", timeout=30)["stdout"])
     path = save(device, "window.xml", raw)
     nodes = []
     for node in ET.fromstring(raw[raw.find("<hierarchy"):]):
@@ -117,7 +123,7 @@ def android_ui_dump(serial: str | None = None) -> dict[str, Any]:
 
 
 def target_bounds(serial: str, resource_id: str | None, text: str | None, content_desc: str | None) -> tuple[int, int]:
-    raw = adb(serial, "exec-out", "uiautomator", "dump", "/dev/tty", timeout=30)["stdout"]
+    raw = clean_ui(adb(serial, "exec-out", "uiautomator", "dump", "/dev/tty", timeout=30)["stdout"])
     for match in re.finditer(r'<node[^>]+>', raw):
         tag = match.group(0)
         attrs = dict(re.findall(r'(resource-id|text|content-desc|bounds)="([^"]*)"', tag))

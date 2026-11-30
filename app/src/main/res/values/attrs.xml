@@ -6,5 +6,8 @@
         <attr name="hintText" format="string" />
         <attr name="showBackButton" format="boolean" />
         <attr name="showHint" format="boolean" />
+        <attr name="titleText" format="string" />
+        <!-- 两端都未选时是否仍显示起终点行（地图页需要，详情页不需要） -->
+        <attr name="alwaysShowSelection" format="boolean" />
     </declare-styleable>
 </resources>

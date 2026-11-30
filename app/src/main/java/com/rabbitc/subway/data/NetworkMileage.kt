@@ -4,14 +4,23 @@ import com.rabbitc.subway.data.json.MetroData
 
 /** Shared track is counted once in network mileage, while service mileage stays per line. */
 object NetworkMileage {
+    /**
+     * 按时间轴筛选方向：现在视图含「将撤销」方向、不含未来方向；
+     * 未来视图含未来方向、不含「将撤销」方向。
+     */
+    private fun visible(direction: com.rabbitc.subway.data.json.Direction, futureTimeline: Boolean): Boolean {
+        if (direction.isFast) return false
+        return if (futureTimeline) !direction.isFutureRemoved else !direction.isFuture
+    }
+
     @JvmStatic
-    fun total(data: MetroData?, includeFuture: Boolean): Double {
+    fun total(data: MetroData?, futureTimeline: Boolean): Double {
         val lines = data?.lines.orEmpty()
         val directionTracks = mutableMapOf<String, Pair<String, Set<Pair<String, String>>>>()
         for ((lineId, line) in lines) {
             for (direction in line.direction.orEmpty()) {
                 val id = direction.id ?: continue
-                if (direction.isFast || (!includeFuture && direction.isFuture)) continue
+                if (!visible(direction, futureTimeline)) continue
                 val names = direction.station.orEmpty().map { it.name }
                 val edges = names.zipWithNext().toMutableList()
                 if (direction.isLoop && names.size > 1) edges.add(names.last() to names.first())
@@ -24,7 +33,7 @@ object NetworkMileage {
         val tracks = mutableMapOf<Pair<String, String>, MutableMap<String, Double>>()
         for ((lineId, line) in lines) {
             for (direction in line.direction.orEmpty()) {
-                if (direction.isFast || (!includeFuture && direction.isFuture)) continue
+                if (!visible(direction, futureTimeline)) continue
                 val stations = direction.station.orEmpty()
                 val sharedDirections = direction.viaDirections.orEmpty().mapNotNull(directionTracks::get)
                 for ((index, station) in stations.withIndex()) {

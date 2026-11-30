@@ -10,6 +10,7 @@ import com.rabbitc.subway.data.parse.Surcharge;
 import com.rabbitc.subway.data.parse.FareSegment;
 import com.rabbitc.subway.data.parse.LinearExtension;
 import com.rabbitc.subway.utils.GraphKeyUtils;
+import com.rabbitc.subway.utils.StationUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -88,8 +89,39 @@ public class FareCalculator {
             return Collections.emptyList();
         }
 
+        // 虚拟换乘（异名换乘 / 出站换乘）把一次行程切成两段独立计费：
+        // 两头是两座不同的车站，各自进站、各自出站，各自算一次起步价。
+        // 切点本身没有乘车里程，所以「没坐车的那一段」不能计费——
+        // 例如起点就在换乘点 A、终点就在换乘点 B，全程步行，票价就是 0 元。
+        List<FareSegmentDetail> details = new ArrayList<>();
+        int partStart = 0;
+        for (int i = 1; i < path.size(); i++) {
+            if (!StationUtils.isVirtualTransferEdge(path.get(i - 1), path.get(i))) {
+                continue;
+            }
+            // [partStart, i-1] 是完整的一段；只有一个节点说明这一段纯步行，不计费
+            if (i - 1 > partStart) {
+                details.addAll(fareDetailsForRun(
+                        new ArrayList<>(path.subList(partStart, i)), metroGraph, excludeSpecial));
+            }
+            partStart = i;
+        }
+        // 最后一段（没有虚拟换乘时就是整条路径）
+        if (path.size() - 1 > partStart) {
+            details.addAll(fareDetailsForRun(
+                    new ArrayList<>(path.subList(partStart, path.size())), metroGraph, excludeSpecial));
+        }
+        return details;
+    }
+
+    /**
+     * 计算一段「连续进站—出站」行程的票价明细。
+     * <p>调用方负责按虚拟换乘把整条路径切成若干段，这里只处理其中一段。</p>
+     */
+    private static List<FareSegmentDetail> fareDetailsForRun(List<String> path,
+                                                             MetroGraph metroGraph,
+                                                             boolean excludeSpecial) {
         // 先按连续方向拆段；普通线路按累计距离计价，特殊线路独立结算。
-        // 先拆分为方向连续段；换乘点会成为下一段的起点。
         List<FareSegmentInfo> segments = buildSegments(path, metroGraph);
         if (segments.isEmpty()) {
             return Collections.emptyList();

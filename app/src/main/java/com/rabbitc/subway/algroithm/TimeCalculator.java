@@ -5,6 +5,7 @@ import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.data.SearchWeight;
 import com.rabbitc.subway.data.parse.SpeedLimit;
 import com.rabbitc.subway.data.parse.HeadwayRule;
+import com.rabbitc.subway.utils.DayOfWeekUtils;
 import com.rabbitc.subway.utils.GraphKeyUtils;
 import com.rabbitc.subway.utils.StationUtils;
 
@@ -109,6 +110,13 @@ public class TimeCalculator {
                 // 步行时间可能包含出站换乘；候车时间由发车间隔和拥挤规则共同决定。
                 // 步行时间（含出站换乘）
                 double walkTime = StationUtils.getTransferTime(transferStation, prevDir, dirKey);
+                // 异名换乘（出站步行）：站内换乘表按站名建索引，查不到这种关系，
+                // 必须用 virtual_transfers 里的步行时间，否则会按默认换乘时间少算。
+                String arrivalStation = GraphKeyUtils.parseNode(path.get(i))[1];
+                int virtualWalk = StationUtils.getVirtualTransferSeconds(transferStation, arrivalStation);
+                if (virtualWalk >= 0) {
+                    walkTime = virtualWalk;
+                }
                 // 等待时间（含拥挤度、发车间隔）
                 double waitTime = computeTransferWaitTime(dirKey, travelTimeMillis, cache);
                 total += walkTime + waitTime;
@@ -225,10 +233,7 @@ public class TimeCalculator {
             if (dirKey == null || !dirKey.equals(rule.directionKey)
                     || !Double.isFinite(rule.factor) || rule.factor <= 0) continue;
             // 检查星期
-            if (rule.days != null && !rule.days.isEmpty()) {
-                String dayName = getDayOfWeekString(dayOfWeek);
-                if (!rule.days.contains(dayName)) continue;
-            }
+            if (!DayOfWeekUtils.matches(rule.days, dayOfWeek)) continue;
             // 检查时间范围（字符串 "HH:mm"）
             int startMin = parseTimeToMinutes(rule.startTime);
             int endMin = parseTimeToMinutes(rule.endTime);
@@ -237,19 +242,6 @@ public class TimeCalculator {
             }
         }
         return 1.0;
-    }
-
-    private static String getDayOfWeekString(int dayOfWeek) {
-        switch (dayOfWeek) {
-            case Calendar.MONDAY: return "Monday";
-            case Calendar.TUESDAY: return "Tuesday";
-            case Calendar.WEDNESDAY: return "Wednesday";
-            case Calendar.THURSDAY: return "Thursday";
-            case Calendar.FRIDAY: return "Friday";
-            case Calendar.SATURDAY: return "Saturday";
-            case Calendar.SUNDAY: return "Sunday";
-            default: return "";
-        }
     }
 
     private static int parseTimeToMinutes(String time) {
@@ -271,10 +263,7 @@ public class TimeCalculator {
 
         for (HeadwayRule rule : rules) {
             if (rule.lineId == null || !rule.lineId.equals(lineId)) continue;
-            if (rule.days != null && !rule.days.isEmpty()) {
-                String dayName = getDayOfWeekString(dayOfWeek);
-                if (!rule.days.contains(dayName)) continue;
-            }
+            if (!DayOfWeekUtils.matches(rule.days, dayOfWeek)) continue;
             int start = parseTimeToMinutes(rule.startTime);
             int end = parseTimeToMinutes(rule.endTime);
             if (minutesOfDay >= start && minutesOfDay < end) {

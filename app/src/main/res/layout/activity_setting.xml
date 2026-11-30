@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 设计稿 16 高德 API Key：说明 + 两条 field-line + 主/次宽按钮 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/amapKeyRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    android:background="@color/qq_page_bg"
+    android:paddingStart="0dp"
+    android:paddingEnd="0dp"
+    android:paddingTop="0dp"
+    android:paddingBottom="12dp">
+
+    <include layout="@layout/metro_editor_header" />
+
+    <LinearLayout
+        style="@style/QqCard"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/QqSectionTitle"
+            android:text="Web 服务 API Key" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/gap_10"
+            android:text="这里保存高德 Web 服务 API Key，仅存储在当前设备上"
+            android:textColor="@color/qq_muted"
+            android:textSize="13sp"
+            android:lineSpacingExtra="2dp" />
+
+        <LinearLayout style="@style/QqFieldLine">
+
+            <TextView
+                style="@style/QqFieldLabel"
+                android:text="API Key" />
+
+            <EditText
+                android:id="@+id/amapKeyInput"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:gravity="end"
+                android:hint="请输入高德 Web 服务 API Key"
+                android:inputType="textVisiblePassword"
+                android:maxLines="1"
+                android:textColor="@color/qq_text"
+                android:textColorHint="@color/qq_muted"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/QqFieldLine">
+
+            <TextView
+                style="@style/QqFieldLabel"
+                android:text="当前状态" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/amapKeyStatus"
+                style="@style/QqFieldValue"
+                android:text="未设置" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/amapKeySaveBtn"
+            style="@style/QqWideButton"
+            android:text="保存 API Key" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/amapKeyClearBtn"
+            style="@style/QqWideButton.Secondary"
+            android:text="清空 API Key" />
+    </LinearLayout>
+
+    <!-- 未来模式：解锁 is_future 的线路方向与远期站点 -->
+    <LinearLayout
+        style="@style/QqCard"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/QqCardTitle"
+            android:text="未来模式"
+            app:drawableStartCompat="@drawable/ic_clock"
+            app:drawableTint="@color/qq_blue_dark" />
+
+        <LinearLayout style="@style/QqFieldLine">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="解锁未开通线路"
+                    android:textSize="14sp"
+                    android:textColor="@color/qq_text" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="开启后可查看或规划规划线路"
+                    android:textSize="12sp"
+                    android:textColor="@color/qq_muted" />
+            </LinearLayout>
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/amapFutureModeSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:contentDescription="未来模式开关" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/amapFutureModeStatus"
+            style="@style/QqMetaRow"
+            android:text="已关闭 · 仅规划已开通线路"
+            app:drawableStartCompat="@drawable/ic_info"
+            app:drawableTint="@color/qq_muted" />
+    </LinearLayout>
+</LinearLayout>

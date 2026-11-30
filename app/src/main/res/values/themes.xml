@@ -1,6 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Base.Theme.Subway" parent="Theme.Material3.DayNight.NoActionBar">
+    <!-- 只做浅色：parent 用 Light（不是 DayNight），配合 MetroApp 里的 MODE_NIGHT_NO，
+         系统切深色 / 换日夜主题时界面配色都不变。 -->
+    <style name="Base.Theme.Subway" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/metro_accent</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/metro_accent_container</item>
+        <item name="colorOnPrimaryContainer">@color/qq_blue_dark</item>
+        <item name="colorSecondary">@color/metro_accent</item>
+        <item name="colorSurface">@color/metro_surface</item>
+        <item name="colorOnSurface">@color/metro_on_surface</item>
+        <item name="colorSurfaceVariant">@color/metro_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/metro_on_surface_variant</item>
+        <item name="colorError">@color/metro_error</item>
+        <item name="android:colorBackground">@color/qq_page_bg</item>
+        <item name="android:windowBackground">@color/qq_page_bg</item>
+        <item name="android:statusBarColor">@color/qq_head</item>
+        <item name="android:navigationBarColor">@color/qq_page_bg</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
 
     <style name="Theme.Subway" parent="Base.Theme.Subway" />

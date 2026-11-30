@@ -1,342 +1,370 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+  设计稿 09「线路详情」：
+  线路名卡 / 方向选择卡 / 方向信息卡 / 站点列表卡 /
+  线路信息卡 / 技术参数卡 / 线路概览图卡 / 资料链接卡
+  信息字段一律使用 2 列 label+value 瓷片（.summary-tile），重要字段整宽 + 深蓝强调。
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F7FA"
-    android:fillViewport="true"
+    android:background="@color/qq_page_bg"
     android:fitsSystemWindows="true"
-    android:padding="16dp"
-    tools:ignore="HardcodedText,Autofill,LabelFor,ButtonStyle">
+    tools:ignore="HardcodedText,Autofill,LabelFor,ButtonStyle,SpeakableTextPresentCheck">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:padding="8dp"
+        android:layout_height="wrap_content"
+        android:paddingStart="0dp"
+        android:paddingEnd="0dp"
+        android:paddingTop="0dp"
+        android:paddingBottom="@dimen/page_padding_bottom"
         android:orientation="vertical">
 
-        <!-- ================= 顶部选择面板（卡片） ================= -->
-        <LinearLayout
+        <!-- ============ 通栏浅蓝标题栏（起终点不再占一行，改由悬浮 Tip 承载） ============ -->
+        <com.rabbitc.subway.widget.StartEndBar
+            android:id="@+id/startEndBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/bg_rounded_card">
+            android:background="@color/white"
+            android:layout_marginBottom="@dimen/card_gap"
+            app:showBackButton="true"
+            app:titleText="线路详情" />
 
-            <com.rabbitc.subway.widget.StartEndBar
-                android:id="@+id/startEndBar"
+        <!-- ============ 1. 线路名称 + 标签 + 说明 ============ -->
+        <LinearLayout
+            style="@style/QqCard"
+            android:layout_marginStart="@dimen/page_margin"
+            android:layout_marginEnd="@dimen/page_margin"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvLineName"
+                style="@style/QqCardTitle"
+                android:text="线路"
+                app:drawableStartCompat="@drawable/ic_train"
+                app:drawableTint="@color/qq_blue_dark" />
+
+            <com.rabbitc.subway.widget.FlowLayout
+                android:id="@+id/lineTagsContainer"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:startText="体育西路"
-                app:endText="广州东站"
-                app:showBackButton="true" />
-
+                android:layout_height="wrap_content" />
         </LinearLayout>
 
-        <!-- ================= 线路详情卡片 ================= -->
+        <!-- ============ 2. 方向选择 ============ -->
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:id="@+id/directionSelectorCard"
+            style="@style/QqCard"
+            android:layout_marginStart="@dimen/page_margin"
+            android:layout_marginEnd="@dimen/page_margin"
             android:orientation="vertical"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_rounded_card">
+            android:visibility="gone">
 
-            <LinearLayout
+            <TextView
+                style="@style/QqCardTitle"
+                android:text="方向选择"
+                app:drawableStartCompat="@drawable/ic_swap"
+                app:drawableTint="@color/qq_blue_dark" />
+
+            <!-- 胶囊横向排列，一行放不下自动换行 -->
+            <com.rabbitc.subway.widget.FlowLayout
+                android:id="@+id/directionChipContainer"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="16dp"
-                android:orientation="vertical">
+                android:layout_height="wrap_content" />
+        </LinearLayout>
 
-                <!-- 标题栏 -->
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="🚇 线路详情（仅为参考）"
-                    android:textColor="#1A73E8"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+        <!-- ============ 3. 方向信息（2 列瓷片，随方向切换） ============ -->
+        <LinearLayout
+            style="@style/QqCard"
+            android:layout_marginStart="@dimen/page_margin"
+            android:layout_marginEnd="@dimen/page_margin"
+            android:orientation="vertical">
 
-                <!-- 左侧：线路信息 -->
-                <LinearLayout
-                    android:layout_marginTop="12dp"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
+            <TextView
+                style="@style/QqCardTitle"
+                android:text="方向信息"
+                app:drawableStartCompat="@drawable/ic_clock"
+                app:drawableTint="@color/qq_blue_dark" />
 
+
+            <LinearLayout style="@style/QqTileRow">
+                <LinearLayout style="@style/QqTile" android:layout_marginEnd="4dp">
+                    <TextView style="@style/QqSummaryTileLabel" android:text="当前方向" />
                     <TextView
-                        android:id="@+id/tvLineName"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="线路名称："
-                        android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:textColor="#0b3b5c" />
+                        android:id="@+id/tvCurrentDirection"
+                        style="@style/QqSummaryTileValue.Accent"
+                        android:text="—" />
+                </LinearLayout>
+                <LinearLayout style="@style/QqTile" android:layout_marginStart="4dp">
+                    <TextView style="@style/QqSummaryTileLabel" android:text="方向站点数" />
+                    <TextView
+                        android:id="@+id/tvDirectionStationCount"
+                        style="@style/QqSummaryTileValue"
+                        android:text="—" />
+                </LinearLayout>
+            </LinearLayout>
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
+            <LinearLayout style="@style/QqTileWide">
+                <TextView style="@style/QqSummaryTileLabel" android:text="运营时间" />
+                <TextView
+                    android:id="@+id/tvOpenTimes"
+                    style="@style/QqSummaryTileValue.Accent"
+                    android:text="—" />
+            </LinearLayout>
 
-                        <!-- 内容区：左右布局 -->
-                        <LinearLayout
-                            android:layout_height="wrap_content"
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical"
-                            tools:ignore="Suspicious0dp">
-                            <TextView
-                                android:id="@+id/tvCity"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:text="所属城市："
-                                android:textSize="15sp"
-                                android:textColor="#555" />
-                            <TextView
-                                android:id="@+id/tvFormation"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="编组信息："
-                                android:textSize="15sp"
-                                android:textColor="#555" />
-                            <TextView
-                                android:id="@+id/tvCurrentLength"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="目前线路长度："
-                                android:textSize="15sp"
-                                android:textColor="#555" />
-                            <TextView
-                                android:id="@+id/tvFutureLength"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="未来线路长度："
-                                android:textSize="15sp"
-                                android:textColor="#555" />
-                            <TextView
-                                android:id="@+id/tvOpenYear"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="开通时间："
-                                android:textSize="15sp"
-                                android:textColor="#555" />
-                            <TextView
-                                android:id="@+id/tvMaxSpeed"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="最大速度："
-                                android:textSize="15sp"
-                                android:textColor="#555" />
-                            <TextView
-                                android:id="@+id/tvOpenTimes"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="运营时间："
-                                android:textSize="15sp"
-                                android:textColor="#555" />
-                        </LinearLayout>
+            <LinearLayout style="@style/QqTileRow">
+                <LinearLayout style="@style/QqTile" android:layout_marginEnd="4dp">
+                    <TextView style="@style/QqSummaryTileLabel" android:text="当前发车间隔" />
+                    <TextView
+                        android:id="@+id/tvCurrentHeadway"
+                        style="@style/QqSummaryTileValue"
+                        android:text="—" />
+                </LinearLayout>
+                <LinearLayout style="@style/QqTile" android:layout_marginStart="4dp">
+                    <TextView style="@style/QqSummaryTileLabel" android:text="最大发车间隔" />
+                    <TextView
+                        android:id="@+id/tvMaxHeadway"
+                        style="@style/QqSummaryTileValue"
+                        android:text="—" />
+                </LinearLayout>
+            </LinearLayout>
 
-                        <!-- 右侧：地图容器 -->
-                        <FrameLayout
-                            android:id="@+id/mapContainer"
-                            android:layout_width="140dp"
-                            android:layout_height="140dp"
-                            android:background="@drawable/bg_route_content" />
-                    </LinearLayout>
+            <LinearLayout style="@style/QqTileRow">
+                <LinearLayout style="@style/QqTile" android:layout_marginEnd="4dp">
+                    <TextView style="@style/QqSummaryTileLabel" android:text="最小发车间隔" />
+                    <TextView
+                        android:id="@+id/tvMinHeadway"
+                        style="@style/QqSummaryTileValue"
+                        android:text="—" />
+                </LinearLayout>
+                <LinearLayout style="@style/QqTile" android:layout_marginStart="4dp">
+                    <TextView style="@style/QqSummaryTileLabel" android:text="小交路数量" />
+                    <TextView
+                        android:id="@+id/tvShortTurnCount"
+                        style="@style/QqSummaryTileValue"
+                        android:text="—" />
+                </LinearLayout>
+            </LinearLayout>
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
+            <LinearLayout style="@style/QqTileWide">
+                <TextView style="@style/QqSummaryTileLabel" android:text="限速区间" />
+                <TextView
+                    android:id="@+id/tvSpeedLimits"
+                    style="@style/QqSummaryTileValue.Accent"
+                    android:text="—" />
+            </LinearLayout>
+        </LinearLayout>
 
-                        <!-- 内容区：左右布局 -->
-                        <LinearLayout
-                            android:layout_height="wrap_content"
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical"
-                            android:background="@drawable/bg_route_detail_card"
-                            tools:ignore="Suspicious0dp">
-                            <TextView
-                                android:id="@+id/tvCurrentHeadway"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="当前发车间隔："
-                                android:textSize="15sp"
-                                android:textColor="#555" />
-                            <TextView
-                                android:id="@+id/tvMaxHeadway"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="最大发车间隔："
-                                android:textSize="15sp"
-                                android:textColor="#555" />
-                            <TextView
-                                android:id="@+id/tvMinHeadway"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="最小发车间隔："
-                                android:textSize="15sp"
-                                android:textColor="#555" />
-                            <TextView
-                                android:id="@+id/tvPower"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="运行功率："
-                                android:textSize="15sp"
-                                android:textColor="#555" />
-                            <TextView
-                                android:id="@+id/tvBrake"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="制动加速度："
-                                android:textSize="15sp"
-                                android:textColor="#555" />
-                            <TextView
-                                android:id="@+id/tvShortTurnCount"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="小交路数量："
-                                android:textSize="15sp"
-                                android:textColor="#555" />
-                        </LinearLayout>
+        <!-- ============ 4. 站点列表（紧凑行） ============ -->
+        <LinearLayout
+            style="@style/QqCard"
+            android:layout_marginStart="@dimen/page_margin"
+            android:layout_marginEnd="@dimen/page_margin"
+            android:orientation="vertical">
 
-                        <LinearLayout
-                            android:layout_height="wrap_content"
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical"
-                            android:background="@drawable/bg_route_detail_card"
-                            tools:ignore="Suspicious0dp">
-                            <TextView
-                                android:id="@+id/tvCurrentCrowd"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="当前估算峰值："
-                                android:textSize="15sp"
-                                android:textColor="#555" />
-                            <TextView
-                                android:id="@+id/tvMaxCrowd"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="规则上限："
-                                android:textSize="15sp"
-                                android:textColor="#555" />
-                            <TextView
-                                android:id="@+id/tvMinCrowd"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="规则下限："
-                                android:textSize="15sp"
-                                android:textColor="#555" />
+            <TextView
+                style="@style/QqCardTitle"
+                android:text="站点列表"
+                app:drawableStartCompat="@drawable/ic_list"
+                app:drawableTint="@color/qq_blue_dark" />
 
-                            <TextView
-                                android:id="@+id/tvSpeedLimits"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="限速区间："
-                                android:textSize="15sp"
-                                android:textColor="#555" />
+             <ListView
+                android:id="@+id/listViewStations"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gap_8"
+                android:minHeight="0dp"
+                android:background="@color/white"
+                android:divider="@color/qq_line"
+                android:dividerHeight="1dp"
+                android:footerDividersEnabled="false"
+                android:headerDividersEnabled="false" />
 
-                            <!-- 新增：虚拟换乘 -->
-                            <TextView
-                                android:id="@+id/tvVirtualTransfer"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="虚拟换乘："
-                                android:textSize="15sp"
-                                android:textColor="#555" />
-                        </LinearLayout>
-                    </LinearLayout>
+            <LinearLayout style="@style/QqFieldLine">
+                <TextView style="@style/QqFieldLabel" android:text="站点总数" />
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+                <TextView
+                    android:id="@+id/tvStationSampleCount"
+                    style="@style/QqFieldValue"
+                    android:text="—" />
+            </LinearLayout>
+        </LinearLayout>
 
+        <!-- ============ 5. 线路信息（2 列瓷片） ============ -->
+        <LinearLayout
+            style="@style/QqCard"
+            android:layout_marginStart="@dimen/page_margin"
+            android:layout_marginEnd="@dimen/page_margin"
+            android:orientation="vertical">
 
-                    <!-- 标签行 -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
+            <TextView
+                style="@style/QqCardTitle"
+                android:text="线路信息"
+                app:drawableStartCompat="@drawable/ic_train"
+                app:drawableTint="@color/qq_blue_dark" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="标签："
-                            android:textSize="15sp"
-                            android:textColor="#555" />
+            <LinearLayout style="@style/QqTileRow" android:layout_marginTop="0dp">
+                <LinearLayout style="@style/QqTile" android:layout_marginEnd="4dp">
+                    <TextView style="@style/QqSummaryTileLabel" android:text="所属城市" />
+                    <TextView android:id="@+id/tvCity" style="@style/QqSummaryTileValue" android:text="—" />
+                </LinearLayout>
+                <LinearLayout style="@style/QqTile" android:layout_marginStart="4dp">
+                    <TextView style="@style/QqSummaryTileLabel" android:text="开通时间" />
+                    <TextView android:id="@+id/tvOpenYear" style="@style/QqSummaryTileValue" android:text="—" />
+                </LinearLayout>
+            </LinearLayout>
 
-                        <LinearLayout
-                            android:id="@+id/lineTagsContainer"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical" />
-                    </LinearLayout>
+            <LinearLayout style="@style/QqTileRow">
+                <LinearLayout style="@style/QqTile" android:layout_marginEnd="4dp">
+                    <TextView style="@style/QqSummaryTileLabel" android:text="最高速度" />
+                    <TextView android:id="@+id/tvMaxSpeed" style="@style/QqSummaryTileValue" android:text="—" />
+                </LinearLayout>
+                <LinearLayout style="@style/QqTile" android:layout_marginStart="4dp">
+                    <TextView style="@style/QqSummaryTileLabel" android:text="编组信息" />
+                    <TextView android:id="@+id/tvFormation" style="@style/QqSummaryTileValue" android:text="—" />
+                </LinearLayout>
+            </LinearLayout>
 
-                    <LinearLayout
-                        android:id="@+id/tvLink"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:orientation="vertical" />
+            <LinearLayout style="@style/QqTileRow">
+                <LinearLayout style="@style/QqTile" android:layout_marginEnd="4dp">
+                    <TextView style="@style/QqSummaryTileLabel" android:text="线路总长度" />
+                    <TextView android:id="@+id/tvCurrentLength" style="@style/QqSummaryTileValue" android:text="—" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/tileFutureLength"
+                    style="@style/QqTile"
+                    android:layout_marginStart="4dp">
+                    <TextView style="@style/QqSummaryTileLabel" android:text="未来长度" />
+                    <TextView android:id="@+id/tvFutureLength" style="@style/QqSummaryTileValue" android:text="—" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/QqTileRow">
+                <LinearLayout style="@style/QqTile" android:layout_marginEnd="4dp">
+                    <TextView style="@style/QqSummaryTileLabel" android:text="当前拥挤度" />
+                    <TextView android:id="@+id/tvCurrentCrowd" style="@style/QqSummaryTileValue.Accent" android:text="—" />
+                </LinearLayout>
+                <LinearLayout style="@style/QqTile" android:layout_marginStart="4dp">
+                    <TextView style="@style/QqSummaryTileLabel" android:text="拥挤度上限" />
+                    <TextView android:id="@+id/tvMaxCrowd" style="@style/QqSummaryTileValue" android:text="—" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/QqTileRow">
+                <LinearLayout style="@style/QqTile" android:layout_marginEnd="4dp">
+                    <TextView style="@style/QqSummaryTileLabel" android:text="拥挤度下限" />
+                    <TextView android:id="@+id/tvMinCrowd" style="@style/QqSummaryTileValue" android:text="—" />
+                </LinearLayout>
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="4dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ============ 6. 技术参数 ============ -->
+        <LinearLayout
+            style="@style/QqCard"
+            android:layout_marginStart="@dimen/page_margin"
+            android:layout_marginEnd="@dimen/page_margin"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/QqCardTitle"
+                android:text="技术参数"
+                app:drawableStartCompat="@drawable/ic_settings"
+                app:drawableTint="@color/qq_blue_dark" />
+
+            <LinearLayout style="@style/QqTileRow" android:layout_marginTop="0dp">
+                <LinearLayout style="@style/QqTile" android:layout_marginEnd="4dp">
+                    <TextView style="@style/QqSummaryTileLabel" android:text="运行功率" />
+                    <TextView android:id="@+id/tvPower" style="@style/QqSummaryTileValue" android:text="—" />
+                </LinearLayout>
+                <LinearLayout style="@style/QqTile" android:layout_marginStart="4dp">
+                    <TextView style="@style/QqSummaryTileLabel" android:text="制动加速度" />
+                    <TextView android:id="@+id/tvBrake" style="@style/QqSummaryTileValue" android:text="—" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/QqTileRow">
+                <LinearLayout style="@style/QqTile">
+                    <TextView style="@style/QqSummaryTileLabel" android:text="虚拟换乘" />
+                    <TextView android:id="@+id/tvVirtualTransfer" style="@style/QqSummaryTileValue" android:text="—" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 
-        <!-- ================= 站点列表卡片 ================= -->
+        <!-- ============ 7. 线路概览图 ============ -->
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginTop="12dp"
-            android:padding="12dp"
-            android:background="@drawable/bg_rounded_card">
+            style="@style/QqCard"
+            android:layout_marginStart="@dimen/page_margin"
+            android:layout_marginEnd="@dimen/page_margin"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/QqCardTitle"
+                android:text="线路概览图"
+                app:drawableStartCompat="@drawable/ic_map"
+                app:drawableTint="@color/qq_blue_dark" />
+
+            <FrameLayout
+                android:id="@+id/mapContainer"
+                android:layout_width="match_parent"
+                android:layout_height="180dp"
+                android:background="@drawable/bg_map_area" />
+        </LinearLayout>
+
+        <!-- ============ 8. 资料链接 ============ -->
+        <LinearLayout
+            style="@style/QqCard"
+            android:layout_marginStart="@dimen/page_margin"
+            android:layout_marginEnd="@dimen/page_margin"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/QqCardTitle"
+                android:text="资料链接"
+                app:drawableStartCompat="@drawable/ic_info"
+                app:drawableTint="@color/qq_blue_dark" />
 
             <LinearLayout
+                android:id="@+id/tvLink"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <!-- 标题栏 -->
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="12dp"
-                    android:text="📍 站点列表（长按设点，点击换乘站跳转）"
-                    android:textColor="#1A73E8"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-                    <ListView
-                        android:id="@+id/listViewStations"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="400dp"
-                        android:background="#FFFFFF"
-                        android:divider="#FFFFFF"
-                        android:dividerHeight="0dp" />
-                </LinearLayout>
-            </LinearLayout>
+                android:orientation="vertical" />
         </LinearLayout>
     </LinearLayout>
-</ScrollView>
+    </ScrollView>
+
+    <!-- ============ 可拖动悬浮 Tip：点击时 Toast 提示本次乘车的起终点 ============ -->
+    <com.rabbitc.subway.widget.DragTipView
+        android:id="@+id/tipBubble"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="64dp"
+        android:layout_marginEnd="12dp"
+        android:alpha="0.88"
+        android:background="@drawable/bg_tip_bubble"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="9dp"
+            android:src="@drawable/ic_info"
+            app:tint="@color/qq_blue_dark"
+            android:contentDescription="起终点提示" />
+    </com.rabbitc.subway.widget.DragTipView>
+</FrameLayout>

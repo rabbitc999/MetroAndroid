@@ -1,148 +1,187 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F7FA"
-    android:padding="16dp"
-    android:fitsSystemWindows="true"
-    android:fillViewport="true">
+    android:background="@color/qq_page_bg"
+    android:fitsSystemWindows="true">
+
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:scrollbars="none"
+    android:overScrollMode="never">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="8dp"
+        android:paddingStart="0dp"
+        android:paddingEnd="0dp"
+        android:paddingTop="0dp"
+        android:paddingBottom="12dp"
         tools:ignore="HardcodedText">
 
-        <!-- ================= 标题栏：返回 + 起终点 ================= -->
+        <!-- ================= 标题栏：返回 + 城市详情 ================= -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/bg_rounded_card">
+            android:orientation="vertical">
 
+            <!-- 起终点不再占标题栏下面一整行，有路线时由右下角的悬浮 Tip 承载 -->
             <com.rabbitc.subway.widget.StartEndBar
                 android:id="@+id/startEndBar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:startText="体育西路"
-                app:endText="广州东站"
-                app:showBackButton="true" />
+                app:showBackButton="true"
+                app:titleText="城市详情" />
 
         </LinearLayout>
 
         <!-- ================= 城市基本信息卡片 ================= -->
         <LinearLayout
+        style="@style/QqCard"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_rounded_card">
+            android:orientation="vertical">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingStart="14dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="10dp">
 
                 <TextView
+                    style="@style/QqSectionTitle"
+                    android:layout_marginBottom="10dp"
+                    android:text="城市信息" />
+
+                <!-- summary-grid 2 列 -->
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:text="🏙️ 城市信息"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="#1A73E8" />
+                    android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/cityName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="城市："
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:textColor="#0b3b5c" />
+                    <LinearLayout style="@style/QqSummaryTile">
+                        <TextView style="@style/QqSummaryTileLabel" android:text="城市" />
+                        <TextView
+                            android:id="@+id/cityName"
+                            style="@style/QqSummaryTileValue"
+                            android:textColor="@color/qq_blue_dark"
+                            tools:text="上海" />
+                    </LinearLayout>
 
-                <TextView
-                    android:id="@+id/cityTotalMileage"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="目前总里程："
-                    android:textColor="#1A73E8"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    <LinearLayout style="@style/QqSummaryTile" android:layout_marginStart="8dp">
+                        <TextView style="@style/QqSummaryTileLabel" android:text="目前总里程" />
+                        <TextView
+                            android:id="@+id/cityTotalMileage"
+                            style="@style/QqSummaryTileValue"
+                            tools:text="805.3 km" />
+                    </LinearLayout>
+                </LinearLayout>
 
-                <TextView
-                    android:id="@+id/cityFutureMileage"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="未来总里程："
-                    android:textColor="#1A73E8"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/cityVersion"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="文件版本："
-                    android:textColor="#666"
-                    android:textSize="14sp" />
+                    <LinearLayout style="@style/QqSummaryTile">
+                        <TextView style="@style/QqSummaryTileLabel" android:text="更新日期" />
+                        <TextView
+                            android:id="@+id/cityUpdateDate"
+                            style="@style/QqSummaryTileValue"
+                            tools:text="2026-11-20" />
+                    </LinearLayout>
 
-                <TextView
-                    android:id="@+id/cityUpdateDate"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="更新日期："
-                    android:textColor="#666"
-                    android:textSize="14sp" />
+                    <LinearLayout style="@style/QqSummaryTile" android:layout_marginStart="8dp">
+                        <TextView style="@style/QqSummaryTileLabel" android:text="文件版本" />
+                        <TextView
+                            android:id="@+id/cityVersion"
+                            style="@style/QqSummaryTileValue"
+                            tools:text="v2026.11" />
+                    </LinearLayout>
+                </LinearLayout>
 
-                <TextView
-                    android:id="@+id/cityOperators"
-                    android:layout_width="wrap_content"
+                <!-- 未来总里程：无法统计（未来里程与当前相同或缺失）时整行隐藏 -->
+                <LinearLayout
+                    android:id="@+id/cityFutureRow"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="运营公司：暂无数据"
-                    android:textColor="#666"
-                    android:textSize="14sp" />
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout style="@style/QqSummaryTile">
+                        <TextView style="@style/QqSummaryTileLabel" android:text="未来总里程" />
+                        <TextView
+                            android:id="@+id/cityFutureMileage"
+                            style="@style/QqSummaryTileValue"
+                            tools:text="1000 km" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1" />
+                </LinearLayout>
+
+                <!-- 运营公司 field-line -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="10dp">
+
+                    <TextView
+                        style="@style/QqFieldLabel"
+                        android:layout_width="wrap_content"
+                        android:text="运营公司" />
+
+                    <TextView
+                        android:id="@+id/cityOperators"
+                        style="@style/QqFieldValue"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="start"
+                        tools:text="上海地铁" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 
         <!-- ================= 计价规则卡片 ================= -->
         <LinearLayout
+        style="@style/QqCard"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_rounded_card">
+            android:orientation="vertical">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-
-                android:padding="16dp">
+                android:paddingStart="14dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="10dp">
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:text="💰 计价规则（可滑动查看详情）"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="#1A73E8" />
-
+                    style="@style/QqSectionTitle"
+                    android:layout_marginBottom="10dp"
+                    android:text="计价规则" />
 
                 <TableLayout
                     android:id="@+id/cityPriceTable"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="200dp"
                     android:stretchColumns="1"
                     android:padding="8dp" />
             </LinearLayout>
@@ -150,21 +189,17 @@
 
         <!-- ================= 线路列表卡片 ================= -->
         <LinearLayout
+        style="@style/QqCard"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginTop="12dp"
-            android:padding="16dp"
-            android:background="@drawable/bg_rounded_card">
+            android:orientation="vertical">
 
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:text="🚇 线路列表"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:textColor="#1A73E8" />
+                style="@style/QqSectionTitle"
+                android:layout_marginBottom="10dp"
+                android:text="线路列表" />
 
             <com.rabbitc.subway.widget.LegendListView
                 android:id="@+id/legendListView"
@@ -173,3 +208,25 @@
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
+
+    <!-- ============ 可拖动悬浮 Tip：有路线（起终点任一已设置）时出现，点击提示起终点 ============ -->
+    <com.rabbitc.subway.widget.DragTipView
+        android:id="@+id/tipBubble"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="64dp"
+        android:layout_marginEnd="12dp"
+        android:alpha="0.88"
+        android:background="@drawable/bg_tip_bubble"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="9dp"
+            android:src="@drawable/ic_info"
+            app:tint="@color/qq_blue_dark"
+            android:contentDescription="起终点提示" />
+    </com.rabbitc.subway.widget.DragTipView>
+</FrameLayout>

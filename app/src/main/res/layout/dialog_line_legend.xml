@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     xmlns:tools="http://schemas.android.com/tools"
     android:orientation="vertical"
-    android:padding="16dp"
+    android:padding="12dp"
     android:background="@android:color/white"
     tools:ignore="HardcodedText,Autofill,LabelFor,ButtonStyle">
 
@@ -23,7 +23,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:maxHeight="300dp"
-        android:divider="#e0e0e0"
+        android:divider="@color/qq_line"
         android:dividerHeight="1dp"
         android:scrollbars="vertical" />
 </LinearLayout>

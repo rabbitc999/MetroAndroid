@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 设计稿 .search：44dp 高、field 底、14dp 圆角 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/qq_field" />
+    <corners android:radius="14dp" />
+</shape>

@@ -391,7 +391,7 @@ public class TcpSyncClient {
         }
 
         sendRecordsResult(recordType, success, resultMsg);
-        notifyLog((success ? "✅ " : "❌ ") + resultMsg);
+        notifyLog((success ? "" : "") + resultMsg);
     }
 
     /**

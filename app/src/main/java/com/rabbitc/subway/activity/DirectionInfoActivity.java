@@ -41,12 +41,17 @@ import com.rabbitc.subway.data.json.MetroData;
 import com.rabbitc.subway.data.json.Station;
 import com.rabbitc.subway.data.json.StationLine;
 import com.rabbitc.subway.listener.OnStationActionListener;
+import com.rabbitc.subway.utils.FutureMode;
+import com.rabbitc.subway.utils.DayOfWeekUtils;
 import com.rabbitc.subway.utils.GraphKeyUtils;
 import com.rabbitc.subway.utils.GraphicsViewUtils;
+import com.rabbitc.subway.utils.LineTagUtils;
 import com.rabbitc.subway.utils.StationUtils;
 import com.rabbitc.subway.utils.TextMatchUtils;
 import com.rabbitc.subway.utils.WidgetUtils;
 import com.rabbitc.subway.view.LineMapView;
+import com.rabbitc.subway.widget.DragTipView;
+import com.rabbitc.subway.widget.FlowLayout;
 import com.rabbitc.subway.widget.StartEndBar;
 
 import java.text.SimpleDateFormat;
@@ -78,9 +83,14 @@ public class DirectionInfoActivity extends BaseActivity {
             tvPower, tvBrake, tvSpeedLimits, tvVirtualTransfer, tvCurrentCrowd, tvMaxCrowd, tvMinCrowd,
             tvCurrentHeadway, tvMaxHeadway, tvMinHeadway, tvShortTurnCount;
     private TextView tvCurrentLength, tvFutureLength;
+    private TextView tvCurrentDirection, tvDirectionStationCount, tvStationSampleCount;
     private ListView listViewStations;
     private FrameLayout mapContainer;
-    private LinearLayout lineTagsContainer, tvLink;
+    private ViewGroup lineTagsContainer;
+    private LinearLayout tvLink;
+    private View directionSelectorCard;
+    private FlowLayout directionChipContainer;
+    private int selectedDirectionIndex = 0;
 
     // ---------- 数据 ----------
     private String selectedLineId;
@@ -91,6 +101,7 @@ public class DirectionInfoActivity extends BaseActivity {
     private int mLineColor; // 存放线路颜色，供后台线程计算使用
     private LineMapView lineMapView;
     private StartEndBar startEndBar;
+    private DragTipView tipBubble;
 
     // ---------- 生命周期 ----------
 
@@ -139,7 +150,6 @@ public class DirectionInfoActivity extends BaseActivity {
             LoadResult result = buildComplexDisplayListInBackground();
             applyResultToUI(result);
             setupMap();
-            WidgetUtils.setListViewHeightBasedOnChildren(listViewStations);
         } catch (Exception e) {
             Log.e("ERROR", "加载地铁数据失败", e);
             Toast.makeText(this, "数据加载失败，请检查文件格式", Toast.LENGTH_LONG).show();
@@ -174,11 +184,38 @@ public class DirectionInfoActivity extends BaseActivity {
         tvMinHeadway = findViewById(R.id.tvMinHeadway);
         startEndBar = findViewById(R.id.startEndBar);
         startEndBar.setOnStartEndClickListener(this::finish);
+        // 起终点行取消，改为可拖动的悬浮 Tip；点击浮球时 Toast 提示起终点
+        tipBubble = findViewById(R.id.tipBubble);
+        tipBubble.setOnTipClickListener(this::showStartEndTip);
+        directionSelectorCard = findViewById(R.id.directionSelectorCard);
+        directionChipContainer = findViewById(R.id.directionChipContainer);
+
+        // 设计稿 09 新增：方向级信息与瓷片容器
+        tvCurrentDirection = findViewById(R.id.tvCurrentDirection);
+        tvDirectionStationCount = findViewById(R.id.tvDirectionStationCount);
+        tvStationSampleCount = findViewById(R.id.tvStationSampleCount);
     }
 
     private void updateStartEndDisplay() {
-        startEndBar.setStartStation(startStation);
-        startEndBar.setEndStation(endStation);
+        // 起终点不再占标题栏下面一整行，只由可拖动的悬浮 Tip 承载：
+        // 两端都没设置时连悬浮球也不显示；设置了任一端才浮出来。
+        boolean hasAny = startStation != null || endStation != null;
+        tipBubble.setVisibility(hasAny ? View.VISIBLE : View.GONE);
+    }
+
+    /** 点击悬浮球时的 Toast：起点 / 终点（哪端没设置就不提哪端）。 */
+    private void showStartEndTip() {
+        String message;
+        if (startStation != null && endStation != null) {
+            message = startStation + " → " + endStation;
+        } else if (startStation != null) {
+            message = "起点：" + startStation;
+        } else if (endStation != null) {
+            message = "终点：" + endStation;
+        } else {
+            message = "尚未设置起终点";
+        }
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
 
     // ========== 1. 仅做基础信息展示（在主线程执行） ==========
@@ -193,14 +230,24 @@ public class DirectionInfoActivity extends BaseActivity {
         Line lineInfo = linesObj.get(selectedLineId);
         String keyCity = cache.getKeyCity();
 
-        String baseName = lineInfo.name != null ? lineInfo.name : selectedLineId;
-        String city = lineInfo.city != null ? lineInfo.city : keyCity;
+        String baseName = TextMatchUtils.cleanLineDisplayName(
+                lineInfo.name != null ? lineInfo.name : selectedLineId);
+        // ⚠️ 默认城市的线路 city 字段是空串（不是 null），必须把空串也回退到 keyCity，
+        // 否则「所属城市」瓷片显示空白、线路名也看不出归属（用户反馈：广州地铁本城线路不显示城市）
+        String city = (lineInfo.city != null && !lineInfo.city.isEmpty())
+                ? lineInfo.city : keyCity;
         String formation = lineInfo.formation != null ? lineInfo.formation : "未知";
         int openYearInt = lineInfo.openYear;
         String openYear = openYearInt > 0 ? String.valueOf(openYearInt) : "未知";
         int maxSpeed = lineInfo.maxspeed;
 
-        selectedLineDisplayName = city.equals(keyCity) ? baseName : city + baseName;
+        // 线路名一律带城市前缀：默认城市线路也要能看出归属（如「上海2号线」「佛山广佛线」），
+        // 只有 city.equals(keyCity) 时才不加前缀的老写法会让本城线路看起来没有所属城市
+        String displayBase = baseName;
+        if (city != null && !city.isEmpty() && !baseName.contains(city)) {
+            displayBase = city + baseName;
+        }
+        selectedLineDisplayName = displayBase;
         if (lineInfo.englishName != null && !lineInfo.englishName.isEmpty()) {
             selectedLineDisplayName += " (" + lineInfo.englishName + ")";
         }
@@ -208,50 +255,41 @@ public class DirectionInfoActivity extends BaseActivity {
         if (!colorStr.startsWith("#")) colorStr = "#" + colorStr;
         mLineColor = Color.parseColor(colorStr);
 
-        tvLineName.setText("线路名称：" + selectedLineDisplayName);
-        tvCity.setText("所属城市：" + city);
-        tvFormation.setText("编组信息：" + formation);
-        tvOpenYear.setText("开通时间：" + openYear);
-        tvMaxSpeed.setText("最高速度：" + (maxSpeed > 0 ? maxSpeed + " km/h" : "未知"));
+        // 设计稿 09 的瓷片只显示「值」，标签由 XML 定义，Java 不再拼「标签：」前缀
+        tvLineName.setText(selectedLineDisplayName);
+        tvCity.setText(city);
+        tvFormation.setText(formation);
+        tvOpenYear.setText(openYear);
+        tvMaxSpeed.setText(maxSpeed > 0 ? maxSpeed + " km/h" : "未知");
 
-        // 计算小交路数量（站点数少于最大方向站点数的非快车、非未来方向，按站点集合去重）
-        List<Direction> directions = lineInfo.direction != null ? lineInfo.direction : Collections.emptyList();
-        int maxStationCount = 0;
-        for (Direction dir : directions) {
-            if (dir.isFast || dir.isFuture) continue;
-            int cnt = dir.station != null ? dir.station.size() : 0;
-            if (cnt > maxStationCount) maxStationCount = cnt;
-        }
-        Set<Set<String>> shortTurnSets = new HashSet<>();
-        for (Direction dir : directions) {
-            if (dir.isFast || dir.isFuture) continue;
-            int cnt = dir.station != null ? dir.station.size() : 0;
-            if (cnt < maxStationCount && cnt > 0) {
-                Set<String> stationSet = new HashSet<>();
-                for (DirectionStation ds : dir.station) {
-                    if (ds.name != null) stationSet.add(ds.name);
-                }
-                shortTurnSets.add(stationSet);
-            }
-        }
-        tvShortTurnCount.setText("小交路数量：" + (shortTurnSets.size() > 0 ? shortTurnSets.size() : "无"));
+        // 计算小交路数量：按当前时间轴可见的方向统计（未来模式下支线撤销的线路不再算交路）
+        Set<Set<String>> shortTurnSets = LineTagUtils.shortTurnStationSets(
+                LineTagUtils.visibleDirections(lineInfo));
+        tvShortTurnCount.setText(shortTurnSets.size() > 0 ? shortTurnSets.size() + " 条" : "无");
 
         setupTagsAndLink(lineInfo, cache, baseName);
 
-        Boolean hasFuture = cache.getHasFutureMap() != null ? cache.getHasFutureMap().get(selectedLineId) : Boolean.FALSE;
+        Double curLen = cache.getLineTotalLengthMapWithoutFuture().get(selectedLineId);
+        Double futureLen = cache.getLineTotalLengthMap() != null
+                ? cache.getLineTotalLengthMap().get(selectedLineId) : null;
+        boolean futureMode = FutureMode.isEnabled();
 
-        if (hasFuture)
-        {
-            Double totalLength = cache.getLineTotalLengthMap().get(selectedLineId);
-            tvFutureLength.setText(totalLength != null ? String.format("建设规划总长：%.1f km", totalLength) : "未来线路总长：0.0 km");
-            totalLength = cache.getLineTotalLengthMapWithoutFuture().get(selectedLineId);
-            tvCurrentLength.setText(totalLength != null ? String.format("当前线路总长：%.1f km", totalLength) : "目前线路总长：0.0 km");
-        }
-        else
-        {
-            Double totalLength = cache.getLineTotalLengthMapWithoutFuture().get(selectedLineId);
-            tvCurrentLength.setText(totalLength != null ? String.format("线路总长：%.1f km", totalLength) : "线路总长：0.0 km");
-            tvFutureLength.setVisibility(View.GONE);
+        // 「线路总长度」永远跟随当前时间轴：现在模式给现在的里程，未来模式给未来（含撤销）的里程。
+        double shownLen = futureMode
+                ? (futureLen != null ? futureLen : 0.0)
+                : (curLen != null ? curLen : 0.0);
+        tvCurrentLength.setText(shownLen > 1e-3
+                ? String.format(Locale.getDefault(), "%.1f km", shownLen) : "—");
+
+        // 「未来长度」：未来口径和现在口径不同才有意义。变长、变短都算变化
+        // （广州 3 号线支线撤销后是变短），完全一致才写「暂无规划」。
+        boolean lengthChanged = curLen != null && futureLen != null
+                && Math.abs(futureLen - curLen) > 1e-3;
+        if (lengthChanged) {
+            // 「未来长度」瓷片始终占位，保持 2 列网格完整
+            tvFutureLength.setText(String.format(Locale.getDefault(), "%.1f km", futureLen));
+        } else {
+            tvFutureLength.setText("暂无规划");
         }
     }
 
@@ -259,6 +297,12 @@ public class DirectionInfoActivity extends BaseActivity {
     // ==================== 2. 结果包装类 ====================
     private static class LoadResult {
         List<DisplayItem> displayList;
+        /** 每个方向单独渲染好的站点列表（已附加换乘信息），供方向选择器切换。 */
+        List<List<DisplayItem>> directionDisplayLists;
+        /** 方向标签，用于方向选择胶囊；终点相同时用起点区分。 */
+        List<String> directionLabels;
+        /** 简短方向名（如「开往 番禺广场」），用于方向信息卡的「当前方向」瓷片。 */
+        List<String> directionCurrentLabels;
         String openTimeStr;
         String currentHeadwayStr, maxHeadwayStr, minHeadwayStr;
         String currentCrowdStr, maxCrowdStr, minCrowdStr;
@@ -286,32 +330,94 @@ public class DirectionInfoActivity extends BaseActivity {
         }
 
         List<Direction> mainDirs = filterDirections(directions, isLoop);
+        // 方向胶囊要展示每一个实际方向（如「开往 罗湖」「开往 机场东」），
+        // 不再把逆序/同站集方向视为重复而删掉。总览列表仍用上面的 mainDirs，
+        // 避免同一批站点在总览里重复出现两次。
+        List<Direction> chipDirs = new ArrayList<>();
+        boolean futureMode = FutureMode.isEnabled();
+        for (Direction dir : directions) {
+            if (dir.isFast) continue;
+            // 未来模式下不显示将撤销的方向（如广州 3 号线支线/天河客运站）；
+            // 现在模式下方向正常显示。
+            if (dir.isFutureRemoved && futureMode) continue;
+            // 现在模式不显示未来方向（规划方向只属于未来时间轴）。
+            if (dir.isFuture && !futureMode) continue;
+            chipDirs.add(dir);
+        }
+        // 整条线都还是规划线路时，filterDirections 会兜底返回规划方向，这里保持一致。
+        if (chipDirs.isEmpty()) chipDirs = mainDirs;
 
         LoadResult result = new LoadResult();
         result.displayList = buildDisplayList(mainDirs, mLineColor);
         attachTransferInfo(result.displayList, metroData.stations, linesObj, keyCity);
 
+        // 每个方向单独渲染一份站点列表，供方向选择器切换（含规划方向）
+        result.directionDisplayLists = new ArrayList<>();
+        result.directionLabels = new ArrayList<>();
+        result.directionCurrentLabels = new ArrayList<>();
+        List<String> shortLabels = new ArrayList<>();
+        List<String> origins = new ArrayList<>();
+        List<Boolean> futureFlags = new ArrayList<>();
+        for (Direction dir : chipDirs) {
+            List<DisplayItem> perDir = buildDisplayList(Collections.singletonList(dir), mLineColor);
+            attachTransferInfo(perDir, metroData.stations, linesObj, keyCity);
+            result.directionDisplayLists.add(perDir);
+            String terminal = effectiveDirectionTerminal(dir, selectedLineId);
+            String origin = dir.start != null ? dir.start : "";
+            String shortLabel;
+            if (Boolean.TRUE.equals(dir.isLoop)) {
+                shortLabel = dir.isFuture ? "规划 · 环线" : "环线";
+            } else {
+                shortLabel = (dir.isFuture ? "规划 · 开往 " : "开往 ") + terminal;
+            }
+            shortLabels.add(shortLabel);
+            origins.add(origin);
+            futureFlags.add(Boolean.TRUE.equals(dir.isFuture));
+            result.directionCurrentLabels.add(shortLabel);
+        }
+        // 设计稿的「主线 · 开往 X / 支线 · 开往 Y」：终点相同的方向用起点前缀区分
+        for (int i = 0; i < shortLabels.size(); i++) {
+            String label = shortLabels.get(i);
+            int sameTerminal = 0;
+            for (String other : shortLabels) if (other.equals(label)) sameTerminal++;
+            if (sameTerminal > 1 && !origins.get(i).isEmpty()) {
+                label = (Boolean.TRUE.equals(futureFlags.get(i)) ? "规划 · " : "")
+                        + "经 " + origins.get(i) + " · " + label;
+            }
+            result.directionLabels.add(label);
+        }
+
         // ====== 计算时间、发车间隔、拥挤度、基础参数 ======
         String currentTime = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
-        String currentDay = new SimpleDateFormat("EEEE", Locale.US).format(new Date());
+        int currentDay = DayOfWeekUtils.today();
 
         // 1. 运营时间
+        //    线路专属记录优先，其次才用 line_id 为空的全局兜底记录。
+        //    （原实现按数组顺序遍历、命中即 break，全局记录排在前时会把线路自己的时间盖掉）
         List<OpenTimeRule> openTimes = cache.getOpenTimes();
         String openTimeStr = "未知";
         String opStart = null, opEnd = null;
+        OpenTimeRule lineRule = null;
+        OpenTimeRule globalRule = null;
         if (openTimes != null) {
             for (OpenTimeRule rule : openTimes) {
-                if (rule.lineId == null || rule.lineId.equals(selectedLineId)) {
-                    if (rule.days == null || rule.days.contains(currentDay)) {
-                        openTimeStr = rule.startTime + " - " + rule.endTime;
-                        opStart = rule.startTime;
-                        opEnd = rule.endTime;
-                        break;
-                    }
+                if (rule.lineId != null && rule.lineId.equals(selectedLineId)) {
+                    lineRule = rule;
+                    break;
+                }
+                if (rule.lineId == null && globalRule == null) {
+                    globalRule = rule;
                 }
             }
         }
-        result.openTimeStr = "运营时间：" + openTimeStr;
+        OpenTimeRule chosen = lineRule != null ? lineRule : globalRule;
+        if (chosen != null) {
+            openTimeStr = chosen.startTime + " - " + chosen.endTime;
+            opStart = chosen.startTime;
+            opEnd = chosen.endTime;
+        }
+        // 瓷片只显示值；标签已在 XML 中定义
+        result.openTimeStr = openTimeStr;
 
         // 2. 发车间隔
         List<HeadwayRule> headwayRules = cache.getHeadwayRules();
@@ -323,7 +429,12 @@ public class DirectionInfoActivity extends BaseActivity {
             for (HeadwayRule rule : headwayRules) {
                 if (rule.lineId != null && rule.lineId.equals(selectedLineId)) {
                     if (opStart != null && opEnd != null) {
-                        if (rule.startTime.compareTo(opStart) >= 0 && rule.endTime.compareTo(opEnd) <= 0) {
+                        // 取「与运营时段有重叠」的规则，而不是「完全落在运营时段内」。
+                        // 后者会把跨运营窗口的规则整条丢掉：磁浮线首班 06:45，而它的
+                        // 发车间隔规则从 06:00 开始，用包含判断过滤后一条都不剩，界面就显示「无数据」。
+                        if (rule.startTime != null && rule.endTime != null
+                                && rule.endTime.compareTo(opStart) >= 0
+                                && rule.startTime.compareTo(opEnd) <= 0) {
                             lineRules.add(rule);
                         }
                     } else {
@@ -345,7 +456,7 @@ public class DirectionInfoActivity extends BaseActivity {
 
                 if (inOperation) {
                     for (HeadwayRule rule : lineRules) {
-                        if ((rule.days == null || rule.days.contains(currentDay)) &&
+                        if (DayOfWeekUtils.matches(rule.days, currentDay) &&
                                 isTimeInRange(currentTime, rule.startTime, rule.endTime)) {
                             if (currentMinInterval == -1 || rule.intervalSeconds < currentMinInterval)
                                 currentMinInterval = rule.intervalSeconds;
@@ -364,9 +475,10 @@ public class DirectionInfoActivity extends BaseActivity {
             }
         }
 
-        result.currentHeadwayStr = currentMinInterval == -1 ? "当前间隔：无数据" : String.format(Locale.getDefault(), "当前间隔：%d秒", currentMinInterval);
-        result.maxHeadwayStr = globalMaxInterval == -1 ? "最大间隔：无数据" : String.format(Locale.getDefault(), "最大间隔：%d秒", globalMaxInterval);
-        result.minHeadwayStr = globalMinInterval == -1 ? "最小间隔：无数据" : String.format(Locale.getDefault(), "最小间隔：%d秒", globalMinInterval);
+        // 发车间隔按设计稿显示为「X 分 Y 秒」
+        result.currentHeadwayStr = formatInterval(currentMinInterval);
+        result.maxHeadwayStr = formatInterval(globalMaxInterval);
+        result.minHeadwayStr = formatInterval(globalMinInterval);
 
         // 拥挤规则提供行程时间修正系数。线路级页面取当前命中方向中的最高值。
         boolean inOperation = opStart == null || opEnd == null
@@ -384,25 +496,24 @@ public class DirectionInfoActivity extends BaseActivity {
                 }
                 maxFactor = Math.max(maxFactor, rule.factor);
                 minFactor = Math.min(minFactor, rule.factor);
-                if (inOperation && (rule.days == null || rule.days.isEmpty() || rule.days.contains(currentDay))
+                if (inOperation && DayOfWeekUtils.matches(rule.days, currentDay)
                         && isTimeInRange(currentTime, rule.startTime, rule.endTime)) {
                     currentFactor = Math.max(currentFactor, rule.factor);
                 }
             }
         }
 
-        result.currentCrowdStr = !inOperation ? "当前估算：非运营时段"
-                : formatCrowdFactor("当前估算峰值", currentFactor);
-        result.maxCrowdStr = formatCrowdFactor("规则上限", maxFactor);
-        result.minCrowdStr = formatCrowdFactor("规则下限", minFactor);
+        result.currentCrowdStr = !inOperation ? "非运营时段" : formatCrowdFactor(currentFactor);
+        result.maxCrowdStr = formatCrowdFactor(maxFactor);
+        result.minCrowdStr = formatCrowdFactor(minFactor);
 
         // 4. 技术参数
         Double power = cache.getLinePowerKwMap().get(selectedLineId);
         Double brake = cache.getLineBrakeMap().get(selectedLineId);
         int powerVal = (power != null && power > 0) ? power.intValue() : 2000;
         double brakeVal = (brake != null && brake > 0) ? brake : 0.85;
-        result.powerStr = "运行功率：" + powerVal + " kW";
-        result.brakeStr = "制动加速度：" + String.format(Locale.getDefault(), "%.2f m/s²", brakeVal);
+        result.powerStr = String.format(Locale.getDefault(), "%,d kW", powerVal);
+        result.brakeStr = String.format(Locale.getDefault(), "%.1f m/s²", brakeVal);
 
         // 5. 限速区间
         List<SpeedLimit> speedLimits = cache.getSpeedLimits();
@@ -410,20 +521,27 @@ public class DirectionInfoActivity extends BaseActivity {
         if (speedLimits != null) {
             for (SpeedLimit sl : speedLimits) {
                 if (sl.directionKey != null && sl.directionKey.startsWith(selectedLineId + "|")) {
-                    limitsSb.append(sl.fromStation).append("→").append(sl.toStation)
-                            .append(": ").append(sl.speedKmh).append(" km/h; ");
+                    limitsSb.append(sl.fromStation).append(" → ").append(sl.toStation)
+                            .append(" ").append(sl.speedKmh).append(" km/h；");
                 }
             }
         }
-        result.speedLimitsStr = limitsSb.length() > 0 ? "限速区间：" + limitsSb.toString() : "限速区间：无";
+        result.speedLimitsStr = limitsSb.length() > 0 ? limitsSb.toString() : "无";
 
         // 6. 虚拟换乘
+        //    只看当前模式下真正展示的方向的站点：原来把全网络所有方向的站点都塞进 lineStations，
+        //    于是任何一条虚拟换乘都会挂在每条线路上——广州 22 号线会显示「建设六马路 ↔ 淘金」，
+        //    而这两个站都不在 22 号线上。现在直接用 mainDirs（已按现/未来模式过滤），
+        //    屏幕上画出来的线路和这里统计的站点就是同一批。
         List<VirtualTransfer> virtualTransfers = cache.getVirtualTransfers();
         StringBuilder virtualSb = new StringBuilder();
         if (virtualTransfers != null) {
             Set<String> lineStations = new HashSet<>();
-            for (List<String> stations : cache.getDirStations().values()) {
-                if (stations != null) lineStations.addAll(stations);
+            for (Direction dir : mainDirs) {
+                if (dir.station == null) continue;
+                for (DirectionStation ds : dir.station) {
+                    if (ds.name != null) lineStations.add(ds.name);
+                }
             }
             for (VirtualTransfer vt : virtualTransfers) {
                 if (lineStations.contains(vt.stationA) || lineStations.contains(vt.stationB)) {
@@ -434,9 +552,20 @@ public class DirectionInfoActivity extends BaseActivity {
                 }
             }
         }
-        result.virtualTransferStr = virtualSb.length() > 0 ? "虚拟换乘：" + virtualSb.toString() : "虚拟换乘：无";
+        result.virtualTransferStr = virtualSb.length() > 0 ? virtualSb.toString() : "无";
 
         return result;
+    }
+
+    /** 把秒数格式化为设计稿的「X 分 Y 秒」。 */
+    private String formatInterval(int seconds) {
+        if (seconds < 0) return "无数据";
+        return String.format(Locale.getDefault(), "%d 分 %d 秒", seconds / 60, seconds % 60);
+    }
+
+    /** dp 转 px，供代码生成的换乘标签使用。 */
+    private float dp(float value) {
+        return value * getResources().getDisplayMetrics().density;
     }
 
     // ==================== 4. 切回主线程刷新全量 UI ====================
@@ -457,7 +586,78 @@ public class DirectionInfoActivity extends BaseActivity {
         tvSpeedLimits.setText(result.speedLimitsStr);
         tvVirtualTransfer.setText(result.virtualTransferStr);
 
-        StationLineAdapter adapter = new StationLineAdapter(result.displayList, mLineColor,
+        setupDirectionChips(result);
+        renderStationListForDirection(result, selectedDirectionIndex);
+    }
+
+    /** 方向选择器：多于一个方向时显示胶囊切换行。 */
+    private void setupDirectionChips(LoadResult result) {
+        if (directionChipContainer == null) return;
+        directionChipContainer.removeAllViews();
+        List<String> labels = result.directionLabels;
+        if (labels == null || labels.isEmpty()) {
+            directionSelectorCard.setVisibility(View.GONE);
+            return;
+        }
+        directionSelectorCard.setVisibility(View.VISIBLE);
+        for (int i = 0; i < labels.size(); i++) {
+            final int index = i;
+            TextView chip = (TextView) getLayoutInflater()
+                    .inflate(R.layout.item_direction_chip, directionChipContainer, false);
+            chip.setText(labels.get(i));
+            chip.setOnClickListener(v -> {
+                if (selectedDirectionIndex == index) return;
+                selectedDirectionIndex = index;
+                refreshDirectionChips();
+                renderStationListForDirection(result, index);
+            });
+            directionChipContainer.addView(chip);
+        }
+        refreshDirectionChips();
+    }
+
+    private void refreshDirectionChips() {
+        for (int i = 0; i < directionChipContainer.getChildCount(); i++) {
+            View child = directionChipContainer.getChildAt(i);
+            boolean selected = i == selectedDirectionIndex;
+            child.setSelected(selected);
+            if (child instanceof TextView) {
+                ((TextView) child).setTextColor(selected
+                        ? getColor(R.color.qq_blue_dark) : getColor(R.color.qq_muted));
+            }
+        }
+    }
+
+    private void renderStationListForDirection(LoadResult result, int index) {
+        List<DisplayItem> items = (result.directionDisplayLists != null
+                && index >= 0 && index < result.directionDisplayLists.size())
+                ? result.directionDisplayLists.get(index)
+                : result.displayList;
+
+        // 设计稿站点列表为纯紧凑行，不再插入方向标题行（线路名已在顶部卡片展示）
+        List<DisplayItem> stationItems = new ArrayList<>();
+        for (DisplayItem item : items) {
+            if (item.type == 1) stationItems.add(item);
+        }
+
+        // 方向信息卡联动：当前方向 / 方向站点数 / 站点总数
+        if (tvCurrentDirection != null) {
+            List<String> shortLabels = result.directionCurrentLabels;
+            List<String> labels = result.directionLabels;
+            String directionText;
+            if (shortLabels != null && index >= 0 && index < shortLabels.size()) {
+                directionText = shortLabels.get(index);
+            } else if (labels != null && index >= 0 && index < labels.size()) {
+                directionText = labels.get(index);
+            } else {
+                directionText = "全线";
+            }
+            tvCurrentDirection.setText(directionText);
+            tvDirectionStationCount.setText(stationItems.size() + " 个");
+            tvStationSampleCount.setText(stationItems.size() + " 站");
+        }
+
+        StationLineAdapter adapter = new StationLineAdapter(stationItems, mLineColor,
                 new OnStationActionListener() {
                     @Override
                     public void onStationClick(String stationName) {
@@ -472,13 +672,15 @@ public class DirectionInfoActivity extends BaseActivity {
                     }
                 });
         listViewStations.setAdapter(adapter);
+        // 方向切换后站点数变化，需重新撑开嵌套在 ScrollView 中的 ListView
+        WidgetUtils.setListViewHeightBasedOnChildren(listViewStations);
     }
 
-    private String formatCrowdFactor(String label, double factor) {
+    private String formatCrowdFactor(double factor) {
         if (!Double.isFinite(factor) || factor <= 0) {
-            return label + "：无数据";
+            return "无数据";
         }
-        return String.format(Locale.getDefault(), "%s：%.2f×", label, factor);
+        return String.format(Locale.getDefault(), "%.2f×", factor);
     }
 
     // 辅助方法：判断当前时间是否在区间内
@@ -515,42 +717,25 @@ public class DirectionInfoActivity extends BaseActivity {
 
         if (Boolean.TRUE.equals(cache.getHasFutureMap().get(selectedLineId))) tags.add("含规划建设");
         if (Boolean.TRUE.equals(cache.getHasLoopMap().get(selectedLineId))) tags.add("环线");
-        if (Boolean.TRUE.equals(cache.getLineSegmentedMap().get(selectedLineId))) tags.add("分段运营");
         if (Boolean.TRUE.equals(cache.getLineHasFastMap().get(selectedLineId))) tags.add("有快车");
         if (Boolean.TRUE.equals(cache.getLineSpecialMap().get(selectedLineId))) tags.add("单独计费");
 
-        // 检测是否有小交路（站点数少于最大方向站点数的非快车、非未来方向）
-        List<Direction> dirs = lineInfo.direction;
-        if (dirs != null) {
-            int maxStn = 0;
-            for (Direction dir : dirs) {
-                if (dir.isFast || dir.isFuture) continue;
-                int c = dir.station != null ? dir.station.size() : 0;
-                if (c > maxStn) maxStn = c;
-            }
-            for (Direction dir : dirs) {
-                if (dir.isFast || dir.isFuture) continue;
-                int c = dir.station != null ? dir.station.size() : 0;
-                if (c < maxStn && c > 0) {
-                    tags.add("有交路");
-                    break;
-                }
-            }
-        }
+        // 「分段运营 / 有交路」必须按当前时间轴重算：数据层缓存的 lineSegmentedMap 只按「现在」的方向算，
+        // 未来模式下拿它会误判（广州 12 号线未来已贯通、3 号线未来支线撤销，都不该再挂这两个标签）。
+        List<Direction> visibleDirs = LineTagUtils.visibleDirections(lineInfo);
+        if (LineTagUtils.isSegmented(visibleDirs)) tags.add("分段运营");
+        if (LineTagUtils.hasShortTurn(visibleDirs)) tags.add("有交路");
 
-        // 为每个标签创建圆角 TextView
+        // 为每个标签 inflate 设计稿 .tag 软蓝胶囊（不再用代码画 GradientDrawable / 硬编码色）
         for (String tagText : tags) {
-            TextView tagView = createTagView(tagText);
+            TextView tagView = (TextView) getLayoutInflater()
+                    .inflate(R.layout.item_line_tag, lineTagsContainer, false);
+            tagView.setText(tagText);
             lineTagsContainer.addView(tagView);
         }
 
-        if (tags.isEmpty()) {
-            TextView emptyTag = new TextView(this);
-            emptyTag.setText("无");
-            emptyTag.setTextSize(14);
-            emptyTag.setTextColor(Color.GRAY);
-            lineTagsContainer.addView(emptyTag);
-        }
+        // 没有标签就整块隐藏，不要留一个「无」占位胶囊
+        lineTagsContainer.setVisibility(tags.isEmpty() ? View.GONE : View.VISIBLE);
 
         tvLink.removeAllViews();
         String city = TextUtils.isEmpty(lineInfo.city) ? cache.getKeyCity() : lineInfo.city;
@@ -584,9 +769,13 @@ public class DirectionInfoActivity extends BaseActivity {
     }
 
     private void addResourceLink(String label, Uri uri) {
-        TextView link = (TextView) getLayoutInflater()
+        View link = getLayoutInflater()
                 .inflate(R.layout.item_direction_resource_link, tvLink, false);
-        link.setText(label);
+        TextView title = link.findViewById(R.id.tvLinkTitle);
+        TextView sub = link.findViewById(R.id.tvLinkSub);
+        String[] parts = label.split(" · ", 2);
+        title.setText(parts[0]);
+        sub.setText(parts.length > 1 ? parts[1] : "点击打开资料来源");
         link.setOnClickListener(v -> {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, uri));
@@ -597,39 +786,24 @@ public class DirectionInfoActivity extends BaseActivity {
         tvLink.addView(link);
     }
 
-    private TextView createTagView(String tagText) {
-        TextView tagView = new TextView(this);
-        tagView.setText(tagText);
-        tagView.setTextSize(12);
-        tagView.setTextColor(Color.WHITE);
-        tagView.setPadding(12, 4, 12, 4);
-        GradientDrawable drawable = new GradientDrawable();
-        drawable.setShape(GradientDrawable.RECTANGLE);
-        drawable.setCornerRadius(8);
-        int bgColor;
-        switch (tagText) {
-            case "单独计费": bgColor = Color.parseColor("#D32F2F"); break;
-            case "分段运营": bgColor = Color.parseColor("#FF9800"); break;
-            case "有快车":   bgColor = Color.parseColor("#2196F3"); break;
-            case "环线":     bgColor = Color.parseColor("#4CAF50"); break;
-            case "有交路":   bgColor = Color.parseColor("#7B1FA2"); break; // 紫色
-            default:        bgColor = Color.parseColor("#757575");
-        }
-        drawable.setColor(bgColor);
-        tagView.setBackground(drawable);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.setMarginEnd(8);
-        tagView.setLayoutParams(params);
-        return tagView;
-    }
-
     // ---------- 辅助方法：过滤方向列表 ----------
     private List<Direction> filterDirections(List<Direction> directions, boolean isLoop) {
         List<Direction> raw = new ArrayList<>();
+        // 未来模式下排除将撤销的方向，使总览列表与方向选择器保持一致。
+        boolean futureMode = FutureMode.isEnabled();
         for (Direction dir : directions) {
             if (dir.isFast) continue;
+            if (dir.isFutureRemoved && futureMode) continue;
+            // 现在模式不展示、也不预览未来方向：规划方向只属于未来时间轴。
+            if (dir.isFuture && !futureMode) continue;
             raw.add(dir);
+        }
+        // 兜底：整条线都还没开通（如广州 24 号线、北京 22 号线）时，
+        // 现在模式下按定义没有任何运营方向，此时退回展示规划方向，避免详情页整页空白。
+        if (raw.isEmpty()) {
+            for (Direction dir : directions) {
+                if (!dir.isFast) raw.add(dir);
+            }
         }
         // 去除重复方向（同序、逆序、站点集合相同、子集关系）
         // 仅在同类别（运营 / 未来）内去重，避免误删跨类别方向
@@ -768,6 +942,33 @@ public class DirectionInfoActivity extends BaseActivity {
         return selectedLineDisplayName;
     }
 
+    /**
+     * 方向页「开往 X」使用最后一个可运营站。
+     * 例如深圳 13 号线数据终点是东角头，但东角头/歌剧院暂缓开通，
+     * 实际应显示开往深圳湾口岸。
+     */
+    private String effectiveDirectionTerminal(Direction dir, String lineId) {
+        if (dir == null) return null;
+        List<String> names = new ArrayList<>();
+        if (dir.station != null) {
+            for (DirectionStation ds : dir.station) {
+                if (ds != null && ds.name != null) names.add(ds.name);
+            }
+        }
+        String rawEnd = dir.end != null ? dir.end
+                : (names.isEmpty() ? null : names.get(names.size() - 1));
+        for (int i = names.size() - 1; i >= 0; i--) {
+            String name = names.get(i);
+            String status = StationUtils.getStationLineStatus(name, lineId);
+            // 这里只看原始运营状态：未来模式只是允许规划未开通区间，
+            // 不应把「开往 X」改成仍未开通的数据终点。
+            if (!StationUtils.isUnavailableStatus(status)) {
+                return name;
+            }
+        }
+        return rawEnd;
+    }
+
     // ---------- 附加换乘信息 ----------
     private void attachTransferInfo(List<DisplayItem> displayList,
                                     Map<String, Station> stationsObj,
@@ -798,6 +999,9 @@ public class DirectionInfoActivity extends BaseActivity {
             }
             for (String lid : lineIds) {
                 if (lid == null) continue;
+                // 站点列表只展示可换乘的其他线路，不重复展示当前线路自身。
+                // 深圳 2/8 共线这类「另一条线」仍会保留，供共线信息展示。
+                if (lid.equals(selectedLineId)) continue;
 
                 // 获取线路显示名和颜色
                 String display = getLineDisplayName(lid, linesObj, keyCity);
@@ -828,7 +1032,8 @@ public class DirectionInfoActivity extends BaseActivity {
         Line line = linesObj.get(lineId);
         if (line == null) return lineId;
         String city = line.city != null ? line.city : keyCity;
-        String name = line.name != null ? line.name : lineId;
+        String name = TextMatchUtils.cleanLineDisplayName(
+                line.name != null ? line.name : lineId);
         String display = city.equals(keyCity) ? name : city + name;
         if (line.englishName != null && !line.englishName.isEmpty()) {
             display += " (" + line.englishName + ")";
@@ -996,7 +1201,7 @@ public class DirectionInfoActivity extends BaseActivity {
                 container.setPadding(16, 16, 16, 16);
 
                 View line = new View(DirectionInfoActivity.this);
-                line.setBackgroundColor(Color.parseColor("#CCCCCC"));
+                line.setBackgroundColor(getResources().getColor(R.color.qq_line));
                 FrameLayout.LayoutParams lineParams = new FrameLayout.LayoutParams(
                         FrameLayout.LayoutParams.MATCH_PARENT, 2);
                 lineParams.gravity = Gravity.CENTER_VERTICAL;
@@ -1006,7 +1211,7 @@ public class DirectionInfoActivity extends BaseActivity {
                 LinearLayout horizontalLayout = new LinearLayout(DirectionInfoActivity.this);
                 horizontalLayout.setOrientation(LinearLayout.HORIZONTAL);
                 horizontalLayout.setGravity(Gravity.CENTER_VERTICAL);
-                horizontalLayout.setBackgroundColor(Color.WHITE);
+                horizontalLayout.setBackgroundColor(getResources().getColor(R.color.white));
                 horizontalLayout.setPadding(16, 8, 16, 8);
 
                 View colorBlock = new View(DirectionInfoActivity.this);
@@ -1018,8 +1223,8 @@ public class DirectionInfoActivity extends BaseActivity {
                 TextView textView = new TextView(DirectionInfoActivity.this);
                 textView.setTextSize(18);
                 textView.setTypeface(null, android.graphics.Typeface.BOLD);
-                textView.setTextColor(Color.BLACK);
-                textView.setBackgroundColor(Color.WHITE);
+                textView.setTextColor(getResources().getColor(R.color.qq_text));
+                textView.setBackgroundColor(getResources().getColor(R.color.white));
                 horizontalLayout.addView(textView);
 
                 FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(
@@ -1039,7 +1244,7 @@ public class DirectionInfoActivity extends BaseActivity {
         // 站点行
         @SuppressLint("SetTextI18n")
         private View getStationView(int position, View convertView, ViewGroup parent, DisplayItem item) {
-            if (convertView == null || convertView instanceof TextView) {
+            if (convertView == null || convertView.findViewById(R.id.contentLayout) == null) {
                 convertView = inflater.inflate(R.layout.item_station_line, parent, false);
             }
 
@@ -1049,36 +1254,42 @@ public class DirectionInfoActivity extends BaseActivity {
             LinearLayout llStatus = convertView.findViewById(R.id.llStatus);
             LinearLayout llTransferLines = convertView.findViewById(R.id.llTransferLines);
 
+            // 序号：软蓝圆角块 + 深蓝数字（设计稿 .compact-index）
             GradientDrawable tvIndexDrawable = new GradientDrawable();
             tvIndexDrawable.setShape(GradientDrawable.RECTANGLE);
-            tvIndexDrawable.setCornerRadius(8);
-            tvIndex.setText(String.valueOf(item.index));
-
-            tvStationName.setText(item.stationName);
-            tvStationName.setTextColor(Color.BLACK);
-            llTransferLines.removeAllViews();
-            llStatus.removeAllViews();
-
-            content.setBackgroundColor(Color.WHITE);
-            tvIndexDrawable.setColor(Color.parseColor("#9C27B0"));
+            tvIndexDrawable.setCornerRadius(dp(6));
+            tvIndexDrawable.setColor(getResources().getColor(R.color.qq_blue_soft));
+            tvIndex.setTextColor(getResources().getColor(R.color.qq_blue_dark));
+            tvIndex.setText(String.format(Locale.getDefault(), "%02d", item.index));
             tvIndex.setBackground(tvIndexDrawable);
 
-            // 快车停靠站
-            if (fastStations.contains(item.stationName)) {
-                addStatusTag(llStatus, "快车停靠站", Color.parseColor("#FF8800"));
+            tvStationName.setText(item.stationName);
+            tvStationName.setTextColor(getResources().getColor(R.color.qq_text));
+            llTransferLines.removeAllViews();
+            llStatus.removeAllViews();
+            llStatus.setVisibility(View.GONE);
+
+            // 当前查询的起点 / 终点：紧贴站名标一个胶囊，方便在长列表里定位
+            TextView endpointTag = createEndpointTag(item.stationName);
+            if (endpointTag != null) {
+                llTransferLines.addView(endpointTag);
             }
 
-            // 站点状态（未开通等）
+            // 未开通状态：参考历史版本，在站点行追加一张状态卡提示。
+            // 未来模式下所有线路与换乘均视为可用，不再显示「未开通」字样。
+            // 注意 llStatus 在 XML 中默认 gone，这里必须显式改回 visible，否则标签会被隐藏。
+            boolean futureMode = FutureMode.isEnabled();
             String status = StationUtils.getStationLineStatus(item.stationName, selectedLineId);
-            if (!"operating".equals(status)) {
-                String displayStatus = mapStatusToChinese(status);
-                TextView statusTag = createTagTextView(Color.parseColor("#FF9800"), displayStatus);
+            if (!futureMode && ("pending".equals(status) || "closed".equals(status))) {
+                TextView statusTag = createTagTextView(
+                        getResources().getColor(R.color.qq_danger), "未开通");
                 llStatus.addView(statusTag);
+                llStatus.setVisibility(View.VISIBLE);
             }
 
-            // 换乘线路标签
+            // 换乘线路标签：未来模式下直接允许所有换乘，不再区分暂缓开通。
             List<TransferLineInfo> transfers = item.transfers;
-            boolean transferEnable = "operating".equals(status);
+            boolean transferEnable = futureMode || "operating".equals(status);
             if (transfers != null && !transfers.isEmpty()) {
                 Set<String> shownNames = new HashSet<>();   // 记录已显示的 displayName
                 for (TransferLineInfo info : transfers) {
@@ -1093,13 +1304,16 @@ public class DirectionInfoActivity extends BaseActivity {
                     }
 
                     TextView tag = createTagTextView(info.color, info.displayName);
-                    boolean isClosed = StationUtils.isClosed(info.status);
-                    if (isClosed) {
-                        tag.setBackgroundColor(Color.LTGRAY);
-                        tag.setTextColor(Color.DKGRAY);
-                        tag.setText(info.displayName);
-                        tag.setPaintFlags(tag.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-                        tag.setBackground(createRoundedBackground(Color.LTGRAY));
+                    // 未来模式下所有换乘都直接可用，不显示灰底 + 下划线的「不可换乘」样式。
+                    boolean isClosed = !futureMode && StationUtils.isClosed(info.status);
+                    boolean cannotTransfer = isClosed || !transferEnable;
+                    tag.setPaintFlags(tag.getPaintFlags()
+                            & ~Paint.STRIKE_THRU_TEXT_FLAG & ~Paint.UNDERLINE_TEXT_FLAG);
+                    if (cannotTransfer) {
+                        // 参考历史版本的灰底不可换乘标签；按用户要求用下划线提示。
+                        tag.setBackground(createRoundedBackground(getResources().getColor(R.color.qq_line)));
+                        tag.setTextColor(getResources().getColor(R.color.qq_muted));
+                        tag.setPaintFlags(tag.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
                     } else if (StationUtils.isOutStation(info.status)) {
                         tag.setText(info.displayName + "(出站)");
                     }
@@ -1143,27 +1357,49 @@ public class DirectionInfoActivity extends BaseActivity {
             return convertView;
         }
 
-        private String mapStatusToChinese(String status) {
-            switch (status) {
-                case "pending": return "未开通";
-                default: return status;
-            }
-        }
-
-        private void addStatusTag(LinearLayout container, String text, int bgColor) {
-            container.addView(createTagTextView(bgColor, text));
-        }
-
         private TextView createTagTextView(int color, String text) {
             TextView tag = new TextView(DirectionInfoActivity.this);
             tag.setText(text);
-            tag.setTextColor(GraphicsViewUtils.isColorBright(color) ? Color.BLACK : Color.WHITE);
-            tag.setTextSize(12);
-            tag.setPadding(16, 4, 16, 4);
+            tag.setTextColor(GraphicsViewUtils.isColorBright(color)
+                    ? getResources().getColor(R.color.qq_text)
+                    : getResources().getColor(R.color.white));
+            tag.setTextSize(10);
+            tag.setGravity(Gravity.CENTER);
+            tag.setMinWidth((int) dp(26));
+            tag.setMinHeight((int) dp(18));
+            tag.setPadding((int) dp(5), (int) dp(2), (int) dp(5), (int) dp(2));
             tag.setBackground(createRoundedBackground(color));
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            params.setMarginStart(8);
+            params.setMarginStart((int) dp(8));
+            tag.setLayoutParams(params);
+            return tag;
+        }
+
+        /** 站点是当前起点 / 终点时返回对应的胶囊标签，否则返回 null。 */
+        private TextView createEndpointTag(String stationName) {
+            String label;
+            if (stationName == null) {
+                return null;
+            } else if (stationName.equals(startStation)) {
+                label = "起点";
+            } else if (stationName.equals(endStation)) {
+                label = "终点";
+            } else {
+                return null;
+            }
+            TextView tag = new TextView(DirectionInfoActivity.this);
+            tag.setText(label);
+            tag.setTextColor(getResources().getColor(R.color.qq_blue_dark));
+            tag.setTextSize(10);
+            tag.setGravity(Gravity.CENTER);
+            tag.setMinWidth((int) dp(26));
+            tag.setMinHeight((int) dp(18));
+            tag.setPadding((int) dp(5), (int) dp(2), (int) dp(5), (int) dp(2));
+            tag.setBackground(createRoundedBackground(getResources().getColor(R.color.qq_blue_soft)));
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            params.setMarginStart((int) dp(8));
             tag.setLayoutParams(params);
             return tag;
         }
@@ -1171,7 +1407,7 @@ public class DirectionInfoActivity extends BaseActivity {
         private GradientDrawable createRoundedBackground(int color) {
             GradientDrawable drawable = new GradientDrawable();
             drawable.setShape(GradientDrawable.RECTANGLE);
-            drawable.setCornerRadius(8);
+            drawable.setCornerRadius(dp(6));
             drawable.setColor(color);
             return drawable;
         }

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 设计稿 18「测量对象」卡标题图标：剪贴板轮廓（避免 ic_note 非零填充显示成实心方块） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M6,5h12a1,1 0 0 1 1,1v14a1,1 0 0 1 -1,1H6a1,1 0 0 1 -1,-1V6a1,1 0 0 1 1,-1z"
+        android:strokeColor="@color/metro_accent"
+        android:strokeWidth="1.7"
+        android:fillColor="@android:color/transparent" />
+    <path
+        android:pathData="M9,3h6a1,1 0 0 1 1,1v2H8V4a1,1 0 0 1 1,-1z"
+        android:strokeColor="@color/metro_accent"
+        android:strokeWidth="1.7"
+        android:fillColor="@android:color/transparent" />
+    <path
+        android:pathData="M8.5,11h7M8.5,14.5h7M8.5,18h4.5"
+        android:strokeColor="@color/metro_accent"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent" />
+</vector>

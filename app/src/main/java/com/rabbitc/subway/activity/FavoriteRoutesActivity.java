@@ -2,7 +2,9 @@ package com.rabbitc.subway.activity;
 
 import android.graphics.Color;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -36,6 +38,12 @@ public class FavoriteRoutesActivity extends AppCompatActivity {
     private LinearLayout container;
     private String currentCity;
     private List<FavoriteRoute> routes = new ArrayList<>();
+    /** 搜索过滤后，列表行对应的 routes 真实下标。 */
+    private final List<Integer> visibleIndices = new ArrayList<>();
+    private EditText searchInput;
+    private TextView tvEditStart, tvEditEnd, tvEditLabel;
+    private String query = "";
+    private int selectedIndex = -1;
 
     /** 初始化收藏路线管理器并加载当前城市的路线列表。 */
     @Override
@@ -49,7 +57,48 @@ public class FavoriteRoutesActivity extends AppCompatActivity {
         btnBack.setOnClickListener(v -> finish());
         container = findViewById(R.id.favoriteListContainer);
 
+        // 设计稿 13：44dp 搜索胶囊 + 「修改收藏路线」field-line 卡
+        searchInput = findViewById(R.id.searchInput);
+        tvEditStart = findViewById(R.id.tvEditStart);
+        tvEditEnd = findViewById(R.id.tvEditEnd);
+        tvEditLabel = findViewById(R.id.tvEditLabel);
+        searchInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+            @Override public void afterTextChanged(Editable s) {
+                query = s == null ? "" : s.toString().trim();
+                refreshList();
+            }
+        });
+        View.OnClickListener editLineClick = v -> {
+            if (selectedIndex < 0 || selectedIndex >= routes.size()) {
+                Toast.makeText(this, "请先选择一条收藏路线", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            showEditDialog(routes.get(selectedIndex), selectedIndex);
+        };
+        findViewById(R.id.editStartLine).setOnClickListener(editLineClick);
+        findViewById(R.id.editEndLine).setOnClickListener(editLineClick);
+        findViewById(R.id.editLabelLine).setOnClickListener(editLineClick);
+
         refreshList();
+    }
+
+    /** 搜索匹配标签、起点或终点。 */
+    private boolean matches(FavoriteRoute route, String keyword) {
+        if (keyword.isEmpty()) return true;
+        String lower = keyword.toLowerCase();
+        return (route.label != null && route.label.toLowerCase().contains(lower))
+                || (route.start != null && route.start.toLowerCase().contains(lower))
+                || (route.end != null && route.end.toLowerCase().contains(lower));
+    }
+
+    /** 把选中路线回填到「修改收藏路线」卡。 */
+    private void updateEditCard(FavoriteRoute route) {
+        if (tvEditStart == null) return;
+        tvEditStart.setText(route == null ? "—" : route.start);
+        tvEditEnd.setText(route == null ? "—" : route.end);
+        tvEditLabel.setText(route == null || TextUtils.isEmpty(route.label) ? "—" : route.label);
     }
 
     private void refreshList() {
@@ -60,37 +109,50 @@ public class FavoriteRoutesActivity extends AppCompatActivity {
         }
 
         container.removeAllViews();
-        if (routes.isEmpty()) {
+        visibleIndices.clear();
+        List<FavoriteRoute> shown = new ArrayList<>();
+        for (int i = 0; i < routes.size(); i++) {
+            if (matches(routes.get(i), query)) {
+                shown.add(routes.get(i));
+                visibleIndices.add(i);
+            }
+        }
+
+        if (selectedIndex >= routes.size()) selectedIndex = -1;
+        updateEditCard(selectedIndex >= 0 ? routes.get(selectedIndex) : null);
+
+        if (shown.isEmpty()) {
             TextView empty = new TextView(this);
-            empty.setText("暂无当前城市的收藏路线");
+            empty.setText(query.isEmpty() ? "暂无当前城市的收藏路线" : "没有匹配的收藏路线");
             empty.setGravity(Gravity.CENTER);
-            empty.setTextColor(Color.parseColor("#999999"));
-            empty.setPadding(0, dp(30), 0, dp(30));
+            empty.setTextSize(14);
+            empty.setTextColor(getResources().getColor(R.color.qq_muted));
+            empty.setPadding(0, dp(24), 0, dp(24));
             container.addView(empty);
             return;
         }
 
-        for (int i = 0; i < routes.size(); i++) {
-            final int index = i;
-            FavoriteRoute route = routes.get(i);
+        for (int pos = 0; pos < shown.size(); pos++) {
+            FavoriteRoute route = shown.get(pos);
+            final int realIndex = visibleIndices.get(pos);
 
-            TextView item = new TextView(this);
-            String label = TextUtils.isEmpty(route.label) ? "" : route.label;
-            item.setText(label.isEmpty()
-                    ? (route.start + " → " + route.end)
-                    : label + "（" + route.start + " → " + route.end + "）");
-            item.setTextSize(15);
-            item.setTextColor(Color.parseColor("#333333"));
-            item.setGravity(Gravity.CENTER_VERTICAL);
-            item.setPadding(dp(12), dp(14), dp(12), dp(14));
-            item.setBackgroundResource(R.drawable.bg_favorite_route);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.bottomMargin = dp(8);
-            item.setLayoutParams(lp);
+            View item = getLayoutInflater()
+                    .inflate(R.layout.item_favorite_route, container, false);
+            TextView label = item.findViewById(R.id.tvFavoriteLabel);
+            TextView sub = item.findViewById(R.id.tvFavoriteRoute);
+            label.setText(TextUtils.isEmpty(route.label)
+                    ? route.start + " → " + route.end : route.label);
+            sub.setText(route.start + " → " + route.end);
 
-            item.setOnClickListener(v -> showRouteDialog(route, index));
+            item.setOnClickListener(v -> {
+                selectedIndex = realIndex;
+                updateEditCard(routes.get(realIndex));
+                showRouteDialog(routes.get(realIndex), realIndex);
+            });
             item.setOnLongClickListener(v -> {
-                showManageMenu(route, index);
+                selectedIndex = realIndex;
+                updateEditCard(routes.get(realIndex));
+                showManageMenu(routes.get(realIndex), realIndex);
                 return true;
             });
             container.addView(item);

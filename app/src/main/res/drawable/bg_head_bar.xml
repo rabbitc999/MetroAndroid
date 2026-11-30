@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 二级页标题栏底色：纯色通栏。
+     早期沿用了设计稿 .head 的 border-radius:0 0 16px 16px，但那是在 360px 手机壳里看的；
+     真机上标题栏左右直通屏幕边缘，底部两角一圆就在两侧各切出一个灰底缺口，看着像渲染错误。
+     底部导航同样是整条直角通栏，这里对齐成同一种做法：不再圆角。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/qq_head" />
+</shape>

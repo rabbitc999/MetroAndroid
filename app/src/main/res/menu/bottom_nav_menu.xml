@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_query"
+        android:icon="@drawable/ic_search"
+        android:title="查询" />
+    <item
+        android:id="@+id/nav_map"
+        android:icon="@drawable/ic_map"
+        android:title="地图" />
+    <item
+        android:id="@+id/nav_history"
+        android:icon="@drawable/ic_list"
+        android:title="历史行程" />
+</menu>

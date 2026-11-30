@@ -4,11 +4,15 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F5F7FA"
+    android:background="@color/qq_page_bg"
     android:fillViewport="true"
     android:fitsSystemWindows="true"
     tools:ignore="HardcodedText"
-    android:padding="16dp">
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="0dp"
+    android:paddingBottom="12dp"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <!-- 表单区收集日期、备注、随笔和待提交的多张图片。 -->
     <LinearLayout
@@ -16,46 +20,36 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:padding="8dp"
+        android:padding="0dp"
         tools:ignore="HardcodedText">
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_rounded_card">
-
-            <LinearLayout
-                android:id="@+id/selectionPanel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="12dp"
-                android:gravity="center_vertical">
+        style="@style/QqHeadBar"
+        android:layout_marginStart="-12dp"
+        android:layout_marginEnd="-12dp"
+                android:id="@+id/selectionPanel">
                 <Button
                     android:id="@+id/btnBack"
-                    style="@style/BackButton"
-                    android:text="← 返回" />
+                    style="@style/QqBackIconButton"
+                    android:text=""
+            android:contentDescription="返回" />
 
                 <TextView
-                    android:layout_width="0sp"
+                    android:layout_width="0dp"
                     android:layout_weight="1"
                     android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:text="📍 新增打卡"
+                    android:text="新增打卡"
                     android:textSize="20sp"
-                    android:textColor="#1A73E8"
-                    android:textStyle="bold" />
+                    android:textColor="@color/qq_text"
+                    android:textStyle="bold"/>
             </LinearLayout>
-        </LinearLayout>
 
 
         <LinearLayout
+        style="@style/QqCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_rounded_card">
+            android:orientation="vertical">
             <ScrollView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent">
@@ -64,58 +58,79 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:paddingStart="14dp"
+                    android:paddingTop="0dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="10dp">
 
-                    <TextView
-                        android:id="@+id/tvStation"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textSize="20sp"
-                        android:textStyle="bold"
-                        android:textColor="#333333"
-                        tools:text="体育西路站（广州）" />
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingBottom="8dp">
+
+                        <TextView
+                            style="@style/QqFieldLabel"
+                            android:layout_weight="1"
+                            android:text="站点" />
+
+                        <TextView
+                            android:id="@+id/tvStation"
+                            style="@style/QqFieldValue"
+                            android:textStyle="bold"
+                            tools:text="体育西路站（广州）" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingBottom="8dp">
+
+                        <TextView
+                            style="@style/QqFieldLabel"
+                            android:layout_weight="1"
+                            android:text="打卡日期（点击修改）" />
+
+                        <TextView
+                            android:id="@+id/tvDate"
+                            style="@style/QqFieldValue"
+                            android:textColor="@color/qq_blue_dark"
+                            tools:text="2026-08-23" />
+                    </LinearLayout>
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="📅 打卡日期（点击修改）"
-                        android:textSize="13sp"
-                        android:textColor="#666666" />
-
-                    <TextView
-                        android:id="@+id/tvDate"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textSize="16sp"
-                        android:textColor="#1565C0"
-                        tools:text="2026-08-23" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="📝 备注"
-                        android:textSize="13sp"
-                        android:textColor="#666666" />
+                        android:layout_marginTop="8dp"
+                        android:layout_marginBottom="4dp"
+                        android:text="备注（支持 Markdown）"
+                        android:textSize="12sp"
+                        android:textColor="@color/qq_muted" />
 
                     <EditText
                         android:id="@+id/etNote"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
                         android:minLines="2"
-                        android:hint="填写打卡备注"
+                        android:gravity="top"
+                        android:background="@drawable/bg_block_text"
+                        android:padding="12dp"
+                        android:hint="填写打卡备注（支持 Markdown）"
                         android:textSize="14sp" />
 
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="📝 小作文"
-                        android:textSize="13sp"
-                        android:textColor="#666666" />
+                        android:layout_marginTop="8dp"
+                        android:layout_marginBottom="4dp"
+                        android:text="小作文"
+                        android:textSize="12sp"
+                        android:textColor="@color/qq_muted" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -123,18 +138,18 @@
                         android:layout_marginTop="4dp"
                         android:orientation="horizontal">
 
-                        <Button android:id="@+id/btnBold" style="@style/ModeButton" android:layout_weight="1" android:layout_width="0sp" android:layout_height="36dp" android:text="加粗" android:textSize="12sp" />
-                        <Button android:id="@+id/btnItalic" style="@style/ModeButton" android:layout_weight="1" android:layout_width="0sp" android:layout_height="36dp" android:text="斜体" android:textSize="12sp" />
-                        <Button android:id="@+id/btnHeading" style="@style/ModeButton" android:layout_weight="1" android:layout_width="0sp" android:layout_height="36dp" android:text="标题" android:textSize="12sp" />
+                        <Button android:id="@+id/btnBold" style="@style/ModeButton" android:layout_weight="1" android:layout_width="0sp" android:layout_height="36dp" android:text="加粗" android:textSize="12sp" android:textColor="@color/qq_blue_dark" app:backgroundTint="@color/qq_blue_soft" />
+                        <Button android:id="@+id/btnItalic" style="@style/ModeButton" android:layout_weight="1" android:layout_width="0sp" android:layout_height="36dp" android:text="斜体" android:textSize="12sp" android:textColor="@color/qq_blue_dark" app:backgroundTint="@color/qq_blue_soft" />
+                        <Button android:id="@+id/btnHeading" style="@style/ModeButton" android:layout_weight="1" android:layout_width="0sp" android:layout_height="36dp" android:text="标题" android:textSize="12sp" android:textColor="@color/qq_blue_dark" app:backgroundTint="@color/qq_blue_soft" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="4dp"
                         android:padding="12dp"
-                        android:background="@drawable/bg_rounded_card">
+                        android:background="@drawable/bg_block_text">
                         <EditText
                             android:id="@+id/etEssay"
                             android:layout_width="match_parent"
@@ -147,10 +162,13 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:text="🖼 照片"
-                        android:textSize="15sp"
+                        android:text="照片"
+                        android:textSize="16sp"
                         android:textStyle="bold"
-                        android:textColor="#333333" />
+                        android:textColor="@color/qq_text"
+    app:drawableStartCompat="@drawable/ic_image"
+    app:drawableTint="@color/metro_accent"
+    android:drawablePadding="8dp"/>
 
 
                     <LinearLayout
@@ -174,7 +192,8 @@
                             android:layout_weight="1"
                             android:text="添加多图"
                             android:textSize="13sp"
-                            android:backgroundTint="#1A73E8" />
+                            app:backgroundTint="@color/qq_blue_soft"
+                            android:textColor="@color/qq_blue_dark" />
 
                         <Button
                             android:id="@+id/btnTakePhoto"
@@ -185,7 +204,8 @@
                             android:layout_marginStart="6dp"
                             android:text="拍照"
                             android:textSize="13sp"
-                            android:backgroundTint="#34A853" />
+                            app:backgroundTint="@color/qq_blue_soft"
+                            android:textColor="@color/qq_blue_dark" />
 
                         <Button
                             android:id="@+id/btnClearImages"
@@ -196,7 +216,8 @@
                             android:layout_marginStart="6dp"
                             android:text="清空图片"
                             android:textSize="13sp"
-                            android:backgroundTint="#E24B4A" />
+                            app:backgroundTint="@color/qq_blue_soft"
+                            android:textColor="@color/qq_blue_dark" />
                     </LinearLayout>
 
                     <Button
@@ -207,7 +228,7 @@
                         android:layout_marginTop="16dp"
                         android:text="保存修改"
                         android:textSize="15sp"
-                        android:backgroundTint="#FF7043" />
+                        app:backgroundTint="@color/qq_blue" />
                 </LinearLayout>
             </ScrollView>
         </LinearLayout>

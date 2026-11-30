@@ -35,6 +35,23 @@ public class RouteSegment implements Serializable {
     /** 该段起点是否需要出站换乘（仅对非首段有效） */
     public boolean isOutStationTransfer;
 
+    /**
+     * 异名换乘（虚拟换乘）的站外步行分钟数。
+     * <p>大于 0 表示这一段是「从上一段终点站走出站、步行到本段起点站」，
+     * 两座站不是同一个站；0 表示同站换乘。</p>
+     */
+    public int virtualWalkMinutes;
+
+    /**
+     * 本段下车后还要站外步行到的车站名（终点正好落在虚拟换乘另一头时使用）。
+     * <p>非空表示「在这里下车，走出站步行到 {@code walkOutTo} 就是目的地」，
+     * 这段步行不坐车，所以不再生成乘车段。</p>
+     */
+    public String walkOutTo;
+
+    /** 下车后站外步行的分钟数，配合 {@link #walkOutTo} 使用。 */
+    public int walkOutMinutes;
+
     /** 创建一段已完成方向和站点聚合的路线展示模型。 */
     public RouteSegment(String startStation, String lineId, String lineName,
                         String direction, String endStation, int stationCount,

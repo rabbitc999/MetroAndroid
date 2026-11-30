@@ -3,7 +3,10 @@ package com.rabbitc.subway.activity;
 import android.annotation.SuppressLint;
 import android.Manifest;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.Rect;
+import android.os.Build;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -24,6 +27,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.SeekBar;
@@ -54,9 +58,13 @@ import com.rabbitc.subway.data.json.Line;
 import com.rabbitc.subway.data.json.MetroData;
 import com.rabbitc.subway.utils.CoordinateUtils;
 import com.rabbitc.subway.utils.FavoriteRouteManager;
+import com.rabbitc.subway.utils.FutureMode;
+import com.rabbitc.subway.utils.RouteSession;
 import com.rabbitc.subway.utils.GraphKeyUtils;
 import com.rabbitc.subway.utils.GraphicsViewUtils;
 import com.rabbitc.subway.utils.LocationHelper;
+import com.rabbitc.subway.utils.BottomNavHelper;
+import com.rabbitc.subway.utils.ProfileStore;
 import com.rabbitc.subway.utils.StationUtils;
 import com.rabbitc.subway.utils.TextMatchUtils;
 import com.rabbitc.subway.utils.TripHistoryManager;
@@ -93,14 +101,16 @@ public class MainActivity extends AppCompatActivity {
 
     // ---------- 视图 ----------
     private AutoCompleteTextView startInput, endInput;
-    private Button swapBtn, randomBtn, showMapBtn;
-    private Button mapFileBtn, aboutAuthorBtn;
+    private Button swapBtn, randomBtn;
+    private View showMapBtn;
+    private View mapFileBtn, aboutAuthorBtn;
     private Button timeMinButton, transferMinButton, crowdMinButton;
-    private Button shortestDistanceButton, cheapRouteButton, customWeightButton, commuteDistanceButton;
+    private Button shortestDistanceButton, cheapRouteButton, customWeightButton;
+    private View commuteDistanceButton;
     private TextView summaryText;
     private LinearLayout favoriteContainer;
     private Button btnSaveFavorite, btnShowPath;
-    private Button checkInBtn, tripHistoryBtn, favoriteBtn;
+    private View checkInBtn, tripHistoryBtn, favoriteBtn;
     private View nearbyStationView;
     private LinearLayout nearbyStationContainer;
     private View summaryTable, resultView;
@@ -109,12 +119,16 @@ public class MainActivity extends AppCompatActivity {
     private Button moreStrategyBtn;
     private GridLayout strategyGridLayout;
     private TextView tvTitle;
-    private Button btnToggleMenu;
+    private TextView tvProfileName;
+    private ImageView imgTitleAvatar;
+    private ImageView imgDrawerAvatar;
     private MetroTools metroTools;
 
     // ---------- 数据 ----------
     private MetroGraph metroGraph;
     private String graphJson;
+    /** 当前图是否在「未来模式」下构建，用于开关切换后自动重建。 */
+    private Boolean graphFutureMode;
     private List<String> allStations;
     private List<String> searchPath = new ArrayList<>();
     private FavoriteRouteManager favoriteManager;
@@ -156,13 +170,16 @@ public class MainActivity extends AppCompatActivity {
     @SuppressLint("SetTextI18n")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        MetroTools.applyTheme(this);
+        // 未来模式开关需要在建图前初始化，保证首次读取到用户保存的设置
+        FutureMode.init(this);
         super.onCreate(savedInstanceState);
         metroTools = new MetroTools(this);
         setContentView(R.layout.activity_main);
+        excludeSystemGestureForDrawer();
 
         initViews();
         setupListeners();
+        BottomNavHelper.attach(this, R.id.nav_query);
 
         DataCache cache = DataCache.getInstance();
         if (!cache.isCacheValid()) {
@@ -179,11 +196,31 @@ public class MainActivity extends AppCompatActivity {
         buildMetroGraph();
         enableUI(true);
 
-        Toast.makeText(this, "已加载" + cache.getKeyCity() + "地铁，共" + allStations.size() + "个站点", Toast.LENGTH_LONG).show();
         summaryTable.setVisibility(View.GONE);
         resultView.setVisibility(View.GONE);
         btnShowPath.setVisibility(View.GONE);
         lastResult = null;
+
+        // 底栏互跳会以 CLEAR_TOP 重建本页、intent 不带 extras：
+        // 从会话恢复最近一次查询（输入框 + 结果区），保证「查询 → 地图 → 查询」状态不丢
+        RouteSession session = RouteSession.get();
+        String sessionStart = session.getStartStation();
+        String sessionEnd = session.getEndStation();
+        boolean inputEmpty = startInput.getText().toString().trim().isEmpty()
+                && endInput.getText().toString().trim().isEmpty();
+        if (inputEmpty && !TextUtils.isEmpty(sessionStart) && !TextUtils.isEmpty(sessionEnd)) {
+            startInput.setText(sessionStart);
+            endInput.setText(sessionEnd);
+            QueryResultData cached = session.getLastResult();
+            if (cached != null && sessionStart.equals(cached.start) && sessionEnd.equals(cached.end)) {
+                // 起终点没变：直接复用上次结果（不重跑查询、不重复记行程历史）
+                lastResult = cached;
+                renderResult(cached);
+            } else {
+                // 地图上新选的起终点：按当前策略立即查询一次，让结果与输入一致
+                performSingleQuery(getEffectiveWeight());
+            }
+        }
 
         // 刷新附近站点（首次加载）
         loadNearbyStations();
@@ -211,25 +248,67 @@ public class MainActivity extends AppCompatActivity {
         };
         mHandler.postDelayed(mRefreshNearbyRunnable, 10000);
         // ===================================================
+
+        // 从历史行程页直接带 extra 拉起时（底部导航 tab 场景），启动后立刻回填
+        Intent launchIntent = getIntent();
+        if (launchIntent != null && (launchIntent.hasExtra(TripHistoryActivity.EXTRA_RETURN_TRIP)
+                || launchIntent.hasExtra(TripHistoryActivity.EXTRA_RETURN_START))) {
+            getWindow().getDecorView().post(() -> applyTripHistorySelection(getIntent()));
+        }
     }
 
     /**
      * 切换菜单展开/收起。
      */
     private void toggleMenu() {
-        if (mainDrawer.isDrawerVisible(Gravity.START)) {
-            mainDrawer.closeDrawer(Gravity.START);
+        if (mainDrawer.isDrawerVisible(Gravity.END)) {
+            mainDrawer.closeDrawer(Gravity.END);
         } else {
             hideKeyboard();
-            mainDrawer.openDrawer(Gravity.START);
+            mainDrawer.openDrawer(Gravity.END);
         }
     }
 
     private void setDrawerAction(View button, View.OnClickListener action) {
         button.setOnClickListener(view -> {
-            mainDrawer.closeDrawer(Gravity.START);
+            mainDrawer.closeDrawer(Gravity.END);
             action.onClick(view);
         });
+    }
+
+    /**
+     * 手势导航设备上右缘滑动默认触发系统"返回"。
+     * 声明右缘手势排除区（系统限制每侧最多 200dp，取竖直居中一段），
+     * 保证该区域右滑优先打开菜单而非触发返回（API 29+）。
+     */
+    private void excludeSystemGestureForDrawer() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
+        final View decor = getWindow().getDecorView();
+        decor.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+            float density = getResources().getDisplayMetrics().density;
+            int edgeWidth = (int) (24 * density);
+            int edgeHeight = (int) (200 * density); // 系统上限 200dp，超出会被整体忽略
+            int top = Math.max(0, (decor.getHeight() - edgeHeight) / 2);
+            decor.setSystemGestureExclusionRects(Collections.singletonList(new Rect(
+                    decor.getWidth() - edgeWidth, top, decor.getWidth(), top + edgeHeight)));
+        });
+    }
+
+    /** 把 SharedPreferences 里的头像与昵称刷新到标题栏和抽屉资料卡。 */
+    private void bindProfileViews() {
+        if (tvProfileName != null) {
+            tvProfileName.setText(ProfileStore.getName(this));
+        }
+        // 头像来自内部存储文件（不是相册临时 URI），避免重装后 URI 授权失效导致 onResume 崩溃
+        Bitmap avatarBitmap = ProfileStore.loadAvatar(this);
+        if (imgTitleAvatar != null) {
+            if (avatarBitmap != null) imgTitleAvatar.setImageBitmap(avatarBitmap);
+            else imgTitleAvatar.setImageResource(R.drawable.ic_avatar);
+        }
+        if (imgDrawerAvatar != null) {
+            if (avatarBitmap != null) imgDrawerAvatar.setImageBitmap(avatarBitmap);
+            else imgDrawerAvatar.setImageResource(R.drawable.ic_avatar);
+        }
     }
 
     /**
@@ -238,8 +317,13 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        bindProfileViews();
         if (DataCache.getInstance().isCacheValid() && favoriteManager != null) {
-            if (!java.util.Objects.equals(graphJson, DataCache.getInstance().getJsonData())) {
+            boolean mapChanged = !java.util.Objects.equals(graphJson, DataCache.getInstance().getJsonData());
+            // 在设置页切换「未来模式」后，返回本页要按新规则重建图和站点候选
+            boolean futureModeChanged = graphFutureMode != null
+                    && graphFutureMode != FutureMode.isEnabled();
+            if (mapChanged || futureModeChanged) {
                 clearPath();
                 clearResults();
                 buildMetroGraph();
@@ -272,6 +356,42 @@ public class MainActivity extends AppCompatActivity {
         mainHandler.removeCallbacksAndMessages(null);
     }
 
+    /** 应用历史行程页选中的行程：回填起终点并恢复/重新计算结果。 */
+    private void applyTripHistorySelection(Intent data) {
+        if (data == null) return;
+        TripHistory trip = (TripHistory) data.getSerializableExtra(TripHistoryActivity.EXTRA_RETURN_TRIP);
+        String backStart = trip != null ? trip.startStation
+                : data.getStringExtra(TripHistoryActivity.EXTRA_RETURN_START);
+        String backEnd = trip != null ? trip.endStation
+                : data.getStringExtra(TripHistoryActivity.EXTRA_RETURN_END);
+        String backMode = trip != null ? trip.mode
+                : data.getStringExtra(TripHistoryActivity.EXTRA_RETURN_MODE);
+        if (TextUtils.isEmpty(backStart) || TextUtils.isEmpty(backEnd)) return;
+
+        startInput.setText(backStart);
+        endInput.setText(backEnd);
+        lastQueryMode = TextUtils.isEmpty(backMode) ? "综合推荐" : backMode;
+        hideKeyboard();
+        if (trip != null && trip.pathNodes != null && !trip.pathNodes.isEmpty()
+                && trip.segments != null) {
+            restoreTripResult(trip);
+        } else {
+            performSingleQuery(createWeightForMode(lastQueryMode));
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent == null) return;
+        setIntent(intent);
+        if (intent.hasExtra(TripHistoryActivity.EXTRA_RETURN_TRIP)
+                || intent.hasExtra(TripHistoryActivity.EXTRA_RETURN_START)) {
+            // 等这一轮布局结束再回填，避免 performSingleQuery 在控件还没测量时跑
+            getWindow().getDecorView().post(() -> applyTripHistorySelection(intent));
+        }
+    }
+
     /**
      * 处理从子页面返回的结果。
      * （原有逻辑不变，略作保留）
@@ -282,25 +402,7 @@ public class MainActivity extends AppCompatActivity {
         if (resultCode != RESULT_OK || data == null) return;
 
         if (requestCode == REQUEST_CODE_TRIP_HISTORY) {
-            TripHistory trip = (TripHistory) data.getSerializableExtra(TripHistoryActivity.EXTRA_RETURN_TRIP);
-            String backStart = trip != null ? trip.startStation
-                    : data.getStringExtra(TripHistoryActivity.EXTRA_RETURN_START);
-            String backEnd = trip != null ? trip.endStation
-                    : data.getStringExtra(TripHistoryActivity.EXTRA_RETURN_END);
-            String backMode = trip != null ? trip.mode
-                    : data.getStringExtra(TripHistoryActivity.EXTRA_RETURN_MODE);
-            if (!TextUtils.isEmpty(backStart) && !TextUtils.isEmpty(backEnd)) {
-                startInput.setText(backStart);
-                endInput.setText(backEnd);
-                lastQueryMode = TextUtils.isEmpty(backMode) ? "综合推荐" : backMode;
-                hideKeyboard();
-                if (trip != null && trip.pathNodes != null && !trip.pathNodes.isEmpty()
-                        && trip.segments != null) {
-                    restoreTripResult(trip);
-                } else {
-                    performSingleQuery(createWeightForMode(lastQueryMode));
-                }
-            }
+            applyTripHistorySelection(data);
             return;
         }
 
@@ -363,8 +465,19 @@ public class MainActivity extends AppCompatActivity {
         customWeightButton = findViewById(R.id.customWeightButton);
         commuteDistanceButton = findViewById(R.id.commuteDistanceButton);
         tvTitle = findViewById(R.id.tvTitle);
-        btnToggleMenu = findViewById(R.id.btnToggleMenu);
         mainDrawer = findViewById(R.id.mainDrawer);
+        // 设计稿：抽屉宽度 = 屏宽 82%
+        View drawerRoot = findViewById(R.id.drawerRoot);
+        if (drawerRoot != null) {
+            DrawerLayout.LayoutParams drawerLp = (DrawerLayout.LayoutParams) drawerRoot.getLayoutParams();
+            drawerLp.width = (int) (getResources().getDisplayMetrics().widthPixels * 0.82f);
+            drawerRoot.setLayoutParams(drawerLp);
+        }
+        tvProfileName = findViewById(R.id.tvProfileName);
+        imgTitleAvatar = findViewById(R.id.imgTitleAvatar);
+        // 点击标题栏头像也可打开/收起右侧菜单
+        imgTitleAvatar.setOnClickListener(v -> toggleMenu());
+        imgDrawerAvatar = findViewById(R.id.imgDrawerAvatar);
         checkInBtn = findViewById(R.id.checkInBtn);
         tripHistoryBtn = findViewById(R.id.tripHistoryBtn);
         favoriteBtn = findViewById(R.id.favoriteBtn);
@@ -372,14 +485,33 @@ public class MainActivity extends AppCompatActivity {
         nearbyStationContainer = findViewById(R.id.nearbyStationContainer);
         moreStrategyBtn = findViewById(R.id.moreStrategyBtn);
         strategyGridLayout = findViewById(R.id.strategyGridLayout);
+
+        // 精简版隐藏地图编辑/实测相关入口，完整版保持可见。
+        int editorVisibility = getResources().getBoolean(R.bool.show_editor_entries)
+                ? View.VISIBLE : View.GONE;
+        findViewById(R.id.coveragePreviewBtn).setVisibility(editorVisibility);
+        findViewById(R.id.editMetroV2Btn).setVisibility(editorVisibility);
     }
 
     private void setupListeners() {
-        setDrawerAction(mapFileBtn, v -> showMapFileMenu());
+        // 「选择地图」直接进地图管理 Activity，不再先弹城市列表对话框。
+        setDrawerAction(mapFileBtn, v -> {
+            hideKeyboard();
+            mainDrawer.closeDrawers();
+            startActivity(new Intent(MainActivity.this, MapManageActivity.class));
+        });
         setDrawerAction(aboutAuthorBtn, v -> showAboutAuthorDialog());
+        setDrawerAction(findViewById(R.id.btnEditProfile),
+                v -> startActivity(new Intent(MainActivity.this, EditProfileActivity.class)));
 
-        setDrawerAction(findViewById(R.id.displayModeBtn), v -> metroTools.chooseTheme());
-        setDrawerAction(findViewById(R.id.stationDetectorBtn), v -> metroTools.chooseRadius());
+        // 底部三格：设置 / 关于（夜间模式已取消，只保留白天配色）
+        setDrawerAction(findViewById(R.id.drawerFootSettings),
+                v -> startActivity(new Intent(MainActivity.this, SettingActivity.class)));
+        setDrawerAction(findViewById(R.id.drawerFootAbout), v -> showAboutAuthorDialog());
+        setDrawerAction(findViewById(R.id.stationDetectorBtn),
+                v -> startActivity(new Intent(MainActivity.this, StationDetectorActivity.class)));
+        setDrawerAction(findViewById(R.id.amapKeyBtn),
+                v -> startActivity(new Intent(MainActivity.this, SettingActivity.class)));
         setDrawerAction(findViewById(R.id.coveragePreviewBtn), v -> metroTools.showCoverage());
 
         setDrawerAction(checkInBtn, v -> {
@@ -410,6 +542,9 @@ public class MainActivity extends AppCompatActivity {
                         stationNames.add(parts[1]);
                     }
                     intent.putStringArrayListExtra("path_stations", stationNames);
+                    // 完整节点（方向键|站名）：路线详情页的分段/时间计算依赖它，
+                    // 只传站名会让 getRouteSegments 在 parseNode 时越界崩溃
+                    intent.putStringArrayListExtra("path_nodes", new ArrayList<>(searchPath));
                 }
                 startActivityForResult(intent, REQUEST_CODE_MAP);
             }, 100);
@@ -470,16 +605,15 @@ public class MainActivity extends AppCompatActivity {
         customWeightButton.setOnClickListener(v -> showCustomWeightDialog());
         setDrawerAction(commuteDistanceButton, v -> startActivity(new Intent(MainActivity.this, CommuteDistanceActivity.class)));
 
-        tvTitle.setOnClickListener(v -> toggleMenu());
-        btnToggleMenu.setOnClickListener(v -> toggleMenu());
+        // 菜单仅通过右滑打开（见 AGENTS.md），标题与按钮不再绑定开合菜单
 
         setDrawerAction(findViewById(R.id.editMetroV2Btn),
                 v -> startActivity(new Intent(this, MetroV2Activity.class)));
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (mainDrawer.isDrawerVisible(Gravity.START)) {
-                    mainDrawer.closeDrawer(Gravity.START);
+                if (mainDrawer.isDrawerVisible(Gravity.END)) {
+                    mainDrawer.closeDrawer(Gravity.END);
                 } else {
                     setEnabled(false);
                     getOnBackPressedDispatcher().onBackPressed();
@@ -511,10 +645,10 @@ public class MainActivity extends AppCompatActivity {
         moreStrategyBtn.setOnClickListener(v -> {
             if (strategyGridLayout.getVisibility() == View.GONE) {
                 strategyGridLayout.setVisibility(View.VISIBLE);
-                moreStrategyBtn.setText("➖ 收起选项");
+                moreStrategyBtn.setText("收起选项");
             } else {
                 strategyGridLayout.setVisibility(View.GONE);
-                moreStrategyBtn.setText("➕ 更多选项");
+                moreStrategyBtn.setText("更多选项");
             }
         });
     }
@@ -551,7 +685,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         MetroData metroData = cache.getMetroData();
-        int lineColor = Color.parseColor("#999999");
+        int lineColor = getResources().getColor(R.color.qq_muted);
         if (metroData != null && metroData.lines != null) {
             Line line = metroData.lines.get(segment.lineId);
             if (line != null && line.color != null) {
@@ -612,6 +746,7 @@ public class MainActivity extends AppCompatActivity {
         Collections.sort(allStations);
         setupAutoComplete();
         updateFavoriteCards();
+        graphFutureMode = FutureMode.isEnabled();
     }
 
     private void setupAutoComplete() {
@@ -803,11 +938,27 @@ public class MainActivity extends AppCompatActivity {
             routeSegmentListView.setVisibility(View.VISIBLE);
         } else {
             routeSegmentListView.setVisibility(View.GONE);
+            // 起终点正好是虚拟换乘的两头：全程只有出站步行，没有乘车段可列，
+            // 这里明确写出来，而不是留一张空卡片。
+            int walkSeconds = StationUtils.getVirtualTransferSeconds(data.start, data.end);
+            if (walkSeconds >= 0) {
+                summaryText.setText(String.format(Locale.US,
+                        "出站步行约 %d 分钟即可到达，无需乘车",
+                        Math.max(1, Math.round(walkSeconds / 60f))));
+                // 没有乘车段，整块「乘车路线」都别留空壳
+                resultView.setVisibility(View.GONE);
+            }
         }
 
         searchPath = result.path;
 
-        if (data.showSuggestion) addWalkingSuggestion(data.start, data.end, time);
+        // 同步到跨页会话：地图页 / 路线详情页 / 查询页重建都从这里取数据
+        RouteSession.get().syncQuery(data.start, data.end, data, result.path);
+
+        // 全程只有出站步行时，上面已经写了「步行约 X 分钟即可到达」，
+        // 再弹一条「比地铁快」的建议既重复又自相矛盾，跳过。
+        boolean walkOnly = segments == null || segments.isEmpty();
+        if (!walkOnly && data.showSuggestion) addWalkingSuggestion(data.start, data.end, time);
     }
 
     private void restoreTripResult(TripHistory trip) {
@@ -906,7 +1057,7 @@ public class MainActivity extends AppCompatActivity {
         for (int i = 0; i < labels.length; i++) {
             TextView label = new TextView(this);
             label.setText(labels[i]);
-            label.setTextColor(Color.parseColor("#333333"));
+            label.setTextColor(getResources().getColor(R.color.qq_text));
             layout.addView(label);
 
             SeekBar bar = new SeekBar(this);
@@ -917,7 +1068,7 @@ public class MainActivity extends AppCompatActivity {
 
             TextView value = new TextView(this);
             value.setText(String.format(Locale.US, "%.2f", values[i]));
-            value.setTextColor(Color.parseColor("#666666"));
+            value.setTextColor(getResources().getColor(R.color.qq_muted));
             valueTexts[i] = value;
             layout.addView(value);
         }
@@ -1092,7 +1243,7 @@ public class MainActivity extends AppCompatActivity {
         TextView hint = new TextView(this);
         hint.setText("保存路线：" + start + " → " + end);
         hint.setTextSize(14);
-        hint.setTextColor(Color.parseColor("#666666"));
+        hint.setTextColor(getResources().getColor(R.color.qq_muted));
         hint.setPadding(0, 0, 0, dpToPx(12));
         layout.addView(hint);
 
@@ -1198,6 +1349,9 @@ public class MainActivity extends AppCompatActivity {
 
         for (LocationHelper.NearbyStation station : nearby) {
             View card = getLayoutInflater().inflate(R.layout.item_near_favorite_route, favoriteContainer, false);
+            // 附近站点的气泡用浅灰底，和白色卡片本体拉开层次；
+            // item_near_favorite_route 同时也是「收藏路线」的条目，那边保持白底，所以只在这里改。
+            card.setBackgroundResource(R.drawable.bg_card_gray);
             TextView tvInfo = card.findViewById(R.id.tvFavoriteInfo);
             tvInfo.setText(station.name + " (" + station.getDistanceText() + ")");
 
@@ -1345,7 +1499,7 @@ public class MainActivity extends AppCompatActivity {
         TextView hint = new TextView(this);
         hint.setText("修改路线：" + route.start + " → " + route.end);
         hint.setTextSize(14);
-        hint.setTextColor(Color.parseColor("#666666"));
+        hint.setTextColor(getResources().getColor(R.color.qq_muted));
         hint.setPadding(0, 0, 0, dpToPx(12));
         layout.addView(hint);
 
@@ -1353,7 +1507,7 @@ public class MainActivity extends AppCompatActivity {
             TextView labelHint = new TextView(this);
             labelHint.setText("当前标签：" + route.label);
             labelHint.setTextSize(12);
-            labelHint.setTextColor(Color.parseColor("#999999"));
+            labelHint.setTextColor(getResources().getColor(R.color.qq_muted));
             labelHint.setPadding(0, 0, 0, dpToPx(8));
             layout.addView(labelHint);
         }
@@ -1417,7 +1571,7 @@ public class MainActivity extends AppCompatActivity {
         TextView label = new TextView(this);
         label.setText(labelText + "：");
         label.setTextSize(14);
-        label.setTextColor(Color.parseColor("#333333"));
+        label.setTextColor(getResources().getColor(R.color.qq_text));
         label.setWidth(dpToPx(60));
         label.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         label.setPadding(0, 0, dpToPx(8), 0);
@@ -1448,19 +1602,10 @@ public class MainActivity extends AppCompatActivity {
         showFileChooserDialog();
     }
 
+    /** 关于作者：已改成独立页面 AboutActivity，外链逻辑也一并搬过去。 */
     private void showAboutAuthorDialog() {
-        View dialogView = getLayoutInflater().inflate(R.layout.dialog_about, null);
-        new AlertDialog.Builder(this)
-                .setView(dialogView)
-                .setPositiveButton("打开 GitHub", (dialog, which) -> {
-                    try {
-                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/rabbitc999/MetroEditor")));
-                    } catch (Exception e) {
-                        Toast.makeText(this, "无法打开链接", Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton("关闭", null)
-                .show();
+        hideKeyboard();
+        startActivity(new Intent(this, AboutActivity.class));
     }
 
     private void showFileChooserDialog() {
@@ -1558,7 +1703,7 @@ public class MainActivity extends AppCompatActivity {
 
     // ---------- 内部数据类 ----------
 
-    private static class QueryResultData {
+    public static class QueryResultData {
         final PathResult result;
         final double distance;
         final double time;
@@ -1570,7 +1715,7 @@ public class MainActivity extends AppCompatActivity {
         final String end;
         final boolean showSuggestion;
 
-        QueryResultData(PathResult result, double distance, double time, int stationCount,
+        public QueryResultData(PathResult result, double distance, double time, int stationCount,
                         List<RouteSegment> segments, String routeText, SearchWeight weight,
                         String start, String end, boolean showSuggestion) {
             this.result = result;

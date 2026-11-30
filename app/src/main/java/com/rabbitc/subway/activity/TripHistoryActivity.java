@@ -74,20 +74,19 @@ public class TripHistoryActivity extends AppCompatActivity {
         historyManager.removeDuplicateRoutes();
 
         initViews();
+        com.rabbitc.subway.utils.BottomNavHelper.attach(this, R.id.nav_history);
         refreshHistoryList();
     }
 
     // ======================== 视图初始化 ========================
 
     private void initViews() {
-        Button btnBack = findViewById(R.id.btnBack);
         Button btnClearAll = findViewById(R.id.btnClearAll);
         tvHistoryTitle = findViewById(R.id.tvHistoryTitle);
         searchInput = findViewById(R.id.searchInput);
         historyContainer = findViewById(R.id.historyContainer);
         tvEmptyHistory = findViewById(R.id.tvEmptyHistory);
 
-        btnBack.setOnClickListener(v -> finish());
         btnClearAll.setOnClickListener(v -> confirmClearAll());
 
         searchInput.addTextChangedListener(new TextWatcher() {
@@ -141,7 +140,7 @@ public class TripHistoryActivity extends AppCompatActivity {
             TextView tvTime2 = item.findViewById(R.id.tvTime2);
             TextView tvTransfers = item.findViewById(R.id.tvTransfers);
             TextView tvFare = item.findViewById(R.id.tvFare);
-            Button btnDelete = item.findViewById(R.id.btnDelete);
+            TextView btnDelete = item.findViewById(R.id.btnDelete);
 
             tvRoute.setText(record.getRouteText());
             tvTime.setText(DATE_FORMAT.format(new Date(record.timestamp))
@@ -152,15 +151,28 @@ public class TripHistoryActivity extends AppCompatActivity {
                     "%d次换乘", record.transfers));
             tvFare.setText(record.getFareText());
 
-            // 点击卡片回传起终点到主界面
+            // 点击卡片回传起终点到主界面。
+            // 注意：本页同时是底部导航的一个 tab，从底部切进来时没有调用方等结果，
+            // 只 setResult + finish 会表现为「点一下就闪退」，所以无调用方时显式带回主界面。
             item.setOnClickListener(v -> {
-                Intent result = new Intent();
-                result.putExtra(EXTRA_RETURN_TRIP, record);
-                result.putExtra(EXTRA_RETURN_START, record.startStation);
-                result.putExtra(EXTRA_RETURN_END, record.endStation);
-                result.putExtra(EXTRA_RETURN_MODE, record.mode);
-                setResult(Activity.RESULT_OK, result);
+                Intent payload = new Intent();
+                payload.putExtra(EXTRA_RETURN_TRIP, record);
+                payload.putExtra(EXTRA_RETURN_START, record.startStation);
+                payload.putExtra(EXTRA_RETURN_END, record.endStation);
+                payload.putExtra(EXTRA_RETURN_MODE, record.mode);
+
+                if (getCallingActivity() == null) {
+                    Intent intent = new Intent(TripHistoryActivity.this, MainActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    intent.putExtras(payload);
+                    startActivity(intent);
+                    // 从底部 tab 进入时等同于页签切换，不要 Activity 默认转场动画。
+                    overridePendingTransition(0, 0);
+                } else {
+                    setResult(Activity.RESULT_OK, payload);
+                }
                 finish();
+                overridePendingTransition(0, 0);
             });
 
             final int index = i;

@@ -2,12 +2,12 @@ package com.rabbitc.subway.activity
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.view.View
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
-import com.google.android.material.color.MaterialColors
+import androidx.core.content.ContextCompat
+import com.rabbitc.subway.R
 import kotlin.math.cos
 import kotlin.math.min
 
@@ -19,7 +19,13 @@ class CoverageMapView(
 ) : View(context) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
     private val density = resources.displayMetrics.density
-    private val surface = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurface)
+
+    // 设计稿 17 的图例色全部收敛到 colors.xml，底色与 bg_map_area 保持一致
+    private val surface = ContextCompat.getColor(context, R.color.qq_field)
+    private val colorUnmeasured = ContextCompat.getColor(context, R.color.qq_muted)
+    private val colorMeasured = ContextCompat.getColor(context, R.color.qq_coverage_measured)
+    private val colorRepeated = ContextCompat.getColor(context, R.color.qq_coverage_repeated)
+    private val colorCheckIn = ContextCompat.getColor(context, R.color.qq_coverage_checkin)
 
     private var zoom = 1f
     private var panX = 0f
@@ -86,15 +92,15 @@ class CoverageMapView(
             val a = pixels[edge.start] ?: continue
             val b = pixels[edge.end] ?: continue
             paint.color = when (edge.samples) {
-                0 -> Color.GRAY
-                1 -> Color.rgb(30, 125, 247)
-                else -> Color.rgb(149, 73, 225)
+                0 -> colorUnmeasured
+                1 -> colorMeasured
+                else -> colorRepeated
             }
             paint.alpha = if (edge.samples == 0) 90 else 255
             paint.strokeWidth = (if (edge.samples == 0) 1.2f else 3.5f) * density
             canvas.drawLine(a.first, a.second, b.first, b.second, paint)
         }
-        paint.color = Color.rgb(255, 139, 43)
+        paint.color = colorCheckIn
         paint.alpha = 255
         for (name in checked) {
             val point = pixels[name] ?: continue

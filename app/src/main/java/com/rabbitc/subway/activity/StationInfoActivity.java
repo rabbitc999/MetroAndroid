@@ -190,8 +190,8 @@ public class StationInfoActivity extends BaseActivity {
                 TextView tag = createLineTag(color, lineName);
                 if (!"operating".equals(status)) {
                     tag.setText(lineName + "(" + translateStatus(status) + ")");
-                    tag.setBackground(createRoundedBackground(Color.GRAY));
-                    tag.setTextColor(Color.WHITE);
+                    tag.setBackground(createRoundedBackground(getResources().getColor(R.color.qq_muted)));
+                    tag.setTextColor(getResources().getColor(R.color.white));
                 }
                 stationLinesContainer.addView(tag);
             }
@@ -199,7 +199,7 @@ public class StationInfoActivity extends BaseActivity {
         if (stationLinesContainer.getChildCount() == 0) {
             TextView noTag = new TextView(this);
             noTag.setText("无");
-            noTag.setTextColor(Color.GRAY);
+            noTag.setTextColor(getResources().getColor(R.color.qq_muted));
             stationLinesContainer.addView(noTag);
         }
 
@@ -269,23 +269,23 @@ public class StationInfoActivity extends BaseActivity {
             TextView tagA = createLineTag(colorA, nameA);
             if (isPending) {
                 tagA.setText(nameA + "(暂缓)");
-                tagA.setBackground(createRoundedBackground(Color.GRAY));
-                tagA.setTextColor(Color.WHITE);
+                tagA.setBackground(createRoundedBackground(getResources().getColor(R.color.qq_muted)));
+                tagA.setTextColor(getResources().getColor(R.color.white));
             }
             pairLayout.addView(tagA);
 
             TextView arrow = new TextView(this);
             arrow.setText("↔");
             arrow.setTextSize(14);
-            arrow.setTextColor(Color.GRAY);
+            arrow.setTextColor(getResources().getColor(R.color.qq_muted));
             arrow.setPadding(4, 0, 4, 0);
             pairLayout.addView(arrow);
 
             TextView tagB = createLineTag(colorB, nameB);
             if (isPending) {
                 tagB.setText(nameB + "(暂缓)");
-                tagB.setBackground(createRoundedBackground(Color.GRAY));
-                tagB.setTextColor(Color.WHITE);
+                tagB.setBackground(createRoundedBackground(getResources().getColor(R.color.qq_muted)));
+                tagB.setTextColor(getResources().getColor(R.color.white));
             }
             pairLayout.addView(tagB);
 
@@ -301,7 +301,7 @@ public class StationInfoActivity extends BaseActivity {
         if (stationTransfersContainer.getChildCount() == 0) {
             TextView noTag = new TextView(this);
             noTag.setText("无");
-            noTag.setTextColor(Color.GRAY);
+            noTag.setTextColor(getResources().getColor(R.color.qq_muted));
             stationTransfersContainer.addView(noTag);
         }
 
@@ -312,18 +312,18 @@ public class StationInfoActivity extends BaseActivity {
             long total = statusMap.size();
 
             if (total == 0 || operatingCount == total) {
-                stationStatus.setText("站点状态：正常运营");
+                stationStatus.setText("正常运营");
             } else if (operatingCount == 0) {
-                stationStatus.setText("站点状态：暂缓开通");
+                stationStatus.setText("暂缓开通");
             } else {
-                stationStatus.setText("站点状态：部分线路暂缓开通");
+                stationStatus.setText("部分线路暂缓开通");
             }
         } else {
-            stationStatus.setText("站点状态：无");
+            stationStatus.setText("无");
         }
 
         // ========== 虚拟换乘 ==========
-        tvVirtualTransfer.setText("虚拟换乘：无");
+        tvVirtualTransfer.setText("无");
         List<VirtualTransfer> virtualTransfers = cache.getVirtualTransfers();
         if (virtualTransfers != null) {
             StringBuilder vtBuilder = new StringBuilder();
@@ -339,7 +339,7 @@ public class StationInfoActivity extends BaseActivity {
                 }
             }
             if (vtBuilder.length() > 0) {
-                tvVirtualTransfer.setText("虚拟换乘：" + vtBuilder.toString());
+                tvVirtualTransfer.setText("" + vtBuilder.toString());
             }
         }
 
@@ -404,9 +404,9 @@ public class StationInfoActivity extends BaseActivity {
             facBuilder.append("卫生间");
         }
         if (facBuilder.length() > 0) {
-            tvFacilities.setText("无障碍设施：" + facBuilder.toString());
+            tvFacilities.setText("" + facBuilder.toString());
         } else {
-            tvFacilities.setText("无障碍设施：无");
+            tvFacilities.setText("无");
         }
 
         // ========== 收藏信息 ==========
@@ -430,10 +430,10 @@ public class StationInfoActivity extends BaseActivity {
             }
         }
         if (asStart > 0 || asEnd > 0) {
-            tvFavoriteInfo.setText("收藏信息：作为起点 " + asStart + " 次，作为终点 " + asEnd + " 次"
+            tvFavoriteInfo.setText("作为起点 " + asStart + " 次，作为终点 " + asEnd + " 次"
                     + (favLabels.length() > 0 ? "（" + favLabels + "）" : ""));
         } else {
-            tvFavoriteInfo.setText("收藏信息：无");
+            tvFavoriteInfo.setText("无");
         }
 
         // ========== 打卡信息 ==========
@@ -448,9 +448,9 @@ public class StationInfoActivity extends BaseActivity {
         }
         stationCheckInContainer.removeAllViews();
         if (stationCheckIns.isEmpty()) {
-            tvCheckInTitle.setText("打卡信息：无");
+            tvCheckInTitle.setText("无");
         } else {
-            tvCheckInTitle.setText("打卡信息：" + stationCheckIns.size() + " 条");
+            tvCheckInTitle.setText("" + stationCheckIns.size() + " 条");
             LayoutInflater inflater = LayoutInflater.from(this);
             for (CheckInRecord record : stationCheckIns) {
                 View item = inflater.inflate(R.layout.item_checkin_record, stationCheckInContainer, false);
@@ -461,25 +461,25 @@ public class StationInfoActivity extends BaseActivity {
                 TextView tvDate = item.findViewById(R.id.tvCheckInDate);
                 TextView tvNote = item.findViewById(R.id.tvCheckInNote);
                 ImageView ivImage = item.findViewById(R.id.ivCheckInImage);
-                Button btnEdit = item.findViewById(R.id.btnEdit);
-                Button btnDelete = item.findViewById(R.id.btnDelete);
+                TextView btnEdit = item.findViewById(R.id.btnEdit);
+                TextView btnDelete = item.findViewById(R.id.btnDelete);
 
                 String city = TextUtils.isEmpty(record.city) ? currentCity : record.city;
-                tvCity.setText("🏙️ " + city);
+                tvCity.setText("" + city);
                 tvName.setText(record.station);
                 tvTime.setText(new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault())
                         .format(new java.util.Date(record.timestamp)));
 
                 if (!TextUtils.isEmpty(record.date)) {
                     tvDate.setVisibility(View.VISIBLE);
-                    tvDate.setText("📅 " + record.date);
+                    tvDate.setText("" + record.date);
                 } else {
                     tvDate.setVisibility(View.GONE);
                 }
                 if (!TextUtils.isEmpty(record.note)) {
                     tvNote.setVisibility(View.VISIBLE);
                     String shortNote = record.note.length() > 15 ? record.note.substring(0, 15) + "..." : record.note;
-                    tvNote.setText("📝 " + shortNote);
+                    tvNote.setText("" + shortNote);
                 } else {
                     tvNote.setVisibility(View.GONE);
                 }
@@ -534,15 +534,15 @@ public class StationInfoActivity extends BaseActivity {
 
     // ========== 参数类型修改为 Map<String, Line> ==========
     private int getLineColor(String lineId, Map<String, Line> linesObj) {
-        if (linesObj == null) return Color.GRAY;
+        if (linesObj == null) return getResources().getColor(R.color.qq_muted);
         Line line = linesObj.get(lineId);
-        if (line == null) return Color.GRAY;
+        if (line == null) return getResources().getColor(R.color.qq_muted);
         String colorStr = line.color != null ? line.color : "#999999";
         if (!colorStr.startsWith("#")) colorStr = "#" + colorStr;
         try {
             return Color.parseColor(colorStr);
         } catch (Exception e) {
-            return Color.GRAY;
+            return getResources().getColor(R.color.qq_muted);
         }
     }
 
@@ -559,7 +559,7 @@ public class StationInfoActivity extends BaseActivity {
     private TextView createLineTag(int color, String text) {
         TextView tag = new TextView(this);
         tag.setText(text);
-        tag.setTextColor(isColorBright(color) ? Color.BLACK : Color.WHITE);
+        tag.setTextColor(isColorBright(color) ? getResources().getColor(R.color.qq_text) : getResources().getColor(R.color.white));
         tag.setTextSize(12);
         tag.setPadding(16, 4, 16, 4);
         tag.setBackground(createRoundedBackground(color));
@@ -588,11 +588,11 @@ public class StationInfoActivity extends BaseActivity {
         stationCoord.setText("经度：无  纬度：无");
         stationLinesContainer.removeAllViews();
         stationTransfersContainer.removeAllViews();
-        stationStatus.setText("站点状态：无");
-        tvVirtualTransfer.setText("虚拟换乘：无");
-        tvFacilities.setText("无障碍设施：无");
-        tvFavoriteInfo.setText("收藏信息：无");
-        tvCheckInTitle.setText("打卡信息：无");
+        stationStatus.setText("无");
+        tvVirtualTransfer.setText("无");
+        tvFacilities.setText("无");
+        tvFavoriteInfo.setText("无");
+        tvCheckInTitle.setText("无");
         stationCheckInContainer.removeAllViews();
         stationMode.setVisibility(View.GONE);
         emptyHint.setVisibility(View.VISIBLE);

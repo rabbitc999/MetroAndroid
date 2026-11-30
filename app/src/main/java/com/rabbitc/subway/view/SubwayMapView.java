@@ -37,7 +37,7 @@ public class SubwayMapView extends WebView {
 
     // ==================== 常量 ====================
     private static final String MAP_HTML_PATH = "file:///android_asset/map.html";
-    private static final String JS_INJECT_DATA = "javascript:loadDataFromAndroid(JSON.parse(\"%s\"));";
+    private static final String JS_INJECT_DATA = "javascript:loadDataFromAndroid(JSON.parse(\"%s\"), '%s');";
     private static final String JS_HIGHLIGHT_LINES = "javascript:highlightLinesFromAndroid(%s);";
     private static final String JS_CLEAR_PATH = "javascript:clearRouteFromAndroid();";
     private static final String JS_DRAW_PATH = "javascript:drawPathFromAndroid(%s);";
@@ -116,13 +116,8 @@ public class SubwayMapView extends WebView {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 isPageLoaded = true;
-                int mode = getContext().getSharedPreferences("metro_v2", android.content.Context.MODE_PRIVATE)
-                        .getInt("night_mode", androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
-                boolean dark = mode == androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
-                        || (mode == androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-                        && (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
-                        == android.content.res.Configuration.UI_MODE_NIGHT_YES);
-                evaluateJavascript("document.documentElement.dataset.theme = '" + (dark ? "dark" : "light") + "'", null);
+                // 夜间模式已取消，地图固定用浅色主题
+                evaluateJavascript("document.documentElement.dataset.theme = 'light'", null);
                 // 页面完成后再注入缓存，避免 evaluateJavascript 早于脚本定义。
                 // 若有缓存数据，注入
                 if (cachedJsonData != null) {
@@ -167,8 +162,9 @@ public class SubwayMapView extends WebView {
                     return;
                 }
                 // 函数确认存在后才执行注入，失败会由上面的重试逻辑兜底。
-                // 执行注入
-                String js = String.format(JS_INJECT_DATA, escaped);
+                // 第二个参数告诉 JS 当前处于未来模式还是现在模式，决定渲染未来/现在的图像。
+                String mode = com.rabbitc.subway.utils.FutureMode.isEnabled() ? "future" : "now";
+                String js = String.format(JS_INJECT_DATA, escaped, mode);
                 evaluateJavascript(js, null);
             });
         } catch (JSONException e) {

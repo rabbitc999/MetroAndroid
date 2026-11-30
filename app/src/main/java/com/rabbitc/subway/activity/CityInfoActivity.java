@@ -11,6 +11,7 @@ import android.widget.ListView;
 import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -29,9 +30,11 @@ import com.rabbitc.subway.data.json.OperatorCompany;
 import com.rabbitc.subway.utils.LegendBuilder;
 import com.rabbitc.subway.utils.WidgetUtils;
 import com.rabbitc.subway.widget.LegendListView;
+import com.rabbitc.subway.widget.DragTipView;
 import com.rabbitc.subway.widget.StartEndBar;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -46,6 +49,7 @@ public class CityInfoActivity extends BaseActivity {
 
     // ---------- 视图 ----------
     private TextView tvCityName, tvVersion, tvUpdateDate, tvTotalMileage, tvFutureMileage, tvOperators;
+    private View cityFutureRow;
     private TableLayout priceTable;
     private LegendListView lineListView;
 
@@ -55,6 +59,8 @@ public class CityInfoActivity extends BaseActivity {
     private String startStation;
     private String endStation;
     private StartEndBar startEndBar;
+    /** 有路线时浮在页面上的 Tip 球；点击提示本次查询的起终点。 */
+    private DragTipView tipBubble;
 
     // ---------- 生命周期 ----------
 
@@ -127,11 +133,16 @@ public class CityInfoActivity extends BaseActivity {
         priceTable = findViewById(R.id.cityPriceTable);
         lineListView = findViewById(R.id.legendListView);
         tvFutureMileage = findViewById(R.id.cityFutureMileage);
+        cityFutureRow = findViewById(R.id.cityFutureRow);
         tvOperators = findViewById(R.id.cityOperators);
         legendAdapter = new LineLegendAdapter(this, legendItems);
         lineListView.setAdapter(legendAdapter);
         startEndBar = findViewById(R.id.startEndBar);
         startEndBar.setOnStartEndClickListener(this::finish);
+        // 起终点行取消，改为可拖动的悬浮 Tip（与线路详情页一致）：
+        // 起终点行只在 StartEndBar 内部显示，这里从不写值，所以它始终是隐藏的
+        tipBubble = findViewById(R.id.tipBubble);
+        tipBubble.setOnTipClickListener(this::showStartEndTip);
     }
 
     private void restoreIntentState() {
@@ -152,34 +163,33 @@ public class CityInfoActivity extends BaseActivity {
         double totalFuture = NetworkMileage.total(cache.getMetroData(), true);
         double totalCurrent = NetworkMileage.total(cache.getMetroData(), false);
 
-        boolean hasFuture = (Math.abs(totalFuture - totalCurrent) > 1e-3);
+        // 未来里程无法统计时（数据缺失为 0，或与当前里程一致）不显示该瓷片
+        boolean hasFuture = totalFuture > 0 && Math.abs(totalFuture - totalCurrent) > 1e-3;
 
         String mileageFutureStr = String.format(Locale.CHINA, "%.1f km", totalFuture);
         String mileageStr = String.format(Locale.CHINA, "%.1f km", totalCurrent);
 
-        tvCityName.setText("城市：" + (TextUtils.isEmpty(city) ? "未知" : city));
-        tvVersion.setText("文件版本：" + (TextUtils.isEmpty(version) ? "未知" : version));
-        tvUpdateDate.setText("更新日期：" + (TextUtils.isEmpty(updateDate) ? "未知" : updateDate));
+        tvCityName.setText("" + (TextUtils.isEmpty(city) ? "未知" : city));
+        tvVersion.setText("" + (TextUtils.isEmpty(version) ? "未知" : version));
+        tvUpdateDate.setText("" + (TextUtils.isEmpty(updateDate) ? "未知" : updateDate));
         MetroData metroData = cache.getMetroData();
         if (metroData != null && metroData.operatorCompanies != null && !metroData.operatorCompanies.isEmpty()) {
             List<String> names = new ArrayList<>();
             for (OperatorCompany company : metroData.operatorCompanies) {
                 if (!TextUtils.isEmpty(company.Name)) names.add(company.Name);
             }
-            tvOperators.setText("运营公司：" + (names.isEmpty() ? "暂无数据" : TextUtils.join("、", names)));
+            tvOperators.setText("" + (names.isEmpty() ? "暂无数据" : TextUtils.join("、", names)));
         } else {
-            tvOperators.setText("运营公司：暂无数据");
+            tvOperators.setText("暂无数据");
         }
 
-        if (hasFuture)
-        {
-            tvFutureMileage.setText("建设规划里程：" + mileageFutureStr);
-            tvTotalMileage.setText("当前线路里程：" + mileageStr);
-        }
-        else
-        {
-            tvFutureMileage.setVisibility(View.GONE);
-            tvTotalMileage.setText("总里程：" + mileageStr);
+        tvTotalMileage.setText("" + mileageStr);
+        if (hasFuture) {
+            cityFutureRow.setVisibility(View.VISIBLE);
+            tvFutureMileage.setText("" + mileageFutureStr);
+        } else {
+            // 整行隐藏：只隐藏值会留下「未来总里程」空瓷片和一行空白
+            cityFutureRow.setVisibility(View.GONE);
         }
     }
 
@@ -193,24 +203,24 @@ public class CityInfoActivity extends BaseActivity {
 
         TableRow titleNormalRow = new TableRow(this);
         TextView titleNormal = new TextView(this);
-        titleNormal.setText("⭐ 分段计价");
+        titleNormal.setText("分段计价");
         titleNormal.setTextSize(16);
-        titleNormal.setTextColor(ContextCompat.getColor(this, R.color.blue));
+        titleNormal.setTextColor(ContextCompat.getColor(this, R.color.qq_text));
         titleNormal.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         titleNormal.setPadding(0, 16, 0, 8);
         titleNormalRow.addView(titleNormal);
 
         // ========== 表头 ==========
         TableRow headerRow = new TableRow(this);
-        headerRow.setBackgroundColor(ContextCompat.getColor(this, R.color.blue));
+        headerRow.setBackgroundColor(ContextCompat.getColor(this, R.color.qq_blue_soft));
         headerRow.setPadding(0, 0, 0, 0);
 
-        TextView tv1 = createTableTextView("里程区间(km)", Color.WHITE);
+        TextView tv1 = createTableTextView("里程区间(km)", ContextCompat.getColor(this, R.color.qq_blue_dark));
         tv1.setPadding(16, 10, 8, 10);
         tv1.setGravity(Gravity.START);
         headerRow.addView(tv1);
 
-        TextView tv2 = createTableTextView("票价(元)", Color.WHITE);
+        TextView tv2 = createTableTextView("票价(元)", ContextCompat.getColor(this, R.color.qq_blue_dark));
         tv2.setPadding(8, 10, 16, 10);
         tv2.setGravity(Gravity.END);
         headerRow.addView(tv2);
@@ -252,9 +262,9 @@ public class CityInfoActivity extends BaseActivity {
             // 特殊线路标题（占两列）
             TableRow titleRow = new TableRow(this);
             TextView titleTv = new TextView(this);
-            titleTv.setText("⭐ 特殊线路");
+            titleTv.setText("特殊线路");
             titleTv.setTextSize(16);
-            titleTv.setTextColor(ContextCompat.getColor(this, R.color.blue));
+            titleTv.setTextColor(ContextCompat.getColor(this, R.color.qq_text));
             titleTv.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
             titleTv.setPadding(0, 16, 0, 8);
             titleRow.addView(titleTv);
@@ -262,15 +272,15 @@ public class CityInfoActivity extends BaseActivity {
 
             // 特殊线路表头
             TableRow specialHeader = new TableRow(this);
-            specialHeader.setBackgroundColor(ContextCompat.getColor(this, R.color.blue));
+            specialHeader.setBackgroundColor(ContextCompat.getColor(this, R.color.qq_blue_soft));
             specialHeader.setPadding(0, 0, 0, 0);
 
-            TextView sh1 = createTableTextView("线路名称", Color.WHITE);
+            TextView sh1 = createTableTextView("线路名称", ContextCompat.getColor(this, R.color.qq_blue_dark));
             sh1.setPadding(16, 10, 8, 10);
             sh1.setGravity(Gravity.START);
             specialHeader.addView(sh1);
 
-            TextView sh2 = createTableTextView("计价规则", Color.WHITE);
+            TextView sh2 = createTableTextView("计价规则", ContextCompat.getColor(this, R.color.qq_blue_dark));
             sh2.setPadding(8, 10, 16, 10);
             sh2.setGravity(Gravity.END);
             specialHeader.addView(sh2);
@@ -278,11 +288,17 @@ public class CityInfoActivity extends BaseActivity {
             priceTable.addView(specialHeader);
 
             Map<String, String> lineNameMap = cache.getLineNameMap();
-            int specialIndex = 0;
+            // 同一条线路可能有多条规则（分段加价、双向各一条），表格里按线路合并成一行，
+            // 否则北京大兴机场线会出现 3 行一模一样的「大兴机场线」。
+            Map<String, List<SpecialLineRule>> byLine = new LinkedHashMap<>();
             for (SpecialLineRule r : specials) {
-                String displayName = lineNameMap != null ? lineNameMap.get(r.lineId) : r.lineId;
-                if (TextUtils.isEmpty(displayName)) displayName = r.lineId;
-                String fareInfo = getFareInfo(r);
+                byLine.computeIfAbsent(r.lineId, k -> new ArrayList<>()).add(r);
+            }
+            int specialIndex = 0;
+            for (Map.Entry<String, List<SpecialLineRule>> entry : byLine.entrySet()) {
+                String displayName = lineNameMap != null ? lineNameMap.get(entry.getKey()) : entry.getKey();
+                if (TextUtils.isEmpty(displayName)) displayName = entry.getKey();
+                String fareInfo = getFareInfo(entry.getValue());
                 addStyledRow(displayName, fareInfo, specialIndex++ % 2 == 0);
             }
         }
@@ -291,13 +307,13 @@ public class CityInfoActivity extends BaseActivity {
     // ========== 新增辅助方法 ==========
     private void addStyledRow(String col1, String col2, boolean isEven) {
         TableRow row = new TableRow(this);
-        int bgColor = isEven ? Color.parseColor("#F5F8FC") : Color.WHITE;
+        int bgColor = isEven ? ContextCompat.getColor(this, R.color.qq_field) : getResources().getColor(R.color.white);
         row.setBackgroundColor(bgColor);
         row.setPadding(0, 0, 0, 0);
 
         TextView tv1 = new TextView(this);
         tv1.setText(col1);
-        tv1.setTextColor(Color.parseColor("#333333"));
+        tv1.setTextColor(ContextCompat.getColor(this, R.color.qq_text));
         tv1.setTextSize(14);
         tv1.setPadding(16, 10, 8, 10);
         tv1.setGravity(Gravity.START);
@@ -305,14 +321,14 @@ public class CityInfoActivity extends BaseActivity {
 
         TextView tv2 = new TextView(this);
         tv2.setText(col2);
-        tv2.setTextColor(Color.parseColor("#1A73E8"));
+        tv2.setTextColor(ContextCompat.getColor(this, R.color.qq_blue_dark));
         tv2.setTextSize(14);
         tv2.setPadding(8, 10, 16, 10);
         tv2.setGravity(Gravity.END);
         // 价格加粗
         if (col2.contains("元") || col2.contains("+")) {
             tv2.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-            tv2.setTextColor(Color.parseColor("#D32F2F"));
+            tv2.setTextColor(ContextCompat.getColor(this, R.color.qq_blue_dark));
         }
         row.addView(tv2);
 
@@ -330,18 +346,28 @@ public class CityInfoActivity extends BaseActivity {
     }
 
     @NonNull
-    private static String getFareInfo(SpecialLineRule r) {
-        if (r.all != null) {
-            return "全程 " + r.all + "元";
-        } else if (r.surcharge != null && !r.surcharge.isEmpty()) {
-            double max = 0;
-            for (Surcharge sur : r.surcharge) {
-                if (sur.price > max) max = sur.price;
+    private static String getFareInfo(List<SpecialLineRule> rules) {
+        Double wholeLine = null;
+        double maxSurcharge = 0;
+        boolean hasSurcharge = false;
+        for (SpecialLineRule r : rules) {
+            if (r.all != null) {
+                wholeLine = wholeLine == null ? r.all : Math.max(wholeLine, r.all);
             }
-            return "基础+附加费(最高" + max + "元)";
-        } else {
-            return "未知";
+            if (r.surcharge != null) {
+                for (Surcharge sur : r.surcharge) {
+                    hasSurcharge = true;
+                    if (sur.price > maxSurcharge) maxSurcharge = sur.price;
+                }
+            }
         }
+        if (wholeLine != null) {
+            return "全程 " + wholeLine + "元";
+        }
+        if (hasSurcharge) {
+            return "基础+附加费(最高" + maxSurcharge + "元)";
+        }
+        return "未知";
     }
 
     // ---------- 显示线路列表（图例） ----------
@@ -362,17 +388,31 @@ public class CityInfoActivity extends BaseActivity {
     private void openStationLineDetailActivity(LineLegendItem item) {
         Intent intent = new Intent(this, DirectionInfoActivity.class);
         intent.putExtra(DirectionInfoActivity.EXTRA_LINE_ID, item.lineId);
-        String start = startEndBar.getStartStation();
-        String end = startEndBar.getEndStation();
-        if (!TextUtils.isEmpty(start)) intent.putExtra("start_station", start);
-        if (!TextUtils.isEmpty(end)) intent.putExtra("end_station", end);
+        // 起终点直接取本页字段（StartEndBar 那一行已不显示，不能从控件里读）
+        if (!TextUtils.isEmpty(startStation)) intent.putExtra("start_station", startStation);
+        if (!TextUtils.isEmpty(endStation)) intent.putExtra("end_station", endStation);
         startActivityForResult(intent, REQUEST_LINE_DETAIL);
     }
 
     // ---------- 更新起终点显示 ----------
-    @SuppressLint("SetTextI18n")
+    /** 起终点不再占一整行：有路线时露出悬浮 Tip，无路线时连球都不出现。 */
     private void updateStartEndDisplay() {
-        startEndBar.setStartStation(startStation);
-        startEndBar.setEndStation(endStation);
+        boolean hasRoute = !TextUtils.isEmpty(startStation) || !TextUtils.isEmpty(endStation);
+        tipBubble.setVisibility(hasRoute ? View.VISIBLE : View.GONE);
+    }
+
+    /** 点击悬浮球时的 Toast：起点 / 终点（哪端没设置就不提哪端）。 */
+    private void showStartEndTip() {
+        String message;
+        if (!TextUtils.isEmpty(startStation) && !TextUtils.isEmpty(endStation)) {
+            message = startStation + " → " + endStation;
+        } else if (!TextUtils.isEmpty(startStation)) {
+            message = "起点：" + startStation;
+        } else if (!TextUtils.isEmpty(endStation)) {
+            message = "终点：" + endStation;
+        } else {
+            message = "尚未设置起终点";
+        }
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
 }

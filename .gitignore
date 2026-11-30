@@ -1,72 +1,50 @@
-*.iml
-*.osm.pbf
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-/.workbuddy
-.externalNativeBuild
-.cxx
+# ================= Android / Gradle æ„å»ºäº§ç‰© =================
+.gradle/
+build/
+/captures/
 local.properties
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
 
-*.d
-*.slo
-*.lo
-*.o
-*.obj
-*.gch
-*.pch
-*.so
-*.dylib
-*.dll
-*.mod
-*.smod
-*.lai
-*.la
-*.a
-*.lib
-*.out
-*.app
-
-# ÓÃ»§ÌØ¶¨ÎÄ¼ş
-*.suo
-*.user
-*.userosscache
-*.sln.docstates
-
-# ±àÒëÊä³öÄ¿Â¼
-[Bb]in/
-[Oo]bj/
-[Ll]og/
-[Dd]ebug/
-[Rr]elease/
-x64/
-x86/
-
-# VS »º´æÄ¿Â¼
+# ================= IDE =================
+.idea/
+*.iml
+*.hprof
+.vscode/
 MetroEditor/.vs/
 
-# ²âÊÔ½á¹û
-[Tt]est[Rr]esult*/
-[Bb]uild[Ll]og.*
+# ================= æœ¬æœºè°ƒè¯•äº§ç‰© / ä¸­é—´æ•°æ® =================
+# æ¨¡æ‹Ÿå™¨æˆªå›¾ã€UI hierarchyã€logcat ç­‰é—­ç¯è°ƒè¯•äº§ç‰©
+.android-debug-artifacts/
+# è®¾è®¡ç¨¿ä¸é¢„è§ˆå¯¼å‡ºçš„ä¸­é—´æ–‡ä»¶
+exports/
+# å·¥å…·è„šæœ¬çš„è¾“å‡ºï¼ˆåœ°å›¾æ„å»ºã€æˆªå›¾ã€å¤‡ä»½ç­‰ï¼‰
+tools/out/
+/screenshots/
 
-# NuGet °ü
-*.nupkg
-**/packages/*
-!**/packages/build/
+# ================= Python =================
+__pycache__/
+*.py[cod]
+.venv/
+venv/
 
-# ·¢²¼ÅäÖÃ
-*.pubxml
-*.publishproj
-
-# ÆäËû³£¼ûºöÂÔÏî
+# ================= Node =================
 node_modules/
-*.pdb
+
+# ================= ç³»ç»Ÿ / ç¼–è¾‘å™¨æ‚é¡¹ =================
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
 *.tmp
+*.bak
+*.pdb
+*.osm.pbf
+
+# ä¼šè¯/å·¥å…·æœ¬åœ°çŠ¶æ€
+.workbuddy/

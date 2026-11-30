@@ -61,9 +61,7 @@ public class LegendBuilder {
             List<String> tagsList = new ArrayList<>();
             Boolean isSpecial = cache.getLineSpecialMap() != null ? cache.getLineSpecialMap().get(lineId) : Boolean.FALSE;
             Boolean hasLoop = cache.getHasLoopMap() != null ? cache.getHasLoopMap().get(lineId) : Boolean.FALSE;
-            Boolean isSegmented = cache.getLineSegmentedMap() != null ? cache.getLineSegmentedMap().get(lineId) : Boolean.FALSE;
             Boolean hasFast = cache.getLineHasFastMap() != null ? cache.getLineHasFastMap().get(lineId) : Boolean.FALSE;
-            Boolean hasFuture = cache.getHasFutureMap() != null ? cache.getHasFutureMap().get(lineId) : Boolean.FALSE;
 
             // 确定显示名称
             String displayName = lineNameMap != null ? lineNameMap.get(lineId) : null;
@@ -82,53 +80,41 @@ public class LegendBuilder {
 
             if (Boolean.TRUE.equals(isSpecial)) tagsList.add("单独计费");
             if (Boolean.TRUE.equals(hasLoop)) tagsList.add("环线");
-            if (Boolean.TRUE.equals(isSegmented)) tagsList.add("分段运营");
             if (Boolean.TRUE.equals(hasFast)) tagsList.add("有快车");
 
-            // 检测是否有小交路（非快车、非未来方向中站点数少于最大方向站点数）
+            // 「分段运营 / 有交路」按当前时间轴重算（缓存里的 lineSegmentedMap 只有「现在」口径）：
+            // 广州 12 号线未来贯通后不再分段，3 号线未来支线撤销后不再有交路。
             MetroData metroData = cache.getMetroData();
             if (metroData != null && metroData.lines != null) {
                 Line lineInfo = metroData.lines.get(lineId);
-                if (lineInfo != null && lineInfo.direction != null) {
-                    int maxStn = 0;
-                    for (Direction dir : lineInfo.direction) {
-                        if (dir.isFast || dir.isFuture) continue;
-                        int c = dir.station != null ? dir.station.size() : 0;
-                        if (c > maxStn) maxStn = c;
-                    }
-                    for (Direction dir : lineInfo.direction) {
-                        if (dir.isFast || dir.isFuture) continue;
-                        int c = dir.station != null ? dir.station.size() : 0;
-                        if (c < maxStn && c > 0) {
-                            tagsList.add("有交路");
-                            break;
-                        }
-                    }
-                }
+                List<Direction> visibleDirs = LineTagUtils.visibleDirections(lineInfo);
+                if (LineTagUtils.isSegmented(visibleDirs)) tagsList.add("分段运营");
+                if (LineTagUtils.hasShortTurn(visibleDirs)) tagsList.add("有交路");
             }
 
+            boolean futureMode = FutureMode.isEnabled();
             Double curLen = cache.getLineTotalLengthMapWithoutFuture().get(lineId);
-            Double FutureLen = cache.getLineTotalLengthMap() != null ? cache.getLineTotalLengthMap().get(lineId) : null;
-            String lengthStr = FutureLen != null ? String.format(Locale.CHINA, "已开通 %.1f km", FutureLen) : "";
+            Double futureLen = cache.getLineTotalLengthMap() != null
+                    ? cache.getLineTotalLengthMap().get(lineId) : null;
+            boolean hasCurLen = curLen != null && curLen > 1e-3;
+            boolean hasFutureLen = futureLen != null && futureLen > 1e-3;
 
-            if (hasFuture) {
-                if (curLen != null && curLen > 1e-3) {
-                    lengthStr = String.format(
-                            Locale.CHINA,
-                            "已开通 %.1f km · 规划 %.1f km",
-                            curLen,
-                            FutureLen // 你原来的 lengthStr 这里换成 futureLen
-                    );
-                } else {
-                    lengthStr = String.format(
-                            Locale.CHINA,
-                            "规划 %.1f km",
-                            FutureLen
-                    );
+            // 里程只跟随当前时间轴：未来模式写未来里程，现在模式写现在里程。
+            // 「已开通」三个字不再出现在列表里（不论模式），只留数字；
+            // 现在还没开工的线路才写「规划 X km」。
+            String lengthStr = "";
+            if (futureMode) {
+                if (hasFutureLen) {
+                    lengthStr = String.format(Locale.CHINA, "%.1f km", futureLen);
                 }
+            } else if (hasCurLen) {
+                lengthStr = String.format(Locale.CHINA, "%.1f km", curLen);
+            } else if (hasFutureLen) {
+                lengthStr = String.format(Locale.CHINA, "规划 %.1f km", futureLen);
             }
 
-            if (exisitFutureOnly || curLen > 1e-3)
+            // 地图图例不列只有规划里程的线路，与地图上不画这些线路保持一致
+            if (exisitFutureOnly || (futureMode ? hasFutureLen : hasCurLen))
             {
                 items.add(new LineLegendItem(lineId, displayName, colors, tagsList, lengthStr));
             }

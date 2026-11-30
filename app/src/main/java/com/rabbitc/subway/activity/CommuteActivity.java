@@ -90,8 +90,8 @@ public class CommuteActivity extends BaseActivity {
         // 加载数据
         boolean loaded = DataLoader.loadData(this);
         if (!loaded) {
-            statusText.setText("❌ 数据加载失败");
-            statusText.setTextColor(getColor(R.color.red));
+            statusText.setText("数据加载失败");
+            statusText.setTextColor(getColor(R.color.qq_danger));
             return;
         }
         DataCache cache = DataCache.getInstance();
@@ -104,7 +104,7 @@ public class CommuteActivity extends BaseActivity {
         }
         enableUI();
         statusText.setText("就绪，输入起点后点击批量计算");
-        statusText.setTextColor(getColor(R.color.blue));
+        statusText.setTextColor(getColor(R.color.qq_blue_dark));
 
         // 在 onCreate 中，加载数据之后，设置完 startInput 之后
         if (!TextUtils.isEmpty(start) && allStations.contains(start)) {
@@ -119,8 +119,8 @@ public class CommuteActivity extends BaseActivity {
             // 复用缓存
             lastBatchData = cachedData;
             showCachedData();
-            statusText.setText("✅ 已恢复上次计算结果，共 " + cachedData.size() + " 个站点");
-            statusText.setTextColor(getColor(R.color.green));
+            statusText.setText("已恢复上次计算结果，共" + cachedData.size() + " 个站点");
+            statusText.setTextColor(getColor(R.color.qq_blue_dark));
             exportCsvBtn.setEnabled(true);
             csvCount.setText("共 " + cachedData.size() + " 条记录");
         } else {
@@ -128,7 +128,7 @@ public class CommuteActivity extends BaseActivity {
             cache.setCachedBatchData(null);
             cache.setCachedStartStation(null);
             statusText.setText("就绪，输入起点后点击批量计算");
-            statusText.setTextColor(getColor(R.color.blue));
+            statusText.setTextColor(getColor(R.color.qq_blue_dark));
         }
 
         isItemReturn = false;
@@ -197,7 +197,7 @@ public class CommuteActivity extends BaseActivity {
         batchBtn.setEnabled(false);
         batchBtn.setText("计算中...");
         statusText.setText("正在并行计算所有站点...");
-        statusText.setTextColor(getColor(R.color.blue));
+        statusText.setTextColor(getColor(R.color.qq_blue_dark));
 
         String finalStart = start;
         // 移除起点
@@ -258,8 +258,8 @@ public class CommuteActivity extends BaseActivity {
                 batchBtn.setEnabled(true);
                 batchBtn.setText("批量计算");
                 lastBatchData = rows;
-                statusText.setText("✅ 共 " + rows.size() + " 个可达站点（并行计算）");
-                statusText.setTextColor(getColor(R.color.green));
+                statusText.setText("共" + rows.size() + " 个可达站点（并行计算）");
+                statusText.setTextColor(getColor(R.color.qq_blue_dark));
                 exportCsvBtn.setEnabled(true);
                 csvCount.setText("共 " + rows.size() + " 条记录");
                 StationListAdapter adapter = new StationListAdapter(rows);

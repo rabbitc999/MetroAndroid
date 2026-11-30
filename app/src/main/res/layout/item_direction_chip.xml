@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 方向选择胶囊（设计稿 .dir-chip）：横向排列，放不下由 FlowLayout 自动换行，
+     左右/行间距由 FlowLayout 统一给，这里不再自带 margin。 -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_direction_chip"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:textSize="13sp"
+    android:textColor="@color/qq_muted" />

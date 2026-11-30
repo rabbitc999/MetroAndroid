@@ -3,6 +3,7 @@ package com.rabbitc.subway.data;
 import com.rabbitc.subway.data.json.*;
 import com.rabbitc.subway.utils.GraphKeyUtils;
 import com.rabbitc.subway.utils.StationUtils;
+import com.rabbitc.subway.utils.TextMatchUtils;
 import com.google.gson.Gson;
 
 import java.util.*;
@@ -148,6 +149,10 @@ public final class DataParser {
 
         // 9. 票价解析：普通分段、线性延伸和特殊线路规则统一交给缓存保存。
         parsePrice(data.price, cache);
+        // 9.1 兼容早期数据：特殊线路票价也可能写在根级 special_line_rules
+        //     （北京/上海/广州原本就放在根级，price.specialLines 为空，
+        //     导致首都机场线 25 元、磁浮线 50 元这类规则不生效）。
+        applyRootSpecialLineRules(data, cache);
 
         Map<String, String> directionIdMap = buildDirectionIdMap(data.lines);
 
@@ -397,7 +402,8 @@ public final class DataParser {
             if (line.brake > 0) lineBrakeMap.put(lineId, line.brake);
 
             String city = line.city != null ? line.city : keyCity;
-            String baseName = line.name != null ? line.name : lineId;
+            String baseName = TextMatchUtils.cleanLineDisplayName(
+                    line.name != null ? line.name : lineId);
             String color = line.color != null ? line.color : "#999999";
             if (!color.startsWith("#")) color = "#" + color;
             String displayName = city.equals(keyCity) ? baseName : city + baseName;
@@ -470,7 +476,8 @@ public final class DataParser {
                                 double dist = ds.next != null ? ds.next : 0.0;
                                 String key = name.compareTo(nextName) < 0 ?
                                         name + "|" + nextName : nextName + "|" + name;
-                                if (edgeSetAll.add(key)) {
+                                // 未来视图不含「将撤销」方向，所以这类方向只进「现在」里程
+                                if (!dir.isFutureRemoved && edgeSetAll.add(key)) {
                                     totalLengthAll += dist;
                                 }
                                 if (!dir.isFuture && edgeSetWithoutFuture.add(key)) {
@@ -482,7 +489,7 @@ public final class DataParser {
                                 double dist = ds.next != null ? ds.next : 0.0;
                                 String key = name.compareTo(firstName) < 0 ?
                                         name + "|" + firstName : firstName + "|" + name;
-                                if (edgeSetAll.add(key)) {
+                                if (!dir.isFutureRemoved && edgeSetAll.add(key)) {
                                     totalLengthAll += dist;
                                 }
                                 if (!dir.isFuture && edgeSetWithoutFuture.add(key)) {
@@ -590,8 +597,7 @@ public final class DataParser {
      * @param price JSON 解析出的票价对象（可为 null）
      * @param cache 全局数据缓存实例
      */
-    private static void parsePrice(Price price, DataCache cache) {
-        if (price == null) {
+    private static void parsePrice(Price price, DataCache cache) {        if (price == null) {
             cache.setFareSegments(null);
             cache.setSpecialLineRules(null);
             cache.setDefaultFare(null);
@@ -646,5 +652,39 @@ public final class DataParser {
 
         cache.setFareCap(price.fareCap);
         cache.setDefaultFare(price.defaultFare);
+    }
+
+    /**
+     * 把根级 {@code special_line_rules} 并入缓存里的特殊线路票价（仅在价格表未提供时）。
+     *
+     * <p>同一份语义在数据里有两处存放位置：新版放在 {@code price.specialLines}，
+     * 早期 MetroLang 输出放在根级 {@code special_line_rules}。{@link #parsePrice} 只读前者，
+     * 后者虽然被 Gson 解析进 {@code MetroData.specialLineRules} 却从未进入缓存——
+     * 北京首都机场线 25 元、上海磁浮线 50 元这类规则因此完全不生效。这里做一次回退。</p>
+     */
+    private static void applyRootSpecialLineRules(MetroData data, DataCache cache) {
+        if (data == null || data.specialLineRules == null || data.specialLineRules.isEmpty()) return;
+        List<com.rabbitc.subway.data.parse.SpecialLineRule> existing = cache.getSpecialLineRules();
+        if (existing != null && !existing.isEmpty()) return;
+
+        List<com.rabbitc.subway.data.parse.SpecialLineRule> rules = new ArrayList<>();
+        for (SpecialLineRule sp : data.specialLineRules) {
+            if (sp == null || sp.line == null) continue;
+            com.rabbitc.subway.data.parse.SpecialLineRule rule = new com.rabbitc.subway.data.parse.SpecialLineRule();
+            rule.lineId = sp.line;
+            rule.useLines = Collections.singletonList(sp.line);
+            rule.all = sp.all ? sp.fare : null;
+            rule.defaultFare = sp.all ? sp.fare : null;
+            if (!sp.all && sp.segment != null && sp.segment.from != null && sp.segment.to != null) {
+                com.rabbitc.subway.data.parse.Surcharge surcharge = new com.rabbitc.subway.data.parse.Surcharge();
+                surcharge.node_a = sp.segment.from;
+                surcharge.node_b = sp.segment.to;
+                surcharge.price = sp.fare;
+                rule.surcharge = new ArrayList<>();
+                rule.surcharge.add(surcharge);
+            }
+            rules.add(rule);
+        }
+        if (!rules.isEmpty()) cache.setSpecialLineRules(rules);
     }
 }

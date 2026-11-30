@@ -6,6 +6,8 @@ import android.content.res.TypedArray;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewGroup.MarginLayoutParams;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -26,7 +28,16 @@ public class StartEndBar extends LinearLayout {
     private TextView tvStart;
     private TextView tvEnd;
     private TextView tvHint;
+    private TextView tvHeadTitle;
+    private LinearLayout headBar;
+    private LinearLayout selectionRow;
     private Button btnBack;
+
+    /** 由 {@code app:alwaysShowSelection} 控制：两端都未选时是否仍显示这一行（地图页需要）。 */
+    private boolean alwaysShowSelection;
+
+    /** 头部栏自带的下边距（QqHeadBar 的 12dp marginBottom），起终点行隐藏时一并收起。 */
+    private int headBarBottomMargin;
 
     private OnStartEndClickListener listener;
 
@@ -78,10 +89,19 @@ public class StartEndBar extends LinearLayout {
         tvEnd = findViewById(R.id.tv_end);
         tvHint = findViewById(R.id.tv_hint);
         btnBack = findViewById(R.id.btn_back);
+        selectionRow = findViewById(R.id.selectionRow);
+        headBar = findViewById(R.id.headBar);
+        tvHeadTitle = findViewById(R.id.tv_head_title);
 
         btnBack.setOnClickListener(v -> {
             if (listener != null) listener.onBackClick();
         });
+
+        // 记录头部栏自带的下边距（QqHeadBar 的 12dp marginBottom），
+        // 起终点行整行隐藏时要把这段边距一并收起，否则白底会把它染成一条白边
+        if (headBar.getLayoutParams() instanceof MarginLayoutParams) {
+            headBarBottomMargin = ((MarginLayoutParams) headBar.getLayoutParams()).bottomMargin;
+        }
 
         // 从 XML 读取自定义属性
         if (attrs != null) {
@@ -91,17 +111,60 @@ public class StartEndBar extends LinearLayout {
             String hintText = a.getString(R.styleable.StartEndBar_hintText);
             boolean showBack = a.getBoolean(R.styleable.StartEndBar_showBackButton, false);
             boolean showHint = a.getBoolean(R.styleable.StartEndBar_showHint, false);
+            alwaysShowSelection = a.getBoolean(R.styleable.StartEndBar_alwaysShowSelection, false);
+            String titleText = a.getString(R.styleable.StartEndBar_titleText);
             a.recycle();
 
             if (startText != null) tvStart.setText(startText);
             if (endText != null) tvEnd.setText(endText);
             if (hintText != null) tvHint.setText(hintText);
+            setTitle(titleText);
             btnBack.setVisibility(showBack ? View.VISIBLE : View.GONE);
             tvHint.setVisibility(showHint ? View.VISIBLE : View.GONE);
         }
+        // 详情类页面（城市详情 / 线路详情 / 方向详情）没有选中站点时不该露出「未选择 → 未选择」这一行
+        updateSelectionVisibility();
+    }
+
+    /**
+     * 起终点行可见性：XML 显式给了文案（地图页）就常驻，否则有任一端选中才显示。
+     *
+     * <p>行被隐藏时同步把头部栏的下边距清零：本控件的白底背景会覆盖子 View 的
+     * margin 区域，留着 12dp 下边距就会在浅蓝标题下面露出一条白边。
+     */
+    private void updateSelectionVisibility() {
+        if (selectionRow == null || headBar == null) return;
+        boolean visible = alwaysShowSelection
+                || getStartStation() != null
+                || getEndStation() != null;
+        selectionRow.setVisibility(visible ? View.VISIBLE : View.GONE);
+        if (headBar.getLayoutParams() instanceof MarginLayoutParams) {
+            MarginLayoutParams marginParams = (MarginLayoutParams) headBar.getLayoutParams();
+            marginParams.bottomMargin = visible ? headBarBottomMargin : 0;
+            headBar.setLayoutParams(marginParams);
+        }
+    }
+
+    /** 是否允许在两端都未选时仍显示起终点行。 */
+    public void setAlwaysShowSelection(boolean always) {
+        this.alwaysShowSelection = always;
+        updateSelectionVisibility();
     }
 
     // ----- 公共方法 -----
+    /**
+     * 设置浅蓝色通栏标题；传 null / 空串时隐藏标题栏。
+     */
+    public void setTitle(String title) {
+        if (headBar == null || tvHeadTitle == null) return;
+        if (title == null || title.isEmpty()) {
+            headBar.setVisibility(View.GONE);
+        } else {
+            tvHeadTitle.setText(title);
+            headBar.setVisibility(View.VISIBLE);
+        }
+    }
+
     /**
      * 设置起点站点名称。
      *
@@ -109,6 +172,7 @@ public class StartEndBar extends LinearLayout {
      */
     public void setStartStation(String station) {
         tvStart.setText(station != null ? station : "未选择");
+        updateSelectionVisibility();
     }
 
     /**
@@ -118,6 +182,7 @@ public class StartEndBar extends LinearLayout {
      */
     public void setEndStation(String station) {
         tvEnd.setText(station != null ? station : "未选择");
+        updateSelectionVisibility();
     }
 
     /**
@@ -127,8 +192,9 @@ public class StartEndBar extends LinearLayout {
      * @param end   终点站名
      */
     public void setStartEnd(String start, String end) {
-        setStartStation(start);
-        setEndStation(end);
+        tvStart.setText(start != null ? start : "未选择");
+        tvEnd.setText(end != null ? end : "未选择");
+        updateSelectionVisibility();
     }
 
     /**
@@ -173,8 +239,8 @@ public class StartEndBar extends LinearLayout {
      * @return 站点名称，若为"未选择"则返回 {@code null}
      */
     public String getStartStation() {
-        String text = tvStart.getText().toString();
-        return "未选择".equals(text) ? null : text;
+        String text = tvStart.getText().toString().trim();
+        return text.isEmpty() || "未选择".equals(text) ? null : text;
     }
 
     /**
@@ -183,7 +249,7 @@ public class StartEndBar extends LinearLayout {
      * @return 站点名称，若为"未选择"则返回 {@code null}
      */
     public String getEndStation() {
-        String text = tvEnd.getText().toString();
-        return "未选择".equals(text) ? null : text;
+        String text = tvEnd.getText().toString().trim();
+        return text.isEmpty() || "未选择".equals(text) ? null : text;
     }
 }

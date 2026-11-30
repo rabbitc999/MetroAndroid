@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 线路概览图容器：浅灰圆角底（设计稿 .map-area） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/qq_field" />
+    <corners android:radius="@dimen/card_radius" />
+</shape>

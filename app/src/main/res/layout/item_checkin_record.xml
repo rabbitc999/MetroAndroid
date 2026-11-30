@@ -6,9 +6,11 @@
     android:orientation="horizontal"
     android:gravity="center_vertical"
     android:padding="10dp"
+    android:layout_marginTop="2dp"
     android:layout_marginBottom="6dp"
-    android:background="#F0F4F8"
-    tools:ignore="HardcodedText">
+    android:background="@drawable/bg_record_tile"
+    tools:ignore="HardcodedText"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <!-- 打卡图片缩略图（无图时隐藏） -->
     <ImageView
@@ -34,9 +36,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="12sp"
-            android:textColor="#1565C0"
+            android:textColor="?attr/colorPrimary"
             android:textStyle="bold"
-            tools:text="🏙️ 广州" />
+            tools:text="广州"
+    app:drawableStartCompat="@drawable/ic_city"
+    app:drawableTint="@color/metro_accent"
+    android:drawablePadding="8dp"/>
 
         <TextView
             android:id="@+id/tvStationName"
@@ -44,7 +49,7 @@
             android:layout_height="wrap_content"
             android:textSize="15sp"
             android:textStyle="bold"
-            android:textColor="#333333"
+            android:textColor="?attr/colorOnSurface"
             tools:text="体育西路站" />
 
         <TextView
@@ -53,7 +58,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:textSize="12sp"
-            android:textColor="#888888"
+            android:textColor="@color/qq_muted"
             tools:text="2026-08-22 14:30:25" />
 
         <!-- 打卡日期（与打卡时间不同时显示） -->
@@ -63,10 +68,13 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:textSize="12sp"
-            android:textColor="#C77C02"
+            android:textColor="@color/qq_blue_dark"
             android:visibility="gone"
-            tools:text="📅 2026-08-20"
-            tools:visibility="visible" />
+            tools:text="2026-08-20"
+            tools:visibility="visible"
+    app:drawableStartCompat="@drawable/ic_calendar"
+    app:drawableTint="@color/metro_accent"
+    android:drawablePadding="8dp"/>
 
         <!-- 备注 -->
         <TextView
@@ -75,12 +83,15 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:textSize="12sp"
-            android:textColor="#666666"
+            android:textColor="?attr/colorOnSurface"
             android:maxLines="1"
             android:ellipsize="end"
             android:visibility="gone"
-            tools:text="📝 第一次来这个站"
-            tools:visibility="visible" />
+            tools:text="第一次来这个站"
+            tools:visibility="visible"
+    app:drawableStartCompat="@drawable/ic_note"
+    app:drawableTint="@color/metro_accent"
+    android:drawablePadding="8dp"/>
 
     </LinearLayout>
 
@@ -91,26 +102,32 @@
         android:layout_marginStart="10dp"
         android:orientation="vertical">
         <!-- 修改按钮 -->
-        <Button
+        <TextView
             android:id="@+id/btnEdit"
-            style="@style/ModeButton"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_height="wrap_content"
             android:minWidth="48dp"
+            android:minHeight="36dp"
+            android:gravity="center"
+            android:padding="6dp"
             android:text="修改"
             android:textSize="12sp"
-            android:backgroundTint="#1A73E8" />
+            android:textColor="@color/qq_blue_dark"
+            android:background="?attr/selectableItemBackgroundBorderless" />
 
         <!-- 删除按钮 -->
-        <Button
+        <TextView
             android:id="@+id/btnDelete"
-            style="@style/ModeButton"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_height="wrap_content"
             android:minWidth="48dp"
+            android:minHeight="36dp"
+            android:gravity="center"
+            android:padding="6dp"
             android:text="删除"
             android:textSize="12sp"
-            android:backgroundTint="#E24B4A" />
+            android:textColor="@color/qq_danger"
+            android:background="?attr/selectableItemBackgroundBorderless" />
 
     </LinearLayout>
 </LinearLayout>

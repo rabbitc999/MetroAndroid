@@ -5,6 +5,8 @@ import com.rabbitc.subway.algroithm.FareCalculator;
 import com.rabbitc.subway.algroithm.TimeCalculator;
 import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.data.DataParser;
+import com.rabbitc.subway.data.PathResult;
+import com.rabbitc.subway.data.RouteSegment;
 import com.rabbitc.subway.data.SearchWeight;
 import com.rabbitc.subway.data.MetroV2;
 import com.rabbitc.subway.utils.GraphKeyUtils;
@@ -79,5 +81,55 @@ public class MetroV2RoutingTest {
         double total = TimeCalculator.computeTotalTime(
                 path, graph, new SearchWeight(0, 0, 0, 1, 0), now);
         assertEquals(83.5 + 19 + wait, total, 0.001);
+    }
+
+    @Test
+    public void sameLineBranchTransferIsPassableAndNotCounted() throws Exception {
+        cache.setJsonData("{"
+                + "\"key_city\":\"测试\","
+                + "\"operation_params\":{\"entry_time\":0,\"dwell_time\":0},"
+                + "\"stations\":[{\"name\":\"A\"},{\"name\":\"B\"},{\"name\":\"C\"}],"
+                + "\"lines\":{\"L1\":{\"direction\":["
+                + "{\"start\":\"A\",\"end\":\"B\",\"station\":[{\"name\":\"A\",\"next\":1},{\"name\":\"B\"}]},"
+                + "{\"start\":\"B\",\"end\":\"A\",\"station\":[{\"name\":\"B\",\"next\":1},{\"name\":\"A\"}]},"
+                + "{\"start\":\"C\",\"end\":\"B\",\"station\":[{\"name\":\"C\",\"next\":1},{\"name\":\"B\"}]},"
+                + "{\"start\":\"B\",\"end\":\"C\",\"station\":[{\"name\":\"B\",\"next\":1},{\"name\":\"C\"}]}"
+                + "]}}}");
+        DataParser.parse();
+        MetroGraph graph = new MetroGraph();
+        graph.buildGraphs(cache.getMetroData(), cache.getKeyCity());
+
+        PathResult result = graph.findTransferPath(
+                "A", "C", new SearchWeight(1, 0.5, 0, 0.01, 0.1, 0));
+        assertTrue(result.path.contains(GraphKeyUtils.makeDirKey("L1", "A", "B") + "|A"));
+        assertTrue(result.path.contains(GraphKeyUtils.makeDirKey("L1", "B", "C") + "|C"));
+        assertEquals(0, result.transfers);
+    }
+
+    @Test
+    public void loopDirectionTypeIgnoreCaseShowsInnerOuter() throws Exception {
+        cache.setJsonData("{"
+                + "\"key_city\":\"测试\","
+                + "\"operation_params\":{\"entry_time\":0,\"dwell_time\":0},"
+                + "\"stations\":[{\"name\":\"X\"},{\"name\":\"Y\"},{\"name\":\"Z\"}],"
+                + "\"lines\":{\"L2\":{\"direction\":["
+                + "{\"start\":\"X\",\"end\":\"Y\",\"is_loop\":true,\"direction_type\":\"OUTER\","
+                + "\"station\":[{\"name\":\"X\",\"next\":1},{\"name\":\"Y\",\"next\":1},{\"name\":\"Z\",\"next\":1}]},"
+                + "{\"start\":\"X\",\"end\":\"Z\",\"is_loop\":true,\"direction_type\":\"INNER\","
+                + "\"station\":[{\"name\":\"X\",\"next\":1},{\"name\":\"Z\",\"next\":1},{\"name\":\"Y\",\"next\":1}]}"
+                + "]}}}");
+        DataParser.parse();
+        MetroGraph graph = new MetroGraph();
+        graph.buildGraphs(cache.getMetroData(), cache.getKeyCity());
+
+        PathResult outer = graph.findTransferPath(
+                "X", "Y", new SearchWeight(1, 0.5, 0, 0.01, 0.1, 0));
+        List<RouteSegment> outerSegments = graph.getRouteSegments(outer.path);
+        assertEquals("Y（外环）", outerSegments.get(0).direction);
+
+        PathResult inner = graph.findTransferPath(
+                "X", "Z", new SearchWeight(1, 0.5, 0, 0.01, 0.1, 0));
+        List<RouteSegment> innerSegments = graph.getRouteSegments(inner.path);
+        assertEquals("Z（内环）", innerSegments.get(0).direction);
     }
 }

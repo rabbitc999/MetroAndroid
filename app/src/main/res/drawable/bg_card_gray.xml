@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 查询页「附近站点」用：浅灰底 + 与卡片一致的 12dp 圆角。
+     白卡里的浅灰块，用来和下面白底的查询结果卡区分开。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/qq_field" />
+    <corners android:radius="12dp" />
+</shape>

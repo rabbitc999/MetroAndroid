@@ -1,69 +1,130 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 设计稿 13「收藏管理」：搜索胶囊 + 收藏路线卡 + 修改收藏路线卡 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F5F7FA"
+    android:background="@color/qq_page_bg"
     android:fitsSystemWindows="true"
-    tools:ignore="HardcodedText"
-    android:padding="16dp">
+    android:paddingStart="0dp"
+    android:paddingEnd="0dp"
+    android:paddingTop="0dp"
+    android:paddingBottom="@dimen/page_padding_bottom"
+    tools:ignore="HardcodedText,Autofill,LabelFor,ButtonStyle">
 
-    <!-- 收藏路线列表由 Activity 根据当前城市动态生成。 -->
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:padding="8dp"
-        tools:ignore="HardcodedText">
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:layout_marginTop="12dp"
-        android:background="@drawable/bg_rounded_card">
+        android:id="@+id/selectionPanel"
+        style="@style/QqHeadBar">
 
-        <LinearLayout
-            android:id="@+id/selectionPanel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:padding="12dp"
-            android:gravity="center_vertical">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBack"
+            style="@style/QqBackIconButton"
+            android:contentDescription="返回" />
 
-            <Button
-                android:id="@+id/btnBack"
-                style="@style/BackButton"
-                android:text="← 返回" />
+        <TextView
+            style="@style/QqHeadTitle"
+            android:text="收藏管理" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="⭐ 收藏路线"
-                android:textSize="20sp"
-                android:textColor="#1A73E8"
-                android:textStyle="bold" />
-        </LinearLayout>
+        <View
+            android:layout_width="@dimen/head_icon_size"
+            android:layout_height="@dimen/head_icon_size" />
     </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:paddingStart="@dimen/page_margin"
+            android:paddingEnd="@dimen/page_margin"
+            android:paddingTop="0dp">
 
+            <EditText
+                android:id="@+id/searchInput"
+                style="@style/QqSearchField"
+                android:layout_marginTop="@dimen/gap_12"
+                android:hint="搜索收藏"
+                android:imeOptions="actionSearch"
+                android:inputType="text" />
+
+            <!-- 收藏路线列表：由 FavoriteRoutesActivity 按当前城市动态填充 -->
             <LinearLayout
-                android:id="@+id/favoriteListContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
+                style="@style/QqCard"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="收藏路线"
+                    app:drawableStartCompat="@drawable/ic_star"
+                    app:drawableTint="@color/qq_blue_dark" />
+
+                <LinearLayout
+                    android:id="@+id/favoriteListContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <TextView
+                    style="@style/QqMetaRow"
+                    android:text="点击：修改 / 删除；长按：上移 / 下移 / 修改 / 删除"
+                    app:drawableStartCompat="@drawable/ic_info"
+                    app:drawableTint="@color/qq_muted" />
+            </LinearLayout>
+
+            <!-- 修改收藏路线：点击任一 field-line 打开编辑对话框 -->
+            <LinearLayout
+                style="@style/QqCard"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="修改收藏路线"
+                    app:drawableStartCompat="@drawable/ic_edit"
+                    app:drawableTint="@color/qq_blue_dark" />
+
+                <LinearLayout
+                    android:id="@+id/editStartLine"
+                    style="@style/QqFieldLine"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <TextView style="@style/QqFieldLabel" android:text="起点站" />
+                    <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                    <TextView android:id="@+id/tvEditStart" style="@style/QqFieldValue" android:text="—" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/editEndLine"
+                    style="@style/QqFieldLine"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <TextView style="@style/QqFieldLabel" android:text="终点站" />
+                    <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                    <TextView android:id="@+id/tvEditEnd" style="@style/QqFieldValue" android:text="—" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/editLabelLine"
+                    style="@style/QqFieldLine"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <TextView style="@style/QqFieldLabel" android:text="标签（可选）" />
+                    <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                    <TextView android:id="@+id/tvEditLabel" style="@style/QqFieldValue" android:text="—" />
+                </LinearLayout>
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
-</LinearLayout>
 </LinearLayout>

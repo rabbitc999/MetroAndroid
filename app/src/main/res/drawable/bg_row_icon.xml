@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 设计稿 .row-icon：软蓝底、8dp 圆角（30dp 图标容器） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/qq_blue_soft" />
+    <corners android:radius="8dp" />
+</shape>

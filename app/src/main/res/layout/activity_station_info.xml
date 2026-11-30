@@ -6,263 +6,333 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:orientation="vertical"
     android:fitsSystemWindows="true"
-    android:background="#F5F7FA"
-    android:padding="16dp">
+    android:background="@color/qq_page_bg"
+    tools:ignore="HardcodedText">
 
+    <!-- 顶部标题栏：浅蓝色块 + 返回 + 居中标题 -->
     <LinearLayout
+        style="@style/QqHeadBar"
+        android:id="@+id/selectionPanel"
         android:layout_width="match_parent"
-        android:orientation="vertical"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <Button
+            android:id="@+id/backToMainBtn"
+            style="@style/QqBackIconButton"
+            android:text=""
+            android:contentDescription="返回" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="站点信息"
+            android:textSize="20sp"
+            android:textColor="@color/qq_text"
+            android:textStyle="bold" />
+
+        <!-- 占位，保持标题居中 -->
+        <View
+            android:layout_width="40dp"
+            android:layout_height="32dp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:padding="8dp"
-        tools:ignore="HardcodedText">
-        <!-- 顶部操作栏（返回 + 标题） -->
+        android:scrollbars="none"
+        android:overScrollMode="never">
 
-        <!-- ================= 标题 ================= -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_rounded_card">
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="0dp"
+            android:paddingBottom="12dp">
 
-            <LinearLayout
-                android:id="@+id/selectionPanel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="12dp"
-                android:gravity="center_vertical">
-
-                <Button
-                    android:id="@+id/backToMainBtn"
-                    style="@style/BackButton"
-                    android:text="← 返回" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text="🚉 站点信息查看器"
-                    android:textSize="20sp"
-                    android:textColor="#1A73E8"
-                    android:textStyle="bold" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- 搜索卡片 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_rounded_card">
-
+            <!-- 搜索行：搜索条 + 查看按钮 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:padding="12dp"
                 android:gravity="center_vertical">
 
                 <AutoCompleteTextView
+                style="@style/QqSearchField"
                     android:id="@+id/stationInput"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:hint="输入站点名"
-                    android:padding="12dp"
+                    android:hint="输入站点名（自动补全）"
                     android:dropDownHeight="300dp"
                     android:dropDownAnchor="@id/stationInput"
-                    android:completionThreshold="1" />
+                    android:completionThreshold="1"
+                    tools:ignore="TouchTargetSizeCheck" />
 
                 <Button
-                    style="@style/GridModeButton"
                     android:id="@+id/queryBtn"
+                    style="@style/QqChipButton.Primary"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_weight="0"
                     android:layout_marginStart="8dp"
-                    android:text="查看"
-                    android:paddingHorizontal="24dp"
-                    android:backgroundTint="#1A73E8" />
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:text="查看" />
             </LinearLayout>
-        </LinearLayout>
 
-        <!-- 信息展示卡片 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_rounded_card">
-
+            <!-- 信息展示卡片 -->
             <LinearLayout
-                android:id="@+id/infoContainer"
+        style="@style/QqCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:orientation="vertical">
 
-                <!-- 站点名称 -->
-                <TextView
-                    android:id="@+id/stationName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="站点名称"
-                    android:textSize="22sp"
-                    android:textStyle="bold"
-                    android:textColor="#0b3b5c"
-                    android:gravity="center" />
-
-                <!-- 坐标 -->
-                <TextView
-                    android:id="@+id/stationCoord"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="经度：0.000000  纬度：0.000000"
-                    android:textSize="15sp"
-                    android:textColor="#555"
-                    android:gravity="center" />
-
-                <!-- 分割线 -->
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginVertical="12dp"
-                    android:background="#E0E0E0" />
-
-                <!-- 所属线路 -->
                 <LinearLayout
+                    android:id="@+id/infoContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:layout_marginTop="8dp">
+                    android:paddingStart="14dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="10dp">
+
+                    <!-- 站点名称：居中深蓝 -->
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:id="@+id/stationName"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="所属线路："
-                        android:textSize="15sp"
-                        android:textColor="#555" />
-                    <com.rabbitc.subway.widget.FlowLayout
-                        android:id="@+id/stationLinesContainer"
+                        android:text="站点名称"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/qq_blue_dark"
+                        android:gravity="center" />
+
+                    <!-- 坐标 field-line -->
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
-                        android:layout_marginTop="4dp" />
-                </LinearLayout>
+                        android:layout_marginTop="8dp"
+                        android:paddingBottom="8dp">
 
-                <!-- 换乘线路 -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_marginTop="8dp">
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="换乘线路："
-                        android:textSize="15sp"
-                        android:textColor="#555" />
-                    <com.rabbitc.subway.widget.FlowLayout
-                        android:id="@+id/stationTransfersContainer"
+                        <TextView
+                            style="@style/QqFieldLabel"
+                            android:layout_weight="1"
+                            android:text="坐标" />
+
+                        <TextView
+                            android:id="@+id/stationCoord"
+                            style="@style/QqFieldValue"
+                            android:text="经度：0.000000  纬度：0.000000" />
+                    </LinearLayout>
+
+                    <!-- 分割线 -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/qq_line" />
+
+                    <!-- 所属线路 field-line（右侧 chips） -->
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
-                        android:layout_marginTop="4dp" />
+                        android:paddingTop="8dp"
+                        android:paddingBottom="8dp">
+
+                        <TextView
+                            style="@style/QqFieldLabel"
+                            android:text="所属线路" />
+
+                        <com.rabbitc.subway.widget.FlowLayout
+                            android:id="@+id/stationLinesContainer"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="end"
+                            android:layout_marginStart="10dp" />
+                    </LinearLayout>
+
+                    <!-- 换乘线路 field-line -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingBottom="8dp">
+
+                        <TextView
+                            style="@style/QqFieldLabel"
+                            android:text="换乘线路" />
+
+                        <com.rabbitc.subway.widget.FlowLayout
+                            android:id="@+id/stationTransfersContainer"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="end"
+                            android:layout_marginStart="10dp" />
+                    </LinearLayout>
+
+                    <!-- 分割线 -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/qq_line" />
+
+                    <!-- 站点状态 field-line -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingTop="8dp"
+                        android:paddingBottom="8dp">
+
+                        <TextView
+                            style="@style/QqFieldLabel"
+                            android:layout_weight="1"
+                            android:text="站点状态" />
+
+                        <TextView
+                            android:id="@+id/stationStatus"
+                            style="@style/QqFieldValue"
+                            android:text="无" />
+                    </LinearLayout>
+
+                    <!-- 站点模式 field-line（如有） -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingBottom="8dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            style="@style/QqFieldLabel"
+                            android:layout_weight="1"
+                            android:text="站点模式" />
+
+                        <TextView
+                            android:id="@+id/stationMode"
+                            style="@style/QqFieldValue"
+                            android:text="" />
+                    </LinearLayout>
+
+                    <!-- 虚拟换乘 field-line -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingBottom="8dp">
+
+                        <TextView
+                            style="@style/QqFieldLabel"
+                            android:layout_weight="1"
+                            android:text="虚拟换乘" />
+
+                        <TextView
+                            android:id="@+id/tvVirtualTransfer"
+                            style="@style/QqFieldValue"
+                            android:text="无" />
+                    </LinearLayout>
+
+                    <!-- 无障碍设施 field-line -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingBottom="8dp">
+
+                        <TextView
+                            style="@style/QqFieldLabel"
+                            android:layout_weight="1"
+                            android:text="无障碍设施" />
+
+                        <TextView
+                            android:id="@+id/tvFacilities"
+                            style="@style/QqFieldValue"
+                            android:text="无" />
+                    </LinearLayout>
+
+                    <!-- 收藏信息 field-line -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingBottom="8dp">
+
+                        <TextView
+                            style="@style/QqFieldLabel"
+                            android:layout_weight="1"
+                            android:text="收藏信息" />
+
+                        <TextView
+                            android:id="@+id/tvFavoriteInfo"
+                            style="@style/QqFieldValue"
+                            android:text="无" />
+                    </LinearLayout>
+
+                    <ListView
+                        android:id="@+id/stationFavoriteList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:divider="@null"
+                        android:dividerHeight="0dp" />
+
+                    <!-- 打卡信息 field-line -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="8dp">
+
+                        <TextView
+                            style="@style/QqFieldLabel"
+                            android:layout_weight="1"
+                            android:text="打卡信息" />
+
+                        <TextView
+                            android:id="@+id/tvCheckInTitle"
+                            style="@style/QqFieldValue"
+                            android:text="无" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/stationCheckInContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="vertical" />
+
+                    <!-- 提示信息（无数据时） -->
+                    <TextView
+                        android:id="@+id/emptyHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:text="请输入站点名并点击查看"
+                        android:textSize="14sp"
+                        android:textColor="@color/qq_muted"
+                        android:gravity="center" />
                 </LinearLayout>
-
-                <!-- 站点状态（仅在该线路上的状态） -->
-                <TextView
-                    android:id="@+id/stationStatus"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="站点状态：无"
-                    android:textSize="15sp"
-                    android:textColor="#555" />
-
-                <!-- 站点模式（如果有） -->
-                <TextView
-                    android:id="@+id/stationMode"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="站点模式："
-                    android:textSize="15sp"
-                    android:textColor="#555"
-                    android:visibility="gone" />
-
-                <!-- 虚拟换乘 -->
-                <TextView
-                    android:id="@+id/tvVirtualTransfer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="虚拟换乘：无"
-                    android:textSize="15sp"
-                    android:textColor="#555" />
-
-                <!-- 无障碍设施 -->
-                <TextView
-                    android:id="@+id/tvFacilities"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="无障碍设施：无"
-                    android:textSize="15sp"
-                    android:textColor="#555" />
-
-                <!-- 收藏信息 -->
-                <TextView
-                    android:id="@+id/tvFavoriteInfo"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="收藏信息：无"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    android:textColor="#555" />
-
-                <ListView
-                    android:id="@+id/stationFavoriteList"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:divider="@null"
-                    android:dividerHeight="0dp" />
-
-                <!-- 打卡信息 -->
-                <TextView
-                    android:id="@+id/tvCheckInTitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="打卡信息：无"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    android:textColor="#555" />
-
-                <LinearLayout
-                    android:id="@+id/stationCheckInContainer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:orientation="vertical" />
-
-                <!-- 提示信息（无数据时） -->
-                <TextView
-                    android:id="@+id/emptyHint"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:text="请输入站点名并点击查看"
-                    android:textSize="16sp"
-                    android:textColor="#999"
-                    android:gravity="center" />
             </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
+    </ScrollView>
 </LinearLayout>

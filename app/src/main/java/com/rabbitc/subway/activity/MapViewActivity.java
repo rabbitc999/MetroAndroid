@@ -3,7 +3,10 @@ package com.rabbitc.subway.activity;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
+import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
@@ -14,12 +17,14 @@ import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.data.LineLegendItem;
 import com.rabbitc.subway.data.json.MetroData;
 import com.rabbitc.subway.listener.OnStationLongClickListener;
+import com.rabbitc.subway.utils.FutureMode;
 import com.rabbitc.subway.utils.GraphKeyUtils;
 import com.rabbitc.subway.utils.LegendBuilder;
+import com.rabbitc.subway.utils.RouteSession;
 import com.rabbitc.subway.utils.StationUtils;
 import com.rabbitc.subway.view.SubwayMapView;
 import com.rabbitc.subway.widget.LegendListView;
-import com.rabbitc.subway.widget.StartEndBar;
+import com.rabbitc.subway.widget.DragTipView;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -42,6 +47,8 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
     private SubwayMapView mapView;
     private LegendListView legendListView;
     private List<String> incomingPathStations = null;
+    /** 完整路径节点（方向键|站名）：路线详情页的分段计算依赖完整节点，站名列表不行。 */
+    private List<String> incomingPathNodes = null;
 
     // ---------- 数据 ----------
     private final List<LineLegendItem> legendItems = new ArrayList<>();
@@ -51,7 +58,18 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
     private String endStation = null;
     private MetroGraph metroGraph;
     private Map<String, double[]> stationCoords;
-    private StartEndBar startEndBar;
+    /** 右上角可拖动悬浮 Tip：点击弹窗展示当前起终点并提供「重置路线 / 路线详情」。 */
+    private DragTipView mapTipBubble;
+    /**
+     * 建图时的地图 JSON 快照。
+     *
+     * <p>底栏切换用 CLEAR_TOP|SINGLE_TOP 复用顶层页；从「选择地图」切到别的城市后，
+     * 栈里残留的本页旧实例可能只走 onNewIntent/onResume 而不走 onDataReady()。
+     * 用快照比对 DataCache 即可识别这种「数据已换、页面未重建」的情况。
+     */
+    private String mapJsonSnapshot;
+    /** 建图时的未来模式快照；模式切换后需要重新注入数据并重绘地图。 */
+    private Boolean mapFutureModeSnapshot;
 
     // ---------- 生命周期 ----------
 
@@ -75,13 +93,67 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
             setContentView(R.layout.activity_map);
             initViews();
             setupListeners();
+            com.rabbitc.subway.utils.BottomNavHelper.attach(this, R.id.nav_map);
             loadDataAndBuildGraph();
             restoreStateFromIntent();
+            // 记录本次建图所用的地图数据；旧实例被复用时据此判断是否已切换城市。
+            mapJsonSnapshot = DataCache.getInstance().getJsonData();
+            mapFutureModeSnapshot = FutureMode.isEnabled();
         } catch (Exception e) {
             Log.e("MapActivity", "启动失败", e);
             Toast.makeText(this, "错误: " + e.getMessage(), Toast.LENGTH_LONG).show();
             finish();
         }
+    }
+
+    /**
+     * 页面回到前台时校验地图数据是否已被其它页面换掉。
+     *
+     * <p>从地图页进入「选择地图」并切换城市后，本页旧实例可能仍留在任务栈里；
+     * 再次点底栏「地图」时 {@code CLEAR_TOP|SINGLE_TOP} 会直接复用它，只走
+     * onNewIntent/onResume，不会重新执行 {@link #onDataReady(Bundle)}，于是仍显示旧图。
+     * 用 JSON 快照比对即可识别这种「数据已换、页面未重建」的情况并原地重建。
+     */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        String currentJson = DataCache.getInstance().getJsonData();
+        boolean modeChanged = mapFutureModeSnapshot != null
+                && mapFutureModeSnapshot != FutureMode.isEnabled();
+        if (mapJsonSnapshot != null && !mapJsonSnapshot.equals(currentJson)) {
+            rebuildAfterMapSwitch(currentJson);
+        } else if (modeChanged) {
+            // 未来/现在模式切换：重新建图（MetroGraph 建图受模式影响）并把模式注入 JS，
+            // 让 WebView 从「现在的图」切换为「未来的图」。
+            Log.i("MapActivity", "检测到未来模式切换，重绘地图");
+            loadDataAndBuildGraph();
+            mapFutureModeSnapshot = FutureMode.isEnabled();
+        } else {
+            mapJsonSnapshot = currentJson;
+        }
+    }
+
+    /** 地图数据已换：清掉旧城市的高亮/起终点/路径，按新数据重建整张图。 */
+    private void rebuildAfterMapSwitch(String currentJson) {
+        Log.i("MapActivity", "检测到地图数据变化，重建地图");
+        mapJsonSnapshot = currentJson;
+        mapFutureModeSnapshot = FutureMode.isEnabled();
+
+        highlightedLineName = null;
+        startStation = null;
+        endStation = null;
+        incomingPathStations = null;
+        incomingPathNodes = null;
+        if (legendListView != null) legendListView.setSelectedLine(null);
+        if (mapView != null) {
+            mapView.clearPath();
+            mapView.highlightLines(Collections.emptySet());
+        }
+
+        loadDataAndBuildGraph();
+        // 切城市后旧起终点与路径都失效。不调用 restoreStateFromIntent()，
+        // 否则旧 Intent extras 里的站名会被当成新城市站点恢复回来。
+        RouteSession.get().clearRoute();
     }
 
     /**
@@ -124,8 +196,42 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
         mapView.setOnStationLongClickListener(this);
         mapView.setOnBlankLongClickListener(this);
         legendListView = findViewById(R.id.legendListView);
-        startEndBar = findViewById(R.id.startEndBar);
-        startEndBar.setOnStartEndClickListener(this::finish);
+        // 起终点行与「重置路线 / 路线详情」按钮已删除，改由可拖动悬浮 Tip 承载
+        mapTipBubble = findViewById(R.id.mapTipBubble);
+        mapTipBubble.setOnTipClickListener(this::showMapTipDialog);
+    }
+
+    /** 点击悬浮 Tip 弹出的对话框：展示当前起终点，并给出入口按钮。 */
+    private void showMapTipDialog() {
+        StringBuilder message = new StringBuilder();
+        if (startStation != null) message.append("起点：").append(startStation).append('\n');
+        if (endStation != null) message.append("终点：").append(endStation).append('\n');
+        if (message.length() == 0) message.append("尚未设置起点和终点\n");
+        message.append("\n长按地图选点设置起终点，长按空白处清除。");
+
+        new AlertDialog.Builder(this)
+                .setTitle("路线信息")
+                .setMessage(message.toString().trim())
+                .setNegativeButton("重置路线", (dialog, which) -> onBlankLongClick())
+                .setPositiveButton("路线详情", (dialog, which) -> openRouteDetail())
+                .show();
+    }
+
+    /** 从外部路径或起终点搜索结果进入路线详情页。 */
+    private void openRouteDetail() {
+        // 优先用完整节点（方向键|站名）；只有站名列表时路线详情页无法解析分段
+        List<String> nodes = (incomingPathNodes != null && !incomingPathNodes.isEmpty())
+                ? incomingPathNodes : incomingPathStations;
+        if (nodes == null || nodes.isEmpty()) {
+            Toast.makeText(this, "请先查询或选择起终点", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent intent = new Intent(this, RouteDetailActivity.class);
+        intent.putStringArrayListExtra(RouteDetailActivity.EXTRA_PATH,
+                new ArrayList<>(nodes));
+        if (startStation != null) intent.putExtra("start_station", startStation);
+        if (endStation != null) intent.putExtra("end_station", endStation);
+        startActivity(intent);
     }
 
     private void setupListeners() {
@@ -139,7 +245,6 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
                 // 取消高亮
                 highlightedLineName = null;
                 legendListView.setSelectedLine(null);
-                startEndBar.showHint(true);
                 if (startStation != null && endStation != null) {
                     highlightPath();
                 } else {
@@ -152,13 +257,39 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
                 mapView.clearPath();
                 mapView.highlightLines(lineIds);
                 mapView.zoomToFitLines(lineIds);
-                startEndBar.showHint(false);
             }
         });
         legendListView.setOnItemLongClickListener(item -> openLineDetail(item.lineId));
 
-        // 清除按钮
-        findViewById(R.id.clearBtn).setOnClickListener(v -> onBlankLongClick());
+        // 设计稿 02：右上角网格入口 → 选择地图
+        findViewById(R.id.btnMapGrid).setOnClickListener(
+                v -> startActivity(new Intent(this, MapManageActivity.class)));
+
+        // 设计稿 02：44dp 搜索胶囊，按线路名过滤图例
+        EditText searchInput = findViewById(R.id.searchInput);
+        searchInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+            @Override public void afterTextChanged(Editable s) {
+                filterLegend(s == null ? "" : s.toString().trim());
+            }
+        });
+    }
+
+    /** 按线路名关键字过滤线路图例，空关键字恢复全量。 */
+    private void filterLegend(String keyword) {
+        if (keyword.isEmpty()) {
+            legendListView.setItems(legendItems);
+            return;
+        }
+        String lower = keyword.toLowerCase();
+        List<LineLegendItem> filtered = new ArrayList<>();
+        for (LineLegendItem item : legendItems) {
+            if (item.lineName != null && item.lineName.toLowerCase().contains(lower)) {
+                filtered.add(item);
+            }
+        }
+        legendListView.setItems(filtered);
     }
 
     // ---------- 数据加载 ----------
@@ -210,15 +341,31 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
         startStation = intent.getStringExtra("start_station");
         endStation = intent.getStringExtra("end_station");
 
+        // 底栏互跳不带 extras：从跨页会话兜底恢复，保证「查询 → 地图」状态不丢
+        RouteSession session = RouteSession.get();
+        if (startStation == null) startStation = session.getStartStation();
+        if (endStation == null) endStation = session.getEndStation();
+
         // 获取外部传入的路径站点列表（优先）
         ArrayList<String> pathList = intent.getStringArrayListExtra("path_stations");
         if (pathList != null && !pathList.isEmpty()) {
             incomingPathStations = new ArrayList<>(pathList);
+        } else {
+            List<String> sessionStations = session.getPathStations();
+            if (sessionStations != null && !sessionStations.isEmpty()) {
+                incomingPathStations = new ArrayList<>(sessionStations);
+            }
         }
-
-        // 更新UI显示
-        startEndBar.setStartStation(startStation);
-        startEndBar.setEndStation(endStation);
+        // 完整节点（方向键|站名）：转交路线详情页时必须用这一份
+        ArrayList<String> nodeList = intent.getStringArrayListExtra("path_nodes");
+        if (nodeList != null && !nodeList.isEmpty()) {
+            incomingPathNodes = new ArrayList<>(nodeList);
+        } else {
+            List<String> sessionNodes = session.getPathNodes();
+            if (sessionNodes != null && !sessionNodes.isEmpty()) {
+                incomingPathNodes = new ArrayList<>(sessionNodes);
+            }
+        }
 
         // 决策：如果有外部路径，直接绘制；否则按原有逻辑（起终点搜索）
         if (incomingPathStations != null && !incomingPathStations.isEmpty()) {
@@ -227,6 +374,12 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
             highlightPath(); // 自动搜索
         }
         legendListView.setSelectedLine(null);
+
+        // 本页的最新状态回写会话，供查询页 / 路线详情页读取
+        session.syncStations(startStation, endStation);
+        if (incomingPathNodes != null || incomingPathStations != null) {
+            session.syncPath(incomingPathNodes, incomingPathStations);
+        }
     }
 
     private void drawExternalPath(List<String> pathStations) {
@@ -236,7 +389,6 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
             mapView.drawPathWithStations(pathStations);
             // 缩放至这些站点
             mapView.zoomToFitStations(new HashSet<>(pathStations));
-            startEndBar.showHint(false);
         }
     }
 
@@ -262,7 +414,6 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
             Toast.makeText(this, "起点或终点不存在", Toast.LENGTH_SHORT).show();
             return;
         }
-        startEndBar.showHint(false);
         mapView.clearPath();
         mapView.drawPath(startStation, endStation);
         mapView.zoomToFitStations(Set.of(startStation, endStation));
@@ -279,7 +430,7 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
 
     @SuppressLint("SetTextI18n")
     private void handleLineDetailResult(int resultCode, Intent data) {
-        // 清除高亮
+        // 清除线路高亮（解除长按图例的高亮态）
         highlightedLineName = null;
         mapView.highlightLines(Collections.emptySet());
 
@@ -290,24 +441,26 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
             boolean hasNewEnd = end != null && !end.equals(endStation);
             if (hasNewStart) {
                 startStation = start;
-                startEndBar.setStartStation(startStation);
             }
             if (hasNewEnd) {
                 endStation = end;
-                startEndBar.setEndStation(endStation);
             }
+
+            // 起终点变化同步到跨页会话，供查询页回填
+            RouteSession.get().syncStations(startStation, endStation);
 
             // 如果起终点发生变化，清除外部路径并重新搜索
             if ((hasNewStart || hasNewEnd) && startStation != null && endStation != null) {
                 incomingPathStations = null; // 清除外部路径
+                incomingPathNodes = null;
                 highlightPath();
             } else if (start != null && end != null && incomingPathStations == null) {
                 // 如果没有外部路径，且起终点都有效，则搜索（但通常不会发生）
                 highlightPath();
             }
 
-            highlightedLineName = null;
-            mapView.highlightLines(Collections.emptySet());
+            // ⚠️ 这里绝不能再调 highlightLines(empty)：JS 端 setAllMode 会把
+            // tempLineGroup 整个清掉，刚刚 highlightPath() 画出的路线会被立即抹掉。
             legendListView.setSelectedLine(null);
         }
     }
@@ -341,11 +494,12 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
                     .setPositiveButton("重置（将此站设置为起点）", (dialog, which) -> {
                         startStation = stationName;
                         endStation = null;
-                        startEndBar.setStartStation(startStation);
-                        startEndBar.setEndStation(null);
+                        incomingPathStations = null;
+                        incomingPathNodes = null;
+                        RouteSession.get().clearRoute();
+                        RouteSession.get().syncStations(stationName, null);
                         Toast.makeText(this, "起点已重置，请再长按设置终点", Toast.LENGTH_SHORT).show();
                         mapView.clearPath();
-                        startEndBar.showHint(true);
                     })
                     .setNegativeButton("取消", null)
                     .show();
@@ -371,11 +525,10 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
                     startStation = null;
                     endStation = null;
                     incomingPathStations = null;
-                    startEndBar.setStartStation(null);
-                    startEndBar.setEndStation(null);
+                    incomingPathNodes = null;
+                    RouteSession.get().clearRoute();
                     mapView.highlightLines(Collections.emptySet());
                     highlightedLineName = null;
-                    startEndBar.showHint(true);
                     Toast.makeText(this, "已清除", Toast.LENGTH_SHORT).show();
                     mapView.clearPath();
                     mapView.highlightLines(Collections.emptySet());
@@ -394,14 +547,16 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
                 .setNegativeButton("起点", (dialog, which) -> {
                     startStation = stationName;
                     incomingPathStations = null;
-                    startEndBar.setStartStation(startStation);
+                    incomingPathNodes = null;
+                    RouteSession.get().syncStations(startStation, endStation);
                     Toast.makeText(this, "起点已设为 " + stationName, Toast.LENGTH_SHORT).show();
                     if (endStation != null) highlightPath();
                 })
                 .setPositiveButton("终点", (dialog, which) -> {
                     endStation = stationName;
                     incomingPathStations = null;
-                    startEndBar.setEndStation(endStation);
+                    incomingPathNodes = null;
+                    RouteSession.get().syncStations(startStation, endStation);
                     Toast.makeText(this, "终点已设为 " + stationName, Toast.LENGTH_SHORT).show();
                     if (startStation != null) highlightPath();
                 })

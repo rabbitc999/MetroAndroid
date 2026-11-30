@@ -4,98 +4,84 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F5F7FA"
-    android:fillViewport="true"
+    android:background="@color/qq_page_bg"
     android:fitsSystemWindows="true"
-    tools:ignore="HardcodedText"
-    android:padding="16dp">
+    tools:ignore="HardcodedText">
+
+    <!-- 顶部标题栏：浅蓝色块 + 左标题 + 居中搜索 + 右侧清空
+         用 RelativeLayout 而不是 LinearLayout(weight)：左右留白相等，搜索条才真正居中 -->
+    <RelativeLayout
+        style="@style/QqHeadBar"
+        android:id="@+id/selectionPanel">
+
+        <TextView
+            android:id="@+id/tvHistoryHeaderTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:gravity="center"
+            android:text="历史行程"
+            android:textSize="20sp"
+            android:textColor="@color/qq_text"
+            android:textStyle="bold" />
+
+        <!-- 搜索条：40dp 高、field 底、14dp 圆角；左右各留 head_search_inset_wide -->
+        <EditText
+            android:id="@+id/searchInput"
+            style="@style/QqSearchField"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/head_icon_size"
+            android:layout_centerVertical="true"
+            android:layout_marginStart="@dimen/head_search_inset_wide"
+            android:layout_marginEnd="@dimen/head_search_inset"
+            android:layout_marginBottom="0dp"
+            android:hint="搜索历史行程"
+            android:imeOptions="actionSearch"
+            android:inputType="text" />
+
+        <Button
+            android:id="@+id/btnClearAll"
+            style="@style/QqHeadAction"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:text="清空" />
+    </RelativeLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:padding="8dp"
-        tools:ignore="HardcodedText">
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="0dp"
+        android:paddingBottom="12dp">
 
-    <!-- 顶部标题栏 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:layout_marginTop="12dp"
-        android:background="@drawable/bg_rounded_card">
-
-        <LinearLayout
-            android:id="@+id/selectionPanel"
+        <!-- meta 行：共 N 条行程 -->
+        <TextView
+            android:id="@+id/tvHistoryTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:padding="12dp"
-            android:gravity="center_vertical">
+            android:layout_marginTop="10dp"
+            android:text="共 0 条行程"
+            android:textSize="12sp"
+            android:textColor="@color/qq_muted" />
 
-            <Button
-                android:id="@+id/btnBack"
-                style="@style/BackButton"
-                android:text="← 返回" />
-
-            <TextView
-                android:layout_width="0sp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="🚇 历史行程"
-                android:textSize="20sp"
-                android:textColor="#1A73E8"
-                android:textStyle="bold" />
-
-
-            <Button
-                android:id="@+id/btnClearAll"
-                style="@style/BackButton"
-                android:text="清空" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:padding="12dp"
-        android:layout_marginTop="10sp"
-        android:background="@drawable/bg_rounded_card">
-
-        <!-- 行程列表 -->
         <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="8dp"
+            android:scrollbars="none"
+            android:overScrollMode="never">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <EditText
-                    android:id="@+id/searchInput"
-                    android:layout_width="match_parent"
-                    android:layout_height="44dp"
-                    android:layout_marginBottom="8dp"
-                    android:hint="按起点、终点或模式查询历史行程"
-                    android:imeOptions="actionSearch"
-                    android:inputType="text"
-                    android:maxLines="1" />
-
-                <TextView
-                    android:id="@+id/tvHistoryTitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="共 0 条行程"
-                    android:textSize="14sp"
-                    android:textColor="#666666"
-                    android:paddingStart="4dp"
-                    android:paddingBottom="8dp" />
+                android:orientation="vertical">
 
                 <LinearLayout
                     android:id="@+id/historyContainer"
@@ -110,11 +96,12 @@
                     android:layout_marginTop="48dp"
                     android:text="暂无历史行程\n在主界面查询路线后将自动记录"
                     android:textSize="14sp"
-                    android:textColor="#999999"
+                    android:textColor="@color/qq_muted"
                     android:gravity="center"
                     android:visibility="gone" />
             </LinearLayout>
         </ScrollView>
     </LinearLayout>
-</LinearLayout>
+
+    <include layout="@layout/bottom_nav" />
 </LinearLayout>

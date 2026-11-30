@@ -41,6 +41,16 @@ public class Direction {
     @SerializedName("is_future")
     public boolean isFuture;
 
+    /**
+     * 该方向未来会被撤销/拆除，当前仍在运营（JSON: "is_future_removed"）。
+     *
+     * <p>与 {@link #isFuture} 对称：is_future 表示未来才开通，
+     * is_future_removed 表示现在有、未来没有。例如广州 3 号线支线（天河客运站）。
+     * 未来模式开启时该方向不参与建图。
+     */
+    @SerializedName("is_future_removed")
+    public boolean isFutureRemoved;
+
     /** 该方向衔接的另一线路站点（用于汇入其他线路等场景）（JSON: "connect_station"） */
     @SerializedName("connect_station")
     public String connectStation;

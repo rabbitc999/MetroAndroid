@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 分段记录紧凑行（设计稿 19）：标题 + 红色「删除」文字按钮 + 累计/样本 + 可编辑秒数 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/list_row_min_height"
+    android:orientation="vertical"
+    android:background="@color/white"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/lapRowTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="@color/qq_text" />
+
+        <TextView
+            android:id="@+id/lapRowDeleteBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="8dp"
+            android:paddingEnd="4dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="删除"
+            android:textSize="13sp"
+            android:textColor="@color/qq_danger" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/lapRowMeta"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textSize="12sp"
+            android:textColor="@color/qq_muted" />
+
+        <EditText
+            android:id="@+id/lapRowSecondsInput"
+            android:layout_width="88dp"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_block_text"
+            android:gravity="center"
+            android:hint="秒数"
+            android:inputType="numberDecimal"
+            android:singleLine="true"
+            android:textSize="12sp"
+            android:textColor="@color/qq_text"
+            android:textColorHint="@color/qq_muted" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="6dp"
+        android:background="@color/qq_line" />
+</LinearLayout>

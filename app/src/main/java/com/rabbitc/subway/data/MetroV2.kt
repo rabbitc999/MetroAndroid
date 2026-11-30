@@ -57,6 +57,24 @@ object MetroV2 {
         return root
     }
 
+    /** 线路ID -> 在该线路上未开通（pending/closed）的站点名集合。 */
+    fun closedStations(root: JsonObject): Map<String, Set<String>> {
+        val result = mutableMapOf<String, MutableSet<String>>()
+        for (item in root.getAsJsonArray("stations")?.asList().orEmpty()) {
+            val station = item.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+            val name = station.string("name") ?: continue
+            for (entry in station.getAsJsonArray("lines")?.asList().orEmpty()) {
+                val obj = entry.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                val lineId = obj.string("id") ?: continue
+                val status = obj.string("status")?.lowercase(Locale.ROOT) ?: continue
+                if (status == "pending" || status == "closed") {
+                    result.getOrPut(lineId) { mutableSetOf() }.add(name)
+                }
+            }
+        }
+        return result
+    }
+
     @JvmStatic
     fun forRouting(json: String): JsonObject {
         val root = JsonParser.parseString(json).asJsonObject

@@ -40,6 +40,16 @@ public class TextMatchUtils {
     }
 
     /**
+     * 去掉线路展示名里的「共线」「贯通」字样。
+     * 这些数据字段仍保留原文用于识别共线关系，只在界面展示时清理。
+     */
+    public static String cleanLineDisplayName(String name) {
+        if (name == null) return null;
+        String cleaned = name.replace("共线", "").replace("贯通", "");
+        return cleaned.isEmpty() ? name : cleaned;
+    }
+
+    /**
      * 提取线路名称的纯汉字前缀（去除数字和"号线"）。
      * 例如："1号线" -> ""， "佛山1号线" -> "佛山"。
      *

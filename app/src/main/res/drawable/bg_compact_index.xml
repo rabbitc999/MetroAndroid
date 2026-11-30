@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 站点列表紧凑行序号：软蓝圆角（设计稿 .compact-index） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/qq_blue_soft" />
+    <corners android:radius="6dp" />
+</shape>

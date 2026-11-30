@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 审核地图修订紧凑行（设计稿 20）：勾选 + 标题 + 采用值 + 详情 + 统计方式 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/list_row_min_height"
+    android:orientation="vertical"
+    android:background="@color/white"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <CheckBox
+            android:id="@+id/reviewRowCheck"
+            android:layout_width="28dp"
+            android:layout_height="36dp" />
+
+        <TextView
+            android:id="@+id/reviewRowTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="@color/qq_text" />
+
+        <EditText
+            android:id="@+id/reviewRowValueInput"
+            android:layout_width="88dp"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_block_text"
+            android:gravity="center"
+            android:hint="采用值"
+            android:inputType="numberDecimal"
+            android:singleLine="true"
+            android:textSize="12sp"
+            android:textColor="@color/qq_text"
+            android:textColorHint="@color/qq_muted" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/reviewRowDetail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="28dp"
+        android:layout_marginTop="2dp"
+        android:textSize="12sp"
+        android:textColor="@color/qq_muted" />
+
+    <Spinner
+        android:id="@+id/reviewRowSpinner"
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:layout_marginStart="28dp"
+        android:layout_marginTop="4dp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="6dp"
+        android:background="@color/qq_line" />
+</LinearLayout>

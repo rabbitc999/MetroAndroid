@@ -54,6 +54,8 @@ import java.util.TreeSet;
 public class AddCheckInActivity extends AppCompatActivity {
     /** 从站点列表直接进入打卡表单时携带的站点名称。 */
     public static final String EXTRA_STATION_NAME = "station_name";
+    /** 从「当前定位」卡的手动输入入口进入时，直接滚动到手动补卡区。 */
+    public static final String EXTRA_FOCUS_MANUAL = "focus_manual";
     /** 从旧入口进入编辑流程时携带的记录对象。 */
     public static final String EXTRA_EDIT_RECORD = "edit_record";
 
@@ -117,6 +119,15 @@ public class AddCheckInActivity extends AppCompatActivity {
                             Manifest.permission.ACCESS_COARSE_LOCATION},
                     REQUEST_LOCATION_PERMISSION);
         }
+
+        // 设计稿 10「当前定位」卡的手动输入入口：跳过定位卡片，直接滚到手动补卡区。
+        if (getIntent().getBooleanExtra(EXTRA_FOCUS_MANUAL, false)) {
+            View manualCard = findViewById(R.id.manualCard);
+            android.widget.ScrollView scroll = findViewById(R.id.addCheckInScroll);
+            if (manualCard != null && scroll != null) {
+                scroll.post(() -> scroll.smoothScrollTo(0, manualCard.getTop()));
+            }
+        }
     }
 
     private void initViews() {
@@ -177,16 +188,16 @@ public class AddCheckInActivity extends AppCompatActivity {
                         currentLon = longitude;
                         currentLat = latitude;
                         runOnUiThread(() -> {
+                            // 卡片标题已是「当前定位」，这里只显示坐标值，不再重复前缀
                             tvLocationStatus.setText(String.format(Locale.getDefault(),
-                                    "当前位置: %.5f, %.5f", latitude, longitude));
+                                    "%.5f, %.5f", latitude, longitude));
                             refreshNearbyStations();
                         });
                     }
 
                     @Override
                     public void onError(String reason) {
-                        runOnUiThread(() ->
-                                tvLocationStatus.setText("定位失败: " + reason));
+                        runOnUiThread(() -> tvLocationStatus.setText(reason));
                     }
                 });
     }
@@ -203,7 +214,8 @@ public class AddCheckInActivity extends AppCompatActivity {
 
         if (nearby.isEmpty()) {
             tvNearbyTitle.setVisibility(View.VISIBLE);
-            tvNearbyTitle.setText("附近站点\n附近 5 公里内暂无地铁站");
+            // 标题里已经不再重复「附近站点」，空态只给结论
+            tvNearbyTitle.setText("附近 5 公里内暂无地铁站");
             return;
         }
 
@@ -235,7 +247,7 @@ public class AddCheckInActivity extends AppCompatActivity {
 
     private void showImagePickMenu() {
         // 相册支持多选，拍照用于现场凭证，第三项清空当前表单中的待提交图片。
-        String[] options = {"📷 从相册选择（可多选）", "📸 拍照", "🗑 移除全部图片"};
+        String[] options = {"从相册选择（可多选）", "拍照", "移除全部图片"};
         new AlertDialog.Builder(this)
                 .setTitle("打卡图片")
                 .setItems(options, (dialog, which) -> {
@@ -342,7 +354,7 @@ public class AddCheckInActivity extends AppCompatActivity {
         // 预览只展示第一张图片，但计数始终反映全部待提交图片。
         if (ivPreview == null) return;
         if (pendingImages.isEmpty()) {
-            ivPreview.setBackgroundColor(0xFFEEF2F7);
+            ivPreview.setBackgroundColor(getResources().getColor(R.color.qq_field));
             ivPreview.setImageResource(android.R.drawable.ic_menu_gallery);
         } else {
             Bitmap bitmap = ImageUtils.decodeBase64(pendingImages.get(0));

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 工具页通用标题栏：浅蓝通栏 + 40dp 返回箭头 + 居中标题 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/QqHeadBar">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/editorBackBtn"
+        style="@style/QqBackIconButton"
+        android:text=""
+        android:contentDescription="返回"
+        app:icon="@drawable/ic_arrow_back"
+        app:iconTint="@color/metro_accent"
+        app:iconPadding="0dp" />
+
+    <TextView
+        android:id="@+id/editorTitle"
+        style="@style/QqHeadTitle" />
+
+    <View
+        android:layout_width="@dimen/head_icon_size"
+        android:layout_height="@dimen/head_icon_size" />
+</LinearLayout>

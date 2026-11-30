@@ -34,6 +34,7 @@ import com.rabbitc.subway.utils.GraphicsViewUtils;
 import com.rabbitc.subway.utils.StationUtils;
 import com.rabbitc.subway.utils.TextMatchUtils;
 import com.rabbitc.subway.utils.WidgetUtils;
+import com.rabbitc.subway.widget.DragTipView;
 import com.rabbitc.subway.widget.StartEndBar;
 
 import java.util.ArrayList;
@@ -58,6 +59,8 @@ public class RouteDetailActivity extends BaseActivity {
     private String endStation;
     private final List<Object> displayItems = new ArrayList<>();
     private StartEndBar startEndBar;
+    /** 右上角可拖动悬浮 Tip：点击 Toast 提示起终点。 */
+    private DragTipView tipBubble;
     long timeMillis;
 
     // ---------- 内部数据类 ----------
@@ -125,12 +128,23 @@ public class RouteDetailActivity extends BaseActivity {
         listView = findViewById(R.id.listViewStations);
         startEndBar = findViewById(R.id.startEndBar);
         startEndBar.setOnStartEndClickListener(this::finish);
+        // 起终点行不再占标题栏下一整行，改由可拖动悬浮 Tip 承载；点击 Toast 提示起终点
+        tipBubble = findViewById(R.id.tipBubble);
+        tipBubble.setOnTipClickListener(this::showStartEndTip);
 
         ArrayList<String> path = getIntent().getStringArrayListExtra(EXTRA_PATH);
         if (path == null || path.size() < 2) {
             Toast.makeText(this, "路径数据无效", Toast.LENGTH_SHORT).show();
             finish();
             return;
+        }
+        // 路径必须包含「方向键|站名」分隔符；纯站名列表无法解析分段，直接退出而不是崩溃
+        for (String node : path) {
+            if (node == null || !node.contains("|")) {
+                Toast.makeText(this, "无法解析路径分段", Toast.LENGTH_SHORT).show();
+                finish();
+                return;
+            }
         }
 
         DataCache cache = DataCache.getInstance();
@@ -160,8 +174,24 @@ public class RouteDetailActivity extends BaseActivity {
 
     @SuppressLint("SetTextI18n")
     private void updateStartEndDisplay() {
-        startEndBar.setStartStation(startStation);
-        startEndBar.setEndStation(endStation);
+        // 起终点改由悬浮 Tip 承载：两端都没拿到时球不显示（理论进不到这个分支）
+        boolean hasAny = startStation != null || endStation != null;
+        tipBubble.setVisibility(hasAny ? View.VISIBLE : View.GONE);
+    }
+
+    /** 点击悬浮 Tip 时的 Toast：起点 / 终点（哪端没传就不显示哪端）。 */
+    private void showStartEndTip() {
+        String message;
+        if (startStation != null && endStation != null) {
+            message = startStation + " → " + endStation;
+        } else if (startStation != null) {
+            message = "起点：" + startStation;
+        } else if (endStation != null) {
+            message = "终点：" + endStation;
+        } else {
+            message = "尚未获取起终点";
+        }
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
 
     // ---------- 辅助：从节点中提取站名 ----------
@@ -254,10 +284,19 @@ public class RouteDetailActivity extends BaseActivity {
             // 5. 换乘或下车提示
             if (nextSeg != null) {
                 double transferSeconds = StationUtils.getTransferTime(seg.endStation, seg.dirKey, nextSeg.dirKey);
+                // 异名换乘走站外步行，站内换乘表查不到，按 virtual_transfers 的步行时间算
+                int virtualWalk = nextSeg.virtualWalkMinutes;
+                if (virtualWalk > 0) {
+                    transferSeconds = virtualWalk * 60.0;
+                }
                 double transferMinutes = transferSeconds / 60.0;
                 String transferType = nextSeg.isOutStationTransfer ? "出站换乘" : "站内换乘";
                 String lineName = nextSeg.lineName;
-                String transferDesc = String.format("下车换乘 %s（%s约%.0f分钟）",
+                String transferDesc = virtualWalk > 0
+                        // 异名换乘：两头不是同一个站，说清楚走到哪一站
+                        ? String.format("出站步行 %d 分钟到%s换乘 %s",
+                        virtualWalk, nextSeg.startStation, lineName)
+                        : String.format("下车换乘 %s（%s约%.0f分钟）",
                         lineName, transferType, transferMinutes);
                 String transferTime = String.format("%.1f 分钟", lastMinute);
 
@@ -282,6 +321,13 @@ public class RouteDetailActivity extends BaseActivity {
                         "下车"
                 );
                 displayItems.add(endItem);
+                // 终点落在虚拟换乘的另一头：这一段不坐车，出站步行过去就到
+                if (seg.walkOutMinutes > 0 && seg.walkOutTo != null) {
+                    displayItems.add(new RouteStationItem(
+                            "出站步行 " + seg.walkOutMinutes + " 分钟到" + seg.walkOutTo,
+                            String.format("%.1f 分钟", lastMinute + seg.walkOutMinutes),
+                            "步行"));
+                }
             }
         }
 
@@ -386,6 +432,11 @@ public class RouteDetailActivity extends BaseActivity {
         @Override public Object getItem(int position) { return data.get(position); }
         @Override public long getItemId(int position) { return position; }
 
+        /** dp → px：列表行是代码拼的，所有尺寸按 dp 换算，避免不同密度下粗细不一。 */
+        private int dp(float value) {
+            return Math.round(context.getResources().getDisplayMetrics().density * value);
+        }
+
         @Override public int getViewTypeCount() { return 3; }
         @Override public int getItemViewType(int position) {
             Object obj = data.get(position);
@@ -416,14 +467,14 @@ public class RouteDetailActivity extends BaseActivity {
             if (!(convertView instanceof FrameLayout)) {
                 // 创建新的标题视图
                 container = new FrameLayout(context);
-                container.setBackgroundColor(Color.WHITE);
-                container.setPadding(16, 16, 16, 16);
+                container.setBackgroundColor(context.getResources().getColor(R.color.white));
+                container.setPadding(0, dp(6), 0, dp(6));
 
                 // 横线
                 View line = new View(context);
-                line.setBackgroundColor(Color.parseColor("#CCCCCC"));
+                line.setBackgroundColor(context.getResources().getColor(R.color.qq_line));
                 FrameLayout.LayoutParams lineParams = new FrameLayout.LayoutParams(
-                        FrameLayout.LayoutParams.MATCH_PARENT, 2);
+                        FrameLayout.LayoutParams.MATCH_PARENT, Math.max(1, dp(1)));
                 lineParams.gravity = Gravity.CENTER_VERTICAL;
                 line.setLayoutParams(lineParams);
                 container.addView(line);
@@ -432,24 +483,24 @@ public class RouteDetailActivity extends BaseActivity {
                 LinearLayout horizontal = new LinearLayout(context);
                 horizontal.setOrientation(LinearLayout.HORIZONTAL);
                 horizontal.setGravity(Gravity.CENTER_VERTICAL);
-                horizontal.setBackgroundColor(Color.WHITE);
-                horizontal.setPadding(16, 8, 16, 8);
+                horizontal.setBackgroundColor(context.getResources().getColor(R.color.white));
+                horizontal.setPadding(dp(8), dp(4), dp(8), dp(4));
 
-                // 颜色块（可能不存在）
+                // 颜色块（可能不存在）：线路色条，圆角小方块，宽度比旧版更细
                 colorBlock = null;
                 if (header.hasColor) {
                     colorBlock = new View(context);
-                    LinearLayout.LayoutParams blockParams = new LinearLayout.LayoutParams(48, 48);
-                    blockParams.setMargins(0, 0, 16, 0);
+                    LinearLayout.LayoutParams blockParams = new LinearLayout.LayoutParams(dp(4), dp(14));
+                    blockParams.setMargins(0, 0, dp(8), 0);
                     colorBlock.setLayoutParams(blockParams);
                     horizontal.addView(colorBlock);
                 }
 
                 // 标题文字
                 tvTitle = new TextView(context);
-                tvTitle.setTextSize(18);
+                tvTitle.setTextSize(14);
                 tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
-                tvTitle.setTextColor(Color.BLACK);
+                tvTitle.setTextColor(context.getResources().getColor(R.color.qq_text));
                 horizontal.addView(tvTitle);
 
                 // 将水平布局居中添加到容器
@@ -501,21 +552,17 @@ public class RouteDetailActivity extends BaseActivity {
             TextView tvDistance = convertView.findViewById(R.id.tvDistance);
             LinearLayout llTransfer = convertView.findViewById(R.id.llTransferLines);
 
-            // 序号（圆形背景）
-            GradientDrawable indexBg = new GradientDrawable();
-            indexBg.setShape(GradientDrawable.RECTANGLE);
-            indexBg.setCornerRadius(8);
-            indexBg.setColor(Color.parseColor("#2196F3"));
-            tvIndex.setBackground(indexBg);
-            tvIndex.setTextColor(Color.WHITE);
+            // 序号 / 状态签：统一走软蓝圆角签（与线路详情站点列表同一套视觉）
+            tvIndex.setBackgroundResource(R.drawable.bg_compact_index);
+            tvIndex.setTextColor(context.getResources().getColor(R.color.qq_blue_dark));
             tvIndex.setText(String.valueOf(item.index));
 
             tvStationName.setText(item.stationName + (item.extraText != null && !item.isDirText ? ("（"+ item.extraText +"）") : ""));
-            tvStationName.setTextColor(Color.BLACK);
+            tvStationName.setTextColor(context.getResources().getColor(R.color.qq_text));
             tvTime.setText(item.timeStr);
-            // 在 getStationView 中，设置时间与距离
+            // 里程单独成列（右对齐），不再套括号，避免与「分钟」列挤在一起被裁
             if (item.distanceStr != null && !item.distanceStr.isEmpty()) {
-                tvDistance.setText("（" + item.distanceStr + "）");
+                tvDistance.setText(item.distanceStr);
             } else {
                 tvDistance.setText("");
             }
@@ -531,13 +578,13 @@ public class RouteDetailActivity extends BaseActivity {
 
             // 特殊类型着色
             if (item.isOutTransfer) {
-                tvStationName.setTextColor(Color.parseColor("#FF6B00"));
+                tvStationName.setTextColor(context.getResources().getColor(R.color.qq_blue_dark));
                 tvIndex.setText("换乘");
             } else if (item.isInnerTransfer) {
-                tvStationName.setTextColor(Color.parseColor("#4CAF50"));
+                tvStationName.setTextColor(context.getResources().getColor(R.color.qq_blue_dark));
                 tvIndex.setText("换乘");
             } else if (item.isDirText) {
-                tvStationName.setTextColor(Color.parseColor("#FF5BAA"));
+                tvStationName.setTextColor(context.getResources().getColor(R.color.qq_danger));
                 tvIndex.setText(item.extraText);
             }
 
@@ -550,21 +597,21 @@ public class RouteDetailActivity extends BaseActivity {
             TextView tag = new TextView(context);
             tag.setText(info.displayName);
             tag.setTextSize(12);
-            tag.setPadding(16, 4, 16, 4);
-            tag.setTextColor(GraphicsViewUtils.isColorBright(info.color) ? Color.BLACK : Color.WHITE);
+            tag.setPadding(dp(8), dp(3), dp(8), dp(3));
+            tag.setTextColor(GraphicsViewUtils.isColorBright(info.color) ? context.getResources().getColor(R.color.qq_text) : context.getResources().getColor(R.color.white));
 
             GradientDrawable drawable = new GradientDrawable();
             drawable.setShape(GradientDrawable.RECTANGLE);
-            drawable.setCornerRadius(8);
+            drawable.setCornerRadius(dp(6));
             drawable.setColor(info.color);
             tag.setBackground(drawable);
 
             // 处理换乘状态
             boolean isClosed = StationUtils.isClosed(info.status);
             if (isClosed) {
-                drawable.setColor(Color.LTGRAY);
+                drawable.setColor(context.getResources().getColor(R.color.qq_line));
                 tag.setBackground(drawable);
-                tag.setTextColor(Color.DKGRAY);
+                tag.setTextColor(context.getResources().getColor(R.color.qq_muted));
                 tag.setText(info.displayName + "(暂缓)");
                 tag.setPaintFlags(tag.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
             } else if (StationUtils.isOutStation(info.status)) {
@@ -574,7 +621,7 @@ public class RouteDetailActivity extends BaseActivity {
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
-            params.setMarginEnd(8);
+            params.setMarginEnd(dp(4));
             tag.setLayoutParams(params);
             return tag;
         }

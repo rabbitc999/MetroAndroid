@@ -6,9 +6,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.text.Editable;
 import android.text.TextUtils;
-import android.text.TextWatcher;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.EditText;
@@ -61,7 +59,6 @@ public class CommuteDistanceActivity extends AppCompatActivity {
     private AutoCompleteTextView homeStationInput;
     private EditText homeDistanceInput;
     private EditText companyAddressInput;
-    private EditText amapApiKeyInput;
     private TextView tvResult;
     private ListView commuteRouteList;
     private TextView tvCommuteDistance;
@@ -84,16 +81,6 @@ public class CommuteDistanceActivity extends AppCompatActivity {
         homeStationInput = findViewById(R.id.homeStationInput);
         homeDistanceInput = findViewById(R.id.homeDistanceInput);
         companyAddressInput = findViewById(R.id.companyAddressInput);
-        amapApiKeyInput = findViewById(R.id.amapApiKeyInput);
-        SharedPreferences prefs = getSharedPreferences("amap_settings", MODE_PRIVATE);
-        amapApiKeyInput.setText(prefs.getString("amap_api_key", ""));
-        amapApiKeyInput.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
-                getSharedPreferences("amap_settings", MODE_PRIVATE).edit().putString("amap_api_key", s.toString().trim()).apply();
-            }
-            @Override public void afterTextChanged(Editable s) {}
-        });
         tvResult = findViewById(R.id.tvResult);
         commuteRouteList = findViewById(R.id.commuteRouteList);
         tvCommuteDistance = findViewById(R.id.tvCommuteDistance);
@@ -170,9 +157,10 @@ public class CommuteDistanceActivity extends AppCompatActivity {
             Toast.makeText(this, "请先 GPS 获取或输入家最近地铁站", Toast.LENGTH_SHORT).show();
             return;
         }
-        String apiKey = amapApiKeyInput.getText().toString().trim();
+        SharedPreferences prefs = getSharedPreferences("amap_settings", MODE_PRIVATE);
+        String apiKey = prefs.getString("amap_api_key", "").trim();
         if (TextUtils.isEmpty(apiKey)) {
-            Toast.makeText(this, "请输入高德 API Key", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "请先在菜单的“高德 API Key”页面设置 Key", Toast.LENGTH_LONG).show();
             return;
         }
         if (TextUtils.isEmpty(companyAddress)) {
@@ -186,7 +174,7 @@ public class CommuteDistanceActivity extends AppCompatActivity {
         }
 
         tvResult.setText("正在解析公司地址...");
-        final String finalApiKey = amapApiKeyInput.getText().toString().trim();
+        final String finalApiKey = apiKey;
         final double finalHomeLon = homeLon;
         final double finalHomeLat = homeLat;
         final double finalHomeWalking = homeWalking;
@@ -234,7 +222,7 @@ public class CommuteDistanceActivity extends AppCompatActivity {
                     tvCommuteTransfers.setText("0次换乘");
                     tvCommuteFare.setText("0元");
                 });
-                result = "🏠 " + homeNearest.name + " → 🏢 " + companyNearest.name
+                result = "" + homeNearest.name + "→" + companyNearest.name
                         + "\n无需乘坐地铁（请参考步行方案）";
                 TripHistory sameStation = new TripHistory(homeNearest.name, companyNearest.name, System.currentTimeMillis());
                 sameStation.city = DataCache.getInstance().getKeyCity();
@@ -263,8 +251,8 @@ public class CommuteDistanceActivity extends AppCompatActivity {
                     double timeMinutes = TimeCalculator.computeTotalTime(path.path, graph, weight, System.currentTimeMillis()) / 60.0;
                     int stationCount = graph.getUniqueStationCount(path.path) - 1;
 
-                    result = "🏠 " + homeNearest.name + "（步行 " + CoordinateUtils.formatDistance(homeNearest.distanceMeters) + "）"
-                            + " → 🏢 " + companyNearest.name + "（步行 " + CoordinateUtils.formatDistance(companyNearest.distanceMeters) + "）";
+                    result = "" + homeNearest.name + "（步行 " + CoordinateUtils.formatDistance(homeNearest.distanceMeters) + "）"
+                            + "→" + companyNearest.name + "（步行 " + CoordinateUtils.formatDistance(companyNearest.distanceMeters) + "）";
                     final List<RouteSegment> finalSegments = segments;
                     runOnUiThread(() -> {
                         commuteRouteList.setAdapter(new RouteSegmentAdapter(this, finalSegments));

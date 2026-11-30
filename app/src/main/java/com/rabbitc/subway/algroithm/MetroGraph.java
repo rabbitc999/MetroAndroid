@@ -18,6 +18,7 @@ import com.rabbitc.subway.data.json.Line;
 import com.rabbitc.subway.data.json.MetroData;
 import com.rabbitc.subway.data.json.Station;
 import com.rabbitc.subway.data.json.StationLine;
+import com.rabbitc.subway.utils.FutureMode;
 import com.rabbitc.subway.utils.GraphKeyUtils;
 import com.rabbitc.subway.utils.PrefixFilter;
 import com.rabbitc.subway.utils.StationUtils;
@@ -47,6 +48,8 @@ public class MetroGraph {
 
     // ==================== 辅助映射 ====================
     private final Map<String, List<String>> dirStations = new HashMap<>();
+    /** 虚拟换乘（出站步行）表：站名A|站名B（字典序）→ 步行秒数。 */
+    private final Map<String, Integer> virtualWalkSeconds = new HashMap<>();
     private final Map<String, String> lineNameMap = new HashMap<>();
     private final Map<String, String> lineCityMap = new HashMap<>();
     private final Map<String, Boolean> hasLoopMap = new HashMap<>();
@@ -77,10 +80,64 @@ public class MetroGraph {
         }
         parseStations(metroData.stations);
 
+        // 第三阶段：虚拟换乘（异名换乘 / 出站换乘），把两座不同站名的车站连起来
+        parseVirtualTransfers();
+
         // 后处理：构建方向显示名称
         buildDirDisplayNames();
 
         return stationLines.keySet();
+    }
+
+    /**
+     * 建立虚拟换乘边。
+     * <p>
+     * 异名换乘的两座车站在数据里是两个独立站点（广州 建设六马路 ↔ 淘金、
+     * 北京 牛街 ↔ 广安门内），同站换乘表按站名建索引，永远连不上，
+     * 必须按 {@code virtual_transfers} 逐对儿补一条站外步行边。
+     * 只要有一头在当前时间轴下不存在（例如规划站没开通、未来模式关闭），这条边就不建。
+     * </p>
+     */
+    private void parseVirtualTransfers() {
+        List<com.rabbitc.subway.data.parse.VirtualTransfer> list =
+                DataCache.getInstance().getVirtualTransfers();
+        if (list == null || list.isEmpty()) return;
+
+        for (com.rabbitc.subway.data.parse.VirtualTransfer vt : list) {
+            if (vt.stationA == null || vt.stationB == null) continue;
+            Set<String> dirsA = stationLines.get(vt.stationA);
+            Set<String> dirsB = stationLines.get(vt.stationB);
+            if (dirsA == null || dirsA.isEmpty() || dirsB == null || dirsB.isEmpty()) {
+                // 一头没有可用方向（未建成 / 未开通 / 被时间轴过滤），整条换乘不成立
+                continue;
+            }
+            int seconds = Math.max(0, vt.timeMinutes) * 60;
+            virtualWalkSeconds.put(virtualKey(vt.stationA, vt.stationB), seconds);
+            for (String da : dirsA) {
+                for (String db : dirsB) {
+                    String n1 = GraphKeyUtils.makeNode(da, vt.stationA);
+                    String n2 = GraphKeyUtils.makeNode(db, vt.stationB);
+                    if (n1.equals(n2)) continue;
+                    addEdgeToGraph(n1, n2, 1);
+                }
+            }
+        }
+    }
+
+    /** 虚拟换乘表的键：站名按字典序拼，保证 (A,B) 与 (B,A) 落到同一个键。 */
+    private static String virtualKey(String a, String b) {
+        return a.compareTo(b) <= 0 ? a + "|" + b : b + "|" + a;
+    }
+
+    /**
+     * 查询两站之间的虚拟换乘步行时间。
+     *
+     * @return 秒数；没有虚拟换乘关系返回 {@code -1}
+     */
+    public int getVirtualWalkSeconds(String stationA, String stationB) {
+        if (stationA == null || stationB == null || stationA.equals(stationB)) return -1;
+        Integer seconds = virtualWalkSeconds.get(virtualKey(stationA, stationB));
+        return seconds != null ? seconds : -1;
     }
 
     // ==================== 第一阶段：解析线路方向 ====================
@@ -93,7 +150,9 @@ public class MetroGraph {
             String lineName = (line.name != null) ? line.name : lineId;
             lineNameMap.put(lineId, lineName);
 
-            String city = (line.city != null) ? line.city : "广州";
+            // 默认城市线路的 city 是空串（不是 null），同样要回退，否则线路城市映射为空
+            String city = (line.city != null && !line.city.isEmpty()) ? line.city
+                    : (keyCity != null && !keyCity.isEmpty() ? keyCity : "广州");
             lineCityMap.put(lineId, city);
 
             List<Direction> directions = line.direction;
@@ -101,9 +160,12 @@ public class MetroGraph {
 
             // 遍历每个方向
             for (Direction dir : directions) {
-                // 跳过快车方向、区间车及未来线路
+                // 跳过快车方向、区间车；未来方向仅在「未来模式」开启时参与建图
                 if (dir.isFast) continue;
-                if (dir.isFuture) continue;
+                if (dir.isFuture && !FutureMode.isEnabled()) continue;
+                // 未来会撤销的方向（如广州 3 号线支线/天河客运站）与 is_future 对称：
+                // 现在仍在运营，但未来模式下这条方向已不存在，不再参与路径规划建图。
+                if (dir.isFutureRemoved && FutureMode.isEnabled()) continue;
 
                 String start = dir.start;
                 String end = dir.end;
@@ -243,12 +305,19 @@ public class MetroGraph {
     private void addEdge(String dirKey, String from, String to) {
         String n1 = GraphKeyUtils.makeNode(dirKey, from);
         String n2 = GraphKeyUtils.makeNode(dirKey, to);
-        addEdgeToGraph(n1, n2, 0); // weight=0 表示同线路内边
+        // 同线路边必须按站点顺序有向，否则环线会倒着走，内外环方向也会混乱。
+        addDirectedEdgeToGraph(n1, n2, 0);
 
         stationLines.computeIfAbsent(from, k -> new HashSet<>()).add(dirKey);
         stationLines.computeIfAbsent(to, k -> new HashSet<>()).add(dirKey);
     }
 
+    /** 同线路方向边：只允许沿 dirKey 定义的站点顺序前进。 */
+    private void addDirectedEdgeToGraph(String n1, String n2, int weight) {
+        transferGraph.computeIfAbsent(n1, k -> new ArrayList<>()).add(new Edge(n2, weight));
+    }
+
+    /** 换乘边：两个方向节点之间双向可通行。 */
     private void addEdgeToGraph(String n1, String n2, int weight) {
         transferGraph.computeIfAbsent(n1, k -> new ArrayList<>()).add(new Edge(n2, weight));
         transferGraph.computeIfAbsent(n2, k -> new ArrayList<>()).add(new Edge(n1, weight));
@@ -285,9 +354,11 @@ public class MetroGraph {
         result1.path = unique1.getFilteredList();
         result2.path = unique2.getFilteredList();
         shortest.path = unique3.getFilteredList();
-        result1.transfers -= unique1.getRemovedCount();
-        result2.transfers -= unique2.getRemovedCount();
-        shortest.transfers -= unique3.getRemovedCount();
+        // 不能简单减去被删节点数：删掉一个中间的异线节点会同时消掉前后两次换乘。
+        // 按 countTransfers 的口径（lineId 变化）重新统计；空路径保持不可达标记 -1。
+        result1.transfers = result1.path.isEmpty() ? -1 : countTransfers(result1.path);
+        result2.transfers = result2.path.isEmpty() ? -1 : countTransfers(result2.path);
+        shortest.transfers = shortest.path.isEmpty() ? -1 : countTransfers(shortest.path);
         // 票价基于清理后的路径计算，避免重复方向节点造成重复计费。
         Pair<Double, Double> fare1 = FareCalculator.calculateFareWithoutSpecial(shortest.path, this);
         Pair<Double, Double> fare2 = FareCalculator.calculateFareWithSpecial(result2.path, this);
@@ -454,8 +525,19 @@ public class MetroGraph {
         String fromStation = fromParsed[1];
         String toStation = toParsed[1];
 
-        // 如果是换乘边（不同方向）
-        if (!GraphKeyUtils.isEndEqual(fromDir, toDir)) {
+        // 虚拟换乘（异名换乘）：两站之间只有站外步行，不计里程、不查站内换乘表，
+        // 代价就是步行时间。票价那侧会在同一条边上"切断"，按两段独立计费。
+        if (!fromStation.equals(toStation)) {
+            int walkSeconds = getVirtualWalkSeconds(fromStation, toStation);
+            if (walkSeconds >= 0) {
+                return weight.transferWeight + weight.timeWeight * walkSeconds;
+            }
+        }
+
+        // 方向键变化即为换乘/换方向。原实现用 isEndEqual 判断，会把支线反向切换
+        // 误判成同方向，再因查不到 adj[站][站] 而禁行；这里按实际物理行为处理。
+        // 换乘次数仍由 countTransfers 按 lineId 统计，所以同线换方向不算换乘次数。
+        if (!fromDir.equals(toDir)) {
             // 换乘边不增加里程，只叠加换乘耗时、候车时间和换乘次数权重。
             String transferStatus = StationUtils.getTransferStatus(fromStation, fromDir, toDir);
             if (StationUtils.isClosed(transferStatus)) {
@@ -526,7 +608,14 @@ public class MetroGraph {
             String dir1 = GraphKeyUtils.parseNode(path.get(i))[0];
             String dir2 = GraphKeyUtils.parseNode(path.get(i + 1))[0];
             if (!GraphKeyUtils.getLineIdFromDirKey(dir1)
-                    .equals(GraphKeyUtils.getLineIdFromDirKey(dir2))) transfers++;
+                    .equals(GraphKeyUtils.getLineIdFromDirKey(dir2))) {
+                // 最后一跳如果是虚拟换乘（走出站直接到终点站），那是"走到目的地"，
+                // 后面没有第二段乘车，不算一次换乘。
+                if (i == path.size() - 2 && StationUtils.isVirtualTransferEdge(path.get(i), path.get(i + 1))) {
+                    continue;
+                }
+                transfers++;
+            }
         }
         return transfers;
     }
@@ -628,13 +717,42 @@ public class MetroGraph {
             String startStation = stations.get(0);
             String endStation = stations.get(stations.size() - 1);
 
+            // 只有一个站点说明这一段没坐车（虚拟换乘的落点）：
+            // 它在票价上已经不计费，这里也不该冒出一条「X → X、0 站」的乘车段，
+            // 只把「下车后步行到哪一站」记到上一段上。
+            if (stations.size() < 2) {
+                if (!segments.isEmpty()) {
+                    RouteSegment last = segments.get(segments.size() - 1);
+                    if (last.endStation != null && !last.endStation.equals(startStation)) {
+                        int walkSeconds = StationUtils.getVirtualTransferSeconds(last.endStation, startStation);
+                        if (walkSeconds >= 0) {
+                            last.walkOutTo = startStation;
+                            last.walkOutMinutes = Math.max(1, Math.round(walkSeconds / 60f));
+                        }
+                    }
+                }
+                continue;
+            }
+
             // 判断是否为出站换乘，状态由站点换乘表提供。
             boolean isOutStationTransfer = false;
+            int virtualWalkMinutes = 0;
             if (idx > 0) {
                 String prevDirKey = rawSegments.get(idx - 1).dirKey;
                 String status = StationUtils.getTransferStatus(startStation, prevDirKey, dirKey);
                 if ("out_station".equals(status)) {
                     isOutStationTransfer = true;
+                }
+                // 异名换乘：上一段终点站与本段起点站不是同一个站，中间是站外步行。
+                // 这种换乘在站内换乘表里查不到，只能靠 virtual_transfers 认出来。
+                List<String> prevStations = rawSegments.get(idx - 1).stations;
+                String prevEnd = prevStations.isEmpty() ? null : prevStations.get(prevStations.size() - 1);
+                if (prevEnd != null && !prevEnd.equals(startStation)) {
+                    int walkSeconds = StationUtils.getVirtualTransferSeconds(prevEnd, startStation);
+                    if (walkSeconds >= 0) {
+                        isOutStationTransfer = true;
+                        virtualWalkMinutes = Math.max(1, Math.round(walkSeconds / 60f));
+                    }
                 }
             }
 
@@ -670,6 +788,9 @@ public class MetroGraph {
                     directionDisplay, endStation, stationCount,
                     isOutStationTransfer, dirKey
             ));
+            if (virtualWalkMinutes > 0) {
+                segments.get(segments.size() - 1).virtualWalkMinutes = virtualWalkMinutes;
+            }
         }
 
         // Merge adjacent segments that belong to the same physical line. Direction
@@ -704,18 +825,20 @@ public class MetroGraph {
         Boolean isLoop = hasLoopMap.get(lineId);
         if (isLoop != null && isLoop) {
             String dirType = DataCache.getInstance().getDirDirectionTypeMap().get(dirKey);
-            if ("inner".equals(dirType)) {
+            // 地图里的 direction_type 是大写 INNER/OUTER，这里必须忽略大小写比较。
+            if (stations.size() > 1 && "inner".equalsIgnoreCase(dirType)) {
                 return stations.get(1) + "（内环）";
-            } else if ("outer".equals(dirType)) {
+            } else if (stations.size() > 1 && "outer".equalsIgnoreCase(dirType)) {
                 return stations.get(1) + "（外环）";
             } else {
                 return actualEnd;
             }
         }
 
-        // 如果终点是暂缓开通站，需要替换为最近的非暂缓站
+        // 如果终点是暂缓开通站，需要替换为最近的非暂缓站。
+        // 这里必须按原始状态判断：未来模式只影响规划通行性，不改变实际运营终点展示。
         String status = StationUtils.getStationLineStatus(actualEnd, lineId);
-        if (StationUtils.isClosed(status) || StationUtils.isFutureStation(actualEnd)) {
+        if (StationUtils.isUnavailableStatus(status)) {
             // 从站点列表中向前找第一个非暂缓站
             List<String> stList = dirStations.get(dirKey);
             if (stList != null && !stList.isEmpty()) {
@@ -725,11 +848,11 @@ public class MetroGraph {
                 if (startIdx >= 0 && endIdx >= 0) {
                     // 根据方向遍历
                     int step = (startIdx < endIdx) ? -1 : 1; // 向前搜索（从终点往起点方向）
-                    int idx = stList.size() - 1;
+                    int idx = endIdx;
                     while (idx < stList.size() && idx >= 0) {
                         String candidate = stList.get(idx);
                         String candStatus = StationUtils.getStationLineStatus(candidate, lineId);
-                        if (!StationUtils.isClosed(candStatus) && !StationUtils.isFutureStation(candidate)) {
+                        if (!StationUtils.isUnavailableStatus(candStatus)) {
                             return candidate;
                         }
                         idx += step; // 继续向前

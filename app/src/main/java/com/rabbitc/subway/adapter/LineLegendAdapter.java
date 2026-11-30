@@ -184,7 +184,7 @@ public class LineLegendAdapter extends BaseAdapter {
             }
         } else {
             // 默认灰色占位
-            View placeholder = createColorView(Color.GRAY);
+            View placeholder = createColorView(ContextCompat.getColor(context, R.color.qq_muted));
             holder.colorContainer.addView(placeholder);
         }
 
@@ -242,7 +242,7 @@ public class LineLegendAdapter extends BaseAdapter {
         TextView tagView = new TextView(context);
         tagView.setText(tagText);
         tagView.setTextSize(10);
-        tagView.setTextColor(Color.WHITE);
+        tagView.setTextColor(ContextCompat.getColor(context, R.color.white));
         tagView.setPadding(6, 2, 6, 2);
 
         GradientDrawable drawable = new GradientDrawable();
@@ -267,12 +267,12 @@ public class LineLegendAdapter extends BaseAdapter {
      */
     private int getTagColor(String tag) {
         switch (tag) {
-            case "单独计费": return Color.parseColor("#D32F2F");
-            case "分段运营": return Color.parseColor("#FF9800");
-            case "有快车":   return Color.parseColor("#2196F3");
-            case "环线":     return Color.parseColor("#4CAF50");
-            case "有交路":   return Color.parseColor("#7B1FA2");
-            default:        return Color.parseColor("#757575");
+            case "单独计费": return ContextCompat.getColor(context, R.color.qq_danger);
+            case "分段运营": return ContextCompat.getColor(context, R.color.qq_warn);
+            case "有快车":   return ContextCompat.getColor(context, R.color.qq_blue);
+            case "环线":     return ContextCompat.getColor(context, R.color.qq_blue_dark);
+            case "有交路":   return ContextCompat.getColor(context, R.color.qq_blue);
+            default:        return ContextCompat.getColor(context, R.color.qq_muted);
         }
     }
 

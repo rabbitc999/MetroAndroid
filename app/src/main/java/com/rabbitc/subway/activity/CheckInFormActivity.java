@@ -88,7 +88,7 @@ public class CheckInFormActivity extends AppCompatActivity {
         imageListContainer = findViewById(R.id.imageListContainer);
 
         String station = getIntent().getStringExtra(EXTRA_STATION_NAME);
-        tvStation.setText(TextUtils.isEmpty(station) ? "请选择站点" : "📍 " + station);
+        tvStation.setText(TextUtils.isEmpty(station) ? "请选择站点" : "" + station);
         tvDate.setText(pendingDate);
 
         btnBack.setOnClickListener(v -> finish());

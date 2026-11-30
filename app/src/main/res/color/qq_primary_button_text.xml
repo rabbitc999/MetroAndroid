@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 主蓝按钮文字：禁用时用中性灰，配灰底仍是「不可用」的观感 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:color="@color/qq_muted" />
+    <item android:color="@color/white" />
+</selector>

@@ -26,6 +26,7 @@ import com.rabbitc.subway.data.TripHistory;
 import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.utils.CheckInManager;
+import com.rabbitc.subway.utils.CheckInMarkdownExporter;
 import com.rabbitc.subway.utils.StationUtils;
 import com.rabbitc.subway.utils.TripHistoryManager;
 import com.rabbitc.subway.utils.ImageUtils;
@@ -43,10 +44,11 @@ import java.util.Locale;
  */
 public class CheckInActivity extends AppCompatActivity {
     private LinearLayout recordContainer;
-    private TextView tvRecordTitle;
+    private TextView tvRecordCount;
     private TextView tvEmptyRecord;
     private TextView tvCurrentCity;
     private AutoCompleteTextView searchInput;
+    private TextView tvLastExport;
     private CheckInManager checkInManager;
 
     private static final SimpleDateFormat DATE_FORMAT =
@@ -76,19 +78,34 @@ public class CheckInActivity extends AppCompatActivity {
         Button btnAdd = findViewById(R.id.btnAdd);
         Button btnClearAll = findViewById(R.id.btnClearAll);
         Button btnPlan = findViewById(R.id.btnPlan);
-        tvRecordTitle = findViewById(R.id.tvRecordTitle);
+        tvRecordCount = findViewById(R.id.tvRecordCount);
         tvCurrentCity = findViewById(R.id.tvCurrentCity);
         searchInput = findViewById(R.id.searchInput);
         searchInput.setAdapter(new FuzzyStationAdapter(this, StationUtils.getActiveStationList()));
         searchInput.setThreshold(1);
         recordContainer = findViewById(R.id.recordContainer);
         tvEmptyRecord = findViewById(R.id.tvEmptyRecord);
+        tvLastExport = findViewById(R.id.tvLastExport);
 
         btnBack.setOnClickListener(v -> finish());
         btnPlan.setOnClickListener(v -> startActivity(new Intent(this, MultiStopPlanActivity.class)));
         btnAdd.setOnClickListener(v ->
                 startActivity(new Intent(this, AddCheckInActivity.class)));
         btnClearAll.setOnClickListener(v -> confirmClearAll());
+
+        // 设计稿 10「当前定位」卡：附近站点交给站点探测器，手动输入跳到新增打卡的手动补卡区。
+        findViewById(R.id.btnNearbyCheckIn).setOnClickListener(v ->
+                startActivity(new Intent(this, StationDetectorActivity.class)));
+        findViewById(R.id.btnManualCheckIn).setOnClickListener(v ->
+                startActivity(new Intent(this, AddCheckInActivity.class)
+                        .putExtra(AddCheckInActivity.EXTRA_FOCUS_MANUAL, true)));
+
+        findViewById(R.id.btnExportAll).setOnClickListener(v -> exportMarkdown(false));
+        findViewById(R.id.btnExportMonth).setOnClickListener(v -> exportMarkdown(true));
+
+        String last = getSharedPreferences("checkin_export", MODE_PRIVATE)
+                .getString("last_md_export", null);
+        if (last != null) tvLastExport.setText(last);
 
         searchInput.addTextChangedListener(new TextWatcher() {
             @Override
@@ -113,7 +130,7 @@ public class CheckInActivity extends AppCompatActivity {
             currentCity = "";
         }
         tvCurrentCity.setVisibility(View.VISIBLE);
-        tvCurrentCity.setText("🏙️ 当前城市：" + (TextUtils.isEmpty(currentCity) ? "未知" : currentCity));
+        tvCurrentCity.setText("当前城市：" + (TextUtils.isEmpty(currentCity) ? "未知" : currentCity));
         String query = searchInput.getText().toString().trim().toLowerCase(Locale.getDefault());
         List<CheckInRecord> records = checkInManager.loadRecords();
         List<CheckInRecord> visible = new ArrayList<>();
@@ -131,8 +148,9 @@ public class CheckInActivity extends AppCompatActivity {
             visible.add(record);
         }
         recordContainer.removeAllViews();
-        tvRecordTitle.setText(String.format(Locale.getDefault(),
-                "📋 打卡记录（共 %d 条）", visible.size()));
+        // 标题固定在 XML，记录条数单独作为卡片底部的 meta 行（设计稿 10）。
+        tvRecordCount.setText(String.format(Locale.getDefault(),
+                "共 %d 条打卡记录", visible.size()));
 
         if (visible.isEmpty()) {
             tvEmptyRecord.setVisibility(View.VISIBLE);
@@ -151,17 +169,17 @@ public class CheckInActivity extends AppCompatActivity {
             TextView tvDate = item.findViewById(R.id.tvCheckInDate);
             TextView tvNote = item.findViewById(R.id.tvCheckInNote);
             ImageView ivImage = item.findViewById(R.id.ivCheckInImage);
-            Button btnDelete = item.findViewById(R.id.btnDelete);
-            Button btnEdit = item.findViewById(R.id.btnEdit);
+            TextView btnDelete = item.findViewById(R.id.btnDelete);
+            TextView btnEdit = item.findViewById(R.id.btnEdit);
 
             String recordCity = TextUtils.isEmpty(record.city) ? (TextUtils.isEmpty(DataCache.getInstance().getKeyCity()) ? "未知" : DataCache.getInstance().getKeyCity()) : record.city;
-            tvCity.setText("🏙️ " + recordCity);
+            tvCity.setText("" + recordCity);
             tvName.setText(record.station);
             tvTime.setText(DATE_FORMAT.format(new Date(record.timestamp)));
 
             if (!TextUtils.isEmpty(record.date)) {
                 tvDate.setVisibility(View.VISIBLE);
-                tvDate.setText("📅 " + record.date);
+                tvDate.setText("" + record.date);
             } else {
                 tvDate.setVisibility(View.GONE);
             }
@@ -171,7 +189,7 @@ public class CheckInActivity extends AppCompatActivity {
                 String shortNote = record.note.length() > 15
                         ? record.note.substring(0, 15) + "..."
                         : record.note;
-                tvNote.setText("📝 " + shortNote);
+                tvNote.setText("" + shortNote);
             } else {
                 tvNote.setVisibility(View.GONE);
             }
@@ -229,8 +247,40 @@ public class CheckInActivity extends AppCompatActivity {
         }
     }
 
-    private void confirmClearAll() {
-        // 清空操作不可逆，必须由用户确认后再持久化删除并刷新界面。
+    /** 导出打卡记录为 Markdown 文档；monthOnly 为 true 时只导出本月。 */
+    private void exportMarkdown(boolean monthOnly) {
+        List<CheckInRecord> records = checkInManager.loadRecords();
+        if (records.isEmpty()) {
+            Toast.makeText(this, "暂无打卡记录可导出", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        List<CheckInRecord> target = records;
+        if (monthOnly) {
+            String month = new SimpleDateFormat("yyyy-MM", Locale.getDefault()).format(new Date());
+            target = new ArrayList<>();
+            for (CheckInRecord r : records) {
+                String d = (r.date == null || r.date.isEmpty())
+                        ? new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date(r.timestamp))
+                        : r.date;
+                if (d.startsWith(month)) target.add(r);
+            }
+            if (target.isEmpty()) {
+                Toast.makeText(this, "本月没有打卡记录", Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
+        java.io.File file = CheckInMarkdownExporter.export(this, target, monthOnly);
+        if (file != null) {
+            tvLastExport.setText(file.getName());
+            getSharedPreferences("checkin_export", MODE_PRIVATE).edit()
+                    .putString("last_md_export", file.getName()).apply();
+            Toast.makeText(this, "已导出：" + file.getAbsolutePath(), Toast.LENGTH_LONG).show();
+        } else {
+            Toast.makeText(this, "导出失败", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void confirmClearAll() {        // 清空操作不可逆，必须由用户确认后再持久化删除并刷新界面。
         new AlertDialog.Builder(this)
                 .setTitle("清空打卡记录")
                 .setMessage("确定要删除全部打卡记录吗？此操作不可恢复。")

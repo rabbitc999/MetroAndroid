@@ -17,6 +17,7 @@ import com.rabbitc.subway.data.json.Line;
 import com.rabbitc.subway.data.json.MetroData;
 
 import java.util.List;
+import androidx.core.content.ContextCompat;
 
 /**
  * 路线分段列表适配器，用于展示换乘计算结果的每一个乘车段。
@@ -125,15 +126,25 @@ public class RouteSegmentAdapter extends BaseAdapter {
 
         // ========== 换乘提示（基于下一个分段） ==========
         if (position == segments.size() - 1) {
-            // 最后一段：行程完成
-            transferHint.setText("🏁 行程完成");
+            // 最后一段：行程完成；若终点落在虚拟换乘另一头，则提示还要站外步行
+            if (seg.walkOutMinutes > 0 && seg.walkOutTo != null) {
+                transferHint.setText("下车出站步行 " + seg.walkOutMinutes + " 分钟到" + seg.walkOutTo);
+            } else {
+                transferHint.setText("行程完成");
+            }
             transferHint.setVisibility(View.VISIBLE);
         } else {
             // 获取下一个分段
             RouteSegment nextSeg = segments.get(position + 1);
-            String transferType = nextSeg.isOutStationTransfer ? "出站换乘" : "站内换乘";
-            // 显示换乘目标线路
-            transferHint.setText("🔄 " + transferType + nextSeg.lineName);
+            if (nextSeg.virtualWalkMinutes > 0) {
+                // 异名换乘：走出站、过街再进站，两头不是同一座车站
+                transferHint.setText("出站步行 " + nextSeg.virtualWalkMinutes
+                        + " 分钟到" + nextSeg.startStation + "换乘" + nextSeg.lineName);
+            } else {
+                String transferType = nextSeg.isOutStationTransfer ? "出站换乘" : "站内换乘";
+                // 显示换乘目标线路
+                transferHint.setText("" + transferType + nextSeg.lineName);
+            }
             transferHint.setVisibility(View.VISIBLE);
         }
 
@@ -158,6 +169,6 @@ public class RouteSegmentAdapter extends BaseAdapter {
                 } catch (IllegalArgumentException ignored) {}
             }
         }
-        return Color.parseColor("#999999");
+        return ContextCompat.getColor(context, R.color.qq_muted);
     }
 }

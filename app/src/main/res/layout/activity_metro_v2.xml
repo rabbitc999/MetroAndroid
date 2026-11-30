@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 设计稿 18「地图编辑与实测」：四张 QQ 卡片 + 半宽胶囊按钮；全部结构由 XML 定义 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/metroV2Root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    android:background="@color/qq_page_bg"
+    tools:ignore="HardcodedText,Autofill">
+
+    <include layout="@layout/metro_editor_header" />
+
+    <ScrollView
+        android:id="@+id/metroV2Scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:id="@+id/metroV2Page"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="@dimen/page_padding_bottom"
+            android:orientation="vertical">
+
+            <!-- 测量对象 -->
+            <LinearLayout
+                style="@style/QqCard"
+                android:layout_marginStart="@dimen/page_margin"
+                android:layout_marginEnd="@dimen/page_margin"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="测量对象"
+                    app:drawableStartCompat="@drawable/ic_clipboard"
+                    app:drawableTint="@color/qq_blue_dark" />
+
+                <TextView
+                    android:id="@+id/metroMapLabel"
+                    style="@style/QqMetaRow"
+                    android:layout_marginTop="0dp"
+                    android:text="当前地图不可用"
+                    app:drawableStartCompat="@drawable/ic_map"
+                    app:drawableTint="@color/qq_muted" />
+
+                <TextView
+                    android:id="@+id/metroSelectionHint"
+                    style="@style/QqMetaRow"
+                    android:layout_marginTop="@dimen/gap_4"
+                    android:text="请选择要测量的区间、站点或换乘"
+                    app:drawableStartCompat="@drawable/ic_info"
+                    app:drawableTint="@color/qq_muted" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_10"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/metroRunTargetBtn"
+                        style="@style/QqChipButton.Primary"
+                        android:layout_marginEnd="4dp"
+                        android:enabled="false"
+                        android:text="区间" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/metroTransferTargetBtn"
+                        style="@style/QqChipButton"
+                        android:layout_marginStart="4dp"
+                        android:enabled="false"
+                        android:text="换乘" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/metroSelectionLabel"
+                    style="@style/QqMetaRow"
+                    android:visibility="gone"
+                    app:drawableStartCompat="@drawable/ic_info"
+                    app:drawableTint="@color/qq_muted" />
+            </LinearLayout>
+
+            <!-- 当前计时 -->
+            <LinearLayout
+                style="@style/QqCard"
+                android:layout_marginStart="@dimen/page_margin"
+                android:layout_marginEnd="@dimen/page_margin"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="当前计时"
+                    app:drawableStartCompat="@drawable/ic_clock"
+                    app:drawableTint="@color/qq_blue_dark" />
+
+                <Chronometer
+                    android:id="@+id/metroClock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/ic_clock"
+                    android:drawableTint="@color/qq_muted"
+                    android:drawablePadding="8dp"
+                    android:gravity="center_vertical"
+                    android:textSize="15sp"
+                    android:textColor="@color/qq_text"
+                    android:typeface="monospace" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_10"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/metroTimerBtn"
+                        style="@style/QqChipButton.Primary"
+                        android:layout_marginEnd="4dp"
+                        android:enabled="false"
+                        android:text="开始计时" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/metroClearTimerBtn"
+                        style="@style/QqChipButton"
+                        android:layout_marginStart="4dp"
+                        android:text="清空计时" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_8"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/metroRecordBtn"
+                        style="@style/QqChipButton.Primary"
+                        android:layout_marginEnd="4dp"
+                        android:enabled="false"
+                        android:text="记录本段" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/metroNextBtn"
+                        style="@style/QqChipButton"
+                        android:layout_marginStart="4dp"
+                        android:enabled="false"
+                        android:text="暂无下一段" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/metroUpcomingPreview"
+                    style="@style/QqMetaRow"
+                    android:text="预计下一计时段：暂无"
+                    app:drawableStartCompat="@drawable/ic_info"
+                    app:drawableTint="@color/qq_muted" />
+            </LinearLayout>
+
+            <!-- 记录与审核 -->
+            <LinearLayout
+                style="@style/QqCard"
+                android:layout_marginStart="@dimen/page_margin"
+                android:layout_marginEnd="@dimen/page_margin"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="记录与审核"
+                    app:drawableStartCompat="@drawable/ic_list"
+                    app:drawableTint="@color/qq_blue_dark" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/metroHistoryBtn"
+                        style="@style/QqChipButton"
+                        android:layout_marginEnd="4dp"
+                        android:enabled="false"
+                        android:text="分段记录（0）" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/metroReviewBtn"
+                        style="@style/QqChipButton.Primary"
+                        android:layout_marginStart="4dp"
+                        android:text="审核并保存地图" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 地图工具 -->
+            <LinearLayout
+                style="@style/QqCard"
+                android:layout_marginStart="@dimen/page_margin"
+                android:layout_marginEnd="@dimen/page_margin"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="地图工具"
+                    app:drawableStartCompat="@drawable/ic_settings"
+                    app:drawableTint="@color/qq_blue_dark" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/metroCoverageBtn"
+                        style="@style/QqChipButton"
+                        android:layout_marginEnd="4dp"
+                        android:text="覆盖与打卡预览" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/metroDetectorBtn"
+                        style="@style/QqChipButton"
+                        android:layout_marginStart="4dp"
+                        android:text="站点探测器" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

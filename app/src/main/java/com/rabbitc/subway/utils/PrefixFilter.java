@@ -64,7 +64,13 @@ public class PrefixFilter {
                 j++;
             }
             int blockSize = j - i;
-            if (blockSize > 1) {
+            // 首块和尾块必须保留：它们是用户指定的起点和终点。
+            // 尤其是「终点只有一跳」的情况（虚拟换乘的落点，例如 建设六马路 走到 淘金），
+            // 尾块天然长度就是 1，删掉就等于把终点从路径里抹掉，
+            // 查询结果会显示成「已经到建设六马路了」，票价和换乘也都跟着算错。
+            boolean isHeadBlock = i == 0;
+            boolean isTailBlock = j == original.size();
+            if (blockSize > 1 || isHeadBlock || isTailBlock) {
                 result.addAll(original.subList(i, j));
             } else {
                 removed += blockSize; // blockSize == 1

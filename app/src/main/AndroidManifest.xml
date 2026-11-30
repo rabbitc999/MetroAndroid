@@ -15,7 +15,23 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
+    <!-- B 站空间跳转：Android 11+ 需声明才能检测哔哩哔哩客户端 -->
+    <queries>
+        <package android:name="tv.danmaku.bili" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="bilibili" />
+        </intent>
+    </queries>
+
+    <!--
+        强制竖屏：本应用所有界面都是按竖屏排版设计（图例、站点列表、瓷片栅格），
+        横屏下会出现挤压/留白，因此每个 Activity 都锁定 portrait。
+        注意：screenOrientation 只能在 <activity> 上声明，<application> 不支持，
+        新增 Activity 时别忘了同样加上这条属性。
+    -->
     <application
+        android:name=".MetroApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -24,10 +40,38 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Subway">
-        <activity android:name=".activity.MetroV2Activity" android:exported="false" />
+        <activity
+            android:name=".activity.MetroV2Activity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.StationDetectorActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.SettingActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.LapRecordsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.ReviewChangesActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.CoverageActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.AboutActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
         <activity
             android:name=".activity.MainActivity"
             android:exported="true"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustPan">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -36,23 +80,61 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".activity.MapViewActivity" />
-        <activity android:name=".activity.DirectionInfoActivity" />
-        <activity android:name=".activity.CityInfoActivity" />
-        <activity android:name=".activity.MapManageActivity" />
-        <activity android:name=".activity.RouteDetailActivity" />
-        <activity android:name=".activity.StationInfoActivity" />
-        <activity android:name=".activity.LineInfoActivity" />
-        <activity android:name=".activity.CheckInActivity" />
-        <activity android:name=".activity.AddCheckInActivity" />
-        <activity android:name=".activity.CheckInFormActivity" />
-        <activity android:name=".activity.CheckInDetailActivity" />
-        <activity android:name=".activity.EditCheckInActivity" />
-        <activity android:name=".activity.FavoriteRoutesActivity" />
-        <activity android:name=".activity.MultiStopPlanActivity" />
-        <activity android:name=".activity.CommuteActivity" />
-        <activity android:name=".activity.CommuteDistanceActivity" />
-        <activity android:name=".activity.TripHistoryActivity" />
+        <activity
+            android:name=".activity.MapViewActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.DirectionInfoActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.CityInfoActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.MapManageActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.RouteDetailActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.StationInfoActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.LineInfoActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.CheckInActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.AddCheckInActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.CheckInFormActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.CheckInDetailActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.EditCheckInActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.FavoriteRoutesActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.MultiStopPlanActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.CommuteActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.CommuteDistanceActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.TripHistoryActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.EditProfileActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
 
         <!-- 打卡拍照：临时图片文件共享 -->
         <provider

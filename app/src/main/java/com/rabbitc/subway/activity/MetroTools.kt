@@ -5,28 +5,20 @@ import android.content.Context
 import android.content.Intent
 import android.text.InputType
 import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
-import com.google.android.material.button.MaterialButton
 import com.google.gson.Gson
-import com.rabbitc.subway.activity.MetroV2ViewModel.Measurement
 import com.rabbitc.subway.data.DataCache
 import com.rabbitc.subway.data.DataLoader
-import com.rabbitc.subway.utils.CheckInManager
 import com.rabbitc.subway.utils.LocationHelper
-import kotlin.math.roundToInt
 
 class MetroTools @JvmOverloads constructor(
     private val activity: AppCompatActivity,
     private val editorModel: MetroV2ViewModel? = null,
     private val selectStation: ((String) -> Unit)? = null,
 ) {
-    private val preferences by lazy { activity.getSharedPreferences("metro_v2", Context.MODE_PRIVATE) }
     private var pendingRadius: Double? = null
     private val permission = activity.registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         val radius = pendingRadius
@@ -110,57 +102,9 @@ class MetroTools @JvmOverloads constructor(
             })
     }
 
-    fun showCoverage() = handleErrors {
-        val model = currentModel()
-        val coverage = model.coverage()
-        val city = model.mapCity()
-        val checked = CheckInManager(activity).loadRecords()
-            .filter { it.city == city }.map { it.station }.toSet()
-        val panel = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(16), dp(16), dp(16))
-        }
-        val count = coverage.edges.count { it.samples > 0 }
-        val repeated = coverage.edges.count { it.samples > 1 }
-        panel.addView(TextView(activity).apply {
-            text = "已测 $count / ${coverage.edges.size} 个方向区间 · 复测 $repeated\n" +
-                "蓝线：已测　紫线：复测　橙点：站点打卡\n双指缩放，单指拖动"
-        })
-        panel.addView(CoverageMapView(activity, coverage, checked),
-            LinearLayout.LayoutParams(-1, dp(320)))
-        panel.addView(MaterialButton(activity).apply {
-            text = "各线路测量进度"
-            cornerRadius = dp(8)
-            setOnClickListener {
-                val measured = model.changes().associate { it.target to it.samples.size }
-                val rows = model.targets(Measurement.RUN).groupBy { it.group }.map { (line, targets) ->
-                    val covered = targets.count { it in measured }
-                    val repeated = targets.count { (measured[it] ?: 0) > 1 }
-                    "$line\n已测 $covered / ${targets.size} · 复测 $repeated"
-                }
-                AlertDialog.Builder(activity).setTitle("各线路测量进度")
-                    .setItems(rows.toTypedArray(), null).setPositiveButton("关闭", null).show()
-            }
-        })
-        AlertDialog.Builder(activity).setTitle("覆盖与打卡预览").setView(panel)
-            .setPositiveButton("关闭", null).show()
-    }
-
-    fun chooseTheme() {
-        val modes = intArrayOf(
-            AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
-            AppCompatDelegate.MODE_NIGHT_NO,
-            AppCompatDelegate.MODE_NIGHT_YES,
-        )
-        AlertDialog.Builder(activity)
-            .setTitle("显示模式")
-            .setSingleChoiceItems(arrayOf("跟随系统", "白天", "夜晚"), modes.indexOf(AppCompatDelegate.getDefaultNightMode())) { dialog, index ->
-                dialog.dismiss()
-                preferences.edit().putInt("night_mode", modes[index]).apply()
-                AppCompatDelegate.setDefaultNightMode(modes[index])
-            }
-            .setNegativeButton("取消", null)
-            .show()
+    /** 设计稿 17：覆盖与打卡预览已改为独立全屏 Activity，布局与数据绑定见 CoverageActivity。 */
+    fun showCoverage() {
+        activity.startActivity(Intent(activity, CoverageActivity::class.java))
     }
 
     private fun handleErrors(action: () -> Unit) {
@@ -172,17 +116,7 @@ class MetroTools @JvmOverloads constructor(
         }
     }
 
-    private fun dp(value: Int) = (value * activity.resources.displayMetrics.density).roundToInt()
-
     companion object {
-        @JvmStatic
-        fun applyTheme(context: Context) {
-            val preferences = context.getSharedPreferences("metro_v2", Context.MODE_PRIVATE)
-            AppCompatDelegate.setDefaultNightMode(
-                preferences.getInt("night_mode", AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
-            )
-        }
-
         internal fun loadActiveMap(context: Context, model: MetroV2ViewModel): String {
             check(DataLoader.loadData(context)) { "当前没有可用的地铁地图" }
             val name = requireNotNull(DataLoader.getActiveMapName(context)) { "无法识别当前地图" }

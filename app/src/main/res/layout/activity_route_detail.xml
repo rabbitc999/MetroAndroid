@@ -1,62 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+  设计稿 08「路线详情」：通栏浅蓝标题栏（返回 + 标题）+ 站点列表卡 + 可拖动悬浮 Tip。
+  与城市详情 / 线路详情 / 方向详情同构：标题栏贴屏幕两侧、不吃卡片边距，
+  卡片统一 QqCard（14dp 内边距 + 12dp 页面边距 + 10dp 卡间距）。
+  起终点不再占标题栏下一整行，改由右上角可拖动悬浮 Tip 承载（点击 Toast 提示起终点）。
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#F5F7FA"
+    android:background="@color/qq_page_bg"
     android:fitsSystemWindows="true"
-    android:padding="16dp"
     tools:ignore="HardcodedText">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:padding="8dp"
-        tools:ignore="HardcodedText">
-        <!-- ================= 标题栏 ================= -->
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:background="@drawable/bg_rounded_card">
+            android:paddingBottom="@dimen/page_padding_bottom">
 
+            <!-- ============ 通栏浅蓝标题栏（起终点行改由悬浮 Tip 承载） ============ -->
             <com.rabbitc.subway.widget.StartEndBar
                 android:id="@+id/startEndBar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:startText="体育西路"
-                app:endText="广州东站"
-                app:showBackButton="true" />
+                android:background="@color/white"
+                android:layout_marginBottom="@dimen/card_gap"
+                app:showBackButton="true"
+                app:titleText="路线详情" />
 
-        </LinearLayout>
-
-        <!-- ================= 站点列表卡片 ================= -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginTop="12dp"
-            android:padding="12dp"
-            android:background="@drawable/bg_rounded_card">
-
+            <!-- ============ 站点列表（分段标题 + 站内明细交替） ============ -->
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="4dp">
-                <!-- 站点列表 -->
+                style="@style/QqCard"
+                android:layout_marginStart="@dimen/page_margin"
+                android:layout_marginEnd="@dimen/page_margin"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="站点列表"
+                    app:drawableStartCompat="@drawable/ic_list"
+                    app:drawableTint="@color/qq_blue_dark" />
+
                 <ListView
                     android:id="@+id/listViewStations"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:divider="#FFFFFF"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_8"
+                    android:minHeight="0dp"
+                    android:background="@color/white"
+                    android:divider="@null"
                     android:dividerHeight="0dp"
-                    android:paddingHorizontal="4dp"
-                    android:paddingBottom="16dp" />
+                    android:footerDividersEnabled="false"
+                    android:headerDividersEnabled="false" />
             </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
-</ScrollView>
+    </ScrollView>
+
+    <!-- ============ 可拖动悬浮 Tip：点击 Toast 提示本次乘车的起终点 ============ -->
+    <com.rabbitc.subway.widget.DragTipView
+        android:id="@+id/tipBubble"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="64dp"
+        android:layout_marginEnd="12dp"
+        android:alpha="0.88"
+        android:background="@drawable/bg_tip_bubble"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="9dp"
+            android:src="@drawable/ic_info"
+            app:tint="@color/qq_blue_dark"
+            android:contentDescription="起终点提示" />
+    </com.rabbitc.subway.widget.DragTipView>
+</FrameLayout>

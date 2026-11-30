@@ -135,6 +135,24 @@ let rawDirections = [];
 let mergedLines = [];
 let dirKeyToGroupKey = new Map();
 
+// 显示模式：false = 现在模式（默认），true = 未来模式。
+// 由 Android 通过 loadDataFromAndroid(json, futureMode) 注入。
+//   - 现在模式：显示当前运营线路，隐藏仅未来规划方向（is_future），但显示将撤销方向（is_future_removed）。
+//   - 未来模式：显示未来规划方向（is_future），隐藏将撤销方向（is_future_removed）。
+let futureMode = false;
+
+/**
+ * 该方向在当前显示模式下是否应参与绘制。
+ * is_future 与 is_future_removed 完全对称，取决于 futureMode。
+ */
+function isDirectionVisible(dir) {
+    const isFuture = dir.isFuture === true || dir.is_future === true;
+    const isRemoved = dir.isFutureRemoved === true || dir.is_future_removed === true;
+    if (isFuture) return futureMode === true;      // 未来方向仅未来模式显示
+    if (isRemoved) return futureMode !== true;     // 将撤销方向仅现在模式显示
+    return true;
+}
+
 // 缩放样式更新调度
 let updateScheduled = false;
 let pendingK = 1;
@@ -144,9 +162,14 @@ let pendingZoomK = 1;
 // 已开通站点集合（在 drawMap 中填充）
 const activeStationSet = new Set();
 
-function serviceSegments(directions, city) {
+// 数据字段保留「共线/贯通」用于识别，界面显示时去掉这些字样。
+function cleanLineDisplayName(name) {
+    return (name || '').replace(/共线/g, '').replace(/贯通/g, '');
+}
+
+function serviceSegments(directions) {
     const edgeKey = (a, b) => JSON.stringify(a < b ? [a, b] : [b, a]);
-    const active = directions.filter(dir => !dir.isFuture && dir.stationNames.length > 1);
+    const active = directions.filter(dir => isDirectionVisible(dir) && dir.stationNames.length > 1);
     const byId = new Map(active.filter(dir => dir.dirObj.id != null).map(dir => [dir.dirObj.id, dir]));
     const edges = new Map(active.map(dir => {
         const names = dir.stationNames;
@@ -181,24 +204,11 @@ function serviceSegments(directions, city) {
             }
         }
     }
-    // 老版内置上海地图没有 VIA 字段。
-    if (city === '上海') {
-        const names = ['宝山路', '上海火车站', '中潭路', '镇坪路', '曹杨路',
-            '金沙江路', '中山公园', '延安西路', '虹桥路', '宜山路'];
-        const corridor = new Set(names.slice(1).map((name, index) => edgeKey(names[index], name)));
-        const shanghai = active.filter(dir => dir.lineId === 'S3' || dir.lineId === 'S4');
-        const tracks = new Map(['S3', 'S4'].map(id => [id, new Set(
-            shanghai.filter(dir => dir.lineId === id).flatMap(dir => edges.get(dir.key))
-        )]));
-        for (const dir of shanghai) {
-            const other = tracks.get(dir.lineId === 'S3' ? 'S4' : 'S3');
-            for (const edge of edges.get(dir.key)) {
-                if (corridor.has(edge) && other.has(edge)) shared.get(dir.key).add(edge);
-            }
-        }
-    }
+    // 说明：线路名里带「/」「共线」「贯通」的（1号线/八通线、4号线/大兴线、深圳2号线/8号线…）
+    // 不再整条标成共线——那样会在整条线上盖一层黄色虚线，看起来像"线路被染黄 + 变粗"。
+    // 只有真的声明了 via_directions（一条线借另一条线的轨道）才用橙色标出借道区段。
     return new Map(active.map(dir => [dir.key, edges.get(dir.key).map(edge =>
-        through.get(dir.key).has(edge) ? 'through' : shared.get(dir.key).has(edge) ? 'shared' : null
+        through.get(dir.key).has(edge) ? 'through' : null
     )]));
 }
 
@@ -215,11 +225,11 @@ function drawMap(data) {
     const keyCity = data.key_city;
     d3.select("#loading").style("display", "none");
 
-    // --- 填充 activeStationSet（已开通站点） ---
+    // --- 填充 activeStationSet（当前显示模式下在营站点） ---
     activeStationSet.clear();
     for (const lineInfo of Object.values(lines)) {
         for (const dir of lineInfo.direction) {
-            if (dir.is_future !== true) { // 非未来方向
+            if (isDirectionVisible(dir)) {
                 for (const st of dir.station) {
                     activeStationSet.add(st.name);
                 }
@@ -234,23 +244,28 @@ function drawMap(data) {
         lineInfo.direction.forEach((dir, idx) => {
             const dirKey = lineId + '|' + idx;
             const city = dir.city || lineInfo.city || keyCity;
-            const baseName = lineInfo.name || lineId;
+            const rawName = lineInfo.name || lineId;
+            const baseName = cleanLineDisplayName(rawName) || rawName;
             const groupKey = (city !== keyCity) ? city + baseName : baseName;
             const displayName = groupKey;
             const color = lineInfo.color || '#888';
             const isLoop = dir.is_loop || false;
             const stationNames = dir.station.map(s => s.name);
             const isFuture = dir.is_future === true;
+            const isFutureRemoved = dir.is_future_removed === true;
 
             rawDirections.push({
                 key: dirKey,
                 groupKey: groupKey,
                 displayName: displayName,
+                lineName: rawName,
                 color: color,
                 stationNames: stationNames,
                 isLoop: isLoop,
                 lineId: lineId,
                 isFuture: isFuture,
+                isFutureRemoved: isFutureRemoved,
+                visible: isDirectionVisible(dir),
                 dirIndex: idx,
                 dirObj: dir,
                 segmentTypes: dir.segment_types || [],
@@ -303,8 +318,10 @@ function drawMap(data) {
     });
 
     // --- 5. 合并同组线路（同名线路的多个方向），用于图例和高亮状态。 ---
+    // 只合并当前模式可见的方向，避免图例出现地图上并不存在的线路。
     const groupMap = new Map();
     for (const dir of rawDirections) {
+        if (!dir.visible) continue;
         const key = dir.groupKey;
         if (!groupMap.has(key)) {
             groupMap.set(key, {
@@ -440,11 +457,11 @@ function drawMap(data) {
         // 判断是否属于已开通方向
         const isActive = activeStationSet.has(name);
 
-        // 是否只属于未来方向
+        // 是否只属于当前模式下不可见的方向（未来方向在现在模式隐藏；将撤销方向在未来模式隐藏）
         const isFutureOnly = !isActive && dirKeys.length > 0 &&
             dirKeys.every(k => {
                 const dir = rawDirections.find(d => d.key === k);
-                return dir && dir.isFuture === true;
+                return dir && !dir.visible;
             });
 
         // 换乘站判断（基于不同 groupKey）
@@ -483,13 +500,17 @@ function drawMap(data) {
                 return result;
             })()
         };
-    }).filter(d => !d.isFutureOnly); // 不绘制仅属于未来方向的站点
+    }).filter(d => !d.isFutureOnly && d.dirKeys.length > 0);
+    // 只画「真的落在某条可见线路上」的站：
+    // - isFutureOnly：只属于当前模式不可见的方向；
+    // - dirKeys 为空：站点表里有坐标、但没有任何方向引用它（西郊线、京雄城际等不在本图里的线路），
+    //   这类站会渲染成一个孤零零的灰点 + 灰字，看着像"空站点"，直接不画。
 
-    // --- 12. 路径数据（跳过未来方向，不绘制未来线路） ---
+    // --- 12. 路径数据（按当前显示模式过滤方向） ---
     const pathData = [];
-    const services = serviceSegments(rawDirections, keyCity);
+    const services = serviceSegments(rawDirections);
     for (const dir of rawDirections) {
-        if (dir.isFuture) continue; // 不绘制未来线路
+        if (!dir.visible) continue; // 不绘制当前模式下不可见的方向
         const stationNames = dir.stationNames;
         if (stationNames.length < 2) continue;
 
@@ -635,7 +656,47 @@ function drawMap(data) {
         });
     });
 
-    // 共线/贯通服务预览已移除，地图只展示常规线路。
+    // --- 16b. 借道 / 贯通叠加层 ---
+    // 只给「声明了 via_directions 的借道区段」画一条橙色细虚线，宽度明显小于主线（0.8~1.0），
+    // 不改变线路本身的颜色和粗细。共线（黄色）叠加层已取消。
+    const serviceOverlayGroup = pathGroup.append("g").attr("class", "service-overlay");
+    pathData.forEach(pd => {
+        const services = pd.services || [];
+        if (services.length === 0) return;
+        const names = pd.effectiveStationNames;
+        const sp = pd.smoothPoints;
+        const rawPts = pd.pts;
+        if (!names || names.length < 2) return;
+
+        services.forEach((kind, i) => {
+            if (kind !== 'through') return;
+            if (i + 1 >= names.length) return; // 环线闭合段不画叠加层
+
+            let segD = "";
+            if (sp && sp.length > 0) {
+                const startIdx = i * segPerSegment;
+                const endIdx = Math.min((i + 1) * segPerSegment, sp.length);
+                const subPts = sp.slice(startIdx, endIdx + 1);
+                if (subPts.length > 0) segD = "M" + subPts.map(p => p.join(",")).join("L");
+            }
+            if (!segD && rawPts && rawPts.length > i + 1) {
+                segD = `M${rawPts[i].x},${rawPts[i].y}L${rawPts[i + 1].x},${rawPts[i + 1].y}`;
+            }
+            if (!segD) return;
+
+            serviceOverlayGroup.append("path")
+                .attr("class", "service-overlay-path")
+                .attr("d", segD)
+                .attr("stroke", "#FF7043")
+                .attr("stroke-width", 0.22)
+                .attr("stroke-dasharray", "0.4,0.3")
+                .attr("fill", "none")
+                .attr("opacity", 0.95)
+                .attr("stroke-linecap", "round")
+                .attr("stroke-linejoin", "round")
+                .attr("pointer-events", "none");
+        });
+    });
 
     // --- 17. 站点（圆 + 标签） ---
     stationGroup = g.append("g").attr("class", "stations");
@@ -1324,17 +1385,19 @@ function clearTempMode() {
 }
 
 // ---------- Android 注入接口 ----------
-function loadDataFromAndroid(jsonData) {
+function loadDataFromAndroid(jsonData, mode) {
     // AndroidBridge 传入的值可能是对象，也可能是转义后的 JSON 字符串。
+    // 第二个参数为显示模式：'future' = 未来模式，'now'（默认）= 现在模式。
     const controls = document.getElementById('map-controls');
     controls.hidden = true;
     if (jsonData) {
         try {
+            futureMode = (mode === 'future');
             let data = jsonData;
             if (typeof jsonData === 'string') {
                 data = JSON.parse(jsonData);
             }
-            console.log('数据解析成功，站点数:', Object.keys(data.stations).length);
+            console.log('数据解析成功，站点数:', Object.keys(data.stations).length, '模式:', futureMode ? '未来' : '现在');
             drawMap(data);
             controls.hidden = false;
             if (window.Android && window.Android.onMapReady) {
@@ -1552,4 +1615,4 @@ window.zoomToStationsFromAndroid = zoomToStationsFromAndroid;
 window.zoomToLinesFromAndroid = zoomToLinesFromAndroid;
 window.showErrorFromAndroid = showErrorFromAndroid;
 
-console.log('✅ 地图 HTML 已加载，等待 Android 注入数据');
+console.log('地图 HTML 已加载，等待 Android 注入数据');

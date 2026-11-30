@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.text.TextUtils;
@@ -31,6 +32,7 @@ import com.rabbitc.subway.data.MapFileInfo;
 import com.rabbitc.subway.network.SyncCallback;
 import com.rabbitc.subway.network.TcpSyncClient;
 import com.rabbitc.subway.network.UdpDiscoveryResponder;
+import com.rabbitc.subway.utils.RouteSession;
 
 import java.io.File;
 import java.io.InputStream;
@@ -86,35 +88,73 @@ public class MapManageActivity extends AppCompatActivity {
         findViewById(R.id.backMainBtn).setOnClickListener(v -> finish());
         findViewById(R.id.btn_edit_map).setOnClickListener(
                 view -> startActivity(new Intent(this, MetroV2Activity.class)));
+        findViewById(R.id.btn_live_timing).setOnClickListener(
+                view -> startActivity(new Intent(this, MetroV2Activity.class)));
         findViewById(R.id.btn_import).setOnClickListener(v -> importMap());
         findViewById(R.id.btn_export).setOnClickListener(v -> exportSelected());
         findViewById(R.id.btn_refresh).setOnClickListener(v -> refreshList());
     }
 
     private void setupListeners() {
-        // 单击：选中/取消选中
+        // 单击：直接切换地图并返回主界面
         listView.setOnItemClickListener((parent, view, position, id) -> {
-            if (selectedPosition == position) {
-                selectedPosition = -1;
-            } else {
-                selectedPosition = position;
-            }
-            adapter.setSelectedPosition(selectedPosition);
-            adapter.notifyDataSetChanged();
+            MapFileInfo info = mapList.get(position);
+            switchMapAndReturnMain(info.fileName);
         });
 
-        // 长按：弹出操作菜单（重命名 或 删除）
+        // 长按：选中该项并弹出操作菜单（重命名 或 删除）
         listView.setOnItemLongClickListener((parent, view, position, id) -> {
             MapFileInfo info = mapList.get(position);
             if (!info.isInternal) {
                 Toast.makeText(this, "内置地图不可操作", Toast.LENGTH_SHORT).show();
                 return true;
             }
+            selectedPosition = position;
+            adapter.setSelectedPosition(selectedPosition);
+            adapter.notifyDataSetChanged();
             showOperationDialog(info);
             return true;
         });
 
         findViewById(R.id.syncBtn).setOnClickListener(v -> showSyncDialog());
+    }
+
+    /**
+     * 切换当前地图后直接回到主界面。
+     *
+     * <p>这里必须清空整个任务栈，而不是只加 {@code CLEAR_TOP|SINGLE_TOP}：底栏切换会
+     * finish 当前顶层页，从地图页进「选择地图」时栈里残留着旧 MapViewActivity；回主界面
+     * 时 MainActivity 已不在栈中（早被 finish），用 CLEAR_TOP 只会新建一个压在旧地图页
+     * 之上，随后再点「地图」时旧实例被复用，仍显示上一张地图。
+     * {@code NEW_TASK|CLEAR_TASK} 保证任务栈只剩全新的 MainActivity。
+     */
+    private void switchMapAndReturnMain(String fileName) {
+        boolean success = DataLoader.loadMapByName(this, fileName);
+        if (!success) {
+            Toast.makeText(this, "地铁数据加载失败", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        // 旧城市的起终点/路径不能带进新地图。
+        RouteSession.get().clearRoute();
+
+        DataCache cache = DataCache.getInstance();
+        int stationCount = cache.getStationIndex() == null ? 0 : cache.getStationIndex().size();
+        Toast.makeText(this,
+                "已加载" + cache.getKeyCity() + "地铁，共" + stationCount + "个站点",
+                Toast.LENGTH_SHORT).show();
+
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK
+                | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        startActivity(intent);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, 0, 0);
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0);
+        } else {
+            overridePendingTransition(0, 0);
+        }
+        finish();
     }
 
     // ---------- 操作对话框：重命名 / 删除 ----------
@@ -202,6 +242,11 @@ public class MapManageActivity extends AppCompatActivity {
         }
         adapter.setSelectedPosition(selectedPosition);
         adapter.notifyDataSetChanged();
+
+        TextView fileCount = findViewById(R.id.tvFileCount);
+        if (fileCount != null) {
+            fileCount.setText(mapList.size() + " 个文件 · 内置不可操作");
+        }
     }
 
     // ---------- 导入导出 ----------
@@ -215,7 +260,7 @@ public class MapManageActivity extends AppCompatActivity {
 
     private void exportSelected() {
         if (selectedPosition == -1 || selectedPosition >= mapList.size()) {
-            Toast.makeText(this, "请先单击选中一个内部地图文件", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "请先长按选中一个内部地图文件", Toast.LENGTH_SHORT).show();
             return;
         }
         MapFileInfo info = mapList.get(selectedPosition);
@@ -357,7 +402,7 @@ public class MapManageActivity extends AppCompatActivity {
         private int selectedPos = -1;
 
         public MapAdapter(List<MapFileInfo> data) {
-            super(MapManageActivity.this, android.R.layout.simple_list_item_1, data);
+            super(MapManageActivity.this, R.layout.item_map_file, R.id.tvMapFileName, data);
         }
 
         public void setSelectedPosition(int pos) {
@@ -375,18 +420,18 @@ public class MapManageActivity extends AppCompatActivity {
         @Override
         public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
             View view = super.getView(position, convertView, parent);
-            TextView textView = view.findViewById(android.R.id.text1);
+            TextView title = view.findViewById(R.id.tvMapFileName);
+            TextView sub = view.findViewById(R.id.tvMapFileSub);
             MapFileInfo info = getItem(position);
             String prefix = info.isInternal ? "[已保存] " : "[内置] ";
-            String indicator = (selectedPos == position && info.isInternal) ? " ✓" : "";
-            textView.setText(prefix + info.fileName + indicator);
+            title.setText(prefix + info.fileName);
+            sub.setText(info.isInternal
+                    ? "单击切换 · 长按重命名/删除/导出" : "内置地图 · 不可操作");
 
-            // 选中高亮
-            if (selectedPos == position && info.isInternal) {
-                view.setBackgroundColor(0xFFCCCCCC);
-            } else {
-                view.setBackgroundColor(0x00000000);
-            }
+            // 选中高亮：统一使用 QQ 色板，不再硬编码 0xFFCCCCCC
+            boolean selected = selectedPos == position && info.isInternal;
+            view.setBackgroundColor(getResources().getColor(selected
+                    ? R.color.qq_blue_soft : R.color.white));
             return view;
         }
     }
@@ -410,10 +455,10 @@ public class MapManageActivity extends AppCompatActivity {
 
         if (tcpSyncClient != null && tcpSyncClient.isConnected()) {
             tvStatus.setText("已连接: " + tcpSyncClient.getServerName());
-            tvStatus.setTextColor(Color.parseColor("#2E8B57"));
+            tvStatus.setTextColor(getResources().getColor(R.color.qq_blue_dark));
         } else {
             tvStatus.setText("未连接，请输入 MetroEditor 的 IP 和端口");
-            tvStatus.setTextColor(Color.parseColor("#666666"));
+            tvStatus.setTextColor(getResources().getColor(R.color.qq_muted));
         }
         layout.addView(tvStatus);
 
@@ -428,7 +473,7 @@ public class MapManageActivity extends AppCompatActivity {
         // 日志区
         TextView tvLog = new TextView(this);
         tvLog.setTextSize(12);
-        tvLog.setTextColor(Color.parseColor("#999999"));
+        tvLog.setTextColor(getResources().getColor(R.color.qq_muted));
         tvLog.setPadding(0, dpToPx(12), 0, 0);
         tvLog.setVisibility(View.GONE);
         layout.addView(tvLog);
@@ -576,7 +621,7 @@ public class MapManageActivity extends AppCompatActivity {
         TextView label = new TextView(this);
         label.setText(labelText + "：");
         label.setTextSize(14);
-        label.setTextColor(Color.parseColor("#333333"));
+        label.setTextColor(getResources().getColor(R.color.qq_text));
         label.setWidth(dpToPx(60));  // 固定宽度，保证对齐
         label.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         label.setPadding(0, 0, dpToPx(8), 0);

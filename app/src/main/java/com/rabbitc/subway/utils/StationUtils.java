@@ -51,11 +51,28 @@ public class StationUtils {
     /**
      * 判断状态是否表示线路/站点已关闭或不可用。
      *
+     * <p>未来模式下，「暂缓开通（pending）」视为可通行，便于规划未开通线路。</p>
+     *
      * @param status 状态字符串
      * @return true 表示关闭/不可用
      */
     public static boolean isClosed(String status) {
-        return !(status == null || status.equals("operating") || status.equals("out_station"));
+        if (status == null || status.equals("operating") || status.equals("out_station")) {
+            return false;
+        }
+        if (FutureMode.isEnabled() && "pending".equals(status)) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * 按地图原始数据判断站点是否暂缓开通，不受未来模式影响。
+     * 页面展示「开往 X」时应使用此方法：即使未来模式允许规划未开通站点，
+     * 实际运营终点仍应是最后一个已开通站。
+     */
+    public static boolean isUnavailableStatus(String status) {
+        return "pending".equals(status) || "closed".equals(status);
     }
 
     /**
@@ -119,6 +136,51 @@ public class StationUtils {
         if (lineId == null) return false;
         Map<String, Boolean> map = cache.getLineSpecialMap();
         return map != null && map.getOrDefault(lineId, false);
+    }
+
+    /**
+     * 查询两座**不同站名**的车站之间的虚拟换乘（出站步行）时间。
+     * <p>
+     * 虚拟换乘两头不是同一个站（例如广州 建设六马路 ↔ 淘金、北京 牛街 ↔ 广安门内），
+     * 站内换乘表按站名建索引，查不到这种关系，必须单独读 {@code virtual_transfers}。
+     * </p>
+     *
+     * @param stationA 站名 A
+     * @param stationB 站名 B
+     * @return 步行时间（秒）；两站之间没有虚拟换乘关系时返回 {@code -1}
+     */
+    public static int getVirtualTransferSeconds(String stationA, String stationB) {
+        if (stationA == null || stationB == null || stationA.equals(stationB)) {
+            return -1;
+        }
+        java.util.List<com.rabbitc.subway.data.parse.VirtualTransfer> list =
+                DataCache.getInstance().getVirtualTransfers();
+        if (list == null || list.isEmpty()) {
+            return -1;
+        }
+        for (com.rabbitc.subway.data.parse.VirtualTransfer vt : list) {
+            if (vt.stationA == null || vt.stationB == null) continue;
+            boolean matched = (vt.stationA.equals(stationA) && vt.stationB.equals(stationB))
+                    || (vt.stationA.equals(stationB) && vt.stationB.equals(stationA));
+            if (matched) {
+                return Math.max(0, vt.timeMinutes) * 60;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * 两个方向键所属的车站之间是否存在虚拟换乘（出站换乘）关系。
+     *
+     * @param nodeA 图节点（dirKey|站名）
+     * @param nodeB 图节点（dirKey|站名）
+     * @return true 表示需要出站步行换乘
+     */
+    public static boolean isVirtualTransferEdge(String nodeA, String nodeB) {
+        if (nodeA == null || nodeB == null) return false;
+        String[] a = GraphKeyUtils.parseNode(nodeA);
+        String[] b = GraphKeyUtils.parseNode(nodeB);
+        return a.length > 1 && b.length > 1 && getVirtualTransferSeconds(a[1], b[1]) >= 0;
     }
 
     /**
@@ -213,6 +275,10 @@ public class StationUtils {
      * @return true 表示该站点为未来站点
      */
     public static boolean isFutureStation(String station) {
+        // 未来模式：不再把远期站点当作不可用，全部参与规划与列表展示。
+        if (FutureMode.isEnabled()) {
+            return false;
+        }
         DataCache cache = DataCache.getInstance();
         Map<String, List<String>> dirStations = cache.getDirStations();
         Map<String, Boolean> dirFutureMap = cache.getDirFutureMap();

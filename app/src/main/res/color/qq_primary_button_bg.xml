@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 主蓝按钮底色：禁用时退成中性灰，避免「看着能点、其实已禁用」，
+     也不要退成软蓝——那会和次级按钮（清空计时 / 下一段）撞色。 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:color="@color/qq_line" />
+    <item android:color="@color/qq_blue" />
+</selector>
