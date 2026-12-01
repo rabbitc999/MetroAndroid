@@ -854,11 +854,16 @@ function drawMap(data) {
                 return dir && !dir.visible;
             });
 
-        // 换乘站判断（基于不同 groupKey）
+        // 换乘站判断（基于不同 groupKey）：只统计当前时间轴可见的方向，
+        // 否则未开通线路途经的站会被误高亮成换乘站（例：广州 10 号线开通前，
+        // 岗顶/石牌桥只属于 3 号线，不该亮粉色）
         const uniqueGroupKeys = new Set();
         dirKeys.forEach(k => {
-            const gk = dirKeyToGroupKey.get(k);
-            if (gk) uniqueGroupKeys.add(gk);
+            const dir = rawDirections.find(di => di.key === k);
+            if (dir && dir.visible) {
+                const gk = dirKeyToGroupKey.get(k);
+                if (gk) uniqueGroupKeys.add(gk);
+            }
         });
         const isTransfer = uniqueGroupKeys.size > 1;
 
@@ -1167,13 +1172,15 @@ function drawMap(data) {
         .style("cursor", "pointer")
         .on("mouseover", (event, d) => {
             if (!shouldRespondToEvent(d)) return;
+            // 换乘标签只显示当前时间轴可见的线路：dir.visible 已按现在/未来模式算好
+            // （未来方向在现在模式隐藏、将撤销方向在未来模式隐藏）。
+            // 例：广州 10 号线（未来）开通前，岗顶的提示只显示 3 号线；未来模式下
+            // 3 号线支线撤销后，岗顶只显示 10 号线。
             const nameSet = new Map();
             d.dirKeys.forEach(k => {
                 const dir = rawDirections.find(di => di.key === k);
-                if (dir) {
-                    if (!nameSet.has(dir.displayName)) {
-                        nameSet.set(dir.displayName, dir.color);
-                    }
+                if (dir && dir.visible && !nameSet.has(dir.displayName)) {
+                    nameSet.set(dir.displayName, dir.color);
                 }
             });
             const sortedEntries = Array.from(nameSet.entries()).sort((a, b) => compareLineName(a[0], b[0]));
