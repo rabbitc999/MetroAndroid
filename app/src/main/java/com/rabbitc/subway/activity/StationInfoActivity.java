@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -39,6 +40,7 @@ import com.rabbitc.subway.utils.StationUtils;
 import com.rabbitc.subway.utils.TextMatchUtils;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -66,6 +68,7 @@ public class StationInfoActivity extends BaseActivity {
     private TextView stationName, stationCoord, stationStatus, stationMode, emptyHint;
     private TextView tvVirtualTransfer, tvFacilities, tvFavoriteInfo, tvCheckInTitle;
     private LinearLayout stationCheckInContainer;
+    private LinearLayout stationLinkCard, stationLinkContainer;
     private ListView stationFavoriteList;
     private ViewGroup stationLinesContainer, stationTransfersContainer;
     private LinearLayout infoContainer;
@@ -140,6 +143,8 @@ public class StationInfoActivity extends BaseActivity {
         tvFavoriteInfo = findViewById(R.id.tvFavoriteInfo);
         tvCheckInTitle = findViewById(R.id.tvCheckInTitle);
         stationCheckInContainer = findViewById(R.id.stationCheckInContainer);
+        stationLinkCard = findViewById(R.id.stationLinkCard);
+        stationLinkContainer = findViewById(R.id.stationLinkContainer);
         stationFavoriteList = findViewById(R.id.stationFavoriteList);
     }
 
@@ -548,6 +553,8 @@ public class StationInfoActivity extends BaseActivity {
             stationName.setText(station);
         }
 
+        setupStationLinks(station, cache);
+
         emptyHint.setVisibility(View.GONE);
         infoContainer.setVisibility(View.VISIBLE);
     }
@@ -618,6 +625,72 @@ public class StationInfoActivity extends BaseActivity {
         return brightness > 0.5;
     }
 
+    /** 站点资料链接：优先展示数据里的百科词条，没有时用城市+站名搜索页兜底。 */
+    private void setupStationLinks(String station, DataCache cache) {
+        stationLinkContainer.removeAllViews();
+        if (TextUtils.isEmpty(station)) {
+            stationLinkCard.setVisibility(View.GONE);
+            return;
+        }
+
+        Map<String, Station> stationIndex = cache.getStationIndex();
+        Station info = stationIndex != null ? stationIndex.get(station) : null;
+        List<String> sources = new ArrayList<>();
+        if (info != null && info.resourceLinks != null) {
+            sources.addAll(info.resourceLinks);
+        } else if (info != null && !TextUtils.isEmpty(info.link)) {
+            Collections.addAll(sources, info.link.split(" / "));
+        }
+
+        String city = info != null && !TextUtils.isEmpty(info.city) ? info.city : cache.getKeyCity();
+        String fullName = station.endsWith("站") ? station : station + "站";
+        String query = TextUtils.isEmpty(city) || fullName.startsWith(city)
+                ? fullName : city + fullName;
+        Uri wikipedia = Uri.parse("https://zh.wikipedia.org/w/index.php").buildUpon()
+                .appendQueryParameter("search", query).build();
+        Uri baidu = Uri.parse("https://baike.baidu.com/search/word").buildUpon()
+                .appendQueryParameter("word", query).build();
+
+        Uri wikiArticle = null;
+        Uri baiduArticle = null;
+        List<Uri> others = new ArrayList<>();
+        for (String source : sources) {
+            Uri uri = Uri.parse(source);
+            String host = uri.getHost();
+            if (host == null || !("https".equals(uri.getScheme()) || "http".equals(uri.getScheme()))) continue;
+            if (host.equals("wikipedia.org") || host.endsWith(".wikipedia.org")) {
+                if (wikiArticle == null) wikiArticle = uri;
+            } else if (host.equals("baike.baidu.com")) {
+                if (baiduArticle == null) baiduArticle = uri;
+            } else if (!others.contains(uri)) {
+                others.add(uri);
+            }
+        }
+
+        addStationLink("维基百科 · 站点资料", wikiArticle != null ? wikiArticle : wikipedia);
+        addStationLink("百度百科 · 站点资料", baiduArticle != null ? baiduArticle : baidu);
+        for (Uri uri : others) addStationLink(uri.getHost(), uri);
+        stationLinkCard.setVisibility(View.VISIBLE);
+    }
+
+    private void addStationLink(String label, Uri uri) {
+        View link = getLayoutInflater()
+                .inflate(R.layout.item_direction_resource_link, stationLinkContainer, false);
+        TextView title = link.findViewById(R.id.tvLinkTitle);
+        TextView sub = link.findViewById(R.id.tvLinkSub);
+        String[] parts = label.split(" · ", 2);
+        title.setText(parts[0]);
+        sub.setText(parts.length > 1 ? parts[1] : "点击打开资料来源");
+        link.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            } catch (android.content.ActivityNotFoundException e) {
+                Toast.makeText(this, "找不到可打开链接的浏览器", Toast.LENGTH_SHORT).show();
+            }
+        });
+        stationLinkContainer.addView(link);
+    }
+
     private void showEmptyHint() {
         stationName.setText("站点名称");
         stationCoord.setText("经度：无  纬度：无");
@@ -629,6 +702,8 @@ public class StationInfoActivity extends BaseActivity {
         tvFavoriteInfo.setText("无");
         tvCheckInTitle.setText("无");
         stationCheckInContainer.removeAllViews();
+        stationLinkContainer.removeAllViews();
+        stationLinkCard.setVisibility(View.GONE);
         stationMode.setVisibility(View.GONE);
         emptyHint.setVisibility(View.VISIBLE);
         infoContainer.setVisibility(View.VISIBLE);

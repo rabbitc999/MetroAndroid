@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.FrameLayout;
 
 import androidx.core.content.ContextCompat;
@@ -37,6 +38,11 @@ import com.rabbitc.subway.R;
  * <p>
  * API 35 以下 {@code statusBarColor} 仍然生效（见 themes.xml），无需重复绘制。
  * </p>
+ * <p>
+ * 例外：声明了 {@link WindowManager.LayoutParams#FLAG_FULLSCREEN} 的页面
+ * （如全屏地图 MapFullscreenActivity）本来就不要状态栏，这里直接跳过，
+ * 否则色带会盖住这类页面最顶部的内容。
+ * </p>
  */
 public final class StatusBarBackdrop implements Application.ActivityLifecycleCallbacks {
 
@@ -45,6 +51,12 @@ public final class StatusBarBackdrop implements Application.ActivityLifecycleCal
     @Override
     public void onActivityResumed(Activity activity) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            return;
+        }
+        // 声明了 FLAG_FULLSCREEN 的页面（如全屏地图）本来就不要状态栏，
+        // 再盖一条 qq_head 色带只会挡住内容顶部（地图的缩放按钮会被切掉半个）。
+        if ((activity.getWindow().getAttributes().flags
+                & WindowManager.LayoutParams.FLAG_FULLSCREEN) != 0) {
             return;
         }
         ViewGroup content = activity.findViewById(android.R.id.content);

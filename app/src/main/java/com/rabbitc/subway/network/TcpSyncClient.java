@@ -50,7 +50,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * }</pre>
  *
  * @see SyncCallback
- * @see DataLoader#importMapFromStream(Context, InputStream, String)
+ * @see DataLoader#importMap(Context, InputStream, String)
  */
 public class TcpSyncClient {
 
@@ -294,12 +294,15 @@ public class TcpSyncClient {
             notifyLog("收到数据: " + fileName + " (" + dataLen + " bytes)");
 
             // 通过 DataLoader 导入到内部存储
-            boolean success = DataLoader.importMapFromStream(
+            String savedName = DataLoader.importMap(
                     context, new ByteArrayInputStream(data), fileName);
 
+            boolean success = savedName != null;
             String message = success ? "导入成功" : "导入失败";
             sendSyncResult(success, message);
-            notifyDataSynced(fileName, success, message);
+            // 后缀可能被内容修正（.json ↔ .bmetro），回调要给实际落盘的名字，
+            // 否则界面那边照着原名去 loadMapByName 会找不到文件。
+            notifyDataSynced(success ? savedName : fileName, success, message);
 
         } catch (Exception e) {
             Log.e(TAG, "处理同步数据失败", e);

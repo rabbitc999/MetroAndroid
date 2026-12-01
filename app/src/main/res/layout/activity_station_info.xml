@@ -333,6 +333,28 @@
                         android:gravity="center" />
                 </LinearLayout>
             </LinearLayout>
+
+            <!-- 资料链接：和线路详情页共用同一套链接行 -->
+            <LinearLayout
+                android:id="@+id/stationLinkCard"
+                style="@style/QqCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="资料链接"
+                    app:drawableStartCompat="@drawable/ic_info"
+                    app:drawableTint="@color/qq_blue_dark" />
+
+                <LinearLayout
+                    android:id="@+id/stationLinkContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

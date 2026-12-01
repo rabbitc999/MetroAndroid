@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<!--
+  不带 Android 也能跑的地图联调页（仅开发用，不进 APK）。
+  用法：在仓库根起静态服务器，打开
+      /tools/netmap/app_harness.html?city=北京&st=西单&k=10
+  参数：city=城市（北京/上海/广州/深圳）、st=站点名（可选）、k=倍率、bm=off 关底图、
+        mode=future 未来模式、dbg=1 把布局信息挂到标题
+-->
+<html lang="zh">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>地图联调</title>
+    <link rel="stylesheet" href="../../app/src/main/assets/map.css" />
+</head>
+<body>
+<div id="container">
+    <div id="loading" role="status" aria-live="polite">地图加载中...</div>
+</div>
+<nav id="map-controls" aria-label="地图缩放" hidden>
+    <button type="button" id="zoom-in" aria-label="放大">＋</button>
+    <button type="button" id="zoom-out" aria-label="缩小">−</button>
+    <button type="button" id="zoom-reset" aria-label="查看全图">全图</button>
+    <button type="button" id="basemap-toggle" aria-label="显示或隐藏底图" aria-pressed="true" hidden>底图</button>
+</nav>
+<div class="tooltip" id="tooltip">
+    <div class="station-name"></div>
+    <div class="line-tag-container"></div>
+    <div class="express-container"></div>
+    <div class="pending-container"></div>
+    <div class="routing-container"></div>
+    <div class="other-names-container"></div>
+</div>
+<div class="tooltip" id="zone-tooltip">
+    <div class="zone-title"></div>
+    <div class="zone-meta"></div>
+    <div class="zone-attributes"></div>
+    <div class="zone-stations"></div>
+</div>
+<script src="../../app/src/main/assets/d3.min.js"></script>
+<script src="../../app/src/main/assets/map.js"></script>
+<script>
+    (function () {
+        const q = new URLSearchParams(location.search);
+        const city = q.get('city') || '北京';
+        // json= 可以直接指定一个线网 JSON 的路径，用来验证「解包后的内部存储布局」
+        // （sim/maps/X.json 旁边有 ../netmap/…/basemap 那种）能不能找对底图。
+        const file = q.get('json') || ('../../app/src/main/assets/map/' + city + '地铁.json');
+        // 关键：把 JSON 的真实地址传进去，map.js 才能按相对路径找到 basemap 目录
+        const baseUrl = new URL(file, location.href).href;
+        fetch(file)
+            .then(r => r.json())
+            .then(d => {
+                loadDataFromAndroid(d, q.get('mode') === 'future' ? 'future' : 'now', baseUrl);
+                const k = parseFloat(q.get('k') || '0');
+                const st = q.get('st');
+                if (q.get('bm') === 'off') setTimeout(basemapToggle, 300);
+                if (st) {
+                    setTimeout(() => {
+                        const p = stationData.find(x => x.name === st);
+                        if (!p) { document.title = '没找到站 ' + st; return; }
+                        const kk = k > 1 ? k : 8;
+                        svg.call(zoomBehavior.transform, d3.zoomIdentity
+                            .translate(window.innerWidth / 2 - p.x * kk, window.innerHeight / 2 - p.y * kk)
+                            .scale(kk));
+                    }, 600);
+                } else if (k > 0) {
+                    setTimeout(() => {
+                        const t = d3.zoomTransform(svg.node());
+                        const cx = (window.innerWidth / 2 - t.x) / t.k;
+                        const cy = (window.innerHeight / 2 - t.y) / t.k;
+                        svg.call(zoomBehavior.transform, d3.zoomIdentity
+                            .translate(window.innerWidth / 2 - cx * k, window.innerHeight / 2 - cy * k)
+                            .scale(k));
+                    }, 600);
+                }
+                if (q.has('dbg')) {
+                    setTimeout(() => {
+                        const n = document.getElementById('map-controls');
+                        const r = n.getBoundingClientRect();
+                        document.title = JSON.stringify({
+                            rect: [r.x, r.y, r.width, r.height], win: [window.innerWidth, window.innerHeight],
+                            base: basemapCfg && basemapCfg.base, tiles: basemapTiles.size, k: currentZoomK
+                        });
+                    }, 1500);
+                }
+                if (q.has('off') && basemapCfg) {
+                    const v = q.get('off').split(',').map(Number);
+                    basemapCfg.offset = [v[0] || 0, v[1] || 0];
+                    basemapRebuild();
+                }
+                // 只有显式要求标定时才挂 HUD，平时截图别挡内容
+                if (q.has('off') || q.has('nudge')) setupOffsetNudge();
+            })
+            .catch(e => { document.getElementById('loading').textContent = '加载失败 ' + e.message; });
+
+        /**
+         * 纠偏标定：方向键按「当前倍率下 1 个屏幕像素」微调底图，Shift+方向键 10 px。
+         * 调好后把 HUD 上的 offset 抄进地图 JSON 的 basemap.offset 即可。
+         */
+        function setupOffsetNudge() {
+            const box = document.createElement('div');
+            box.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99;background:rgba(0,0,0,.72);' +
+                'color:#fff;font:12px/1.5 monospace;padding:8px 10px;border-radius:6px;white-space:pre;';
+            document.body.appendChild(box);
+
+            const draw = () => {
+                const off = basemapCfg ? basemapCfg.offset : [0, 0];
+                box.textContent = 'offset: [' + off[0].toFixed(6) + ', ' + off[1].toFixed(6) + ']\n' +
+                    '← ↑ → ↓ 微调 1px / Shift 10px / R 归零\n' +
+                    '(0.001° ≈ 100 m)';
+            };
+            const nudge = (dx, dy) => {
+                if (!basemapCfg || !mapXScale) return;
+                const t = d3.zoomTransform(svg.node());
+                const lonRange = mapXScale.domain();
+                const latRange = mapYScale.domain();
+                const px = Math.max(1, mapInnerSize * (t.k || 1));
+                const stepLon = (lonRange[1] - lonRange[0]) / px;
+                const stepLat = (latRange[1] - latRange[0]) / px;
+                basemapCfg.offset = [basemapCfg.offset[0] + dx * stepLon,
+                                     basemapCfg.offset[1] + dy * stepLat];
+                basemapRebuild();
+                draw();
+            };
+            document.addEventListener('keydown', e => {
+                const mul = e.shiftKey ? 10 : 1;
+                const map = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+                if (map[e.key]) {
+                    e.preventDefault();
+                    nudge(map[e.key][0] * mul, map[e.key][1] * mul);
+                } else if (e.key === 'r' || e.key === 'R') {
+                    if (basemapCfg) { basemapCfg.offset = [0, 0]; basemapRebuild(); draw(); }
+                }
+            });
+            draw();
+        }
+    })();
+</script>
+</body>
+</html>

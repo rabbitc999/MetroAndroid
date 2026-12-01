@@ -62,6 +62,7 @@
 - 应用内地图副本 `files/maps/` 优先于 `assets/map/`，改数据后要同步推送设备副本才看得到新字段。
 - `map.js` 站点过滤条件必须是「没有任何方向引用」（`dirKeys.length > 0`），因为 `getCoord()` 会用 `stationData.find()` 兜底，过滤过头会让线路断线。
 - 地图共线/贯通不再画黄色叠加层，只有 `via_directions` 声明的真实借道用橙色细虚线标出。
+- 方向站序里「终点站前一站」的 `next` 不能为空：`computeEdgeCost` 取不到距离会禁行，导致 A→B 可走、B→A 绕远（深圳 6 号线溪头→松岗、通新岭→科学馆曾踩过）。`MetroGraph.fillMissingReverseDistances()` 会从反方向兜底，`tools/unify_maps.py` 也会在有运行时间或反方向有距离时直接报错；数据侧仍应保持 `next` 完整。未开放站补距离时还要把 `stations[].lines` 标 `pending`（如北京福寿岭），否则当前模式会误开放。
 
 ## 6. 界面清单（现状，27 个 Activity）
 
@@ -95,6 +96,7 @@ JAVA_HOME="C:/Program Files/Android/Android Studio/jbr" ./gradlew.bat assembleLi
 - 模拟器 1080×2400，按 480 宽的截图坐标点按要 ×2.25；时区是 GMT，验证拥挤度/发车间隔要用 `adb shell date 11301820` 之类调时间。
 - 改动后至少跑：`assembleLiteDebug` + 装机 → 进入对应页面截图/dump 核对；纯口径改动建议把两种模式（现在/未来）都过一遍。
 - 截图与 dump 落在 `tools/out/`（已 gitignore），UI dump 定位控件用 `uiautomator dump` + 正则取 `bounds`。
+- 站点资料链接由 `tools/add_station_links.py` 维护：百度百科走卡片接口、中文维基走 MediaWiki API 并校验城市，写入 `stations[].link`；`--check` 校验失效链接，`--cached-only` 可离线复用缓存。百度词条页直连对脚本返回 403，不要用 HTTP 状态码判活。
 
 ## 8. 变更记录（压缩，完整叙述见 git 历史）
 

@@ -29,6 +29,11 @@
         横屏下会出现挤压/留白，因此每个 Activity 都锁定 portrait。
         注意：screenOrientation 只能在 <activity> 上声明，<application> 不支持，
         新增 Activity 时别忘了同样加上这条属性。
+
+        例外：MapFullscreenActivity（全屏地图）声明为 sensor —— 它本身就是「铺满
+        整屏的地图」，没有别的控件会被挤压，横屏竖屏都要能全屏。该页同时声明了
+        configChanges，让转屏走 onConfigurationChanged 而不是重建 Activity
+        （重建会把 WebView 连同已画的路线一起丢掉）。
     -->
     <application
         android:name=".MetroApp"
@@ -83,6 +88,12 @@
         <activity
             android:name=".activity.MapViewActivity"
             android:screenOrientation="portrait" />
+        <!-- 全屏地图：唯一允许横屏的页面，见文件顶部注释 -->
+        <activity
+            android:name=".activity.MapFullscreenActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+            android:screenOrientation="sensor"
+            android:theme="@style/Theme.Subway.Fullscreen" />
         <activity
             android:name=".activity.DirectionInfoActivity"
             android:screenOrientation="portrait" />

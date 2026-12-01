@@ -1,4 +1,15 @@
 // ============================================================
+//  关掉浏览器默认的长按行为
+// ============================================================
+// 长按 <button>（＋ / − / 底图）或底图 <image> 时，Chromium 默认会进入
+// 「文字选择 / 元素拖拽」这套原生手势：btn 的文字会被拎起来「拖到浏览器」，
+// 瓦片也一样。CSS 的 user-select / -webkit-user-drag 已经关了一遍，
+// 这里在事件层再兜一道，防止个别 WebView 版本仍按默认行为处理。
+['contextmenu', 'dragstart', 'selectstart'].forEach(type => {
+    document.addEventListener(type, e => e.preventDefault(), { passive: false });
+});
+
+// ============================================================
 //  工具函数（排序 & 亮度）
 // ============================================================
 function extractPrefix(name) {
@@ -134,6 +145,267 @@ let stationData = [];
 let rawDirections = [];
 let mergedLines = [];
 let dirKeyToGroupKey = new Map();
+
+// 经纬度 → 地图坐标的线性投影，底图图层要复用它（这样瓦片和线网天然对齐）
+let mapXScale = null;
+let mapYScale = null;
+let mapInnerSize = 0;
+/** 当前地图是否带底图；决定「默认视角」和「看全图」用 cover 还是 contain。 */
+let mapHasBasemap = false;
+
+// ============================================================
+//  底图图层（离线瓦片，方案见 doc/08）
+// ============================================================
+// 底图不是重绘出来的，而是一堆 <image> 放在线网下面、跟着同一个 zoom 变换走。
+// 缩放停下后再按当前倍率重算瓦片层级，既能保持清晰，也不用每帧重建。
+let basemapCfg = null;       // 由 JSON 的 basemap 字段解析而来
+let basemapLayer = null;     // <g class="basemap">
+let basemapTiles = new Map();// "z/x/y" → <image>，按需复用，避免重复加载
+let basemapWanted = true;    // 用户开关
+let basemapTimer = 0;
+// 当前地图 JSON 的地址（Android 注入时传入）。basemap.dir 是相对它的路径，
+// 所以 JSON 提到哪一层、底图目录跟着走就行。
+let mapBaseUrl = document.baseURI;
+
+/**
+ * WGS-84 → GCJ-02。
+ *
+ * 高德瓦片是 GCJ 坐标，不校正会整体偏 500 m 左右。
+ *
+ * **多项式入参必须先平移到「中国参考点 (105°E, 35°N)」附近**：`0.1 * x * x` 这一项
+ * 如果直接喂 113 这样的绝对经度，会变成 1200 多的巨值，算出来的偏移比真实值大 3 倍
+ * （北京 2.0 km / 广州 1.2 km），底图在屏幕上就是整体歪掉的。
+ */
+function basemapWgs2Gcj(lng, lat) {
+    const a = 6378245.0, ee = 0.00669342162296594323;
+    const outOfChina = lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271;
+    if (outOfChina) return { lng: lng, lat: lat };
+    const x = lng - 105.0;
+    const y = lat - 35.0;
+    const radLat = lat / 180.0 * Math.PI;
+    let magic = Math.sin(radLat);
+    magic = 1 - ee * magic * magic;
+    const sqrtMagic = Math.sqrt(magic);
+    let dLat0 = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x)) +
+        (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0 +
+        (20.0 * Math.sin(y * Math.PI) + 40.0 * Math.sin(y / 3.0 * Math.PI)) * 2.0 / 3.0 +
+        (160.0 * Math.sin(y / 12.0 * Math.PI) + 320 * Math.sin(y * Math.PI / 30.0)) * 2.0 / 3.0;
+    let dLng0 = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x)) +
+        (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0 +
+        (20.0 * Math.sin(x * Math.PI) + 40.0 * Math.sin(x / 3.0 * Math.PI)) * 2.0 / 3.0 +
+        (150.0 * Math.sin(x / 12.0 * Math.PI) + 300.0 * Math.sin(x / 30.0 * Math.PI)) * 2.0 / 3.0;
+    const dLat = (dLat0 * 180.0) / ((a * (1 - ee)) / (magic * sqrtMagic) * Math.PI);
+    const dLng = (dLng0 * 180.0) / (a / sqrtMagic * Math.cos(radLat) * Math.PI);
+    return { lng: lng + dLng, lat: lat + dLat };
+}
+
+/**
+ * GCJ-02 → WGS-84。
+ *
+ * 偏移量随经纬度缓慢变化（城市范围内 50 m 量级），所以**按点求**，不要拿包围盒中心
+ * 算一个常数顶全城——那是几百米级的误差来源。
+ *
+ * 反解用一次迭代近似：d(g) 与 d(w) 的差别是 1e-8 度量级，比一个像素小三个数量级。
+ */
+function basemapGcjToWgs(gLng, gLat) {
+    const d = basemapWgs2Gcj(gLng, gLat);
+    return { lng: gLng - (d.lng - gLng), lat: gLat - (d.lat - gLat) };
+}
+
+/** 瓦片坐标 → 线网坐标系下的经纬度（按配置决定要不要去 GCJ 偏移） */
+function basemapTileToWgs(lon, lat) {
+    return basemapCfg && basemapCfg.gcj ? basemapGcjToWgs(lon, lat) : { lng: lon, lat: lat };
+}
+
+/**
+ * 手工纠偏量归一化。JSON 里写 `basemap.offset: [东移经度, 北移纬度]`，
+ * 也接受 `{"lon":..,"lat":..}` 写法；单位是度，0.001° ≈ 100 m。
+ */
+function basemapNormalizeOffset(v) {
+    if (!v) return [0, 0];
+    if (Array.isArray(v) && v.length >= 2) {
+        return [Number(v[0]) || 0, Number(v[1]) || 0];
+    }
+    if (typeof v === 'object') {
+        return [Number(v.lon || v.dLon) || 0, Number(v.lat || v.dLat) || 0];
+    }
+    return [0, 0];
+}
+
+/** 解析 JSON 顶层的 basemap 字段；dir 相对当前页面解析，方便整包放进 assets。 */
+function basemapParseCfg(data) {
+    const raw = data && (data.basemap || (data.layout && data.layout.basemap));
+    if (!raw || !raw.dir) return null;
+    let base;
+    try {
+        base = new URL(String(raw.dir).replace(/\/?$/, '/'), mapBaseUrl || document.baseURI).href;
+    } catch (e) {
+        console.warn('底图目录解析失败:', raw.dir, e);
+        return null;
+    }
+    return {
+        base: base,
+        zmin: raw.zmin || 10,
+        zmax: raw.zmax || 14,
+        ext: raw.ext || 'png',
+        gcj: raw.source === 'amap',
+        // 手工纠偏：底图整体往东/北挪多少度。瓦片源本身有系统性偏差（或者坐标是
+        // 手绘/第三方拼的）时，用它把图对到线网上，不用改代码。
+        offset: basemapNormalizeOffset(raw.offset),
+        attribution: raw.attribution || ''
+    };
+}
+
+/** 当前倍率下该用哪一层瓦片：让一块 256px 瓦片在屏幕上大约也是 256px */
+function basemapZ() {
+    if (!basemapCfg || !mapXScale) return 10;
+    const dom = mapXScale.domain();
+    const lonRange = dom[1] - dom[0];
+    if (!lonRange || !mapInnerSize) return basemapCfg.zmin;
+    const k = currentZoomK || 1;
+    const z = Math.log2(360 * mapInnerSize * k / (256 * lonRange));
+    // 向上取整：宁可让瓦片被缩小显示，也不要放大——放大会把细路网糊成一片灰
+    return Math.max(basemapCfg.zmin, Math.min(basemapCfg.zmax, Math.ceil(z)));
+}
+
+/** 清掉图层和缓存（换城市 / 重绘时调用） */
+function basemapReset() {
+    if (basemapLayer) basemapLayer.remove();
+    basemapLayer = null;
+    basemapTiles.clear();
+    basemapCfg = null;
+}
+
+/** 建图层：必须插在 g 的第一个孩子，才能压在线网下面 */
+function basemapInit(data) {
+    basemapReset();
+    basemapCfg = basemapParseCfg(data);
+    if (!basemapCfg || !g) return;
+    basemapLayer = g.insert('g', ':first-child').attr('class', 'basemap');
+    basemapUpdateButton();
+    basemapRebuild();
+}
+
+/** 合并重建：一次缩放里只重建一帧 */
+function basemapSchedule() {
+    if (basemapTimer) clearTimeout(basemapTimer);
+    basemapTimer = setTimeout(() => {
+        basemapTimer = 0;
+        basemapRebuild();
+    }, 120);
+}
+
+/** 按当前视口和倍率，铺出需要的瓦片 */
+function basemapRebuild() {
+    if (!basemapLayer || !basemapCfg || !mapXScale || !svg) return;
+    if (!basemapWanted) {
+        basemapLayer.style('display', 'none');
+        return;
+    }
+    basemapLayer.style('display', null);
+
+    const z = basemapZ();
+    const n = Math.pow(2, z);
+    const t = d3.zoomTransform(svg.node());
+    const k = t.k || 1;
+
+    // 视口四角 → 地图坐标 → 经纬度
+    const xa = (0 - t.x) / k, xb = (window.innerWidth - t.x) / k;
+    const ya = (0 - t.y) / k, yb = (window.innerHeight - t.y) / k;
+    const lonA = mapXScale.invert(Math.min(xa, xb));
+    const lonB = mapXScale.invert(Math.max(xa, xb));
+    const latA = mapYScale.invert(Math.min(ya, yb));
+    const latB = mapYScale.invert(Math.max(ya, yb));
+    const lonMin = Math.min(lonA, lonB), lonMax = Math.max(lonA, lonB);
+    const latMin = Math.min(latA, latB), latMax = Math.max(latA, latB);
+
+    const lon2tx = lng => ((lng + 180) / 360) * n;
+    const lat2ty = lat => {
+        const s = Math.sin(Math.max(-85.05, Math.min(85.05, lat)) * Math.PI / 180);
+        return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n;
+    };
+
+    let tx0 = Math.floor(lon2tx(lonMin)), tx1 = Math.floor(lon2tx(lonMax));
+    let ty0 = Math.floor(lat2ty(latMax)), ty1 = Math.floor(lat2ty(latMin));
+    // 瓦片编号是 GCJ 坐标下的，视口边界是线网坐标（WGS），先换算再取整——
+    // 直接用 WGS 取整会差 0.005° 左右，z13 下就是几十块瓦片，边缘会缺。
+    if (basemapCfg.gcj) {
+        const g0 = basemapWgs2Gcj(lonMin, latMax);
+        const g1 = basemapWgs2Gcj(lonMax, latMin);
+        tx0 = Math.floor(lon2tx(g0.lng));
+        tx1 = Math.floor(lon2tx(g1.lng));
+        ty0 = Math.floor(lat2ty(g0.lat));
+        ty1 = Math.floor(lat2ty(g1.lat));
+    }
+    // 夹进有效范围，同时避免视口跑到城市外时去请求一堆不存在的瓦片
+    tx0 = Math.max(0, tx0); tx1 = Math.min(n - 1, tx1);
+    ty0 = Math.max(0, ty0); ty1 = Math.min(n - 1, ty1);
+    if (tx1 < tx0 || ty1 < ty0) return;
+    if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > 64) {   // 兜底：算歪了就别铺
+        console.warn('底图瓦片数异常，跳过本次绘制', z, tx0, tx1, ty0, ty1);
+        return;
+    }
+
+    const offLon = basemapCfg.offset[0];
+    const offLat = basemapCfg.offset[1];
+    const need = new Set();
+
+    for (let tx = tx0; tx <= tx1; tx++) {
+        for (let ty = ty0; ty <= ty1; ty++) {
+            const lonL = (tx / n) * 360 - 180;
+            const lonR = ((tx + 1) / n) * 360 - 180;
+            const latT = Math.atan(Math.sinh(Math.PI * (1 - 2 * ty / n))) * 180 / Math.PI;
+            const latB = Math.atan(Math.sinh(Math.PI * (1 - 2 * (ty + 1) / n))) * 180 / Math.PI;
+
+            // 瓦片四角各自换算回线网坐标（GCJ 偏移逐点算），再套手工纠偏，
+            // 最后走同一套线性投影，和线网共用坐标系，天然对齐
+            const p1 = basemapTileToWgs(lonL, latT);
+            const p2 = basemapTileToWgs(lonR, latB);
+            const x1 = mapXScale(p1.lng + offLon), x2 = mapXScale(p2.lng + offLon);
+            const y1 = mapYScale(p1.lat + offLat), y2 = mapYScale(p2.lat + offLat);
+
+            const key = z + '/' + tx + '/' + ty;
+            need.add(key);
+            let img = basemapTiles.get(key);
+            if (!img) {
+                img = basemapLayer.append('image')
+                    .attr('class', 'basemap-tile')
+                    .attr('preserveAspectRatio', 'none')
+                    .attr('href', basemapCfg.base + z + '/' + tx + '/' + ty + '.' + basemapCfg.ext);
+                basemapTiles.set(key, img);
+            }
+            img.attr('x', Math.min(x1, x2))
+                .attr('y', Math.min(y1, y2))
+                .attr('width', Math.abs(x2 - x1))
+                .attr('height', Math.abs(y2 - y1));
+        }
+    }
+
+    // 回收不再需要的瓦片
+    for (const [key, el] of basemapTiles) {
+        if (!need.has(key)) {
+            el.remove();
+            basemapTiles.delete(key);
+        }
+    }
+}
+
+/** 开关按钮状态 */
+function basemapUpdateButton() {
+    const btn = document.getElementById('basemap-toggle');
+    if (!btn) return;
+    btn.hidden = !basemapCfg;
+    btn.setAttribute('aria-pressed', basemapWanted && basemapCfg ? 'true' : 'false');
+    btn.classList.toggle('on', !!(basemapWanted && basemapCfg));
+}
+
+function basemapToggle() {
+    basemapWanted = !basemapWanted;
+    try { localStorage.setItem('map.basemap', basemapWanted ? '1' : '0'); } catch (e) { /* 忽略 */ }
+    basemapUpdateButton();
+    basemapRebuild();
+}
+
 
 // 显示模式：false = 现在模式（默认），true = 未来模式。
 // 由 Android 通过 loadDataFromAndroid(json, futureMode) 注入。
@@ -365,19 +637,39 @@ function drawMap(data) {
 
     const lonRange = maxLon - minLon || 0.01;
     const latRange = maxLat - minLat || 0.01;
-    const scaleX = (width - 2 * margin) / lonRange;
-    const scaleY = (height - 2 * margin) / latRange;
-    const scale = Math.min(scaleX, scaleY) * 0.9;
 
-    const size = Math.min(width, height) * 0.9;
+    // 底图瓦片只覆盖城市 bbox，也就是和线网包围盒同样大的一块。
+    // 所以「四周留白」其实是 bbox 之外没有瓦片的地方——只要有底图，就该放大到铺满。
+    const rawBasemap = data.basemap || (data.layout && data.layout.basemap);
+    const hasBasemap = !!(rawBasemap && rawBasemap.dir);
+    mapHasBasemap = hasBasemap;
+
+    // 经纬度用**同一个**像素比例（等比），再整体居中：
+    //   - 等比才不会把路网/瓦片拉变形（两个轴各自铺满会让纵向比横向多出 10% 左右，瓦片是椭的）；
+    //   - 有底图 → 取 max（cover，放大到填满，多出来的部分裁掉）；
+    //     没底图 → 取 min（contain，整张线网必须都在视野里，不能切站）。
+    const fitContain = Math.min((width - 2 * margin) / lonRange,
+                                (height - 2 * margin) / latRange) * 0.94;
+    const fitCover = Math.max(width / lonRange, height / latRange);
+    const scale = hasBasemap ? fitCover : fitContain;
+    const drawW = lonRange * scale;
+    const drawH = latRange * scale;
+    const left = (width - drawW) / 2;
+    const top = (height - drawH) / 2;
 
     const xScale = d3.scaleLinear()
         .domain([minLon, maxLon])
-        .range([margin, size - margin]);
+        .range([left, left + drawW]);
 
     const yScale = d3.scaleLinear()
         .domain([minLat, maxLat])
-        .range([size - margin, margin]);
+        .range([top + drawH, top]);
+
+    // 底图图层复用这套投影：瓦片四角走同一对 scale，所以和线网天然对齐
+    mapXScale = xScale;
+    mapYScale = yScale;
+    // basemapZ() 只拿它推瓦片层级，语义是「经度全跨度对应多少像素」，即绘制宽度
+    mapInnerSize = drawW;
 
     // --- 7. 清空容器 ---
     d3.select("#container").selectAll("*").remove();
@@ -402,6 +694,9 @@ function drawMap(data) {
             currentZoomK = k;
             pendingK = k;
 
+            // 缩放停下后再换瓦片层级，避免每一帧都重建 <image>
+            basemapSchedule();
+
             // 实时更新位置和大小（这些必须立即变化，否则视觉跳跃）
             stationLabels
                 .attr("y", d => d.y - LABEL_BASE_SIZE / k)
@@ -422,6 +717,9 @@ function drawMap(data) {
 
     svg.call(zoomBehavior);
     g = svg.append("g");
+
+    // --- 9.5 底图图层（离线瓦片）：插在 g 的最前面，压在一切线网之下 ---
+    basemapInit(data);
 
     // --- 10. 构建平台坐标查找表（优先平台坐标绘制线路） ---
     const platformCoordLookup = {};
@@ -742,52 +1040,16 @@ function drawMap(data) {
                 cardsHtml += `<span class="line-tag" style="background-color:${color}; color:${textColor};">${displayName}</span>`;
             });
 
-            // 交路信息：显示该站属于哪些交路
-            let routingHtml = '';
-            if (d.routingInfos && d.routingInfos.length > 0) {
-                d.routingInfos.forEach(ri => {
-                    routingHtml += `<span class="routing-tag" style="color:${ri.color}; border-color:${ri.color};">⟳ ${ri.text}</span>`;
-                });
-            }
-
+            // 光标到浮窗的偏移放在 CSS 的 transform 里（scale 之后 translate），
+            // 这样浮窗整体缩小时偏移量跟着一起缩，不会出现「小浮窗离光标很远」。
             const tooltip = d3.select("#tooltip");
             tooltip.select(".station-name").text(d.name);
             tooltip.select(".line-tag-container").html(cardsHtml);
 
-            // 快车停靠：显示该站作为快车停靠站的线路（带线路色）
-            let expressHtml = '';
-            if (d.expressLines && d.expressLines.length > 0) {
-                expressHtml = d.expressLines.map(e => {
-                    const tc = getContrastTextColor(e.color);
-                    return `<span class="express-tag" style="background-color:${e.color}; color:${tc};">快车 ${e.name}</span>`;
-                }).join('');
-            }
-            tooltip.select(".express-container").html(expressHtml);
-
-            // 暂缓开通：显示该站在某些线路上的暂缓状态
-            let pendingHtml = '';
-            if (d.pendingLines && d.pendingLines.length > 0) {
-                pendingHtml = d.pendingLines.map(p => {
-                    return `<span class="pending-tag">暂缓 ${p.name}</span>`;
-                }).join('');
-            }
-            tooltip.select(".pending-container").html(pendingHtml);
-
-            tooltip.select(".routing-container").html(routingHtml);
-
-            // 其他语言名称（翻译名）：显示为灰色标签
-            let otherNamesHtml = '';
-            if (d.otherNames && d.otherNames.length > 0) {
-                otherNamesHtml = d.otherNames
-                    .map(n => `<span class="other-name-tag">${n}</span>`)
-                    .join('');
-            }
-            tooltip.select(".other-names-container").html(otherNamesHtml);
-
             tooltip
                 .style("opacity", 1)
-                .style("left", (event.pageX + 14) + "px")
-                .style("top", (event.pageY - 10) + "px");
+                .style("left", event.pageX + "px")
+                .style("top", event.pageY + "px");
         })
         .on("mouseout", () => {
             d3.select("#tooltip").style("opacity", 0);
@@ -1304,9 +1566,15 @@ function zoomToPoints(points) {
     const margin = 10;
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const scaleX = (w - 2 * margin) / rangeX;
-    const scaleY = (h - 2 * margin) / rangeY;
-    const fitScale = Math.min(scaleX, scaleY, 10);
+
+    // 「看全图」有两种语义：
+    //   - 有底图：回到 drawMap 的铺满视角（cover）。globalBounds 就等于绘制区，
+    //     所以 max 算出来的倍率正好是 1，等价于不做缩放——四周不会重新留白；
+    //   - 没底图：必须把整张线网装进视野（contain），否则边缘站点会被切掉。
+    const cover = (!points || points.length === 0) && mapHasBasemap;
+    const scaleX = (cover ? w : w - 2 * margin) / rangeX;
+    const scaleY = (cover ? h : h - 2 * margin) / rangeY;
+    const fitScale = cover ? Math.max(scaleX, scaleY) : Math.min(scaleX, scaleY, 10);
 
     const transform = d3.zoomIdentity
         .translate(w / 2 - centerX * fitScale, h / 2 - centerY * fitScale)
@@ -1385,11 +1653,13 @@ function clearTempMode() {
 }
 
 // ---------- Android 注入接口 ----------
-function loadDataFromAndroid(jsonData, mode) {
+function loadDataFromAndroid(jsonData, mode, baseUrl) {
     // AndroidBridge 传入的值可能是对象，也可能是转义后的 JSON 字符串。
     // 第二个参数为显示模式：'future' = 未来模式，'now'（默认）= 现在模式。
+    // 第三个参数为该 JSON 的地址，用来解析 basemap.dir（可选）。
     const controls = document.getElementById('map-controls');
     controls.hidden = true;
+    if (baseUrl) mapBaseUrl = baseUrl;
     if (jsonData) {
         try {
             futureMode = (mode === 'future');
@@ -1431,7 +1701,23 @@ document.getElementById('zoom-in').addEventListener('click', () => {
 document.getElementById('zoom-out').addEventListener('click', () => {
     svg.transition().duration(180).call(zoomBehavior.scaleBy, 1 / 1.4);
 });
-document.getElementById('zoom-reset').addEventListener('click', () => zoomToPoints(null));
+
+// 底图开关：记住上次选择，默认开
+(function initBasemapToggle() {
+    try {
+        const saved = localStorage.getItem('map.basemap');
+        if (saved === '0') basemapWanted = false;
+    } catch (e) { /* WebView 关了 storage 就用默认值 */ }
+    const btn = document.getElementById('basemap-toggle');
+    if (btn) btn.addEventListener('click', basemapToggle);
+})();
+
+
+// ---------- 重绘后需要回放的视图状态 ----------
+// 转屏 / 进出全屏都会触发 resize，drawMap() 会重建 svg、g 和所有图层，
+// 已经画好的红色路线和线路高亮会一起消失（用户看到的就是「转一下屏路线就没了」）。
+// 这里记下 Android 最近一次下达的绘制指令，重绘完成后原样再执行一遍。
+let lastViewCommand = null;
 
 // ---------- Android 调用的其他接口 ----------
 function drawPathFromAndroid(stationNames) {
@@ -1453,6 +1739,8 @@ function drawPathFromAndroid(stationNames) {
     currentMode = 'route';
     currentHighlightGroupKey = 'all';
     routeStationNames = stationNames.slice();
+    // 记下这次绘制，供 resize 后回放
+    lastViewCommand = { kind: 'path', stations: stationNames.slice() };
 
     if (tempLineGroup) tempLineGroup.selectAll("*").remove();
 
@@ -1489,6 +1777,7 @@ function highlightLinesFromAndroid(lineIds) {
     console.log("highlightLinesFromAndroid 接收到:", lineIds);
     if (!lineIds || lineIds.length === 0) {
         console.log("清除高亮");
+        lastViewCommand = null;
         if (window.__setAllMode) {
             window.__setAllMode();
         }
@@ -1513,12 +1802,15 @@ function highlightLinesFromAndroid(lineIds) {
     if (groupKeys.length === 0) return;
     const firstGroupKey = groupKeys[0];
     console.log("调用 __highlightLine，参数:", firstGroupKey);
+    // 记下这次高亮，供 resize 后回放
+    lastViewCommand = { kind: 'lines', ids: lineIds.slice() };
     if (window.__highlightLine) {
         window.__highlightLine(firstGroupKey);
     }
 }
 
 function clearRouteFromAndroid() {
+    lastViewCommand = null;
     window.__clearTempMode();
 }
 
@@ -1600,9 +1892,29 @@ let resizeTimer;
 window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
-        if (metroData) drawMap(metroData);
+        if (!metroData) return;
+        // drawMap 会把 svg / 图层全部重建，路线和高亮随之消失，重绘后补一次
+        drawMap(metroData);
+        replayViewCommand();
     }, 250);
 });
+
+/**
+ * 重绘后把 Android 最近一次下达的绘制指令补上。
+ *
+ * <p>触发场景：转屏、进出全屏、WebView 尺寸变化——这些都会让 drawMap() 重建图层。
+ * 指令本身由 drawPathFromAndroid / highlightLinesFromAndroid 记录，
+ * 这里只负责按类型再执行一遍，所以不会出现「状态越滚越多」。</p>
+ */
+function replayViewCommand() {
+    const cmd = lastViewCommand;
+    if (!cmd) return;
+    if (cmd.kind === 'path' && cmd.stations && cmd.stations.length >= 2) {
+        drawPathFromAndroid(cmd.stations);
+    } else if (cmd.kind === 'lines' && cmd.ids && cmd.ids.length > 0) {
+        highlightLinesFromAndroid(cmd.ids);
+    }
+}
 
 // ============================================================
 //  暴露全局函数供 Android 调用

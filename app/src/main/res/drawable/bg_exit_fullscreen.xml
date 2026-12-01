@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    全屏地图的退出键：红底白叉。
+    用 <ripple> 包住 shape，水波纹才会被裁进圆角里（用 foreground 盖上去会是方块）。
+-->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#33FFFFFF">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/qq_danger" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+</ripple>

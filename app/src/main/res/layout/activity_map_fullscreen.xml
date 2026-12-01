@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    全屏地图页：整屏只有一张地图，没有卡片、标题栏和底栏。
+    fitsSystemWindows 故意设为 false —— 这页要真正铺满（含刘海/状态栏区域），
+    系统栏由 Activity 用 WindowInsetsController 隐藏。
+    左上角红底白叉是页内唯一的退出入口（硬件/手势返回同样有效）。
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/fullscreenRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/qq_page_bg"
+    android:fitsSystemWindows="false"
+    tools:ignore="HardcodedText">
+
+    <com.rabbitc.subway.view.SubwayMapView
+        android:id="@+id/fullscreenMapView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- 退出全屏：地图控件列在右上角，这个放左上角，两边互不遮挡 -->
+    <FrameLayout
+        android:id="@+id/btnExitFullscreen"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_exit_fullscreen"
+        android:clickable="true"
+        android:contentDescription="退出全屏"
+        android:focusable="true">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="center"
+            android:contentDescription="退出全屏"
+            android:src="@drawable/ic_close"
+            app:tint="@color/white" />
+    </FrameLayout>
+</FrameLayout>

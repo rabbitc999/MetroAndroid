@@ -87,12 +87,32 @@
                 android:layout_marginEnd="@dimen/page_margin"
                 android:orientation="vertical">
 
-                <TextView
-                    style="@style/QqCardTitle"
-                    android:text="地图信息（长按选点）"
-                    app:drawableStartCompat="@drawable/ic_map"
-                    app:drawableTint="@color/qq_blue_dark" />
-
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="@dimen/gap_10">
+                    <TextView
+                        style="@style/QqCardTitle"
+                        android:layout_marginTop="0dp"
+                        android:layout_marginBottom="0dp"
+                        android:layout_width="0dp"
+                        android:layout_height="30dp"
+                        android:layout_weight="1"
+                        android:text="地图信息（长按选点）"
+                        app:drawableStartCompat="@drawable/ic_map"
+                        app:drawableTint="@color/qq_blue_dark" />
+                    <Button
+                        style="@style/QqWideButton.Secondary"
+                        android:layout_marginTop="0dp"
+                        android:layout_marginBottom="0dp"
+                        android:id="@+id/btnFullScreen"
+                        android:layout_width="80dp"
+                        android:layout_height="35dp"
+                        android:layout_gravity="center_vertical"
+                        android:text="全屏"/>
+                </LinearLayout>
                 <com.rabbitc.subway.view.SubwayMapView
                     android:id="@+id/subwayMapView"
                     android:layout_width="match_parent"

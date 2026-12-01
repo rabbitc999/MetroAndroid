@@ -464,6 +464,37 @@ def norm_lines(lines: dict, key_city: str) -> None:
                 station.setdefault("dwell_time", None)
 
 
+def check_missing_segment_distances(lines: dict) -> None:
+    """非终点站的 next 不能漏写：有运行时间或反方向有距离时，漏写会禁行并让正反路径不对称。"""
+    problems: list[str] = []
+    reverse_by_line: dict[str, dict[tuple, dict]] = {}
+    for line_id, line in lines.items():
+        reverse_by_line[line_id] = {}
+        for direction in line.get("direction") or []:
+            names = tuple(s.get("name") for s in direction.get("station") or [])
+            reverse_by_line[line_id][names[::-1]] = direction
+
+    for line_id, line in lines.items():
+        for direction in line.get("direction") or []:
+            stations = direction.get("station") or []
+            names = tuple(s.get("name") for s in stations)
+            reverse = reverse_by_line[line_id].get(names[::-1])
+            reverse_stations = reverse.get("station") or [] if reverse else []
+            for i, station in enumerate(stations[:-1]):
+                if station.get("next") is not None:
+                    continue
+                a, b = station.get("name"), stations[i + 1].get("name")
+                reverse_has_distance = any(
+                    s.get("name") == b and reverse_stations[j + 1].get("name") == a
+                    and s.get("next") is not None
+                    for j, s in enumerate(reverse_stations[:-1])
+                )
+                if station.get("run_time_seconds") is not None or reverse_has_distance:
+                    problems.append(f"{line_id}/{direction.get('id')}: {a}→{b}")
+    if problems:
+        raise SystemExit("区间距离 next 漏写：" + ", ".join(problems))
+
+
 def convert_headway(rules: list[dict]) -> list[dict]:
     """扁平记录 / periods 嵌套 → 统一 periods 嵌套。"""
     grouped: dict[str, list[dict]] = {}
@@ -655,6 +686,7 @@ def unify(path: str) -> dict:
     # 1. 方向 id 与线路字段集
     dir_key_to_id = build_direction_ids(lines, key_city)
     norm_lines(lines, key_city)
+    check_missing_segment_distances(lines)
 
     # 2. 规则表
     headway = convert_headway(data.get("headway_rules") or [])

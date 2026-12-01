@@ -107,6 +107,49 @@ public class MetroV2RoutingTest {
     }
 
     @Test
+    public void stationLinkArrayIsNormalizedForRouting() throws Exception {
+        cache.setJsonData("{"
+                + "\"key_city\":\"测试\","
+                + "\"operation_params\":{\"entry_time\":0,\"dwell_time\":0},"
+                + "\"stations\":[{\"name\":\"A\",\"lon\":0,\"lat\":0,"
+                + "\"link\":[\"https://baike.baidu.com/item/A%E7%AB%99\"]}],"
+                + "\"lines\":{\"L1\":{\"direction\":[{\"start\":\"A\",\"end\":\"B\",\"station\":["
+                + "{\"name\":\"A\",\"next\":1},{\"name\":\"B\"}]}]}}}");
+        DataParser.parse();
+        var station = cache.getStationIndex().get("A");
+        assertEquals("https://baike.baidu.com/item/A%E7%AB%99", station.link);
+        assertEquals(1, station.resourceLinks.size());
+    }
+
+    @Test
+    public void missingTerminalDistanceFallsBackToReverseDirection() throws Exception {
+        // 正向 B→D 漏写 next，反向 D→B 有距离；两个方向都必须可达，否则正反查询不对称。
+        cache.setJsonData("{"
+                + "\"key_city\":\"测试\","
+                + "\"operation_params\":{\"entry_time\":0,\"dwell_time\":0},"
+                + "\"stations\":[{\"name\":\"A\"},{\"name\":\"B\"},{\"name\":\"D\"}],"
+                + "\"lines\":{\"L1\":{\"direction\":["
+                + "{\"start\":\"A\",\"end\":\"D\",\"station\":["
+                + "{\"name\":\"A\",\"next\":1},{\"name\":\"B\"},{\"name\":\"D\"}]},"
+                + "{\"start\":\"D\",\"end\":\"A\",\"station\":["
+                + "{\"name\":\"D\",\"next\":1},{\"name\":\"B\",\"next\":1},{\"name\":\"A\"}]}"
+                + "]}}}");
+        DataParser.parse();
+        MetroGraph graph = new MetroGraph();
+        graph.buildGraphs(cache.getMetroData(), cache.getKeyCity());
+
+        SearchWeight weight = new SearchWeight(1, 0.5, 0, 0.01, 0.1, 0);
+        long fixedTime = 1_700_000_000_000L;
+        PathResult forward = graph.findTransferPath("A", "D", weight, fixedTime);
+        PathResult reverse = graph.findTransferPath("D", "A", weight, fixedTime);
+
+        assertTrue(forward.path.contains(GraphKeyUtils.makeDirKey("L1", "A", "D") + "|D"));
+        assertTrue(reverse.path.contains(GraphKeyUtils.makeDirKey("L1", "D", "A") + "|A"));
+        assertEquals(0, forward.transfers);
+        assertEquals(0, reverse.transfers);
+    }
+
+    @Test
     public void loopDirectionTypeIgnoreCaseShowsInnerOuter() throws Exception {
         cache.setJsonData("{"
                 + "\"key_city\":\"测试\","

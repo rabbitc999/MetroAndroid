@@ -73,6 +73,7 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
 
     // ---------- 生命周期 ----------
 
+
     /**
      * 数据就绪后初始化交互式地铁地图页面。
      *
@@ -235,6 +236,9 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
     }
 
     private void setupListeners() {
+        // 地图信息卡右上角的原生「全屏」按钮
+        findViewById(R.id.btnFullScreen).setOnClickListener(v -> openFullscreenMap());
+
         // 图例点击只改变显示状态；真正的路径绘制仍由起终点或外部路径触发。
         legendListView.setItems(legendItems);
         legendListView.setOnItemSelectedListener(item -> {
@@ -290,6 +294,32 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
             }
         }
         legendListView.setItems(filtered);
+    }
+
+    // ---------- 全屏 ----------
+
+    /**
+     * 打开独立的全屏地图页。
+     *
+     * <p>全屏不采用「把 WebView 搬来搬去」的做法：卡片里的地图是 300dp 高的，
+     * 搬进全屏容器后 viewport 变化、insets 与横竖屏切换都会互相牵扯，容易出
+     * 半屏白边或投影按旧尺寸算的问题。交给一个专门的 Activity 更干净——
+     * 它自己就是全屏、自己就能横竖屏，返回也天然是「退出全屏」。</p>
+     *
+     * <p>起终点和已选路径通过 Intent 带过去，全屏页重新注入同一份数据并重画，
+     * 用户看到的还是同一条路线。</p>
+     */
+    private void openFullscreenMap() {
+        Intent intent = new Intent(this, MapFullscreenActivity.class);
+        if (startStation != null) intent.putExtra("start_station", startStation);
+        if (endStation != null) intent.putExtra("end_station", endStation);
+        if (incomingPathStations != null) {
+            intent.putStringArrayListExtra("path_stations", new ArrayList<>(incomingPathStations));
+        }
+        if (incomingPathNodes != null) {
+            intent.putStringArrayListExtra("path_nodes", new ArrayList<>(incomingPathNodes));
+        }
+        startActivity(intent);
     }
 
     // ---------- 数据加载 ----------

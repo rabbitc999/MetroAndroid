@@ -14,6 +14,7 @@ import android.webkit.WebViewClient;
 
 import com.rabbitc.subway.algroithm.MetroGraph;
 import com.rabbitc.subway.data.DataCache;
+import com.rabbitc.subway.data.DataLoader;
 import com.rabbitc.subway.data.PathResult;
 import com.rabbitc.subway.data.SearchWeight;
 import com.rabbitc.subway.listener.OnStationLongClickListener;
@@ -37,7 +38,7 @@ public class SubwayMapView extends WebView {
 
     // ==================== 常量 ====================
     private static final String MAP_HTML_PATH = "file:///android_asset/map.html";
-    private static final String JS_INJECT_DATA = "javascript:loadDataFromAndroid(JSON.parse(\"%s\"), '%s');";
+    private static final String JS_INJECT_DATA = "javascript:loadDataFromAndroid(JSON.parse(\"%s\"), '%s', '%s');";
     private static final String JS_HIGHLIGHT_LINES = "javascript:highlightLinesFromAndroid(%s);";
     private static final String JS_CLEAR_PATH = "javascript:clearRouteFromAndroid();";
     private static final String JS_DRAW_PATH = "javascript:drawPathFromAndroid(%s);";
@@ -102,10 +103,30 @@ public class SubwayMapView extends WebView {
         // WebView 基本设置
         getSettings().setJavaScriptEnabled(true);
         getSettings().setDomStorageEnabled(true);
+        // 导入的地图包解在 filesDir 下，底图瓦片走 file:// 直读，必须放开文件访问。
+        // 页面本身只加载 app 自己的 assets，不加载任何外部站点。
+        getSettings().setAllowFileAccess(true);
         getSettings().setAllowFileAccessFromFileURLs(true);
         getSettings().setAllowUniversalAccessFromFileURLs(true);
-        getSettings().setBuiltInZoomControls(true);
+
+        // 关掉 WebView 自带的缩放。页内投影完全按 window.innerWidth/Height 计算，
+        // 一旦原生缩放改掉页面 scale，整张图就会按新宽度重画一遍——表现出来就是
+        // 「控件大小变了」。平移/缩放本来就由页内的 d3-zoom 负责，原生这一层只会打架。
+        getSettings().setSupportZoom(false);
+        getSettings().setBuiltInZoomControls(false);
         getSettings().setDisplayZoomControls(false);
+
+        // 页面不能滚动：内容只由 d3-zoom 平移，文档层一旦可滚，长按拖动就能把内容滚走。
+        setVerticalScrollBarEnabled(false);
+        setHorizontalScrollBarEnabled(false);
+        setOverScrollMode(OVER_SCROLL_NEVER);
+
+        // 吃掉原生长按。默认长按会进入「文字选择 / 元素拖拽（把按钮、底图瓦片拖到浏览器）/
+        // 放大镜」这套原生行为；站点长按的语义由页内 JS 的 500ms 计时器自己实现，
+        // 走 AndroidBridge.onStationLongClick 回调，完全不依赖这一层，关掉没有副作用。
+        setLongClickable(false);
+        setHapticFeedbackEnabled(false);
+        setOnLongClickListener(v -> true);
 
         // 添加 Android ↔ JS 桥接；JS 只能通过 AndroidBridge 暴露的白名单方法回调。
         addJavascriptInterface(new AndroidBridge(), "Android");
@@ -141,6 +162,21 @@ public class SubwayMapView extends WebView {
 
     // ==================== 数据注入 ====================
     /**
+     * 当前地图该用哪个地址当 {@code basemap.dir} 的解析基准。
+     * 导入的包瓦片落在内部存储，内置地图瓦片在 assets，交给 DataLoader 判断。
+     *
+     * @param json 当前线网 JSON，用来读 {@code basemap.dir}
+     */
+    private String resolveMapBaseUrl(String json) {
+        try {
+            return DataLoader.getMapBaseUrl(getContext(), json);
+        } catch (Exception e) {
+            Log.w("SubwayMapView", "计算底图基准地址失败", e);
+            return "file:///android_asset/map/";
+        }
+    }
+
+    /**
      * 将 JSON 数据注入到 JS 环境。
      *
      * @param json 完整的线路数据 JSON 字符串
@@ -163,8 +199,9 @@ public class SubwayMapView extends WebView {
                 }
                 // 函数确认存在后才执行注入，失败会由上面的重试逻辑兜底。
                 // 第二个参数告诉 JS 当前处于未来模式还是现在模式，决定渲染未来/现在的图像。
+                // 第三个参数是当前地图 JSON 的 asset 地址：JS 用它解析 basemap.dir（相对 JSON 文件）。
                 String mode = com.rabbitc.subway.utils.FutureMode.isEnabled() ? "future" : "now";
-                String js = String.format(JS_INJECT_DATA, escaped, mode);
+                String js = String.format(JS_INJECT_DATA, escaped, mode, resolveMapBaseUrl(json));
                 evaluateJavascript(js, null);
             });
         } catch (JSONException e) {
@@ -349,6 +386,31 @@ public class SubwayMapView extends WebView {
      */
     public void setOnBlankLongClickListener(OnBlankLongClickListener listener) {
         this.blankLongClickListener = listener;
+    }
+
+    /**
+     * 让页面按当前尺寸重算一次投影。
+     *
+     * <p>转屏（全屏地图页是 {@code sensor}）或 WebView 尺寸变化后，页内
+     * {@code window.innerWidth/Height} 可能还没来得及更新，主动补一次最稳。</p>
+     */
+    public void refreshLayout() {
+        evaluateJavascript("javascript:window.dispatchEvent(new Event('resize'));", null);
+    }
+
+    /**
+     * 尺寸真正变化后补发一次 resize。
+     *
+     * <p>JS 侧的投影完全按窗口宽高算，尺寸变了就必须重画；而 WebView 原生
+     * {@code resize} 事件在转屏、窗口 inset 变化时不一定会发出来。这里在尺寸
+     * 确定变化后补一次，JS 侧有 250ms 防抖，和原生事件撞上也不会重复绘制。</p>
+     */
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        if (oldw > 0 && oldh > 0 && (w != oldw || h != oldh)) {
+            post(this::refreshLayout);
+        }
     }
 
     // ==================== 错误显示 ====================

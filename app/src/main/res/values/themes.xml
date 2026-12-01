@@ -22,4 +22,16 @@
     </style>
 
     <style name="Theme.Subway" parent="Base.Theme.Subway" />
+
+    <!--
+        全屏地图主题：整屏只有一张地图，不要系统栏、背景跟地图底色一致，
+        避免转屏瞬间露出白边。系统栏实际是在 Activity 里用
+        WindowInsetsController 隐藏的（从边缘上滑还能临时调出）。
+    -->
+    <style name="Theme.Subway.Fullscreen" parent="Theme.Subway">
+        <item name="android:windowBackground">@color/qq_page_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="p">shortEdges</item>
+    </style>
 </resources>

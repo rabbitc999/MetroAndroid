@@ -27,6 +27,9 @@ object MetroV2 {
         for ((name, item) in previous.asJsonObject.entrySet()) {
             val station = item.asJsonObject
             station.addProperty("name", name)
+            station.get("link")?.takeIf { it.isJsonPrimitive }?.let {
+                station.add("link", JsonArray().apply { add(it) })
+            }
             facilities?.get(name)?.let { station.add("accessibility", it) }
             for ((key, rule) in station.getAsJsonObject("transfers")?.entrySet().orEmpty()) {
                 val lines = key.split('|', limit = 2)
@@ -88,6 +91,7 @@ object MetroV2 {
             if (stations.has(name)) {
                 throw JsonParseException("当前路线索引无法区分同名车站：$name")
             }
+            normalizeLinkArray(station)
             stations.add(name, station)
             station.get("accessibility")?.let { facilities.add(name, it) }
         }
@@ -97,15 +101,19 @@ object MetroV2 {
         root.add("facilities", facilities)
         root.getAsJsonObject("lines")?.entrySet()?.forEach { (_, item) ->
             val line = item.asJsonObject
-            for (field in listOf("formation", "link")) {
-                val value = line.get(field)
-                if (value?.isJsonArray == true) {
-                    if (field == "link") line.add("resource_links", value.deepCopy())
-                    line.addProperty(field, value.asJsonArray.joinToString(" / ") { it.asString })
-                }
+            if (line.get("formation")?.isJsonArray == true) {
+                line.addProperty("formation", line.getAsJsonArray("formation").joinToString(" / ") { it.asString })
             }
+            normalizeLinkArray(line)
         }
         return root
+    }
+
+    /** link 数组在路由 DTO 里归一化为 " / " 字符串，原数组保留到 resource_links。 */
+    private fun normalizeLinkArray(owner: JsonObject) {
+        val links = owner.get("link")?.takeIf { it.isJsonArray }?.asJsonArray ?: return
+        owner.add("resource_links", links.deepCopy())
+        owner.addProperty("link", links.joinToString(" / ") { it.asString })
     }
 
     private fun applyTransfers(root: JsonObject, stations: JsonObject) {

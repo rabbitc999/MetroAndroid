@@ -10,6 +10,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -35,6 +36,7 @@ import com.rabbitc.subway.network.UdpDiscoveryResponder;
 import com.rabbitc.subway.utils.RouteSession;
 
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.List;
@@ -43,6 +45,8 @@ import java.util.List;
  * 地图文件管理：列出可用地图、导入、导出、删除、重命名（内部文件）。
  */
 public class MapManageActivity extends AppCompatActivity {
+
+    private static final String TAG = "MapManage";
 
     // ---------- 常量 ----------
     private static final int REQUEST_IMPORT = 1001;
@@ -206,6 +210,9 @@ public class MapManageActivity extends AppCompatActivity {
                     // 执行重命名
                     boolean success = oldFile.renameTo(newFile);
                     if (success) {
+                        // 改过名的文件算用户自己的，别再被内置地图的刷新逻辑顶掉
+                        DataLoader.unmarkUserImported(this, info.fileName);
+                        DataLoader.markUserImported(this, newName);
                         Toast.makeText(this, "重命名成功", Toast.LENGTH_SHORT).show();
                         // 如果当前缓存的地图正好是这个文件，需要清除缓存并重新加载
                         DataCache cache = DataCache.getInstance();
@@ -250,7 +257,9 @@ public class MapManageActivity extends AppCompatActivity {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
-        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "application/octet-stream"});
+        // .bmetro 就是 zip，部分文件管理器按 application/zip 报 MIME，三个都收
+        intent.putExtra(Intent.EXTRA_MIME_TYPES,
+                new String[]{"application/zip", "application/json", "application/octet-stream"});
         startActivityForResult(intent, REQUEST_IMPORT);
     }
 
@@ -269,37 +278,56 @@ public class MapManageActivity extends AppCompatActivity {
             Toast.makeText(this, "文件已被删除，请刷新列表", Toast.LENGTH_SHORT).show();
             return;
         }
+        // 导出一律是自包含的 .bmetro（zip：线网 + 底图瓦片），不再按原后缀走。
+        String outName = info.fileName.replaceAll("\\.(json|bmetro)$", "") + ".bmetro";
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
-        // 根据扩展名设置 MIME
-        String mime = info.fileName.endsWith(".bmetro") ? "application/octet-stream" : "application/json";
-        intent.setType(mime);
-        intent.putExtra(Intent.EXTRA_TITLE, info.fileName);
+        // 这里不能报 application/zip：系统会按 MIME 给文件名补一个 .zip 后缀，
+        // 变成 xxx.bmetro.zip。报 octet-stream 就能保住 .bmetro。
+        intent.setType("application/octet-stream");
+        intent.putExtra(Intent.EXTRA_TITLE, outName);
         startActivityForResult(intent, REQUEST_EXPORT);
     }
 
     // ---------- 处理导入导出结果 ----------
+
+    /**
+     * 导入：格式识别和落盘都在 {@link DataLoader#importMap} 里，这里只做线程切换和提示。
+     *
+     * <p>带底图的包解出来有二十几 MB，放主线程会直接 ANR。</p>
+     */
     private void handleImport(Uri uri) {
         if (uri == null) return;
-        try (InputStream is = getContentResolver().openInputStream(uri)) {
-            String fileName = getFileNameFromUri(this, uri);
-            if (fileName == null || !fileName.endsWith(".json")) {
-                fileName = "imported_" + System.currentTimeMillis() + ".json";
+        String fileName = getFileNameFromUri(this, uri);
+        Toast.makeText(this, "正在导入...", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            String saved = null;
+            String error = null;
+            try (InputStream is = getContentResolver().openInputStream(uri)) {
+                if (is == null) throw new IOException("无法读取所选文件");
+                saved = DataLoader.importMap(this, is, fileName);
+            } catch (Exception e) {
+                Log.e(TAG, "导入异常", e);
+                error = e.getMessage();
             }
-            boolean success = DataLoader.importMapFromStream(this, is, fileName);
-            if (success) {
-                Toast.makeText(this, "导入成功，正在加载...", Toast.LENGTH_SHORT).show();
-                DataLoader.loadMapByName(this, fileName);
-            } else {
-                Toast.makeText(this, "导入失败，格式错误", Toast.LENGTH_SHORT).show();
-            }
-            refreshList();
-        } catch (Exception e) {
-            e.printStackTrace();
-            Toast.makeText(this, "导入异常: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-        }
+            final String actual = saved;
+            final String err = error;
+            runOnUiThread(() -> {
+                if (actual == null) {
+                    String msg = err != null ? "导入异常: " + err : "导入失败，格式无法识别或文件已损坏";
+                    Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                Toast.makeText(this, "导入成功: " + actual, Toast.LENGTH_SHORT).show();
+                DataLoader.loadMapByName(this, actual);
+                refreshList();
+            });
+        }, "map-import").start();
     }
 
+    /**
+     * 导出：现打一个 .bmetro zip，瓦片要一块块读出来重写，同样必须离开主线程。
+     */
     private void handleExport(Uri uri) {
         if (selectedPosition == -1 || selectedPosition >= mapList.size()) {
             Toast.makeText(this, "未选中有效文件", Toast.LENGTH_SHORT).show();
@@ -314,21 +342,29 @@ public class MapManageActivity extends AppCompatActivity {
             Toast.makeText(this, "保存位置无效", Toast.LENGTH_SHORT).show();
             return;
         }
-        try (OutputStream os = getContentResolver().openOutputStream(uri)) {
-            if (os == null) {
-                Toast.makeText(this, "无法创建输出流，请检查存储权限", Toast.LENGTH_SHORT).show();
-                return;
+        final String fileName = info.fileName;
+        Toast.makeText(this, "正在导出（含底图，可能较慢）...", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            boolean ok = false;
+            String error = null;
+            try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                if (os == null) throw new IOException("无法创建输出流，请检查存储权限");
+                ok = DataLoader.exportMapToStream(this, fileName, os);
+            } catch (Exception e) {
+                Log.e(TAG, "导出异常", e);
+                error = e.getMessage();
             }
-            boolean success = DataLoader.exportMapToStream(this, info.fileName, os);
-            if (success) {
-                Toast.makeText(this, "导出成功", Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(this, "导出失败，文件可能损坏", Toast.LENGTH_SHORT).show();
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            Toast.makeText(this, "导出异常: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-        }
+            final boolean success = ok;
+            final String err = error;
+            runOnUiThread(() -> {
+                if (success) {
+                    Toast.makeText(this, "导出成功: " + fileName, Toast.LENGTH_SHORT).show();
+                } else {
+                    String msg = err != null ? "导出异常: " + err : "导出失败，文件可能已损坏";
+                    Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+                }
+            });
+        }, "map-export").start();
     }
 
     // ---------- 删除确认对话框 ----------

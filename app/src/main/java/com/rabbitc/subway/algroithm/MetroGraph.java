@@ -73,6 +73,9 @@ public class MetroGraph {
 
         // 第一阶段：解析线路方向
         parseLines(metroData.lines);
+        // 个别地图数据的「进入终点站」区间只写了运行时间、漏写 next 距离，
+        // 反向查询会因取不到距离而禁行，导致同一对站点正反路径不对称。
+        fillMissingReverseDistances();
 
         // 第二阶段：解析站点，建立换乘边
         if (metroData.stations == null) {
@@ -227,6 +230,44 @@ public class MetroGraph {
                     String last = stationNames.get(stationNames.size() - 1);
                     addEdge(dirKey, last, first);
                 }
+            }
+        }
+    }
+
+    /**
+     * 用反方向的区间距离补齐正方向漏写的 {@code next}。
+     * <p>
+     * 建图时同一区间必须在 adj 表里双向都有距离，否则 {@link #computeEdgeCost}
+     * 会把它当成不可通行。地图数据里偶发「终点站前一站 next=null，但反向有距离」
+     * 的情况（如深圳 6 号线 溪头→松岗、通新岭→科学馆），会让 A→B 可走而 B→A
+     * 被迫绕路。这里只做距离兜底，不动运行时间等口径字段。
+     * </p>
+     */
+    private void fillMissingReverseDistances() {
+        for (Map.Entry<String, List<String>> entry : dirStations.entrySet()) {
+            String dirKey = entry.getKey();
+            String[] parts = GraphKeyUtils.parseDirKey(dirKey);
+            if (parts.length < 3) continue;
+            String reverseKey = GraphKeyUtils.makeDirKey(parts[0], parts[2], parts[1]);
+            if (reverseKey.equals(dirKey)) continue;
+
+            Map<String, Map<String, Double>> adj = lineAdjDist.get(dirKey);
+            Map<String, Map<String, Double>> reverseAdj = lineAdjDist.get(reverseKey);
+            if (adj == null || reverseAdj == null) continue;
+
+            List<String> stations = entry.getValue();
+            for (int i = 0; i < stations.size() - 1; i++) {
+                String from = stations.get(i);
+                String to = stations.get(i + 1);
+                Map<String, Double> fromMap = adj.get(from);
+                if (fromMap != null && fromMap.containsKey(to)) continue;
+
+                Map<String, Double> reverseFromMap = reverseAdj.get(to);
+                Double distance = reverseFromMap != null ? reverseFromMap.get(from) : null;
+                if (distance == null || distance <= 0) continue;
+
+                adj.computeIfAbsent(from, k -> new HashMap<>()).put(to, distance);
+                adj.computeIfAbsent(to, k -> new HashMap<>()).put(from, distance);
             }
         }
     }

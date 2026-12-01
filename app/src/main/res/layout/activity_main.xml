@@ -359,9 +359,9 @@
                         android:layout_marginEnd="20dp"
                         android:textColor="@color/qq_text"
                         android:textSize="16sp"
-    app:drawableStartCompat="@drawable/ic_chart"
-    app:drawableTint="@color/metro_accent"
-    android:drawablePadding="8dp"/>
+                        app:drawableStartCompat="@drawable/ic_chart"
+                        app:drawableTint="@color/metro_accent"
+                        android:drawablePadding="8dp"/>
                 </LinearLayout>
 
                 <!-- 汇总信息 -->
@@ -393,9 +393,9 @@
                         android:text="等待查询..."
                         android:textSize="14sp"
                         android:textColor="?attr/colorError"
-    app:drawableStartCompat="@drawable/ic_info"
-    app:drawableTint="@color/metro_accent"
-    android:drawablePadding="8dp"/>
+                        app:drawableStartCompat="@drawable/ic_info"
+                        app:drawableTint="@color/metro_accent"
+                        android:drawablePadding="8dp"/>
                     <Button
                         style="@style/QqWideButton.Secondary"
                         android:id="@+id/btnNavigateAmap"
@@ -403,9 +403,9 @@
                         android:layout_height="44dp"
                         android:text="高德导航"
                         android:visibility="gone"
-    app:drawableStartCompat="@drawable/ic_navigation"
-    app:drawableTint="@color/metro_accent"
-    android:drawablePadding="8dp"/>
+                        app:drawableStartCompat="@drawable/ic_navigation"
+                        app:drawableTint="@color/metro_accent"
+                        android:drawablePadding="8dp"/>
                 </LinearLayout>
 
                 <!-- 汇总信息卡片 -->

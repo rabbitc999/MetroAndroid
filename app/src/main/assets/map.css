@@ -3,12 +3,25 @@
     user-select: none !important;
     -webkit-user-select: none !important;
     -webkit-touch-callout: none !important;
+    /* 长按不许拖：控件是 <button>、底图瓦片是 <image>，默认都能被原生拖拽抓起来，
+       表现为图片被「拖到浏览器」、控件跟着跑位。只写 user-select 拦不住拖拽。 */
+    -webkit-user-drag: none !important;
     box-sizing: border-box;
+}
+
+html {
+    /* 页面自己负责全部平移/缩放（d3 zoom），文档层不能有滚动条，
+       否则长按拖一下就会把内容滚走，看着像控件变了大小。 */
+    overflow: hidden;
+    height: 100%;
+    overscroll-behavior: none;
 }
 
 body {
     margin: 0;
     overflow: hidden;
+    height: 100%;
+    overscroll-behavior: none;
     font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
 }
 
@@ -94,6 +107,13 @@ body {
 
 /* ---------- 提示浮窗 ---------- */
 .tooltip {
+    /* 视觉缩放：下面的字体 / 内边距 / 圆角 / 阴影都按「设计尺寸」写，整体等比缩。
+       卡片内 WebView 视口只有约 411px 宽，13px 的浮窗占了三分之一屏宽，太笨重。
+       改这一个值即可调大小（1 = 设计尺寸）。 */
+    --tooltip-scale: 0.5;
+    transform: scale(var(--tooltip-scale)) translate(14px, -10px);
+    transform-origin: top left;   /* 以左上角为锚点，缩小时不会偏离光标 */
+
     position: absolute;
     background: white;
     color: #222;
@@ -386,6 +406,10 @@ body {
     --map-surface: #ffffff;
     --map-text: #202632;
     --map-outline: #d7dce6;
+    --map-accent: #0a84ff;
+    --map-accent-soft: rgba(10, 132, 255, 0.14);
+    /* 底图像素本来就被压过一道，这里再叠一层只会把它洗白，所以接近不透明 */
+    --map-basemap-opacity: 0.95;
 }
 
 :root[data-theme="dark"] {
@@ -394,6 +418,17 @@ body {
     --map-surface: #252b37;
     --map-text: #f1f3f8;
     --map-outline: #465064;
+    --map-accent: #4da3ff;
+    --map-accent-soft: rgba(77, 163, 255, 0.18);
+    --map-basemap-opacity: 0.5;
+}
+
+/* 底图瓦片：暗色主题下压暗，否则一张白底图会把深色界面照穿 */
+.basemap {
+    opacity: var(--map-basemap-opacity);
+}
+:root[data-theme="dark"] .basemap {
+    filter: brightness(0.62) saturate(0.85);
 }
 
 body { background: var(--map-bg); color: var(--map-text); }
@@ -435,6 +470,13 @@ body { background: var(--map-bg); color: var(--map-text); }
 }
 #map-controls button + button { border-top: 1px solid var(--map-outline); }
 #map-controls button:active { background: var(--map-outline); }
+/* 底图开关：按下态用主色描边，和普通缩放键区分开 */
+#map-controls button.on {
+    color: var(--map-accent);
+    font-weight: 600;
+    background: var(--map-accent-soft);
+}
+#map-controls button[hidden] { display: none; }
 
 #service-legend {
     position: absolute;

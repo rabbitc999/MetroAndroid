@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+<title>线网浏览器</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --page: #f5f6f8;
+    --ink: #1a1a1a;
+    --ink-2: #8a8a8a;
+    --line: #ececec;
+    --blue: #12b7f5;
+    --blue-dark: #0096d6;
+    --blue-soft: #e1f4ff;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--page); }
+  body {
+    font: 13px/1.5 "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    touch-action: none;
+  }
+  #stage { position: fixed; inset: 0; display: block; cursor: grab; }
+  #stage.dragging { cursor: grabbing; }
+
+  /* ---------- 通用浮层 ---------- */
+  .panel {
+    position: fixed;
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    padding: 10px 12px;
+  }
+  .hide { display: none !important; }
+
+  /* ---------- 顶部信息 ---------- */
+  #title {
+    top: 10px; left: 10px;
+    max-width: 52vw;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  #title .sub {
+    display: block; font-size: 11px; font-weight: 400; color: var(--ink-2); margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  @media (max-width: 480px) {
+    #title { max-width: 44vw; }
+    #searchBox { width: 140px; }
+    #legend { width: 152px; max-height: 34vh; }
+  }
+
+  /* ---------- 搜索 ---------- */
+  #searchBox { top: 10px; right: 10px; width: 168px; padding: 0; }
+  #searchBox input {
+    width: 100%; height: 34px; border: 0; border-radius: 12px; outline: none;
+    padding: 0 12px; font-size: 13px; background: transparent; color: var(--ink);
+  }
+  #searchResult {
+    top: 52px; right: 10px; width: 168px; max-height: 40vh; overflow: auto;
+    padding: 4px; display: none;
+  }
+  #searchResult div {
+    padding: 7px 10px; border-radius: 8px; cursor: pointer; font-size: 12px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #searchResult div:hover { background: var(--blue-soft); color: var(--blue-dark); }
+
+  /* ---------- 缩放工具 ---------- */
+  #tools {
+    right: 10px; bottom: 18px;
+    display: flex; flex-direction: column; gap: 2px; padding: 4px;
+  }
+  #tools button {
+    width: 36px; height: 34px; border: 0; border-radius: 8px; background: transparent;
+    font-size: 15px; color: var(--ink); cursor: pointer; line-height: 1;
+  }
+  #tools button:hover { background: var(--blue-soft); color: var(--blue-dark); }
+  #tools button.on { background: var(--blue); color: #fff; }
+  #zoomLabel {
+    text-align: center; font-size: 10px; color: var(--ink-2); padding-bottom: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- 图例 ---------- */
+  #legend {
+    left: 10px; bottom: 18px; width: 178px; max-height: 46vh; overflow: auto; padding: 8px 6px;
+  }
+  #legend .head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 6px 6px; font-size: 12px; font-weight: 700; color: var(--ink);
+  }
+  #legend .head span { font-weight: 400; color: var(--ink-2); font-size: 11px; }
+  #legend .row {
+    display: flex; align-items: center; gap: 7px; padding: 4px 6px;
+    border-radius: 8px; cursor: pointer; font-size: 12px;
+  }
+  #legend .row:hover { background: var(--blue-soft); }
+  #legend .row.on { background: var(--blue-soft); color: var(--blue-dark); font-weight: 700; }
+  #legend .row i { width: 14px; height: 4px; border-radius: 2px; flex: none; }
+  #legend .row em {
+    font-style: normal; color: var(--ink-2); font-size: 11px; margin-left: auto; flex: none;
+  }
+
+  /* ---------- 站点卡片 ---------- */
+  #stationCard {
+    left: 10px; bottom: 18px; width: 210px; padding: 10px 12px; display: none;
+  }
+  #stationCard .name { font-size: 14px; font-weight: 700; }
+  #stationCard .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  #stationCard .tags span {
+    font-size: 11px; padding: 2px 7px; border-radius: 9px; color: #fff;
+  }
+  #stationCard .close {
+    position: absolute; top: 6px; right: 8px; cursor: pointer; color: var(--ink-2); font-size: 14px;
+  }
+
+  /* ---------- 空态 / 加载 ---------- */
+  #empty {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 10px; color: var(--ink-2); font-size: 13px;
+    background: var(--page); z-index: 20;
+  }
+  #empty b { color: var(--ink); font-size: 15px; }
+  #empty button {
+    height: 36px; padding: 0 16px; border: 0; border-radius: 10px; cursor: pointer;
+    background: var(--blue); color: #fff; font-size: 13px;
+  }
+  body.dropping #empty { background: #eef9ff; }
+
+  /* ---------- 底图版权 ---------- */
+  #credit {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 6px;
+    font-size: 10px; color: rgba(0,0,0,.45);
+    background: rgba(255,255,255,.72); padding: 1px 7px; border-radius: 6px;
+    pointer-events: none; white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div id="title" class="panel hide"><b>线网</b><span class="sub"></span></div>
+
+<div id="searchBox" class="panel hide"><input id="searchInput" placeholder="搜索站点" /></div>
+<div id="searchResult" class="panel"></div>
+
+<div id="legend" class="panel hide">
+  <div class="head">线路 <span id="legendCount"></span></div>
+  <div id="legendRows"></div>
+</div>
+
+<div id="stationCard" class="panel">
+  <div class="close" id="stationClose">×</div>
+  <div class="name" id="stationName"></div>
+  <div class="tags" id="stationTags"></div>
+</div>
+
+<div id="tools" class="panel hide">
+  <div id="zoomLabel">100%</div>
+  <button id="zoomIn" title="放大">＋</button>
+  <button id="zoomOut" title="缩小">−</button>
+  <button id="zoomFit" title="查看全图">⤢</button>
+  <button id="bgBtn" title="切换底图" style="font-size:11px">底图</button>
+</div>
+
+<div id="credit" class="hide"></div>
+
+<div id="empty">
+  <b>线网浏览器</b>
+  <div>拖入 JSON 文件，或从本地选择</div>
+  <button id="pick">选择文件</button>
+  <input type="file" id="file" accept=".json,application/json" class="hide" />
+</div>
+
+<script>
+"use strict";
+/* ==========================================================================
+ *  线网浏览器 —— 零依赖，Canvas 2D
+ *
+ *  支持两种数据：
+ *    metro —— bgSetting + data.children.global_line_g / global_station_g
+ *             （joints 带 x/y/r/type/relatedStationId，站点 namePos 绝对坐标）
+ *    aarc  —— AARC 存档 { points:[{id,pos,dir,sta,name,nameP}], lines:[{pts,name,color,...}], cvsSize }
+ *
+ *  渲染分层参考 AARC 的 LineStyle.layers 思路：描边 → 内芯 → 站点符号 → 引线 → 站名（描边光晕）。
+ * ========================================================================== */
+
+/* ---------- 小工具 ---------- */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
+
+/** "rgb(1,2,3)" / "#abc" / "#aabbcc" → {r,g,b} */
+function parseColor(str, fallback) {
+  if (!str) return fallback;
+  const s = String(str).trim();
+  let m = s.match(/^rgba?\(([^)]+)\)$/i);
+  if (m) {
+    const p = m[1].split(",").map((x) => parseFloat(x));
+    return { r: p[0] | 0, g: p[1] | 0, b: p[2] | 0 };
+  }
+  m = s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (m) {
+    let c = m[1];
+    if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+    return { r: parseInt(c.slice(0, 2), 16), g: parseInt(c.slice(2, 4), 16), b: parseInt(c.slice(4, 6), 16) };
+  }
+  return fallback;
+}
+const colorStr = (c, a) => a == null
+  ? `rgb(${c.r},${c.g},${c.b})`
+  : `rgba(${c.r},${c.g},${c.b},${a})`;
+
+/* ==========================================================================
+ *  一、数据适配层
+ * ========================================================================== */
+
+/** 判定数据形状 */
+function detectFormat(doc) {
+  if (!doc || typeof doc !== "object") return null;
+  if (doc.data && doc.data.children && doc.data.children.global_line_g) return "metro";
+  return null;
+}
+
+/** 3×3 线性方程组（高斯消元），解不出返回 null */
+function solve3(M, b) {
+  const m = M.map((row, i) => [...row, b[i]]);
+  for (let i = 0; i < 3; i++) {
+    let p = i;
+    for (let r = i + 1; r < 3; r++) if (Math.abs(m[r][i]) > Math.abs(m[p][i])) p = r;
+    if (Math.abs(m[p][i]) < 1e-9) return null;
+    [m[i], m[p]] = [m[p], m[i]];
+    for (let r = 0; r < 3; r++) {
+      if (r === i) continue;
+      const f = m[r][i] / m[i][i];
+      for (let c = i; c < 4; c++) m[r][c] -= f * m[i][c];
+    }
+  }
+  return [m[0][3] / m[0][0], m[1][3] / m[1][1], m[2][3] / m[2][2]];
+}
+
+/** Web Mercator 归一化坐标（弧度） */
+const MERC = {
+  x: (lng) => (lng * Math.PI) / 180,
+  y: (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)),
+};
+
+/**
+ * 标定 latLng → 画布坐标 的仿射变换。
+ *
+ * 用**墨卡托**而不是裸经纬度：实测两份手绘图的 x/y 就是 Web Mercator 等比投影
+ * （x、y 两轴比例一致到 6 位有效数字），换成墨卡托后残差从 2.2/0.79 降到
+ * 0.87/1.16 单位，而且和在线瓦片同一套投影 —— 底图可以直接贴上去，不用纠偏。
+ *
+ * 新版导出把 joint 的 x/y 删了，只剩 latLng；station.points 里两者都在，
+ * 正好当标定点。解不出来就返回 null，调用方退回“站点必须有坐标才画”。
+ */
+function fitGeoref(pairs) {
+  if (pairs.length < 8) return null;
+  const S = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  const bx = [0, 0, 0], by = [0, 0, 0];
+  for (const p of pairs) {
+    const v = [MERC.x(p.lng), MERC.y(p.lat), 1];
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 3; j++) S[i][j] += v[i] * v[j];
+      bx[i] += v[i] * p.x;
+      by[i] += v[i] * p.y;
+    }
+  }
+  const cx = solve3(S, bx), cy = solve3(S, by);
+  if (!cx || !cy) return null;
+  return {
+    cx, cy,
+    // 世界单位 / 墨卡托弧度，用于挑瓦片层级
+    scale: Math.hypot(cx[0], cx[1]) || Math.hypot(cy[0], cy[1]),
+    toWorld(lng, lat) {
+      const u = MERC.x(lng), v = MERC.y(lat);
+      return { x: cx[0] * u + cx[1] * v + cx[2], y: cy[0] * u + cy[1] * v + cy[2] };
+    },
+    /** 反解：世界坐标 → 经纬度（挑底图瓦片要用） */
+    toGeo(wx, wy) {
+      const det = cx[0] * cy[1] - cx[1] * cy[0];
+      if (Math.abs(det) < 1e-9) return null;
+      const dx = wx - cx[2], dy = wy - cy[2];
+      const u = (cy[1] * dx - cx[1] * dy) / det;
+      const v = (-cy[0] * dx + cx[0] * dy) / det;
+      return {
+        lng: (u * 180) / Math.PI,
+        lat: ((2 * Math.atan(Math.exp(v)) - Math.PI / 2) * 180) / Math.PI,
+      };
+    },
+  };
+}
+
+/** 线名可能是裸 id（新版导出丢了名字），给个能看的占位 */
+const isRawId = (n) => !n || /^line_[a-z0-9_]+$/i.test(n);
+
+/**
+ * Metro Editor 格式 → 统一视图模型
+ *
+ * 兼容两代导出：
+ *   旧版 joint 带 x/y、station.points 只有 latLng
+ *   新版 joint 只有 latLng、station.points 反而带 x/y
+ * 所以坐标按 “joint.x/y → 站点坐标 → 经纬度投影” 三级兜底。
+ */
+function adaptMetro(doc) {
+  const group = (k) => doc.data.children[k] && doc.data.children[k].children;
+  const rawLines = Object.values(group("global_line_g") || {});
+  const rawStations = Object.values(group("global_station_g") || {});
+
+  // --- 1) 站点自带坐标 & 标定样本 ---
+  const stationXY = new Map();      // sid → {x,y}，来自 station.points（新版导出）
+  const jointXY = new Map();        // sid → {x,y}，来自 line.joints（旧版导出）
+  const calib = [];                 // 同时有 latLng 和 x/y 的节点，用来标定地理投影
+  for (const s of rawStations) {
+    for (const p of s.points || []) {
+      if (p.x == null || p.y == null) continue;
+      if (!stationXY.has(s.id)) stationXY.set(s.id, { x: +p.x, y: +p.y });
+      const g = p.latLng;
+      if (g && g.lng != null && g.lat != null) {
+        calib.push({ lng: +g.lng, lat: +g.lat, x: +p.x, y: +p.y });
+      }
+    }
+  }
+  for (const line of rawLines) {
+    for (const j of line.joints || []) {
+      const g = j.latLng;
+      if (j.x != null && j.y != null && g && g.lng != null && g.lat != null) {
+        calib.push({ lng: +g.lng, lat: +g.lat, x: +j.x, y: +j.y });
+      }
+      const sid = j.relatedStationId;
+      if (!sid || j.x == null || j.y == null) continue;
+      if (!jointXY.has(sid)) jointXY.set(sid, { x: +j.x, y: +j.y });
+    }
+  }
+  const georef = fitGeoref(calib);
+  const project = georef ? (lng, lat) => georef.toWorld(lng, lat) : null;
+
+  /** 任一带坐标的节点 → {x,y}；三级兜底 */
+  const xyOf = (node, sid) => {
+    if (node && node.x != null && node.y != null) return { x: +node.x, y: +node.y };
+    const own = sid && (stationXY.get(sid) || jointXY.get(sid));
+    if (own) return own;
+    const g = node && node.latLng;
+    if (project && g && g.lng != null && g.lat != null) return project(+g.lng, +g.lat);
+    return null;
+  };
+
+  // --- 2) 线路 ---
+  const lines = [];
+  let unnamed = 0;
+  for (const line of rawLines) {
+    const st = line.style || {};
+    const pts = [];
+    for (const j of line.joints || []) {
+      const q = xyOf(j, j.relatedStationId);
+      if (!q) continue;
+      pts.push({
+        x: q.x,
+        y: q.y,
+        // 有 r 就倒角，不再依赖 type（新版多出 from90 等类型，也都带 r）
+        r: parseFloat(j.r) || 0,
+        sta: !!j.relatedStationId,
+      });
+    }
+    if (pts.length < 2) continue;
+    let name = line.name || "";
+    if (isRawId(name)) { unnamed++; name = "线路 " + (lines.length + 1); }
+    lines.push({
+      id: line.id,
+      name,
+      color: parseColor(st.stroke, { r: 136, g: 136, b: 136 }),
+      width: parseFloat(st.strokeWidth) || 8,
+      pattern: st.pattern || "default",
+      dash: st.dashArray || "",
+      inner: parseFloat(st.innerStrokePercent) || 0,
+      closed: !!st.isClosed,
+      hidden: !!st.hidden,
+      pts,
+    });
+  }
+
+  // --- 3) 站点 ---
+  const lineById = new Map(lines.map((l) => [l.id, l]));
+  const stations = [];
+  for (const s of rawStations) {
+    const st = s.style || {};
+    if (st.hidden) continue;
+    let anchor = stationXY.get(s.id) || jointXY.get(s.id);
+    if (!anchor && project) {
+      for (const p of s.points || []) {
+        if (p.latLng && p.latLng.lng != null) {
+          anchor = project(+p.latLng.lng, +p.latLng.lat);
+          break;
+        }
+      }
+    }
+    if (!anchor) continue;                       // 没有任何坐标的站点跳过
+
+    const linesOf = [];
+    for (const p of s.points || []) {
+      const lineId = p.relatedLineId || (p.relatedLine && p.relatedLine.id);
+      const L = lineId && lineById.get(lineId);
+      if (L && !linesOf.includes(L)) linesOf.push(L);
+    }
+    const namePos = s.namePos || {};
+    stations.push({
+      id: s.id,
+      name: s.name || "",
+      x: anchor.x,
+      y: anchor.y,
+      r: parseFloat(st.radius) || 5,
+      stroke: parseColor(st.stroke, { r: 136, g: 136, b: 136 }),
+      strokeWidth: parseFloat(st.strokeWidth) || 2,
+      fill: parseColor(st.fill, { r: 255, g: 255, b: 255 }),
+      label: namePos.x != null && namePos.y != null
+        ? { x: +namePos.x, y: +namePos.y, size: parseFloat(s.nameFontSize) || 11 }
+        : null,
+      lines: linesOf,
+    });
+  }
+
+  return {
+    format: "metro",
+    title: doc.name || "",
+    lines,
+    stations,
+    unnamed,
+    georef,
+    projected: !!georef && calib.length > 0,
+  };
+}
+
+function adapt(doc) {
+  if (detectFormat(doc) !== "metro") {
+    throw new Error("认不出这份 JSON：需要 Metro Editor 导出的线网图（含 data.children.global_line_g）");
+  }
+  return adaptMetro(doc);
+}
+
+/**
+ * 从路由图（项目里的 assets/map/*.json）抽出「颜色 → 线路名」表。
+ * 有些导出会丢线路名，只留 line_xxx 这种 id，靠这张表按颜色补回来。
+ */
+function parseRefTable(doc) {
+  const out = [];
+  const push = (name, color) => {
+    const c = parseColor(color, null);
+    if (c && name) out.push({ c, name });
+  };
+  const ls = doc && doc.lines;
+  if (Array.isArray(ls)) {
+    for (const l of ls) push(l.name, l.color);
+  } else if (ls && typeof ls === "object") {
+    for (const k in ls) push(ls[k].name || k, ls[k].color);
+  }
+  return out;
+}
+
+/** 按颜色最近邻给「线路 N」补真名；超出容差的不动，宁缺毋滥 */
+function nameLinesByColor(model, table, tol = 28) {
+  if (!table || !table.length || !model) return 0;
+  let fixed = 0;
+  for (const L of model.lines) {
+    if (!/^线路 \d+$/.test(L.name)) continue;
+    let best = null, bd = Infinity;
+    for (const t of table) {
+      const d = Math.hypot(t.c.r - L.color.r, t.c.g - L.color.g, t.c.b - L.color.b);
+      if (d < bd) { bd = d; best = t; }
+    }
+    if (best && bd <= tol) { L.name = best.name; fixed++; }
+  }
+  model.unnamed = model.lines.filter((l) => /^线路 \d+$/.test(l.name)).length;
+  return fixed;
+}
+
+/* ==========================================================================
+ *  二、相机
+ * ========================================================================== */
+const camera = { k: 1, x: 0, y: 0 };   // 世界→屏幕：sx = (wx - x) * k, sy = (wy - y) * k
+const canvas = $("stage");
+const ctx = canvas.getContext("2d", { alpha: false });
+let W = 0, H = 0, dpr = 1;
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  canvas.style.width = W + "px";
+  canvas.style.height = H + "px";
+  render();
+}
+
+const worldToScreen = (wx, wy) => ({
+  x: (wx - camera.x) * camera.k,
+  y: (wy - camera.y) * camera.k,
+});
+const screenToWorld = (sx, sy) => ({
+  x: sx / camera.k + camera.x,
+  y: sy / camera.k + camera.y,
+});
+
+/** 以屏幕点 (sx,sy) 为锚缩放 */
+function zoomAt(sx, sy, factor) {
+  const before = screenToWorld(sx, sy);
+  camera.k = clamp(camera.k * factor, 0.02, 8);
+  const after = screenToWorld(sx, sy);
+  camera.x += before.x - after.x;
+  camera.y += before.y - after.y;
+  render();
+  updateZoomLabel();
+}
+
+/* ==========================================================================
+ *  三、渲染
+ * ========================================================================== */
+let model = null;
+let bounds = null;
+let focusLineId = null;      // 图例里高亮的那条线
+let selectedStation = null;
+let refTable = [];           // 颜色→线路名 参考表，可选
+
+function computeBounds() {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  const eat = (x, y) => {
+    if (x < minX) minX = x;
+    if (y < minY) minY = y;
+    if (x > maxX) maxX = x;
+    if (y > maxY) maxY = y;
+  };
+  for (const l of model.lines) for (const p of l.pts) eat(p.x, p.y);
+  for (const s of model.stations) {
+    eat(s.x, s.y);
+    if (s.label) eat(s.label.x, s.label.y);
+  }
+  if (!isFinite(minX)) return { minX: 0, minY: 0, maxX: 1, maxY: 1, w: 1, h: 1 };
+  return { minX, minY, maxX, maxY, w: maxX - minX, h: maxY - minY };
+}
+
+function fit(padding = 28) {
+  const b = bounds;
+  if (!b || !b.w) return;
+  const k = Math.min((W - padding * 2) / b.w, (H - padding * 2) / b.h);
+  camera.k = clamp(k, 0.02, 4);
+  camera.x = b.minX + b.w / 2 - W / 2 / camera.k;
+  camera.y = b.minY + b.h / 2 - H / 2 / camera.k;
+  render();
+  updateZoomLabel();
+}
+
+/**
+ * 圆角折线：用 arcTo 削角。
+ *
+ * 两个必须的收敛条件，否则会切出缺口（放大后像一串假虚线）：
+ *   1) r 受相邻段长限制
+ *   2) 近乎共线的折点直接 lineTo —— 导出里直线段上也每 20~40 单位打一个
+ *      r=30 的 round 点，硬倒角会让相邻两段圆弧之间留缝
+ */
+function buildPath(pts, closed) {
+  const path = new Path2D();
+  const n = pts.length;
+  path.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < n - 1; i++) {
+    const prev = pts[i - 1], cur = pts[i], next = pts[i + 1];
+    const d1 = dist(prev.x, prev.y, cur.x, cur.y);
+    const d2 = dist(cur.x, cur.y, next.x, next.y);
+    let r = cur.r || 0;
+    if (r > 0 && d1 > 0.01 && d2 > 0.01) {
+      // 转向角余弦：>0.985 约等于 10° 以内，视作直线
+      const cos = ((prev.x - cur.x) * (next.x - cur.x) + (prev.y - cur.y) * (next.y - cur.y)) / (d1 * d2);
+      if (cos < 0.985) {
+        r = Math.min(r, d1 * 0.45, d2 * 0.45);
+        path.arcTo(cur.x, cur.y, next.x, next.y, r);
+        continue;
+      }
+    }
+    path.lineTo(cur.x, cur.y);
+  }
+  path.lineTo(pts[n - 1].x, pts[n - 1].y);
+  if (closed) path.closePath();
+  return path;
+}
+
+/** 屏幕像素下限，防止缩太小时线宽掉到 1px 以下整图发虚 */
+const lineW = (L) => Math.max(L.width, 1.2 / camera.k);
+const dimOf = (L) => focusLineId != null && focusLineId !== L.id;
+
+/**
+ * 三个绘制 pass 分开跑，而不是一条线画完再画下一条。
+ * 否则两条共线/共走廊的线路，后画那条的白色底描边会把先画的线咬掉一道缝。
+ */
+function casingPass(L) {
+  const w = lineW(L);
+  if (w < 3) return;                       // 细线不描底
+  ctx.globalAlpha = dimOf(L) ? 0.1 : 1;
+  ctx.strokeStyle = "rgba(255,255,255,0.92)";
+  ctx.lineWidth = w + (dimOf(L) ? 1 : 1.8);
+  ctx.setLineDash([]);
+  ctx.lineJoin = "round";
+  ctx.lineCap = "butt";
+  ctx.stroke(L._path || (L._path = buildPath(L.pts, L.closed)));
+  ctx.globalAlpha = 1;
+}
+
+function mainPass(L) {
+  const w = lineW(L);
+  ctx.globalAlpha = dimOf(L) ? 0.16 : 1;
+  ctx.strokeStyle = colorStr(L.color);
+  ctx.lineWidth = w;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "butt";
+  // fastline（快线）按虚线处理，dashArray 由数据给
+  if ((L.pattern === "dashed" || L.pattern === "fastline") && L.dash) {
+    const d = L.dash.split(/\s+/).map(Number).filter((v) => v > 0);
+    ctx.setLineDash(d.length ? d : [w * 1.6, w * 1.2]);
+  } else {
+    ctx.setLineDash([]);
+  }
+  ctx.stroke(L._path || (L._path = buildPath(L.pts, L.closed)));
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
+}
+
+function innerPass(L) {
+  // 内芯：pattern=railway 是国铁式双线（inner≈0.8），default 不画内芯
+  if (L.pattern !== "railway" || !L.inner) return;
+  const w = lineW(L);
+  ctx.globalAlpha = dimOf(L) ? 0.16 : 1;
+  ctx.strokeStyle = "rgba(255,255,255,0.96)";
+  ctx.lineWidth = Math.max(0.8, w * L.inner);
+  ctx.setLineDash([]);
+  ctx.lineJoin = "round";
+  ctx.stroke(L._path || (L._path = buildPath(L.pts, L.closed)));
+  if (!dimOf(L)) drawSleepers(L);
+  ctx.globalAlpha = 1;
+}
+
+/** 国铁枕木（仅在 zoom 足够大时画，避免糊成一团） */
+function drawSleepers(L) {
+  const step = L.width * 2.6;
+  if (step * camera.k < 11) return;          // 屏幕间距不足就不画，宁可留白
+  ctx.save();
+  ctx.strokeStyle = colorStr(L.color);
+  ctx.lineWidth = Math.max(0.6, L.width * 0.1);
+  ctx.setLineDash([]);
+  for (let i = 0; i < L.pts.length - 1; i++) {
+    const a = L.pts[i], b = L.pts[i + 1];
+    const len = dist(a.x, a.y, b.x, b.y);
+    if (len < step) continue;
+    const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len;
+    const nx = -uy, ny = ux;
+    const half = L.width * 0.34;             // 短于半宽，只露在线芯外侧
+    for (let d = step * 0.5; d < len; d += step) {
+      const cx = a.x + ux * d, cy = a.y + uy * d;
+      ctx.beginPath();
+      ctx.moveTo(cx - nx * half, cy - ny * half);
+      ctx.lineTo(cx + nx * half, cy + ny * half);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawStation(s) {
+  const dim = focusLineId != null && !s.lines.some((l) => l.id === focusLineId);
+  const r = s.r;
+  ctx.globalAlpha = dim ? 0.25 : 1;
+  ctx.beginPath();
+  ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+  ctx.fillStyle = colorStr(s.fill);
+  ctx.fill();
+  ctx.lineWidth = s.strokeWidth;
+  ctx.strokeStyle = colorStr(s.stroke);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  if (selectedStation && selectedStation.id === s.id) {
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, r + Math.max(2, s.strokeWidth * 1.2), 0, Math.PI * 2);
+    ctx.strokeStyle = "#12b7f5";
+    ctx.lineWidth = Math.max(1.5, s.strokeWidth * 0.8);
+    ctx.stroke();
+  }
+}
+
+function drawLabel(s) {
+  if (!s.label) return;
+  const dim = focusLineId != null && !s.lines.some((l) => l.id === focusLineId);
+  const { x, y, size } = s.label;
+  // 缩得太小时字号不足 6px，画出来只是噪点，直接不画
+  if (size * camera.k < 6) return;
+
+  // 引线：站名被推到较远处时补一根细线
+  const d = dist(x, y, s.x, s.y);
+  ctx.globalAlpha = dim ? 0.2 : 1;
+  if (d > s.r + size * 1.6) {
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y);
+    ctx.lineTo(x, y);
+    ctx.strokeStyle = "rgba(120,120,120,0.55)";
+    ctx.lineWidth = Math.max(0.5, size * 0.06);
+    ctx.stroke();
+  }
+
+  ctx.font = `600 ${size}px "Microsoft YaHei","PingFang SC",system-ui,sans-serif`;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  // 光晕先描边后填充，保证压线也读得清
+  ctx.lineJoin = "round";
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "rgba(255,255,255,0.95)";
+  ctx.lineWidth = Math.max(2, size * 0.34);
+  ctx.strokeText(s.name, x, y);
+  ctx.fillStyle = dim ? "rgba(26,26,26,0.35)" : "#1a1a1a";
+  ctx.fillText(s.name, x, y);
+  ctx.globalAlpha = 1;
+}
+
+/* ==========================================================================
+ *  三·五、真实底图
+ *
+ *  几何依据：手绘图的 x/y 就是 Web Mercator 等比投影（标定残差 < 1.2 单位），
+ *  和在线瓦片同一套投影，所以只要把瓦片的墨卡托范围映射到世界坐标，就能严丝合缝贴上，
+ *  不需要任何纠偏或二次校准。
+ *
+ *  例外是坐标系：OSM 是 WGS84（与数据一致），高德/腾讯是 GCJ-02（火星坐标），
+ *  直接用会整体偏半个街区。按视图中心算一次偏移做整层平移即可 —— GCJ 偏移在城市
+ *  尺度内几乎恒定，误差只有几米。
+ * ========================================================================== */
+
+/** WGS84 → GCJ-02（公开算法，仅用于对齐瓦片） */
+function wgs2gcj(lng, lat) {
+  const a = 6378245.0, ee = 0.00669342162296594323;
+  if (lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271) return { lng, lat };
+  const tLat = (x, y) => {
+    let r = -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+    r += ((20 * Math.sin(6 * x * Math.PI) + 20 * Math.sin(2 * x * Math.PI)) * 2) / 3;
+    r += ((20 * Math.sin(y * Math.PI) + 40 * Math.sin((y / 3) * Math.PI)) * 2) / 3;
+    r += ((160 * Math.sin((y / 12) * Math.PI) + 320 * Math.sin((y * Math.PI) / 30)) * 2) / 3;
+    return r;
+  };
+  const tLng = (x, y) => {
+    let r = 300 + x + 2 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+    r += ((20 * Math.sin(6 * x * Math.PI) + 20 * Math.sin(2 * x * Math.PI)) * 2) / 3;
+    r += ((20 * Math.sin(x * Math.PI) + 40 * Math.sin((x / 3) * Math.PI)) * 2) / 3;
+    r += ((150 * Math.sin((x / 12) * Math.PI) + 300 * Math.sin((x / 30) * Math.PI)) * 2) / 3;
+    return r;
+  };
+  const dLat0 = tLat(lng - 105, lat - 35), dLng0 = tLng(lng - 105, lat - 35);
+  const radLat = (lat * Math.PI) / 180;
+  let magic = Math.sin(radLat);
+  magic = 1 - ee * magic * magic;
+  const sqrtMagic = Math.sqrt(magic);
+  const dLat = (dLat0 * 180) / (((a * (1 - ee)) / (magic * sqrtMagic)) * Math.PI);
+  const dLng = (dLng0 * 180) / ((a / sqrtMagic) * Math.cos(radLat) * Math.PI);
+  return { lng: lng + dLng, lat: lat + dLat };
+}
+
+const PROVIDERS = {
+  none: { name: "无", credit: "" },
+  osm: {
+    name: "OSM",
+    credit: "© OpenStreetMap contributors",
+    url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
+  },
+  // 高德瓦片自带地铁线和站点圆点，官方没有"去地铁"的样式，只能整层灰度压淡
+  amap: {
+    name: "高德",
+    credit: "© 高德地图 · GCJ-02 已校正 · 灰度压制其自带线网",
+    datum: "gcj",
+    filter: "grayscale(1) brightness(1.04) contrast(.92)",
+    opacity: 0.55,
+    url: (z, x, y) =>
+      `https://webrd0${((x + y) % 4) + 1}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x=${x}&y=${y}&z=${z}`,
+  },
+  // 离线瓦片：目录由 JSON 里的 basemap 字段给，不联网
+  local: {
+    name: "离线",
+    credit: "",
+    local: true,
+  },
+};
+const BG_ORDER = ["none", "osm", "amap", "local"];
+let bgProvider = "none";
+const bgCache = new Map();          // "z/x/y" → { img, failed }
+const BG_MAX_TILES = 512;
+const BG_OPACITY = 0.72;
+
+/** 离线瓦片清单：来自线网 JSON 的 basemap 字段（或 ?bm= 指向的 basemap.json） */
+let localBm = null;
+
+/**
+ * 解析离线底图清单。dir 相对线网 JSON 的位置解析，方便整包搬到 assets 里。
+ * basemap 可以写在 JSON 顶层，也可以挂在 layout 下。
+ */
+function parseLocalBasemap(doc, baseUrl) {
+  if (!doc) return null;
+  const raw = doc.basemap || (doc.layout && doc.layout.basemap);
+  if (!raw || !raw.dir) return null;
+  // baseUrl 可能不是绝对地址（WebView 注入时给的是 file:///android_asset/...，
+  // 但 ?src= 也可能给相对路径），逐级兜底
+  let base = null;
+  for (const b of [baseUrl, location.href]) {
+    if (!b) continue;
+    try {
+      base = new URL(String(raw.dir).replace(/\/?$/, "/"), b).href;
+      break;
+    } catch (e) { /* 换下一个基准 */ }
+  }
+  if (!base) return null;
+  return {
+    base,
+    dir: raw.dir,
+    zmin: raw.zmin || 10,
+    zmax: raw.zmax || 14,
+    ext: raw.ext || "png",
+    datum: raw.source === "amap" ? "gcj" : null,
+    attribution: raw.attribution || "本地预下载瓦片",
+    name: raw.name || "",
+  };
+}
+
+/** 离线瓦片地址 */
+function localTileUrl(z, x, y) {
+  return `${localBm.base}${z}/${x}/${y}.${localBm.ext}`;
+}
+
+/**
+ * 取一块瓦片；本地模式缺图时向上找祖先层，按比例缩放贴上去。
+ * 这样"低层级铺全城、高层级只铺重点区"也能连续显示，不会出现白洞。
+ */
+function pickTile(z, x, y, zmin) {
+  for (let d = 0; z - d >= zmin; d++) {
+    const pz = z - d, px = x >> d, py = y >> d;
+    const key = `${bgProvider}/${pz}/${px}/${py}`;
+    const e = tileImage(key, bgProvider === "local" ? localTileUrl(pz, px, py) : PROVIDERS[bgProvider].url(pz, px, py));
+    if (e.failed) continue;
+    if (!e.img.complete || !e.img.naturalWidth) return null;   // 还在路上，加载完会重绘
+    const f = 1 << d;
+    const sw = e.img.naturalWidth / f;
+    const sh = e.img.naturalHeight / f;
+    return { img: e.img, sx: (x - px * f) * sw, sy: (y - py * f) * sh, sw, sh };
+  }
+  return null;
+}
+
+let bgRepaint = 0;
+/** 合并重绘：一次事件循环里最多重绘一帧，避免几十块瓦片各自触发一遍 */
+function bgWantRepaint() {
+  if (bgRepaint) return;
+  bgRepaint = requestAnimationFrame(() => { bgRepaint = 0; render(); });
+}
+
+function tileImage(key, url) {
+  let e = bgCache.get(key);
+  if (e) return e;
+  const img = new Image();          // 不设 crossOrigin：只 drawImage 不读像素
+  e = { img, failed: false };
+  img.onload = () => bgWantRepaint();
+  // 本地瓦片可能只铺到 z13，z14 就是 404 —— 标记失败后重绘，pickTile 会退到祖先层
+  img.onerror = () => { e.failed = true; bgWantRepaint(); };
+  img.src = url;
+  bgCache.set(key, e);
+  if (bgCache.size > BG_MAX_TILES) {
+    const first = bgCache.keys().next().value;
+    if (first !== key) bgCache.delete(first);
+  }
+  return e;
+}
+
+/** 世界坐标 → 瓦片所在的墨卡托矩形 → 平铺绘制 */
+function drawTiles() {
+  const g = model && model.georef;
+  const dbg = { p: bgProvider, l: !!localBm, g: !!g, z: 0, n: 0, d: 0, e: "" };
+  window.__bg = dbg;
+  if (!g) { dbg.e = "nogeoref"; return; }
+  const provider = PROVIDERS[bgProvider];
+  if (provider.local && !localBm) { dbg.e = "nolocal"; return; }
+  const n0 = g.scale * 2 * Math.PI;
+  if (!n0) { dbg.e = "noscale"; return; }
+  // 让一块 256px 的瓦片在屏幕上大约也是 256px
+  const maxZ = provider.local ? localBm.zmax : (provider.maxZoom || 18);
+  const minZ = provider.local ? localBm.zmin : 2;
+  const z = clamp(Math.round(Math.log2((n0 * camera.k) / 256)), minZ, maxZ);
+  dbg.z = z; dbg.n0 = n0; dbg.k = camera.k;
+
+  // 视口四角 → 经纬度 → 瓦片索引
+  const tl = screenToWorld(0, 0), br = screenToWorld(W, H);
+  const a = g.toGeo(tl.x, tl.y), b = g.toGeo(br.x, br.y);
+  if (!a || !b) { dbg.e = "nogeo"; return; }
+  dbg.a = [a.lng, a.lat]; dbg.b = [b.lng, b.lat];
+  const n = 1 << z;
+  const lon2tx = (lng) => ((lng + 180) / 360) * n;
+  const lat2ty = (lat) => {
+    const s = Math.sin((clamp(lat, -85.05, 85.05) * Math.PI) / 180);
+    return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n;
+  };
+  const x0 = Math.floor(lon2tx(a.lng)), x1 = Math.floor(lon2tx(b.lng));
+  const y0 = Math.floor(lat2ty(a.lat)), y1 = Math.floor(lat2ty(b.lat));
+
+  // GCJ-02 图层：按视图中心算一次偏移，整层平移即可
+  let dLng = 0, dLat = 0;
+  const datum = provider.local ? localBm.datum : provider.datum;
+  if (datum === "gcj") {
+    const c = g.toGeo((tl.x + br.x) / 2, (tl.y + br.y) / 2);
+    if (c) {
+      const gcj = wgs2gcj(c.lng, c.lat);
+      dLng = gcj.lng - c.lng;
+      dLat = gcj.lat - c.lat;
+    }
+  }
+
+  ctx.globalAlpha = provider.opacity || BG_OPACITY;
+  if (provider.filter) ctx.filter = provider.filter;
+  ctx.imageSmoothingQuality = "medium";
+  dbg.x = [x0, x1]; dbg.y = [y0, y1];
+  for (let tx = x0; tx <= x1; tx++) {
+    for (let ty = Math.max(0, y0); ty <= Math.min(n - 1, y1); ty++) {
+      dbg.n++;
+      const t = pickTile(z, tx, ty, minZ);
+      if (!t) continue;
+      dbg.d++;
+      // 瓦片的经纬度范围 → 世界坐标矩形（仿射是线性的，取两角即可）
+      const lonL = (tx / n) * 360 - 180;
+      const lonR = ((tx + 1) / n) * 360 - 180;
+      const latT = (Math.atan(Math.sinh(Math.PI * (1 - (2 * ty) / n))) * 180) / Math.PI;
+      const latB = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (ty + 1)) / n))) * 180) / Math.PI;
+      const p1 = g.toWorld(lonL - dLng, latT - dLat);
+      const p2 = g.toWorld(lonR - dLng, latB - dLat);
+      const wx = Math.min(p1.x, p2.x), wy = Math.min(p1.y, p2.y);
+      const ww = Math.abs(p2.x - p1.x), wh = Math.abs(p2.y - p1.y);
+      // 半像素外扩，遮掉相邻瓦片之间的接缝
+      ctx.drawImage(t.img, t.sx, t.sy, t.sw, t.sh, wx, wy, ww + 0.5 / camera.k, wh + 0.5 / camera.k);
+    }
+  }
+  ctx.filter = "none";
+  ctx.globalAlpha = 1;
+}
+
+function setProvider(name) {
+  bgProvider = PROVIDERS[name] ? name : "none";
+  const btn = $("bgBtn");
+  btn.textContent = bgProvider === "none" ? "底图" : PROVIDERS[bgProvider].name;
+  btn.classList.toggle("on", bgProvider !== "none");
+  const credit = $("credit");
+  const banner = bgProvider === "local"
+    ? (localBm ? localBm.attribution : "")
+    : (PROVIDERS[bgProvider] || {}).credit;
+  if (bgProvider === "none" || !model || !model.georef || !banner) {
+    credit.classList.add("hide");
+  } else {
+    credit.textContent = banner;
+    credit.classList.remove("hide");
+  }
+  render();
+}
+
+function cycleProvider() {
+  if (!model) return;
+  if (!model.georef) {
+    $("credit").textContent = "这份数据没有经纬度，无法配底图";
+    $("credit").classList.remove("hide");
+    setTimeout(() => $("credit").classList.add("hide"), 2200);
+    return;
+  }
+  // 没有离线清单时跳过「离线」这一档
+  const list = BG_ORDER.filter((k) => k !== "local" || localBm);
+  const i = list.indexOf(bgProvider);
+  setProvider(list[(i + 1) % list.length]);
+}
+$("bgBtn").addEventListener("click", cycleProvider);
+
+function render() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+  if (!model) return;
+
+  // 世界坐标 → 设备像素：整体缩放交给变换矩阵，线宽/字号就能跟着 zoom 走
+  ctx.setTransform(camera.k * dpr, 0, 0, camera.k * dpr, -camera.x * camera.k * dpr, -camera.y * camera.k * dpr);
+
+  if (bgProvider !== "none" && model.georef) drawTiles();
+  for (const L of model.lines) if (!L.hidden) casingPass(L);
+  for (const L of model.lines) if (!L.hidden) mainPass(L);
+  for (const L of model.lines) if (!L.hidden) innerPass(L);
+  for (const s of model.stations) drawStation(s);
+  for (const s of model.stations) drawLabel(s);
+}
+
+/* ==========================================================================
+ *  四、交互
+ * ========================================================================== */
+const pointers = new Map();
+let dragging = false;
+let last = { x: 0, y: 0 };
+let pinchStart = null;
+let movedDistance = 0;
+
+canvas.addEventListener("pointerdown", (e) => {
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  canvas.setPointerCapture(e.pointerId);
+  if (pointers.size === 1) {
+    dragging = true;
+    movedDistance = 0;
+    last = { x: e.clientX, y: e.clientY };
+    canvas.classList.add("dragging");
+  } else if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()];
+    pinchStart = { d: dist(a.x, a.y, b.x, b.y), k: camera.k, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
+    dragging = false;
+  }
+});
+
+canvas.addEventListener("pointermove", (e) => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (pointers.size === 2 && pinchStart) {
+    const [a, b] = [...pointers.values()];
+    const d = dist(a.x, a.y, b.x, b.y);
+    if (pinchStart.d > 0) {
+      const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+      // 先按比例改 k，再把捏合中心拉回原位
+      const target = clamp(pinchStart.k * (d / pinchStart.d), 0.02, 8);
+      const before = screenToWorld(cx, cy);
+      camera.k = target;
+      const after = screenToWorld(cx, cy);
+      camera.x += before.x - after.x;
+      camera.y += before.y - after.y;
+      render();
+      updateZoomLabel();
+    }
+    return;
+  }
+
+  if (!dragging) return;
+  const dx = e.clientX - last.x;
+  const dy = e.clientY - last.y;
+  movedDistance += Math.abs(dx) + Math.abs(dy);
+  camera.x -= dx / camera.k;
+  camera.y -= dy / camera.k;
+  last = { x: e.clientX, y: e.clientY };
+  render();
+});
+
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinchStart = null;
+  if (pointers.size === 0) {
+    canvas.classList.remove("dragging");
+    // 位移很小才算点击，避免拖动后误选站
+    if (dragging && movedDistance < 6) hitTest(e.clientX, e.clientY);
+    dragging = false;
+  }
+}
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", endPointer);
+
+canvas.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const factor = Math.pow(1.0015, -e.deltaY);
+  zoomAt(e.clientX, e.clientY, factor);
+}, { passive: false });
+
+canvas.addEventListener("dblclick", (e) => {
+  e.preventDefault();
+  zoomAt(e.clientX, e.clientY, 1.8);
+});
+
+/** 命中最近的站点（屏幕距离 < 14px 才算） */
+function hitTest(sx, sy) {
+  if (!model) return;
+  let best = null, bestD = Infinity;
+  for (const s of model.stations) {
+    const p = worldToScreen(s.x, s.y);
+    const d = dist(p.x, p.y, sx, sy);
+    const tol = Math.max(12, s.r * camera.k + 6);
+    if (d < tol && d < bestD) { best = s; bestD = d; }
+  }
+  if (best) showStation(best);
+  else hideStation();
+}
+
+function showStation(s) {
+  selectedStation = s;
+  $("stationName").textContent = s.name;
+  const tags = $("stationTags");
+  tags.innerHTML = "";
+  for (const L of s.lines) {
+    const el = document.createElement("span");
+    el.textContent = L.name || L.id;
+    el.style.background = colorStr(L.color).replace("rgb", "rgb");
+    tags.appendChild(el);
+  }
+  if (!s.lines.length) {
+    const el = document.createElement("span");
+    el.textContent = "无线路关联";
+    el.style.background = "#8a8a8a";
+    tags.appendChild(el);
+  }
+  $("legend").classList.add("hide");
+  $("stationCard").style.display = "block";
+  render();
+}
+
+function hideStation() {
+  selectedStation = null;
+  $("stationCard").style.display = "none";
+  $("legend").classList.remove("hide");
+  render();
+}
+$("stationClose").addEventListener("click", hideStation);
+
+/* ---------- 缩放按钮 ---------- */
+$("zoomIn").addEventListener("click", () => zoomAt(W / 2, H / 2, 1.4));
+$("zoomOut").addEventListener("click", () => zoomAt(W / 2, H / 2, 1 / 1.4));
+$("zoomFit").addEventListener("click", () => fit());
+
+function updateZoomLabel() {
+  // 直接给倍率：1 世界单位 = N 屏幕像素，比“相对全图百分比”好理解
+  $("zoomLabel").textContent = camera.k >= 0.1
+    ? camera.k.toFixed(2).replace(/0$/, "") + "×"
+    : camera.k.toFixed(3) + "×";
+}
+
+/* ==========================================================================
+ *  五、图例 / 搜索
+ * ========================================================================== */
+function buildLegend() {
+  const rows = $("legendRows");
+  rows.innerHTML = "";
+  const seen = new Map();
+  for (const L of model.lines) {
+    const key = L.name + "|" + colorStr(L.color);
+    if (seen.has(key)) { seen.get(key).count++; continue; }
+    seen.set(key, { L, count: 1 });
+  }
+  for (const { L, count } of seen.values()) {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.dataset.id = L.id;
+    const chip = document.createElement("i");
+    chip.style.background = colorStr(L.color);
+    const name = document.createElement("span");
+    name.textContent = L.name || L.id;
+    row.append(chip, name);
+    if (count > 1) {
+      const em = document.createElement("em");
+      em.textContent = count + " 段";
+      row.appendChild(em);
+    }
+    row.addEventListener("click", () => {
+      const id = row.dataset.id;
+      if (focusLineId === id) {
+        focusLineId = null;
+        row.classList.remove("on");
+      } else {
+        focusLineId = id;
+        for (const r of rows.children) r.classList.remove("on");
+        row.classList.add("on");
+        // 高亮时自动框到这条线
+        frameLines([L.id]);
+      }
+      render();
+    });
+    rows.appendChild(row);
+  }
+  $("legendCount").textContent = model.lines.length + " 条";
+}
+
+function frameLines(ids) {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const L of model.lines) {
+    if (!ids.includes(L.id)) continue;
+    for (const p of L.pts) {
+      minX = Math.min(minX, p.x); minY = Math.min(minY, p.y);
+      maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y);
+    }
+  }
+  if (!isFinite(minX)) return;
+  const w = Math.max(maxX - minX, 1), h = Math.max(maxY - minY, 1);
+  camera.k = clamp(Math.min((W - 80) / w, (H - 80) / h), 0.02, 4);
+  camera.x = minX + w / 2 - W / 2 / camera.k;
+  camera.y = minY + h / 2 - H / 2 / camera.k;
+  render();
+  updateZoomLabel();
+}
+
+$("searchInput").addEventListener("input", (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  const box = $("searchResult");
+  if (!q || !model) { box.style.display = "none"; box.innerHTML = ""; return; }
+  const hits = model.stations.filter((s) => s.name.toLowerCase().includes(q)).slice(0, 30);
+  box.innerHTML = "";
+  for (const s of hits) {
+    const d = document.createElement("div");
+    d.textContent = s.name;
+    d.addEventListener("click", () => {
+      box.style.display = "none";
+      // 定位到该站，保持当前缩放但不低于 0.6
+      camera.k = Math.max(camera.k, 0.6);
+      camera.x = s.x - W / 2 / camera.k;
+      camera.y = s.y - H / 2 / camera.k;
+      render();
+      updateZoomLabel();
+      showStation(s);
+    });
+    box.appendChild(d);
+  }
+  box.style.display = hits.length ? "block" : "none";
+});
+$("searchInput").addEventListener("blur", () => setTimeout(() => { $("searchResult").style.display = "none"; }, 160));
+
+/* ==========================================================================
+ *  六、装载
+ * ========================================================================== */
+function load(doc, sourceName, sourceUrl) {
+  model = adapt(doc);
+  localBm = parseLocalBasemap(doc, sourceUrl);
+  if (bgProvider === "local" && !localBm) bgProvider = "none";
+  // 几何只算一次：路径是世界坐标，跟相机无关，拖动/缩放时不必重建
+  for (const L of model.lines) L._path = buildPath(L.pts, L.closed);
+  // 导出丢了线路名时，用参考表按颜色补
+  if (model.unnamed) nameLinesByColor(model, refTable);
+  bounds = computeBounds();
+  focusLineId = null;
+  selectedStation = null;
+  $("stationCard").style.display = "none";
+
+  $("empty").classList.add("hide");
+  for (const id of ["title", "searchBox", "tools", "legend"]) $(id).classList.remove("hide");
+
+  const city = sourceName ? sourceName.replace(/\.json$/i, "").trim() : "线网";
+  $("title").querySelector("b").textContent = city;
+  const bits = [`${model.lines.length} 条线`, `${model.stations.length} 站`];
+  if (model.projected) bits.push("经纬度标定");
+  if (model.unnamed) bits.push(`${model.unnamed} 条未命名`);
+  $("title").querySelector(".sub").textContent = bits.join(" · ");
+
+  resize();
+  fit();
+  applyPendingView();
+  updateZoomLabel();
+  buildLegend();
+  if (pendingBg) setProvider(pendingBg);
+  console.log("[netmap] loaded", model.format, model.lines.length, model.stations.length);
+  window.__netmap = model;   // 便于自动化核对
+  if (new URLSearchParams(location.search).has("debug")) {
+    document.title = JSON.stringify(model.lines.slice(0, 4).map((l) => ({
+      n: l.name, w: l.width, p: l.pattern, d: l.dash, i: l.inner, pts: l.pts.length,
+    })));
+  }
+}
+
+/**
+ * 支持 ?k=&cx=&cy= 或 ?station= 指定初始视角。
+ * 方便嵌到别的页面里“打开就定位到某个区域/某个站”。
+ */
+let pendingView = null;
+let pendingBg = null;
+function applyPendingView() {
+  const v = pendingView;
+  if (!v) return;
+  if (v.station) {
+    const s = model.stations.find((x) => x.name === v.station);
+    if (s) {
+      camera.k = v.k ? clamp(v.k, 0.02, 8) : Math.max(camera.k, 1.2);
+      camera.x = s.x - W / 2 / camera.k;
+      camera.y = s.y - H / 2 / camera.k;
+      render();
+      showStation(s);
+      return;
+    }
+  }
+  if (v.cx != null && v.cy != null) {
+    camera.k = v.k ? clamp(v.k, 0.02, 8) : camera.k;
+    camera.x = v.cx - W / 2 / camera.k;
+    camera.y = v.cy - H / 2 / camera.k;
+    render();
+  } else if (v.k) {
+    const c = screenToWorld(W / 2, H / 2);
+    camera.k = clamp(v.k, 0.02, 8);
+    camera.x = c.x - W / 2 / camera.k;
+    camera.y = c.y - H / 2 / camera.k;
+    render();
+  }
+}
+
+async function loadFromUrl(url, name) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("读取失败：" + res.status + " " + url);
+  // 用 res.url（已经解析成绝对地址）做底图目录的基准，否则相对 src 会让 new URL 抛错
+  load(await res.json(), name || url.split("/").pop(), res.url || new URL(url, location.href).href);
+}
+
+function loadFile(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      load(JSON.parse(String(reader.result)), file.name);
+    } catch (err) {
+      alert("解析失败：" + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+$("pick").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (f) loadFile(f);
+});
+
+// 拖拽
+window.addEventListener("dragover", (e) => { e.preventDefault(); document.body.classList.add("dropping"); });
+window.addEventListener("dragleave", () => document.body.classList.remove("dropping"));
+window.addEventListener("drop", (e) => {
+  e.preventDefault();
+  document.body.classList.remove("dropping");
+  const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) loadFile(f);
+});
+
+window.addEventListener("resize", resize);
+
+/* ---------- 给 Android WebView 的入口 ----------
+ * WebView 里 file:// 的 fetch 常被拦，所以不要走 ?src=，而是：
+ *   evaluateJavascript("netmapLoad('{\"lines\":...}', '深圳地铁')")
+ */
+window.netmapLoad = function (jsonText, name, baseUrl) {
+  try {
+    const doc = typeof jsonText === "string" ? JSON.parse(jsonText) : jsonText;
+    load(doc, name, baseUrl);
+    return true;
+  } catch (err) {
+    $("empty").querySelector("div").textContent = "数据解析失败：" + err.message;
+    return false;
+  }
+};
+window.netmapFit = fit;
+window.netmapShowStation = (name) => {
+  const s = model && model.stations.find((x) => x.name === name);
+  if (!s) return false;
+  camera.x = s.x - W / 2 / camera.k;
+  camera.y = s.y - H / 2 / camera.k;
+  render();
+  showStation(s);
+  return true;
+};
+/** 高亮单条线路（传 null 取消），用于和原生页面的图例联动 */
+window.netmapFocusLine = (lineId) => {
+  focusLineId = lineId == null ? null : lineId;
+  render();
+};
+/** 传入路由图 JSON，作为「颜色→线路名」参考表 */
+window.netmapSetRef = function (jsonText) {
+  try {
+    refTable = parseRefTable(typeof jsonText === "string" ? JSON.parse(jsonText) : jsonText);
+    if (model && nameLinesByColor(model, refTable)) {
+      buildLegend();
+      render();
+      const bits = [`${model.lines.length} 条线`, `${model.stations.length} 站`];
+      if (model.projected) bits.push("经纬度标定");
+      if (model.unnamed) bits.push(`${model.unnamed} 条未命名`);
+      $("title").querySelector(".sub").textContent = bits.join(" · ");
+    }
+    return true;
+  } catch (err) {
+    return false;
+  }
+};
+
+// ?src=xxx.json 直接加载（?ref=路由图.json 可补线路名）
+(function boot() {
+  resize();
+  const q = new URLSearchParams(location.search);
+  const src = q.get("src");
+  if (!src) return;
+  pendingView = {
+    k: q.has("k") ? parseFloat(q.get("k")) : null,
+    cx: q.has("cx") ? parseFloat(q.get("cx")) : null,
+    cy: q.has("cy") ? parseFloat(q.get("cy")) : null,
+    station: q.get("station"),
+  };
+  pendingBg = q.get("bg") || null;
+  const ref = q.get("ref");
+  const ready = ref
+    ? fetch(ref).then((r) => (r.ok ? r.json() : null)).then((d) => { refTable = parseRefTable(d); }).catch(() => {})
+    : Promise.resolve();
+  ready.then(() => loadFromUrl(src)).then(() => {
+    // ?dbg 把底图状态挂到标题上，方便 headless 截图/WebView 里核对
+    if (q.has("dbg")) {
+      setInterval(() => {
+        document.title = JSON.stringify({
+          bg: window.__bg, W, H, k: camera.k,
+          b: bounds && { w: Math.round(bounds.w), h: Math.round(bounds.h), x: [Math.round(bounds.minX), Math.round(bounds.maxX)], y: [Math.round(bounds.minY), Math.round(bounds.maxY)] },
+        });
+      }, 200);
+    }
+  }).catch((err) => {
+    $("empty").querySelector("div").textContent = err.message;
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,7 @@
 package com.rabbitc.subway.data.json;
 
+import com.google.gson.annotations.SerializedName;
+
 import java.util.List;
 import java.util.Map;
 
@@ -32,6 +34,13 @@ public class Station {
 
     /** 内联的无障碍设施信息；站点没有任何设施时该字段不存在 */
     public StationFacilities accessibility;
+
+    /** 站点相关链接（如百科词条），由 MetroV2 把 JSON 数组归一化成字符串 */
+    public String link;
+
+    /** 链接数组原值，供站点详情页优先展示 */
+    @SerializedName("resource_links")
+    public List<String> resourceLinks;
 
     public Map<String, Object> transfers;
 }
