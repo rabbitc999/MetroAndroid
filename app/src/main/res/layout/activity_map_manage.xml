@@ -118,33 +118,4 @@
                 android:text="电脑同步" />
         </LinearLayout>
     </LinearLayout>
-
-    <!-- 底部独立操作卡：编辑 v2 地图 / 现场计时 -->
-    <LinearLayout
-        style="@style/QqCard"
-        android:layout_marginStart="@dimen/page_margin"
-        android:layout_marginEnd="@dimen/page_margin"
-        android:orientation="horizontal">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_edit_map"
-            style="@style/QqChipButton.Primary"
-            android:layout_marginEnd="4dp"
-            android:text="编辑 v2 地图" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_live_timing"
-            style="@style/QqChipButton"
-            android:layout_marginStart="4dp"
-            android:text="现场计时" />
-    </LinearLayout>
-
-    <TextView
-        style="@style/QqMetaRow"
-        android:layout_marginStart="@dimen/page_margin"
-        android:layout_marginEnd="@dimen/page_margin"
-        android:layout_marginTop="0dp"
-        android:text="电脑同步可连接 MetroEditor（IP + 端口）"
-        app:drawableStartCompat="@drawable/ic_info"
-        app:drawableTint="@color/qq_muted" />
 </LinearLayout>

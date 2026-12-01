@@ -262,7 +262,7 @@ public class CityInfoActivity extends BaseActivity {
         LinearExtension le = cache.getLinearExtension();
         if (le != null && le.threshold > 0) {
             String range = "> " + (int) le.threshold + " km";
-            String fare = String.format("%.1f + %.2f×(km-%.0f)", le.baseFare, le.ratePerKm, le.threshold);
+            String fare = String.format("附加部分每公里 %.2f 元", le.ratePerKm);
             addStyledRow(range, fare, rowIndex++ % 2 == 0);
             hasData = true;
         }
