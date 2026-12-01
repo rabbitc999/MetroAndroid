@@ -89,7 +89,6 @@ public final class AppDrawer {
         // 「关于作者」是弹出的关于页，同样直接 start
         View.OnClickListener about = v -> closeDrawer(drawer,
                 () -> activity.startActivity(new android.content.Intent(activity, AboutActivity.class)));
-        setClick(activity, R.id.aboutAuthorBtn, drawer, about);
         setClick(activity, R.id.drawerFootAbout, drawer, about);
 
         // 返回键先收抽屉，再走默认返回

@@ -560,9 +560,9 @@
                         android:textColor="?attr/colorPrimary"
                         android:textSize="18sp"
                         android:textStyle="bold"
-    app:drawableStartCompat="@drawable/ic_train"
-    app:drawableTint="@color/metro_accent"
-    android:drawablePadding="8dp"/>
+                        app:drawableStartCompat="@drawable/ic_train"
+                        app:drawableTint="@color/metro_accent"
+                        android:drawablePadding="8dp"/>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnShowPath"

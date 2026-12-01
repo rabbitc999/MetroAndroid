@@ -101,7 +101,7 @@ public class MainActivity extends AppCompatActivity {
     private AutoCompleteTextView startInput, endInput;
     private Button swapBtn, randomBtn;
     private View showMapBtn;
-    private View mapFileBtn, aboutAuthorBtn;
+    private View mapFileBtn;
     private Button timeMinButton, transferMinButton, crowdMinButton;
     private Button shortestDistanceButton, cheapRouteButton, customWeightButton;
     private View commuteDistanceButton;
@@ -451,7 +451,6 @@ public class MainActivity extends AppCompatActivity {
         routeSegmentContainer = findViewById(R.id.routeSegmentContainer);
         showMapBtn = findViewById(R.id.showMapBtn);
         mapFileBtn = findViewById(R.id.mapFileBtn);
-        aboutAuthorBtn = findViewById(R.id.aboutAuthorBtn);
         btnSaveFavorite = findViewById(R.id.btnSaveFavorite);
         favoriteContainer = findViewById(R.id.favoriteContainer);
         summaryTable = findViewById(R.id.summaryTable);
@@ -498,7 +497,6 @@ public class MainActivity extends AppCompatActivity {
             mainDrawer.closeDrawers();
             startActivity(new Intent(MainActivity.this, MapManageActivity.class));
         });
-        setDrawerAction(aboutAuthorBtn, v -> showAboutAuthorDialog());
         setDrawerAction(findViewById(R.id.btnEditProfile),
                 v -> startActivity(new Intent(MainActivity.this, EditProfileActivity.class)));
 

@@ -12,6 +12,10 @@
     <color name="qq_blue">#12B7F5</color>
     <color name="qq_blue_dark">#0096D6</color>
     <color name="qq_blue_soft">#E1F4FF</color>
+    <!-- 悬浮 Tip 球的少女粉底色，明度对齐 qq_blue_soft -->
+    <color name="qq_pink_soft">#FFD9E8</color>
+    <!-- 悬浮 Tip 球的感叹号图标色，深一档保证在粉底上可读 -->
+    <color name="qq_pink_dark">#F06292</color>
     <color name="qq_head">#EAF5FC</color>
     <color name="qq_page_bg">#F5F6F8</color>
     <color name="qq_text">#1A1A1A</color>

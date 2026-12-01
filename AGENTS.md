@@ -7,7 +7,7 @@
 ## 1. 项目与当前阶段
 
 - 包名 `com.rabbitc.subway`，Android 地铁浏览与路径规划 App，是 Metro Editor 的**纯消费端**（只读地图数据，不做编辑）。
-- minSdk 31 / target 35 / AGP 8.8.0 / Java 11 + 少量 Kotlin（实测页）。Gradle 一个模块 `:app`，两个 flavor：`full` / `lite`。
+- minSdk 31 / target 35 / AGP 8.8.0 / Java 11 + 少量 Kotlin（实测页）。Gradle 一个模块 `:app`，两个 flavor：`full` / `lite`（lite 已停用出包，见 §7）。
 - 内置北上广深四城地图（`assets/map/`），字段结构由 `tools/unify_maps.py` 统一（幂等）。
 - 进度：QQ 风格 UI 全量重构完成（2026-11-29 起）→ 四城数据统一 + 双时间轴 + 竖屏锁定（2026-12-01）→ 当前阶段为口径打磨与实测页流程优化。
 
@@ -91,10 +91,12 @@ JAVA_HOME="C:/Program Files/Android/Android Studio/jbr" ./gradlew.bat assembleFu
 JAVA_HOME="C:/Program Files/Android/Android Studio/jbr" ./gradlew.bat assembleLiteDebug -x lint
 ```
 
+- **lite flavor 已停用（2026-12-02）**：装机与日常验证一律用 `assembleFullDebug`，不要再用 `assembleLiteDebug` 出包。lite 的 flavor 代码（`show_editor_entries`、`build.gradle.kts` 里的 flavor 定义）**保留不删**——`AppDrawer`/`MainActivity` 等仍引用 `R.bool.show_editor_entries`，删了会编译失败；只是不再出 lite 安装包。将来若彻底删除，先把引用清理掉再动 flavor。
+
 - 本机 `JAVA_HOME` 指向无效 JDK 时必须显式覆盖（指 jbr 根目录，不是 `bin`）。
 - adb（Git Bash）：所有命令加 `MSYS_NO_PATHCONV=1`，否则 `/sdcard/x.png` 会被转成 Windows 路径；临时文件放 `tools/out/` 再 push（`/tmp` 不是真实路径）。
 - 模拟器 1080×2400，按 480 宽的截图坐标点按要 ×2.25；时区是 GMT，验证拥挤度/发车间隔要用 `adb shell date 11301820` 之类调时间。
-- 改动后至少跑：`assembleLiteDebug` + 装机 → 进入对应页面截图/dump 核对；纯口径改动建议把两种模式（现在/未来）都过一遍。
+- 改动后至少跑：`assembleFullDebug` + 装机 → 进入对应页面截图/dump 核对；纯口径改动建议把两种模式（现在/未来）都过一遍。
 - 截图与 dump 落在 `tools/out/`（已 gitignore），UI dump 定位控件用 `uiautomator dump` + 正则取 `bounds`。
 - 站点资料链接由 `tools/add_station_links.py` 维护：百度百科走卡片接口、中文维基走 MediaWiki API 并校验城市，写入 `stations[].link`；`--check` 校验失效链接，`--cached-only` 可离线复用缓存。百度词条页直连对脚本返回 403，不要用 HTTP 状态码判活。
 
@@ -122,6 +124,8 @@ JAVA_HOME="C:/Program Files/Android/Android Studio/jbr" ./gradlew.bat assembleLi
 | 12-01 | Z | 圆形头像、未来模式去掉灰色叠加、虚拟换乘按本线过滤、强制竖屏、`LineTagUtils` 标签按时间轴重算 |
 | 12-01 | AA | 实测页「下一段」自动保存本段 + 清零并自动开跑 |
 | 12-01 | AB | 底栏第三格换城市详情、历史行程降为二级页并分页 20 条、换乘提示去图标、查询结果改 LinearLayout 容器（修高度少算一行）、广州补两对虚拟换乘、新增运行/换乘时间幂等校准工具 `tools/calibrate_city.py`、新增 `doc/` 知识库 |
+| 12-02 | AC | 历史地图上线（抽屉入口 + 历史四城数据，见 doc/09）；地图页/城市详情页右滑抽屉（抽屉抽成 `include_drawer_panel` + `AppDrawer`）；`StartEndBar` 标题居中修对称占位；住处配置移入设置页、通勤页只填公司地址；地图页 ＋/− 缩放按钮删除 |
+| 12-02 | AD | 换乘列表自动识别补全（线路预览图换乘点 + 路线详情站点行，`LineTagUtils` 索引口径）；悬浮 Tip 球换少女粉（#FFD9E8 底 + #F06292 图标）；设置页滚动条 + API Key 密码框；抽屉「选择地图」提首、删「关于作者」行；新增 `tools/route_planner.py`（规划算法 Python 全链路复刻 CLI，实测对齐 App）；**lite flavor 停用出包**（代码保留，见 §7） |
 
 ## 9. 待清理
 

@@ -19,6 +19,7 @@ import com.rabbitc.subway.data.LineDirection;
 import com.rabbitc.subway.utils.FutureMode;
 import com.rabbitc.subway.utils.GraphKeyUtils;
 import com.rabbitc.subway.utils.GraphicsViewUtils;
+import com.rabbitc.subway.utils.LineTagUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -281,11 +282,22 @@ public class LineMapView extends View {
 
         // 当前线路上的换乘站：站名出现在两条及以上线路里
         Map<String, Map<String, String>> stationLines = cache.getStationLineStatusMap();
+        // 自动识别：旧版地图 stations[].lines 常为空数组，stationLineStatusMap 查不到
+        // 换乘关系，改用 LineTagUtils 的可见线路索引（按方向站点表统计，尊重时间轴，
+        // 与站点信息页/线路详情站点列表同口径）。索引里没有的站再回退旧判定。
+        Map<String, Set<String>> visibleLines = LineTagUtils.visibleLineIdsByStation(cache.getMetroData());
         Set<String> visited = new HashSet<>();
         for (LineDirection dir : directions) {
             for (String station : dir.stations) {
                 if (!visited.add(station)) continue;
-                if (!isTransferStation(station, stationLines)) continue;
+                Set<String> detected = visibleLines.get(station);
+                boolean isTransfer;
+                if (detected != null) {
+                    isTransfer = detected.size() > 1;
+                } else {
+                    isTransfer = isTransferStation(station, stationLines);
+                }
+                if (!isTransfer) continue;
                 double[] c = coords.get(station);
                 if (c == null) continue;
                 transferDots.add(toScreen(c[0], c[1]));

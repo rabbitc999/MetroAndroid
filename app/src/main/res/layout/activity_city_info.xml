@@ -238,8 +238,8 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:padding="9dp"
-            android:src="@drawable/ic_info"
-            app:tint="@color/qq_blue_dark"
+                android:src="@drawable/ic_info"
+                app:tint="@color/qq_pink_dark"
             android:contentDescription="起终点提示" />
     </com.rabbitc.subway.widget.DragTipView>
 </FrameLayout>

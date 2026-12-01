@@ -31,6 +31,7 @@ import com.rabbitc.subway.data.json.Line;
 import com.rabbitc.subway.data.json.MetroData;
 import com.rabbitc.subway.utils.GraphKeyUtils;
 import com.rabbitc.subway.utils.GraphicsViewUtils;
+import com.rabbitc.subway.utils.LineTagUtils;
 import com.rabbitc.subway.utils.StationUtils;
 import com.rabbitc.subway.utils.TextMatchUtils;
 import com.rabbitc.subway.utils.WidgetUtils;
@@ -39,9 +40,12 @@ import com.rabbitc.subway.widget.StartEndBar;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 路径详情：分段展示沿途站点、换乘信息及时间。
@@ -215,6 +219,11 @@ public class RouteDetailActivity extends BaseActivity {
         Map<String, Line> linesObj = (metroData != null) ? metroData.lines : Collections.emptyMap();
         // ===============================================================
 
+        // 换乘标签自动识别：与线路详情站点列表同口径，按方向站点表统计每站可见线路
+        // （旧版地图 stations[].lines 为空数组时这是唯一可靠来源），并按时间轴过滤。
+        String keyCity = cache.getKeyCity();
+        Map<String, Set<String>> visibleLines = LineTagUtils.visibleLineIdsByStation(metroData);
+
         double lastMinute = 0;
         String prevEndStation = null;
         displayItems.add(new HeaderItem("行程开始"));
@@ -274,7 +283,7 @@ public class RouteDetailActivity extends BaseActivity {
                         station,
                         nodeTime,
                         extraText, nodeDist,
-                        null
+                        buildTransfersForStation(station, seg.lineId, linesObj, keyCity, visibleLines)
                 );
                 displayItems.add(item);
                 stationIndex++;
@@ -364,6 +373,78 @@ public class RouteDetailActivity extends BaseActivity {
     }
 
     @SuppressLint("DefaultLocale")
+    /**
+     * 构建某站点在该线路上的换乘标签列表（补全路线详情页的换乘信息）。
+     *
+     * <p>口径与线路详情页站点列表一致：优先用 {@link LineTagUtils} 的可见线路索引
+     * 自动识别（旧版地图 stations[].lines 为空时是唯一可靠来源），过滤掉当前乘坐
+     * 线路自身，再按线路名排序、按显示名去重。</p>
+     */
+    private List<TransferLineInfo> buildTransfersForStation(String station, String currentLineId,
+                                                            Map<String, Line> linesObj, String keyCity,
+                                                            Map<String, Set<String>> visibleLines) {
+        if (station == null || currentLineId == null) return null;
+        Set<String> lineIds = new LinkedHashSet<>();
+        Set<String> detected = visibleLines.get(station);
+        if (detected != null) {
+            lineIds.addAll(detected);
+        } else {
+            // 索引缺失时回退：方向站点表 + 站点自身 lines
+            Map<String, List<String>> dirStations = DataCache.getInstance().getDirStations();
+            if (dirStations != null) {
+                for (Map.Entry<String, List<String>> entry : dirStations.entrySet()) {
+                    if (entry.getValue() != null && entry.getValue().contains(station)) {
+                        lineIds.add(GraphKeyUtils.getLineIdFromDirKey(entry.getKey()));
+                    }
+                }
+            }
+            Map<String, Map<String, String>> statusMap = DataCache.getInstance().getStationLineStatusMap();
+            if (statusMap != null && statusMap.containsKey(station)) {
+                lineIds.addAll(statusMap.get(station).keySet());
+            }
+        }
+        lineIds.remove(null);
+        lineIds.remove(currentLineId);
+        if (lineIds.isEmpty()) return null;
+
+        Map<String, TransferLineInfo> unique = new LinkedHashMap<>();
+        for (String lid : lineIds) {
+            String display = getLineDisplayName(lid, linesObj, keyCity);
+            String key = lid + "|" + display;
+            if (unique.containsKey(key)) continue;
+            String transferStatus = StationUtils.getTransferStatusForStation(station, currentLineId, lid);
+            unique.put(key, new TransferLineInfo(lid, display, getLineColor(lid, linesObj), transferStatus));
+        }
+        List<TransferLineInfo> temp = new ArrayList<>(unique.values());
+        temp.sort((a, b) -> TextMatchUtils.compareLineName(a.displayName, b.displayName));
+        List<TransferLineInfo> result = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (TransferLineInfo info : temp) {
+            if (seen.add(info.displayName)) result.add(info);
+        }
+        return result.isEmpty() ? null : result;
+    }
+
+    private String getLineDisplayName(String lineId, Map<String, Line> linesObj, String keyCity) {
+        Line line = linesObj.get(lineId);
+        if (line == null) return lineId;
+        String city = line.city != null ? line.city : keyCity;
+        String name = TextMatchUtils.cleanLineDisplayName(
+                line.name != null ? line.name : lineId);
+        String display = (city == null || city.equals(keyCity)) ? name : city + name;
+        if (line.englishName != null && !line.englishName.isEmpty()) {
+            display += " (" + line.englishName + ")";
+        }
+        return display;
+    }
+
+    private int getLineColor(String lineId, Map<String, Line> linesObj) {
+        Line line = linesObj.get(lineId);
+        String colorStr = line != null && line.color != null ? line.color : "#999999";
+        if (!colorStr.startsWith("#")) colorStr = "#" + colorStr;
+        return Color.parseColor(colorStr);
+    }
+
     private String buildTransferTimeStr(int segIdx, double lastMinute, RouteSegment seg, RouteSegment lastSeg) {
         double avgEntryTime = DataCache.getInstance().getAvgEntryTime() / 60;
         if (segIdx == 0) return String.format("%.1f 分钟", avgEntryTime);

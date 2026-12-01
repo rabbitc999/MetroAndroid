@@ -15,6 +15,24 @@
 
     <include layout="@layout/metro_editor_header" />
 
+    <!-- 内容区可滚动：API Key + 住处位置 + 未来模式等卡片加起来超过一屏 -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:fadeScrollbars="false"
+        android:scrollbarThumbVertical="@drawable/bg_scrollbar_thumb"
+        android:scrollbarSize="4dp"
+        android:scrollbars="vertical">
+
+        <!-- ScrollView 只允许一个直接子元素，所有卡片收进这个容器 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="12dp">
+
     <LinearLayout
         style="@style/QqCard"
         android:layout_marginStart="12dp"
@@ -48,7 +66,7 @@
                 android:background="@android:color/transparent"
                 android:gravity="end"
                 android:hint="请输入高德 Web 服务 API Key"
-                android:inputType="textVisiblePassword"
+                android:inputType="textPassword"
                 android:maxLines="1"
                 android:textColor="@color/qq_text"
                 android:textColorHint="@color/qq_muted"
@@ -282,4 +300,6 @@
             app:drawableStartCompat="@drawable/ic_info"
             app:drawableTint="@color/qq_muted" />
     </LinearLayout>
+    </LinearLayout>
+    </ScrollView>
 </LinearLayout>

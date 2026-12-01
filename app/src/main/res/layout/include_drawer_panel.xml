@@ -91,6 +91,35 @@
     android:paddingTop="0dp"
     android:paddingBottom="12dp">
 
+
+                <LinearLayout
+                    android:id="@+id/mapFileBtn"
+                    style="@style/QqDrawerRow">
+
+                    <ImageView
+                        android:layout_width="@dimen/row_icon_size"
+                        android:layout_height="@dimen/row_icon_size"
+                        android:background="@drawable/bg_drawer_row_icon"
+                        android:padding="5dp"
+                        android:src="@drawable/ic_folder"
+                        app:tint="@color/qq_blue_dark"
+                        android:contentDescription="" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="@dimen/head_gap"
+                        android:text="选择地图"
+                        android:textSize="14sp"
+                        android:textColor="@color/qq_text" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:src="@drawable/ic_chevron_right"
+                        android:contentDescription="" />
+                </LinearLayout>
             <LinearLayout
                 android:id="@+id/toCityInfoBtn"
                 style="@style/QqDrawerRow">
@@ -178,34 +207,63 @@
                     android:contentDescription="" />
             </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/mapFileBtn"
-                style="@style/QqDrawerRow">
+                <LinearLayout
+                    android:id="@+id/tripHistoryBtn"
+                    style="@style/QqDrawerRow">
 
-                <ImageView
-                    android:layout_width="@dimen/row_icon_size"
-                    android:layout_height="@dimen/row_icon_size"
-                    android:background="@drawable/bg_drawer_row_icon"
-                    android:padding="5dp"
-                    android:src="@drawable/ic_folder"
-                    app:tint="@color/qq_blue_dark"
-                    android:contentDescription="" />
+                    <ImageView
+                        android:layout_width="@dimen/row_icon_size"
+                        android:layout_height="@dimen/row_icon_size"
+                        android:background="@drawable/bg_drawer_row_icon"
+                        android:padding="5dp"
+                        android:src="@drawable/ic_list"
+                        app:tint="@color/qq_blue_dark"
+                        android:contentDescription="" />
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="@dimen/head_gap"
-                    android:text="选择地图"
-                    android:textSize="14sp"
-                    android:textColor="@color/qq_text" />
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="@dimen/head_gap"
+                        android:text="历史行程"
+                        android:textSize="14sp"
+                        android:textColor="@color/qq_text" />
 
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:src="@drawable/ic_chevron_right"
-                    android:contentDescription="" />
-            </LinearLayout>
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:src="@drawable/ic_chevron_right"
+                        android:contentDescription="" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/historyMapBtn"
+                    style="@style/QqDrawerRow">
+
+                    <ImageView
+                        android:layout_width="@dimen/row_icon_size"
+                        android:layout_height="@dimen/row_icon_size"
+                        android:background="@drawable/bg_drawer_row_icon"
+                        android:padding="5dp"
+                        android:src="@drawable/ic_clock"
+                        app:tint="@color/qq_blue_dark"
+                        android:contentDescription="" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="@dimen/head_gap"
+                        android:text="历史地图"
+                        android:textSize="14sp"
+                        android:textColor="@color/qq_text" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:src="@drawable/ic_chevron_right"
+                        android:contentDescription="" />
+                </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/checkInBtn"
@@ -226,64 +284,6 @@
                     android:layout_weight="1"
                     android:layout_marginStart="@dimen/head_gap"
                     android:text="站点打卡"
-                    android:textSize="14sp"
-                    android:textColor="@color/qq_text" />
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:src="@drawable/ic_chevron_right"
-                    android:contentDescription="" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/tripHistoryBtn"
-                style="@style/QqDrawerRow">
-
-                <ImageView
-                    android:layout_width="@dimen/row_icon_size"
-                    android:layout_height="@dimen/row_icon_size"
-                    android:background="@drawable/bg_drawer_row_icon"
-                    android:padding="5dp"
-                    android:src="@drawable/ic_list"
-                    app:tint="@color/qq_blue_dark"
-                    android:contentDescription="" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="@dimen/head_gap"
-                    android:text="历史行程"
-                    android:textSize="14sp"
-                    android:textColor="@color/qq_text" />
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:src="@drawable/ic_chevron_right"
-                    android:contentDescription="" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/historyMapBtn"
-                style="@style/QqDrawerRow">
-
-                <ImageView
-                    android:layout_width="@dimen/row_icon_size"
-                    android:layout_height="@dimen/row_icon_size"
-                    android:background="@drawable/bg_drawer_row_icon"
-                    android:padding="5dp"
-                    android:src="@drawable/ic_clock"
-                    app:tint="@color/qq_blue_dark"
-                    android:contentDescription="" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="@dimen/head_gap"
-                    android:text="历史地图"
                     android:textSize="14sp"
                     android:textColor="@color/qq_text" />
 
@@ -429,35 +429,6 @@
                     android:layout_weight="1"
                     android:layout_marginStart="@dimen/head_gap"
                     android:text="地图编辑与实测"
-                    android:textSize="14sp"
-                    android:textColor="@color/qq_text" />
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:src="@drawable/ic_chevron_right"
-                    android:contentDescription="" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/aboutAuthorBtn"
-                style="@style/QqDrawerRow">
-
-                <ImageView
-                    android:layout_width="@dimen/row_icon_size"
-                    android:layout_height="@dimen/row_icon_size"
-                    android:background="@drawable/bg_drawer_row_icon"
-                    android:padding="5dp"
-                    android:src="@drawable/ic_info"
-                    app:tint="@color/qq_blue_dark"
-                    android:contentDescription="" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="@dimen/head_gap"
-                    android:text="关于作者"
                     android:textSize="14sp"
                     android:textColor="@color/qq_text" />
 

@@ -104,7 +104,7 @@
                         android:layout_width="0dp"
                         android:layout_height="30dp"
                         android:layout_weight="1"
-                        android:text="地图信息（长按选点）"
+                        android:text="地图信息"
                         app:drawableStartCompat="@drawable/ic_map"
                         app:drawableTint="@color/qq_blue_dark" />
                     <Button
@@ -179,7 +179,7 @@
             android:layout_height="match_parent"
             android:padding="9dp"
             android:src="@drawable/ic_info"
-            app:tint="@color/qq_blue_dark"
+            app:tint="@color/qq_pink_dark"
             android:contentDescription="路线信息" />
     </com.rabbitc.subway.widget.DragTipView>
 </FrameLayout>
