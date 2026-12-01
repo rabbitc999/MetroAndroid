@@ -253,6 +253,7 @@ public class LineMapView extends View {
         Map<String, List<String>> dirStations = cache.getDirStations();
         Map<String, String> lineColors = cache.getLineColorMap();
         Map<String, Boolean> allFuture = cache.getAllFutureMap();
+        Map<String, Boolean> dirFuture = cache.getDirFutureMap();
         if (dirStations != null) {
             // 同一条线路的正反两个方向几何重合，只画一条
             Set<String> drawnShapes = new HashSet<>();
@@ -266,6 +267,9 @@ public class LineMapView extends View {
 
                 // 未来线路在「未来模式」关闭时不显示，与规划逻辑保持一致
                 if (!FutureMode.isEnabled() && Boolean.TRUE.equals(allFuture.get(lineId))) continue;
+                // 混合线路（部分运营 + 部分规划）也一样：现在模式只画运营段，
+                // 否则背景里会出现灰色（半透明）的未来段，像「即将开通的预览」
+                if (!FutureMode.isEnabled() && Boolean.TRUE.equals(dirFuture.get(dirKey))) continue;
 
                 List<String> shapeKey = new ArrayList<>(stations);
                 Collections.sort(shapeKey);
