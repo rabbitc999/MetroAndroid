@@ -23,25 +23,24 @@ import androidx.core.content.ContextCompat;
  * 路线分段列表适配器，用于展示换乘计算结果的每一个乘车段。
  * <p>
  * 每个分段显示：线路颜色、线路名称、站数、方向、起终点和换乘提示。
- * 最后一段显示"行程完成"，中间段显示换乘类型（站内换乘/出站换乘）。
+ * 最后一段显示"行程完成"，中间段显示换乘目标线路（站内换乘写"换乘X号线"，
+ * 出站换乘写"出站换乘X号线"）。
  * </p>
  */
 public class RouteSegmentAdapter extends BaseAdapter {
 
     private final Context context;
     private final List<RouteSegment> segments;
-    private final LayoutInflater inflater;
 
     /**
      * 构造路线分段列表适配器。
      *
-     * @param context  上下文，用于创建 LayoutInflater
+     * @param context  上下文，用于取默认文字/颜色资源
      * @param segments 路线分段数据列表
      */
     public RouteSegmentAdapter(Context context, List<RouteSegment> segments) {
         this.context = context;
         this.segments = segments;
-        this.inflater = LayoutInflater.from(context);
     }
 
     /**
@@ -87,26 +86,52 @@ public class RouteSegmentAdapter extends BaseAdapter {
      * @param parent      父视图容器
      * @return 填充了路线分段数据的列表项视图
      */
-    @SuppressLint("SetTextI18n")
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
         if (convertView == null) {
-            convertView = inflater.inflate(R.layout.item_route_segment, parent, false);
+            convertView = inflateItem(context, parent);
         }
+        bindItem(context, convertView, segments, position);
+        return convertView;
+    }
 
+    /**
+     * 加载一条分段行的视图，尚未绑定数据。
+     * <p>
+     * 供不使用 {@link android.widget.ListView} 的页面（把分段直接铺进
+     * {@link android.widget.LinearLayout}）复用同一套行布局。
+     * </p>
+     *
+     * @param context 上下文
+     * @param parent  父容器，用于解析 LayoutParams，可为 {@code null}
+     * @return 未绑定数据的分段行视图
+     */
+    public static View inflateItem(Context context, ViewGroup parent) {
+        return LayoutInflater.from(context).inflate(R.layout.item_route_segment, parent, false);
+    }
+
+    /**
+     * 把第 {@code position} 段的数据绑定到分段行视图上。
+     *
+     * @param context   上下文，用于取默认颜色
+     * @param itemView  {@link #inflateItem(Context, ViewGroup)} 得到的行视图
+     * @param segments  全部分段
+     * @param position  当前行对应的分段下标
+     */
+    @SuppressLint("SetTextI18n")
+    public static void bindItem(Context context, View itemView, List<RouteSegment> segments, int position) {
         RouteSegment seg = segments.get(position);
 
-        View colorView = convertView.findViewById(R.id.segment_color);
-        TextView lineName = convertView.findViewById(R.id.segment_line_name);
-        TextView stationCount = convertView.findViewById(R.id.segment_station_count);
-        TextView direction = convertView.findViewById(R.id.segment_direction);
-        TextView start = convertView.findViewById(R.id.segment_start);
-        TextView end = convertView.findViewById(R.id.segment_end);
-        TextView transferHint = convertView.findViewById(R.id.segment_transfer_hint);
+        View colorView = itemView.findViewById(R.id.segment_color);
+        TextView lineName = itemView.findViewById(R.id.segment_line_name);
+        TextView stationCount = itemView.findViewById(R.id.segment_station_count);
+        TextView direction = itemView.findViewById(R.id.segment_direction);
+        TextView start = itemView.findViewById(R.id.segment_start);
+        TextView end = itemView.findViewById(R.id.segment_end);
+        TextView transferHint = itemView.findViewById(R.id.segment_transfer_hint);
 
         // 设置线路颜色
-        int color = getLineColor(seg.lineId);
-        colorView.setBackgroundColor(color);
+        colorView.setBackgroundColor(getLineColor(context, seg.lineId));
 
         // 线路名称
         lineName.setText(seg.lineName);
@@ -141,14 +166,12 @@ public class RouteSegmentAdapter extends BaseAdapter {
                 transferHint.setText("出站步行 " + nextSeg.virtualWalkMinutes
                         + " 分钟到" + nextSeg.startStation + "换乘" + nextSeg.lineName);
             } else {
-                String transferType = nextSeg.isOutStationTransfer ? "出站换乘" : "站内换乘";
-                // 显示换乘目标线路
-                transferHint.setText("" + transferType + nextSeg.lineName);
+                // 站内换乘是默认情况，不必罗嗦；出站换乘要明确写出来提醒乘客先出闸
+                String prefix = nextSeg.isOutStationTransfer ? "出站换乘" : "换乘";
+                transferHint.setText(prefix + nextSeg.lineName);
             }
             transferHint.setVisibility(View.VISIBLE);
         }
-
-        return convertView;
     }
 
     /**
@@ -159,6 +182,10 @@ public class RouteSegmentAdapter extends BaseAdapter {
      * @return 线路颜色 int 值
      */
     private int getLineColor(String lineId) {
+        return getLineColor(context, lineId);
+    }
+
+    private static int getLineColor(Context context, String lineId) {
         DataCache cache = DataCache.getInstance();
         MetroData metroData = cache.getMetroData();
         if (metroData != null && metroData.lines != null) {

@@ -11,6 +11,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -34,7 +35,8 @@ import java.util.Locale;
  *
  * <p>功能：</p>
  * <ul>
- *   <li>按时间倒序显示全部历史行程（起终点、时间、里程、耗时、换乘、票价）</li>
+ *   <li>按时间倒序显示历史行程（起终点、时间、里程、耗时、换乘、票价）</li>
+ *   <li>分页显示，每页 {@value #PAGE_SIZE} 条，底部「上一页 / 下一页」翻页</li>
  *   <li>点击行程卡片可将起终点回填到主界面快速重新查询</li>
  *   <li>支持单条删除和一键清空</li>
  * </ul>
@@ -57,9 +59,19 @@ public class TripHistoryActivity extends AppCompatActivity {
     private EditText searchInput;
     private LinearLayout historyContainer;
     private TextView tvEmptyHistory;
+    private ScrollView historyScroll;
+    private View pagerBar;
+    private Button btnPrevPage, btnNextPage;
+    private TextView tvPageIndicator;
 
     // ---------- 数据 ----------
     private TripHistoryManager historyManager;
+
+    /** 每页显示的历史行程条数。 */
+    private static final int PAGE_SIZE = 20;
+
+    /** 当前页码，从 0 开始；筛选/删除后会被夹回有效范围。 */
+    private int currentPage = 0;
 
     // ---------- 时间格式化 ----------
     private static final SimpleDateFormat DATE_FORMAT =
@@ -74,7 +86,9 @@ public class TripHistoryActivity extends AppCompatActivity {
         historyManager.removeDuplicateRoutes();
 
         initViews();
-        com.rabbitc.subway.utils.BottomNavHelper.attach(this, R.id.nav_history);
+        // 底栏第三个 tab 已让给「城市详情」，历史行程改成查询页的二级页（主界面抽屉进入），
+        // 底栏因此高亮「查询」这一格，而不是留三个都不亮。
+        com.rabbitc.subway.utils.BottomNavHelper.attach(this, R.id.nav_query);
         refreshHistoryList();
     }
 
@@ -86,14 +100,39 @@ public class TripHistoryActivity extends AppCompatActivity {
         searchInput = findViewById(R.id.searchInput);
         historyContainer = findViewById(R.id.historyContainer);
         tvEmptyHistory = findViewById(R.id.tvEmptyHistory);
+        historyScroll = findViewById(R.id.historyScroll);
+        pagerBar = findViewById(R.id.pagerBar);
+        btnPrevPage = findViewById(R.id.btnPrevPage);
+        btnNextPage = findViewById(R.id.btnNextPage);
+        tvPageIndicator = findViewById(R.id.tvPageIndicator);
 
         btnClearAll.setOnClickListener(v -> confirmClearAll());
 
+        btnPrevPage.setOnClickListener(v -> turnPage(-1));
+        btnNextPage.setOnClickListener(v -> turnPage(1));
+
         searchInput.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { refreshHistoryList(); }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                // 关键字一变，结果集就变了，页码必须回到第一页，否则容易停在空页上
+                currentPage = 0;
+                refreshHistoryList();
+            }
             @Override public void afterTextChanged(Editable s) {}
         });
+    }
+
+    /**
+     * 翻页：切到第 {@code delta} 页后重绘列表并回到顶部。
+     *
+     * @param delta 相对位移，-1 上一页，+1 下一页
+     */
+    private void turnPage(int delta) {
+        currentPage += delta;
+        refreshHistoryList();
+        if (historyScroll != null) {
+            historyScroll.scrollTo(0, 0);
+        }
     }
 
     // ======================== 列表刷新 ========================
@@ -120,17 +159,35 @@ public class TripHistoryActivity extends AppCompatActivity {
         }
         historyContainer.removeAllViews();
 
-        tvHistoryTitle.setText(String.format(Locale.getDefault(),
-                "共 %d 条行程", records.size()));
+        int totalPages = Math.max(1, (records.size() + PAGE_SIZE - 1) / PAGE_SIZE);
+        // 删掉最后一条、或改关键字把页数改小了，都要把页码夹回有效范围
+        if (currentPage > totalPages - 1) currentPage = totalPages - 1;
+        if (currentPage < 0) currentPage = 0;
+
+        String countText = String.format(Locale.getDefault(), "共 %d 条行程", records.size());
+        if (totalPages > 1) {
+            countText += String.format(Locale.getDefault(), " · 每页 %d 条", PAGE_SIZE);
+        }
+        tvHistoryTitle.setText(countText);
 
         if (records.isEmpty()) {
+            pagerBar.setVisibility(View.GONE);
             tvEmptyHistory.setVisibility(View.VISIBLE);
             return;
         }
         tvEmptyHistory.setVisibility(View.GONE);
 
+        pagerBar.setVisibility(totalPages > 1 ? View.VISIBLE : View.GONE);
+        tvPageIndicator.setText(String.format(Locale.getDefault(),
+                "第 %d / %d 页", currentPage + 1, totalPages));
+        btnPrevPage.setEnabled(currentPage > 0);
+        btnNextPage.setEnabled(currentPage < totalPages - 1);
+
+        int from = currentPage * PAGE_SIZE;
+        int to = Math.min(records.size(), from + PAGE_SIZE);
+
         LayoutInflater inflater = LayoutInflater.from(this);
-        for (int i = 0; i < records.size(); i++) {
+        for (int i = from; i < to; i++) {
             TripHistory record = records.get(i);
             View item = inflater.inflate(R.layout.item_trip_history, historyContainer, false);
 
@@ -175,7 +232,6 @@ public class TripHistoryActivity extends AppCompatActivity {
                 overridePendingTransition(0, 0);
             });
 
-            final int index = i;
             final TripHistory target = record;
             btnDelete.setOnClickListener(v -> new AlertDialog.Builder(this)
                     .setTitle("删除历史行程")

@@ -35,13 +35,14 @@
 ## 4. 数据与展示口径（最容易改错的地方）
 
 - **双时间轴**：`is_future`（未来才开通）与 `is_future_removed`（现在有、未来撤销）互斥。现在模式只认非 `is_future`，未来模式只认非 `is_future_removed`；影响建图、里程、方向胶囊、线路标签、地图图例、`map.js` 渲染，改一处必须六处对齐。
-- **现在模式不预览未来**：线路详情不出现「规划 · 开往 X」胶囊，概览图只画运营段、全部线路本色（`LineMapView` 已删灰色叠加）。整条线都还没开通的规划线路（北京 22、广州 24、佛山 4/11）在列表为空时兜底展示规划方向，避免空白页。
+- **现在模式不预览未来**：线路详情不出现「开往 X」胶囊，概览图只画运营段、全部线路本色（`LineMapView` 已删灰色叠加）。整条线都还没开通的规划线路（北京 22、广州 24、佛山 4/11）在列表为空时兜底展示规划方向，避免空白页。
 - **线路标签按时间轴重算**：「分段运营 / 有交路」一律用 `utils/LineTagUtils`（`visibleDirections` / `isSegmented` / `hasShortTurn`），**不要直读** `DataCache.lineSegmentedMap`（那只是「现在」口径）。广州 12 号线现在分段、未来贯通；广州 3 号线现在有交路、未来支线撤销后归零。
 - **里程**：`NetworkMileage`。只有方向声明 `via_directions`（借道共轨）才跨线合并同一区间，否则等价「同线同站对取 max 后逐线相加」——核对数字必须按这个口径。
 - **运营时间**：线路专属记录优先，`line_id` 为空的全局记录兜底且排最后。**发车间隔**用「与运营时段区间重叠」过滤，不能用「完全落在时段内」。
 - **拥挤度**：规则按方向键 `线路|起点|终点` 匹配，JSON 里写方向 `id`（如 `B1_0`），由 `buildDirectionIdMap` 映射；星期统一 3 字母小写，比较走 `DayOfWeekUtils`（兼容 `Monday`）。缺规则方向按同线对向继承，低客流专线（机场/磁浮/浦江/22/24 号线）不编造系数。
 - **特殊票价**：数据统一写 `price.specialLines`，解析层对根级 `special_line_rules` 保留回退（`applyRootSpecialLineRules`）。
 - **虚拟换乘**：只统计当前模式下 `mainDirs` 实际经过的站点，否则每条线都会挂别人的虚拟换乘。
+- **换乘标签也按时间轴**：线路详情的换乘胶囊与**站点信息页的「所属线路 / 换乘线路」**都用 `LineTagUtils.visibleLineIdsByStation()`（`servesStation()` 判定），该线路在当前模式下必须真的停靠本站才显示。否则广州 10 号线现在只到杨箕东、石牌桥却挂着「10号线」；未来 3 号线支线撤销后，石牌桥又反过来挂着「3号线」。索引按 `FutureMode` 快照缓存，模式变了自动重建。⚠️ 沪京穗三城 `stations[].lines` 是空数组（只有深圳填了），所以站点信息页的「所属线路」不能只读 `stationLineStatusMap`，必须以可见方向索引为主、状态表只用来取 operating/pending。
 - **未开通站**：状态判断用 `StationUtils.isUnavailableStatus()`（只认原始 pending/closed，不受未来模式影响）；实测目标过滤用 `MetroV2.closedStations()`（兼容全局 `stations[].lines[].status`）。
 
 ## 5. 已知坑位（都踩过）

@@ -1,11 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     android:background="@color/qq_page_bg"
     android:fitsSystemWindows="true">
+
+<!-- 内容区独占剩余高度，底栏在下面单独占一条，不遮挡列表尾部 -->
+<FrameLayout
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1">
 
 <ScrollView
     android:layout_width="match_parent"
@@ -230,3 +237,6 @@
             android:contentDescription="起终点提示" />
     </com.rabbitc.subway.widget.DragTipView>
 </FrameLayout>
+
+    <include layout="@layout/bottom_nav" />
+</LinearLayout>

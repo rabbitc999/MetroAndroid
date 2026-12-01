@@ -32,12 +32,15 @@ import com.rabbitc.subway.data.json.Line;
 import com.rabbitc.subway.data.json.MetroData;
 import com.rabbitc.subway.utils.CheckInManager;
 import com.rabbitc.subway.utils.FavoriteRouteManager;
+import com.rabbitc.subway.utils.FutureMode;
 import com.rabbitc.subway.utils.GraphicsViewUtils;
+import com.rabbitc.subway.utils.LineTagUtils;
 import com.rabbitc.subway.utils.StationUtils;
 import com.rabbitc.subway.utils.TextMatchUtils;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -69,6 +72,27 @@ public class StationInfoActivity extends BaseActivity {
 
     private List<String> allStations;
     private String currentMatchedStation;
+
+    /** 站名 → 当前时间轴下停靠该站的线路 ID；所属线路与换乘线路都按它过滤。 */
+    private Map<String, Set<String>> stationVisibleLines;
+    /** 索引是按哪个时间轴算的，模式切换后要重建。 */
+    private boolean stationVisibleLinesFutureMode;
+
+    /**
+     * 取「站点 → 当前时间轴下停靠本站的线路」索引，模式变化或首次调用时重建。
+     *
+     * @return 站名到线路 ID 集合的映射；数据缺失时返回空表（此时不做过滤）
+     */
+    private Map<String, Set<String>> stationVisibleLines() {
+        boolean futureMode = FutureMode.isEnabled();
+        if (stationVisibleLines != null && stationVisibleLinesFutureMode == futureMode) {
+            return stationVisibleLines;
+        }
+        stationVisibleLines = LineTagUtils.visibleLineIdsByStation(
+                DataCache.getInstance().getMetroData());
+        stationVisibleLinesFutureMode = futureMode;
+        return stationVisibleLines;
+    }
 
     /**
      * 数据就绪后的初始化回调。
@@ -177,24 +201,56 @@ public class StationInfoActivity extends BaseActivity {
             stationCoord.setText("经度：无  纬度：无");
         }
 
+        // -------- 当前时间轴下本站真正属于哪些线路 --------
+        // 广州/北京/上海 的 stations[].lines 是空数组，只靠 stationLineStatusMap 会显示「无」，
+        // 所以以「可见方向」索引为主：现在模式不列未来才通的线路（广州 10 号线现在只到杨箕东，
+        // 石牌桥不该挂 10 号线），未来模式不列已撤销的方向（3 号线支线撤销后石牌桥不再属 3 号线）。
+        Map<String, Map<String, String>> stationLineStatusMap = cache.getStationLineStatusMap();
+        Map<String, Set<String>> visibleLines = stationVisibleLines();
+        Set<String> stationLines = new LinkedHashSet<>();
+        Set<String> visibleLineIds = visibleLines == null ? null : visibleLines.get(station);
+        if (visibleLineIds != null) {
+            stationLines.addAll(visibleLineIds);
+        } else {
+            // 索引里没有这个站时回退：先看方向站点（兼容旧版地图），再看站点自身的 lines
+            Map<String, List<String>> dirStations = cache.getDirStations();
+            if (dirStations != null) {
+                for (Map.Entry<String, List<String>> entry : dirStations.entrySet()) {
+                    List<String> stations = entry.getValue();
+                    if (stations != null && stations.contains(station)) {
+                        // dirKey 格式：lineId|start|end
+                        stationLines.add(entry.getKey().split("\\|")[0]);
+                    }
+                }
+            }
+            if (stationLines.isEmpty() && stationLineStatusMap != null
+                    && stationLineStatusMap.containsKey(station)) {
+                stationLines.addAll(stationLineStatusMap.get(station).keySet());
+            }
+        }
+        // 按线路名排序，标签顺序稳定
+        List<String> lineList = new ArrayList<>(stationLines);
+        lineList.sort((a, b) -> TextMatchUtils.compareLineName(
+                getLineDisplayName(a, linesObj, cache.getKeyCity()),
+                getLineDisplayName(b, linesObj, cache.getKeyCity())));
+
         // -------- 所属线路（使用标签） --------
         stationLinesContainer.removeAllViews();
-        Map<String, Map<String, String>> stationLineStatusMap = cache.getStationLineStatusMap();
-        if (stationLineStatusMap != null && stationLineStatusMap.containsKey(station)) {
-            Map<String, String> lineStatusMap = stationLineStatusMap.get(station);
-            for (Map.Entry<String, String> entry : lineStatusMap.entrySet()) {
-                String lineId = entry.getKey();
-                String status = entry.getValue();
-                String lineName = getLineDisplayName(lineId, linesObj, cache.getKeyCity());
-                int color = getLineColor(lineId, linesObj);
-                TextView tag = createLineTag(color, lineName);
-                if (!"operating".equals(status)) {
-                    tag.setText(lineName + "(" + translateStatus(status) + ")");
-                    tag.setBackground(createRoundedBackground(getResources().getColor(R.color.qq_muted)));
-                    tag.setTextColor(getResources().getColor(R.color.white));
-                }
-                stationLinesContainer.addView(tag);
+        Map<String, String> lineStatusMap = stationLineStatusMap == null ? null
+                : stationLineStatusMap.get(station);
+        for (String lineId : lineList) {
+            if (lineId == null) continue;
+            String status = lineStatusMap == null ? "operating"
+                    : lineStatusMap.getOrDefault(lineId, "operating");
+            String lineName = getLineDisplayName(lineId, linesObj, cache.getKeyCity());
+            int color = getLineColor(lineId, linesObj);
+            TextView tag = createLineTag(color, lineName);
+            if (!"operating".equals(status)) {
+                tag.setText(lineName + "(" + translateStatus(status) + ")");
+                tag.setBackground(createRoundedBackground(getResources().getColor(R.color.qq_muted)));
+                tag.setTextColor(getResources().getColor(R.color.white));
             }
+            stationLinesContainer.addView(tag);
         }
         if (stationLinesContainer.getChildCount() == 0) {
             TextView noTag = new TextView(this);
@@ -205,30 +261,9 @@ public class StationInfoActivity extends BaseActivity {
 
         // -------- 换乘线路（独立卡片，并去重） --------
         stationTransfersContainer.removeAllViews();
-        Map<String, List<String>> dirStations = cache.getDirStations();
-
-        Set<String> stationLines = new HashSet<>(); // 当前站点所属的所有线路 ID
-
-        if (dirStations != null) {
-            for (Map.Entry<String, List<String>> entry : dirStations.entrySet()) {
-                String dirKey = entry.getKey();
-                List<String> stations = entry.getValue();
-                if (stations != null && stations.contains(station)) {
-                    // 从 dirKey 解析线路 ID（格式：lineId|start|end）
-                    String lineId = dirKey.split("\\|")[0];
-                    stationLines.add(lineId);
-                }
-            }
-        }
-
-        // 如果当前站点没有出现在任何方向中（极少情况），则回退使用 stationLineStatusMap 中的线路
-        if (stationLines.isEmpty() && stationLineStatusMap != null && stationLineStatusMap.containsKey(station)) {
-            stationLines.addAll(stationLineStatusMap.get(station).keySet());
-        }
 
         // 生成所有线路对（无序，去重）
         Set<String> transferPairs = new HashSet<>();
-        List<String> lineList = new ArrayList<>(stationLines);
         for (int i = 0; i < lineList.size(); i++) {
             for (int j = i + 1; j < lineList.size(); j++) {
                 String lineA = lineList.get(i);

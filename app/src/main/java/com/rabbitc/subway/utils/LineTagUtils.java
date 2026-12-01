@@ -3,6 +3,7 @@ package com.rabbitc.subway.utils;
 import com.rabbitc.subway.data.json.Direction;
 import com.rabbitc.subway.data.json.DirectionStation;
 import com.rabbitc.subway.data.json.Line;
+import com.rabbitc.subway.data.json.MetroData;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -54,6 +55,47 @@ public final class LineTagUtils {
             result.add(dir);
         }
         return result;
+    }
+
+    /**
+     * 建立「站点 → 当前时间轴下真正停靠本站的线路 ID 集合」索引。
+     *
+     * <p>线路详情的换乘标签必须按时间轴取：广州 10 号线现在只到杨箕东，石牌桥/岗顶/华师/五山
+     * 要到未来贯通后才属于 10 号线；反过来 3 号线支线（体育西路—天河客运站）未来撤销后，
+     * 这些站就不再换乘 3 号线。用可见方向重算一遍，标签才不会穿越时间轴。</p>
+     *
+     * @param data 整份地图数据，可为 {@code null}
+     * @return 站名 → 线路 ID 集合；没有可见方向的线路不会出现在任何集合里
+     */
+    public static Map<String, Set<String>> visibleLineIdsByStation(MetroData data) {
+        Map<String, Set<String>> result = new java.util.HashMap<>();
+        if (data == null || data.lines == null) return result;
+        for (Map.Entry<String, Line> entry : data.lines.entrySet()) {
+            String lineId = entry.getKey();
+            if (lineId == null) continue;
+            for (Direction dir : visibleDirections(entry.getValue())) {
+                for (DirectionStation ds : dir.station) {
+                    if (ds.name == null) continue;
+                    result.computeIfAbsent(ds.name, k -> new HashSet<>()).add(lineId);
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 判断某条线路在当前时间轴下是否停靠某站。
+     *
+     * @param index    {@link #visibleLineIdsByStation(MetroData)} 的结果
+     * @param station  站名
+     * @param lineId   线路 ID
+     * @return 索引里没有这个站时返回 {@code true}（数据缺失时保持原有展示，不做过滤）
+     */
+    public static boolean servesStation(Map<String, Set<String>> index, String station, String lineId) {
+        if (index == null || station == null || lineId == null) return true;
+        Set<String> lines = index.get(station);
+        if (lines == null) return true;
+        return lines.contains(lineId);
     }
 
     /**

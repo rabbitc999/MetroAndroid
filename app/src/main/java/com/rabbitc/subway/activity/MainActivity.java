@@ -68,8 +68,6 @@ import com.rabbitc.subway.utils.ProfileStore;
 import com.rabbitc.subway.utils.StationUtils;
 import com.rabbitc.subway.utils.TextMatchUtils;
 import com.rabbitc.subway.utils.TripHistoryManager;
-import com.rabbitc.subway.utils.WidgetUtils;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -115,7 +113,7 @@ public class MainActivity extends AppCompatActivity {
     private LinearLayout nearbyStationContainer;
     private View summaryTable, resultView;
     private DrawerLayout mainDrawer;
-    private ListView routeSegmentListView;
+    private LinearLayout routeSegmentContainer;
     private Button moreStrategyBtn;
     private GridLayout strategyGridLayout;
     private TextView tvTitle;
@@ -450,7 +448,7 @@ public class MainActivity extends AppCompatActivity {
         transferMinButton = findViewById(R.id.transferMinButton);
         crowdMinButton = findViewById(R.id.crowdMinButton);
         summaryText = findViewById(R.id.summaryText);
-        routeSegmentListView = findViewById(R.id.routeSegmentListView);
+        routeSegmentContainer = findViewById(R.id.routeSegmentContainer);
         showMapBtn = findViewById(R.id.showMapBtn);
         mapFileBtn = findViewById(R.id.mapFileBtn);
         aboutAuthorBtn = findViewById(R.id.aboutAuthorBtn);
@@ -636,11 +634,7 @@ public class MainActivity extends AppCompatActivity {
             startActivityForResult(intent, REQUEST_CODE_CITY_INFO);
         });
 
-        routeSegmentListView.setOnItemClickListener((parent, view, position, id) -> {
-            RouteSegment segment = (RouteSegment) parent.getAdapter().getItem(position);
-            if (segment == null) return;
-            showSegmentDetailDialog(segment);
-        });
+        // 分段行的点击在填充时逐行挂，见 fillSegmentRows()
 
         moreStrategyBtn.setOnClickListener(v -> {
             if (strategyGridLayout.getVisibility() == View.GONE) {
@@ -827,8 +821,8 @@ public class MainActivity extends AppCompatActivity {
         summaryTable.setVisibility(View.GONE);
         resultView.setVisibility(View.GONE);
         btnShowPath.setVisibility(View.GONE);
-        routeSegmentListView.setAdapter(null);
-        routeSegmentListView.setVisibility(View.GONE);
+        routeSegmentContainer.removeAllViews();
+        routeSegmentContainer.setVisibility(View.GONE);
 
         if (currentSingleTask != null && !currentSingleTask.isDone()) {
             currentSingleTask.cancel(true);
@@ -886,9 +880,9 @@ public class MainActivity extends AppCompatActivity {
         summaryTable.setVisibility(View.GONE);
         resultView.setVisibility(View.GONE);
         btnShowPath.setVisibility(View.GONE);
-        if (routeSegmentListView != null) {
-            routeSegmentListView.setAdapter(null);
-            routeSegmentListView.setVisibility(View.GONE);
+        if (routeSegmentContainer != null) {
+            routeSegmentContainer.removeAllViews();
+            routeSegmentContainer.setVisibility(View.GONE);
         }
     }
 
@@ -904,8 +898,29 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 把乘车分段逐行铺进 {@code routeSegmentContainer}。
+     * <p>
+     * 之前用的是 ListView + 手动测量总高度，在 ScrollView 里很容易算矮一行
+     * （最后一段的起终点被卡片边缘切掉）。改成 LinearLayout 逐行 addView 后，
+     * 高度完全由内容决定，不再依赖测量时机。每一行点击进入分段详情。
+     * </p>
+     *
+     * @param segments 乘车分段列表
+     */
+    private void fillSegmentRows(List<RouteSegment> segments) {
+        routeSegmentContainer.removeAllViews();
+        for (int i = 0; i < segments.size(); i++) {
+            View row = RouteSegmentAdapter.inflateItem(this, routeSegmentContainer);
+            RouteSegmentAdapter.bindItem(this, row, segments, i);
+            final RouteSegment segment = segments.get(i);
+            row.setOnClickListener(v -> showSegmentDetailDialog(segment));
+            routeSegmentContainer.addView(row);
+        }
+    }
+
     private void renderResult(QueryResultData data) {
-        // 先刷新摘要统计，再绑定分段适配器，最后保存图节点供地图页复用。
+        // 先刷新摘要统计，再铺开车段行，最后保存图节点供地图页复用。
         PathResult result = data.result;
         double distance = data.distance;
         double time = data.time;
@@ -932,12 +947,10 @@ public class MainActivity extends AppCompatActivity {
         btnShowPath.setVisibility(View.VISIBLE);
 
         if (segments != null && !segments.isEmpty()) {
-            RouteSegmentAdapter adapter = new RouteSegmentAdapter(this, segments);
-            routeSegmentListView.setAdapter(adapter);
-            WidgetUtils.setListViewHeightBasedOnChildren(routeSegmentListView);
-            routeSegmentListView.setVisibility(View.VISIBLE);
+            fillSegmentRows(segments);
+            routeSegmentContainer.setVisibility(View.VISIBLE);
         } else {
-            routeSegmentListView.setVisibility(View.GONE);
+            routeSegmentContainer.setVisibility(View.GONE);
             // 起终点正好是虚拟换乘的两头：全程只有出站步行，没有乘车段可列，
             // 这里明确写出来，而不是留一张空卡片。
             int walkSeconds = StationUtils.getVirtualTransferSeconds(data.start, data.end);
@@ -1202,8 +1215,8 @@ public class MainActivity extends AppCompatActivity {
     private void clearPath() {
         startInput.setText("");
         endInput.setText("");
-        routeSegmentListView.setAdapter(null);
-        routeSegmentListView.setVisibility(View.GONE);
+        routeSegmentContainer.removeAllViews();
+        routeSegmentContainer.setVisibility(View.GONE);
         if (summaryTable != null) {
             summaryTable.setVisibility(View.GONE);
             resultView.setVisibility(View.GONE);
@@ -1679,9 +1692,9 @@ public class MainActivity extends AppCompatActivity {
         startInput.setText("");
         endInput.setText("");
         summaryText.setText("数据已加载，请选择站点查询。");
-        if (routeSegmentListView != null) {
-            routeSegmentListView.setAdapter(null);
-            routeSegmentListView.setVisibility(View.GONE);
+        if (routeSegmentContainer != null) {
+            routeSegmentContainer.removeAllViews();
+            routeSegmentContainer.setVisibility(View.GONE);
         }
     }
 

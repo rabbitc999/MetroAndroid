@@ -18465,6 +18465,20 @@
       "time_minutes": 5,
       "security_check": false,
       "via_directions": null
+    },
+    {
+      "station_a": "天河路",
+      "station_b": "体育西路",
+      "time_minutes": 6,
+      "security_check": true,
+      "via_directions": null
+    },
+    {
+      "station_a": "广州塔",
+      "station_b": "赤岗塔",
+      "time_minutes": 6,
+      "security_check": true,
+      "via_directions": null
     }
   ],
   "station_modes": [],

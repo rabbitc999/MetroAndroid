@@ -12,11 +12,11 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.rabbitc.subway.R;
+import com.rabbitc.subway.activity.CityInfoActivity;
 import com.rabbitc.subway.activity.MainActivity;
 import com.rabbitc.subway.activity.MapViewActivity;
-import com.rabbitc.subway.activity.TripHistoryActivity;
 
-/** 查询 / 地图 / 历史行程三个顶层页面的通用底部导航。 */
+/** 查询 / 地图 / 城市详情三个顶层页面的通用底部导航。 */
 public final class BottomNavHelper {
     private BottomNavHelper() {
     }
@@ -64,8 +64,8 @@ public final class BottomNavHelper {
         Class<?> target;
         if (id == R.id.nav_map) {
             target = MapViewActivity.class;
-        } else if (id == R.id.nav_history) {
-            target = TripHistoryActivity.class;
+        } else if (id == R.id.nav_city) {
+            target = CityInfoActivity.class;
         } else {
             target = MainActivity.class;
         }
@@ -75,6 +75,10 @@ public final class BottomNavHelper {
         }
 
         Intent intent = new Intent(activity, target);
+        if (target == CityInfoActivity.class) {
+            // 底栏进来的城市详情是顶层页：标题栏不要返回箭头，返回键也不该退出到别的 tab 底下
+            intent.putExtra(CityInfoActivity.EXTRA_AS_TAB, true);
+        }
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         // 三个顶层页之间是「平级切换」，不该有转场动画：直接瞬切。
         // FLAG_ACTIVITY_NO_ANIMATION 管新页面进入，overridePendingTransition 管旧页面退出。

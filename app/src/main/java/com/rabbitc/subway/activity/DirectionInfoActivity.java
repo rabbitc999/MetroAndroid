@@ -103,6 +103,11 @@ public class DirectionInfoActivity extends BaseActivity {
     private StartEndBar startEndBar;
     private DragTipView tipBubble;
 
+    /** 站名 → 当前时间轴下停靠该站的线路 ID；换乘标签用它做时间轴过滤。 */
+    private Map<String, Set<String>> stationVisibleLines;
+    /** 上面那张索引是按哪个时间轴算的，模式切换后要重建。 */
+    private boolean stationVisibleLinesFutureMode;
+
     // ---------- 生命周期 ----------
 
     /**
@@ -366,9 +371,9 @@ public class DirectionInfoActivity extends BaseActivity {
             String origin = dir.start != null ? dir.start : "";
             String shortLabel;
             if (Boolean.TRUE.equals(dir.isLoop)) {
-                shortLabel = dir.isFuture ? "规划 · 环线" : "环线";
+                shortLabel = "环线";
             } else {
-                shortLabel = (dir.isFuture ? "规划 · 开往 " : "开往 ") + terminal;
+                shortLabel = "开往 " + terminal;
             }
             shortLabels.add(shortLabel);
             origins.add(origin);
@@ -381,8 +386,7 @@ public class DirectionInfoActivity extends BaseActivity {
             int sameTerminal = 0;
             for (String other : shortLabels) if (other.equals(label)) sameTerminal++;
             if (sameTerminal > 1 && !origins.get(i).isEmpty()) {
-                label = (Boolean.TRUE.equals(futureFlags.get(i)) ? "规划 · " : "")
-                        + "经 " + origins.get(i) + " · " + label;
+                label = "经 " + origins.get(i) + " · " + label;
             }
             result.directionLabels.add(label);
         }
@@ -970,11 +974,30 @@ public class DirectionInfoActivity extends BaseActivity {
     }
 
     // ---------- 附加换乘信息 ----------
+    /**
+     * 取「站点 → 当前时间轴下停靠本站的线路」索引，模式变化或首次调用时重建。
+     *
+     * @return 站名到线路 ID 集合的映射；数据缺失时返回空表（此时不做过滤）
+     */
+    private Map<String, Set<String>> stationVisibleLines() {
+        boolean futureMode = FutureMode.isEnabled();
+        if (stationVisibleLines != null && stationVisibleLinesFutureMode == futureMode) {
+            return stationVisibleLines;
+        }
+        stationVisibleLines = LineTagUtils.visibleLineIdsByStation(
+                DataCache.getInstance().getMetroData());
+        stationVisibleLinesFutureMode = futureMode;
+        return stationVisibleLines;
+    }
+
     private void attachTransferInfo(List<DisplayItem> displayList,
                                     Map<String, Station> stationsObj,
                                     Map<String, Line> linesObj,
                                     String keyCity) {
         if (stationsObj == null) return;
+
+        // 换乘标签按当前时间轴算：现在模式不列未来才通的线路，未来模式不列已撤销的方向。
+        Map<String, Set<String>> visibleLines = stationVisibleLines();
 
         // 为每个站点构建换乘列表
         for (DisplayItem item : displayList) {
@@ -1002,6 +1025,10 @@ public class DirectionInfoActivity extends BaseActivity {
                 // 站点列表只展示可换乘的其他线路，不重复展示当前线路自身。
                 // 深圳 2/8 共线这类「另一条线」仍会保留，供共线信息展示。
                 if (lid.equals(selectedLineId)) continue;
+                // 时间轴过滤：该线路在当前模式下必须真的停靠本站。
+                // 否则广州 10 号线现在只到杨箕东，石牌桥却挂着「10号线」；
+                // 未来 3 号线支线撤销后，石牌桥又反过来挂着「3号线」。
+                if (!LineTagUtils.servesStation(visibleLines, station, lid)) continue;
 
                 // 获取线路显示名和颜色
                 String display = getLineDisplayName(lid, linesObj, keyCity);

@@ -575,13 +575,12 @@
                         app:cornerRadius="8dp" />
                 </LinearLayout>
 
-                <!-- 路线内容 -->
-                <ListView
-                    android:id="@+id/routeSegmentListView"
+                <!-- 路线内容：直接铺进 LinearLayout，由内容撑高，不再让 ListView 算高度 -->
+                <LinearLayout
+                    android:id="@+id/routeSegmentContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:divider="@null"
-                    android:dividerHeight="0dp" />
+                    android:orientation="vertical" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

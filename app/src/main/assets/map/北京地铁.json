@@ -4473,12 +4473,210 @@
         },
         {
           "id": "B1_2",
-          "start": "八角游乐园",
+          "start": "环球度假区",
           "end": "青龙湖东",
           "is_loop": false,
           "is_fast": false,
           "direction_type": "",
           "station": [
+            {
+              "name": "环球度假区",
+              "next": 1.56,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "花庄",
+              "next": 1.86,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "土桥",
+              "next": 0.75,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "临河里",
+              "next": 1.26,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "梨园",
+              "next": 1.2,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "九棵树",
+              "next": 0.99,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "果园",
+              "next": 1.41,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "通州北苑",
+              "next": 1.61,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "八里桥",
+              "next": 1.71,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "管庄",
+              "next": 1.89,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "双桥",
+              "next": 1.89,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "传媒大学",
+              "next": 1.99,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "高碑店",
+              "next": 1.37,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "四惠东",
+              "next": 1.72,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "四惠",
+              "next": 1.7,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "大望路",
+              "next": 1.38,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "国贸",
+              "next": 0.78,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "永安里",
+              "next": 1.32,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "建国门",
+              "next": 1.26,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "东单",
+              "next": 0.75,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "王府井",
+              "next": 0.88,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "天安门东",
+              "next": 0.83,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "天安门西",
+              "next": 1.3,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "西单",
+              "next": 1.59,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "复兴门",
+              "next": 0.41,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "南礼士路",
+              "next": 1.29,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "木樨地",
+              "next": 1.17,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "军事博物馆",
+              "next": 1.17,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "公主坟",
+              "next": 1.31,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "万寿路",
+              "next": 1.77,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "五棵松",
+              "next": 1.8,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "玉泉路",
+              "next": 1.47,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "八宝山",
+              "next": 3.87,
+              "dwell_time": null,
+              "city": "北京"
+            },
             {
               "name": "八角游乐园",
               "next": 1.605184,
@@ -4550,7 +4748,7 @@
         {
           "id": "B1_3",
           "start": "青龙湖东",
-          "end": "八角游乐园",
+          "end": "环球度假区",
           "is_loop": false,
           "is_fast": false,
           "direction_type": "",
@@ -4611,6 +4809,204 @@
             },
             {
               "name": "八角游乐园",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "八宝山",
+              "next": 1.47,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "玉泉路",
+              "next": 1.8,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "五棵松",
+              "next": 1.77,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "万寿路",
+              "next": 1.31,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "公主坟",
+              "next": 1.17,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "军事博物馆",
+              "next": 1.17,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "木樨地",
+              "next": 1.29,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "南礼士路",
+              "next": 0.41,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "复兴门",
+              "next": 1.59,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "西单",
+              "next": 1.3,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "天安门西",
+              "next": 0.83,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "天安门东",
+              "next": 0.88,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "王府井",
+              "next": 0.75,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "东单",
+              "next": 1.26,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "建国门",
+              "next": 1.32,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "永安里",
+              "next": 0.78,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "国贸",
+              "next": 1.38,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "大望路",
+              "next": 1.7,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "四惠",
+              "next": 1.72,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "四惠东",
+              "next": 1.37,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "高碑店",
+              "next": 1.99,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "传媒大学",
+              "next": 1.89,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "双桥",
+              "next": 1.89,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "管庄",
+              "next": 1.71,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "八里桥",
+              "next": 1.61,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "通州北苑",
+              "next": 1.41,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "果园",
+              "next": 0.99,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "九棵树",
+              "next": 1.2,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "梨园",
+              "next": 1.26,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "临河里",
+              "next": 0.75,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "土桥",
+              "next": 1.86,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "花庄",
+              "next": 1.56,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "环球度假区",
               "next": null,
               "dwell_time": null,
               "city": "北京"
@@ -4989,7 +5385,7 @@
           "routings": [],
           "express_stops": [],
           "is_future": false,
-          "is_future_removed": false,
+          "is_future_removed": true,
           "connect_station": null,
           "via_directions": []
         },
@@ -5065,7 +5461,7 @@
           "routings": [],
           "express_stops": [],
           "is_future": false,
-          "is_future_removed": false,
+          "is_future_removed": true,
           "connect_station": null,
           "via_directions": []
         },
@@ -8334,8 +8730,144 @@
           ],
           "routings": [],
           "express_stops": [],
-          "is_future": false,
+          "is_future": true,
           "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "B12_1",
+          "start": "东坝北",
+          "end": "四季青桥",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "东坝北",
+              "next": 2.01,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "东坝西",
+              "next": 2.55,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "驼房营",
+              "next": 1.23,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "高家园",
+              "next": 1.28,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "将台西",
+              "next": 2.27,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "三元桥",
+              "next": 1.5,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "西坝河",
+              "next": 1.09,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "光熙门",
+              "next": 1.06,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "和平西桥",
+              "next": 0.92,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "安贞桥",
+              "next": 1.07,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "安华桥",
+              "next": 1.07,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "马甸桥",
+              "next": 1.02,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "北太平庄",
+              "next": 1.21,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "蓟门桥",
+              "next": 1.01,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "大钟寺",
+              "next": 1.89,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "人民大学",
+              "next": 1.33,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "苏州桥",
+              "next": 1.21,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "长春桥",
+              "next": 0.98,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "蓝靛厂",
+              "next": 1.66,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "四季青桥",
+              "next": 1.253393,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": true,
           "connect_station": null,
           "via_directions": []
         },
@@ -8476,8 +9008,144 @@
           ],
           "routings": [],
           "express_stops": [],
-          "is_future": false,
+          "is_future": true,
           "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "B12_3",
+          "start": "四季青桥",
+          "end": "东坝北",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "四季青桥",
+              "next": 1.66,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "蓝靛厂",
+              "next": 0.98,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "长春桥",
+              "next": 1.21,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "苏州桥",
+              "next": 1.33,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "人民大学",
+              "next": 1.89,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "大钟寺",
+              "next": 1.01,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "蓟门桥",
+              "next": 1.21,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "北太平庄",
+              "next": 1.02,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "马甸桥",
+              "next": 1.07,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "安华桥",
+              "next": 1.07,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "安贞桥",
+              "next": 0.92,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "和平西桥",
+              "next": 1.06,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "光熙门",
+              "next": 1.09,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "西坝河",
+              "next": 1.5,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "三元桥",
+              "next": 2.27,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "将台西",
+              "next": 1.28,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "高家园",
+              "next": 1.23,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "驼房营",
+              "next": 2.55,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "东坝西",
+              "next": 2.01,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "东坝北",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": true,
           "connect_station": null,
           "via_directions": []
         }
@@ -10974,7 +11642,7 @@
           "routings": [],
           "express_stops": [],
           "is_future": false,
-          "is_future_removed": false,
+          "is_future_removed": true,
           "connect_station": null,
           "via_directions": []
         },
@@ -11050,14 +11718,14 @@
           "routings": [],
           "express_stops": [],
           "is_future": false,
-          "is_future_removed": false,
+          "is_future_removed": true,
           "connect_station": null,
           "via_directions": []
         },
         {
           "id": "B19_2",
           "start": "生命谷",
-          "end": "牡丹园",
+          "end": "新宫",
           "is_loop": false,
           "is_fast": false,
           "direction_type": "",
@@ -11106,7 +11774,61 @@
             },
             {
               "name": "牡丹园",
-              "next": 0.897048,
+              "next": 0.91,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "北太平庄",
+              "next": 2.31,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "积水潭",
+              "next": 1.62,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "平安里",
+              "next": 2.61,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "太平桥",
+              "next": 2.13,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "牛街",
+              "next": 3.01,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "景风门",
+              "next": 2.25,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "草桥",
+              "next": 2.63,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "新发地",
+              "next": 2.22,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "新宫",
+              "next": null,
               "dwell_time": null,
               "city": "北京"
             }
@@ -11121,7 +11843,7 @@
         {
           "id": "B19_4",
           "start": "上地",
-          "end": "牡丹园",
+          "end": "新宫",
           "is_loop": false,
           "is_fast": false,
           "direction_type": "",
@@ -11149,6 +11871,60 @@
               "next": 0.897048,
               "dwell_time": null,
               "city": "北京"
+            },
+            {
+              "name": "北太平庄",
+              "next": 2.31,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "积水潭",
+              "next": 1.62,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "平安里",
+              "next": 2.61,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "太平桥",
+              "next": 2.13,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "牛街",
+              "next": 3.01,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "景风门",
+              "next": 2.25,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "草桥",
+              "next": 2.63,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "新发地",
+              "next": 2.22,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "新宫",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
             }
           ],
           "routings": [],
@@ -11160,12 +11936,66 @@
         },
         {
           "id": "B19_3",
-          "start": "牡丹园",
+          "start": "新宫",
           "end": "生命谷",
           "is_loop": false,
           "is_fast": false,
           "direction_type": "",
           "station": [
+            {
+              "name": "新宫",
+              "next": 2.22,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "新发地",
+              "next": 2.63,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "草桥",
+              "next": 2.25,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "景风门",
+              "next": 3.01,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "牛街",
+              "next": 2.13,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "太平桥",
+              "next": 2.61,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "平安里",
+              "next": 1.62,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "积水潭",
+              "next": 2.31,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "北太平庄",
+              "next": 0.91,
+              "dwell_time": null,
+              "city": "北京"
+            },
             {
               "name": "牡丹园",
               "next": 2.795944,
@@ -11224,12 +12054,66 @@
         },
         {
           "id": "B19_5",
-          "start": "牡丹园",
+          "start": "新宫",
           "end": "上地",
           "is_loop": false,
           "is_fast": false,
           "direction_type": "",
           "station": [
+            {
+              "name": "新宫",
+              "next": 2.22,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "新发地",
+              "next": 2.63,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "草桥",
+              "next": 2.25,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "景风门",
+              "next": 3.01,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "牛街",
+              "next": 2.13,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "太平桥",
+              "next": 2.61,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "平安里",
+              "next": 1.62,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "积水潭",
+              "next": 2.31,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "北太平庄",
+              "next": 0.91,
+              "dwell_time": null,
+              "city": "北京"
+            },
             {
               "name": "牡丹园",
               "next": 2.795944,

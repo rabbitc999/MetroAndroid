@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 设计稿 12/08 的紧凑分段行：线路色块 + 线路名 + 站数 + 方向 + 起终点，不再是内嵌白卡 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -81,19 +80,17 @@
             android:textColor="@color/qq_text" />
     </LinearLayout>
 
+    <!-- 换乘提示：只用文字（换乘3号线 / 出站换乘3号线），不再配图标 -->
     <TextView
         android:id="@+id/segment_transfer_hint"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/gap_16"
         android:layout_marginTop="@dimen/gap_4"
-        android:text="站内换乘"
+        android:text="换乘1号线"
         android:textSize="12sp"
         android:textColor="@color/qq_blue_dark"
-        android:visibility="gone"
-        app:drawableStartCompat="@drawable/ic_refresh"
-        app:drawableTint="@color/qq_blue_dark"
-        android:drawablePadding="@dimen/gap_6" />
+        android:visibility="gone" />
 
     <View
         android:layout_width="match_parent"

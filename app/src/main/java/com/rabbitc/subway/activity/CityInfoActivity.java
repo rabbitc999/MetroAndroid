@@ -27,6 +27,7 @@ import com.rabbitc.subway.data.parse.FareSegment;
 import com.rabbitc.subway.data.parse.LinearExtension;
 import com.rabbitc.subway.data.json.MetroData;
 import com.rabbitc.subway.data.json.OperatorCompany;
+import com.rabbitc.subway.utils.BottomNavHelper;
 import com.rabbitc.subway.utils.LegendBuilder;
 import com.rabbitc.subway.utils.WidgetUtils;
 import com.rabbitc.subway.widget.LegendListView;
@@ -46,6 +47,15 @@ public class CityInfoActivity extends BaseActivity {
 
     // ---------- 常量 ----------
     private static final int REQUEST_LINE_DETAIL = 100;
+
+    /**
+     * 从底栏进入（顶层页）的标记。
+     * <p>
+     * 作为底栏第三个 tab 时，本页没有「上一页」可回，标题栏不该出现返回箭头；
+     * 从主界面抽屉（城市信息）进来时仍是二级页，保留返回箭头。
+     * </p>
+     */
+    public static final String EXTRA_AS_TAB = "extra_as_tab";
 
     // ---------- 视图 ----------
     private TextView tvCityName, tvVersion, tvUpdateDate, tvTotalMileage, tvFutureMileage, tvOperators;
@@ -143,6 +153,12 @@ public class CityInfoActivity extends BaseActivity {
         // 起终点行只在 StartEndBar 内部显示，这里从不写值，所以它始终是隐藏的
         tipBubble = findViewById(R.id.tipBubble);
         tipBubble.setOnTipClickListener(this::showStartEndTip);
+
+        // 底栏第三个 tab 就是本页；作为顶层页进来时去掉标题栏的返回箭头
+        BottomNavHelper.attach(this, R.id.nav_city);
+        if (getIntent().getBooleanExtra(EXTRA_AS_TAB, false)) {
+            startEndBar.showBackButton(false);
+        }
     }
 
     private void restoreIntentState() {
