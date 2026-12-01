@@ -54,6 +54,27 @@ public class SubwayMapView extends WebView {
     private OnStationLongClickListener stationLongClickListener;
     private OnBlankLongClickListener blankLongClickListener;
 
+    /**
+     * 历史模式的回调。
+     *
+     * <p>历史页是独立 Activity，时间轴、日期、站点清单都是原生控件，只有地图在 WebView 里。
+     * JS 每渲染完一档就把「这一档长什么样」压成一段 JSON 回传，原生层只负责显示，
+     * 不重复实现一遍站点/换乘/暂缓的判断逻辑（那套口径在 page 里已经算过了）。</p>
+     */
+    public interface HistoryCallback {
+        /** 一档渲染完成：线路数、站数、换乘、暂缓/停运、本档新增站、站点清单。 */
+        void onHistoryStats(String json);
+
+        /** 用户点了某个站（历史模式不做规划，只报信息）。 */
+        void onHistoryStation(String json);
+    }
+
+    private HistoryCallback historyCallback;
+    /** 页面数据注入完成后自动进历史模式（历史页专用）。 */
+    private boolean historyAutoEnter = false;
+    /** 自动进历史模式时直接落到的档位（null = 最后一档）。历史页恢复上次浏览档位用。 */
+    private String historyEnterIso = null;
+
     private String cachedJsonData = null;
     private boolean isPageLoaded = false;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -103,6 +124,13 @@ public class SubwayMapView extends WebView {
         // WebView 基本设置
         getSettings().setJavaScriptEnabled(true);
         getSettings().setDomStorageEnabled(true);
+        // 调试包放开 chrome://inspect：地图的坐标空间、zoomTransform 这些只有
+        // 在页面里读才准，靠截图反推等于猜。正式包不放开。
+        // 用 debuggable 标志判断，省掉为了一个开关去开 buildConfig 生成
+        if ((getContext().getApplicationInfo().flags
+                & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            WebView.setWebContentsDebuggingEnabled(true);
+        }
         // 导入的地图包解在 filesDir 下，底图瓦片走 file:// 直读，必须放开文件访问。
         // 页面本身只加载 app 自己的 assets，不加载任何外部站点。
         getSettings().setAllowFileAccess(true);
@@ -294,6 +322,31 @@ public class SubwayMapView extends WebView {
      */
     public void setMetroGraph(MetroGraph metroGraph) {
         this.metroGraph = metroGraph;
+    }
+
+    // ==================== 历史模式 ====================
+
+    public void setHistoryCallback(HistoryCallback callback) {
+        this.historyCallback = callback;
+    }
+
+    /** 数据注入完成后自动进入历史模式（历史页在 onCreate 里打开，不需要额外时序）。 */
+    public void setHistoryAutoEnter(boolean autoEnter) {
+        this.historyAutoEnter = autoEnter;
+    }
+
+    /** 自动进历史模式时落到的档位 ISO 日期；null 渲染最后一档。 */
+    public void setHistoryEnterIso(String iso) {
+        this.historyEnterIso = iso;
+    }
+
+    /**
+     * 直接执行一段 JS。页面没加载完就丢弃——调用方都在数据就绪后才调，
+     * 真正需要排队的是「画路径」那一类，历史页用的是 onMapReady 回调，不走这里。
+     */
+    public void callJs(String js) {
+        if (!isPageLoaded || js == null || js.isEmpty()) return;
+        evaluateJavascript(js, null);
     }
 
     /**
@@ -493,6 +546,39 @@ public class SubwayMapView extends WebView {
                     pendingStationNames = null;
                 }, DRAW_PATH_DELAY_MS);
             }
+            // 历史页：数据注入完成 -> 立刻进入历史模式并渲染最后一档。
+            // 必须 post 到主线程：这个回调跑在 WebView 的 JS bridge 线程上，
+            // 直接在桥线程调 evaluateJavascript 会抛 "Java exception was raised"。
+            if (historyAutoEnter) {
+                final String iso = historyEnterIso;
+                mainHandler.post(() -> evaluateJavascript(
+                        "javascript:historyEnter(" + (iso == null ? "" : "'" + iso + "'") + ");",
+                        null));
+            }
+        }
+
+        /**
+         * JS 回调：历史模式下某一档渲染完成。
+         *
+         * @param json 该档的统计、站点清单与变化说明
+         */
+        @JavascriptInterface
+        public void onHistoryStats(final String json) {
+            mainHandler.post(() -> {
+                if (historyCallback != null) historyCallback.onHistoryStats(json);
+            });
+        }
+
+        /**
+         * JS 回调：历史模式下点击了某个站。
+         *
+         * @param json 站名、当时的叫法、状态与该档途经的线路
+         */
+        @JavascriptInterface
+        public void onHistoryStation(final String json) {
+            mainHandler.post(() -> {
+                if (historyCallback != null) historyCallback.onHistoryStation(json);
+            });
         }
 
         /**

@@ -23,8 +23,10 @@
             style="@style/QqHeadTitle" />
 
         <View
+            android:id="@+id/head_spacer"
             android:layout_width="@dimen/head_icon_size"
-            android:layout_height="@dimen/head_icon_size" />
+            android:layout_height="@dimen/head_icon_size"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- 起终点选择行：两端都没选站点时整行隐藏（详见 StartEndBar#updateSelectionVisibility） -->

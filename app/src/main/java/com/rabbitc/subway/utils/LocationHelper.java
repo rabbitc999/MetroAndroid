@@ -274,4 +274,31 @@ public final class LocationHelper {
                 longitude, latitude, Double.MAX_VALUE, 1);
         return list.isEmpty() ? null : list.get(0);
     }
+
+    /**
+     * 查找最近的一个站点 —— 输入坐标<b>已经是 GCJ-02</b>。
+     *
+     * <p>高德 POI / 逆地理编码返回的就是 GCJ-02，直接再走 WGS→GCJ 转换会
+     * 平移几百米，把最近的站选错（应人石 949 米被错选成 1821 米外的百旺）。</p>
+     *
+     * @param lonGcj 当前位置经度（GCJ-02）
+     * @param latGcj 当前位置纬度（GCJ-02）
+     * @return 最近的站点信息，无站点数据返回 {@code null}
+     */
+    public static NearbyStation findNearestStationGcj(double lonGcj, double latGcj) {
+        Map<String, double[]> coords = DataCache.getInstance().getStationCoords();
+        if (coords == null || coords.isEmpty()) return null;
+        String bestName = null;
+        double bestDist = Double.MAX_VALUE;
+        for (Map.Entry<String, double[]> entry : coords.entrySet()) {
+            double[] c = entry.getValue();
+            if (c == null || c.length < 2) continue;
+            double dist = CoordinateUtils.haversineDistance(lonGcj, latGcj, c[0], c[1]);
+            if (dist < bestDist) {
+                bestDist = dist;
+                bestName = entry.getKey();
+            }
+        }
+        return bestName == null ? null : new NearbyStation(bestName, bestDist);
+    }
 }

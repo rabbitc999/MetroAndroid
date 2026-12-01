@@ -1,21 +1,39 @@
 package com.rabbitc.subway.activity
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
+import android.text.TextUtils
 import android.view.View
+import android.widget.AutoCompleteTextView
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.app.ActivityCompat
 import com.rabbitc.subway.R
+import com.rabbitc.subway.adapter.FuzzyStationAdapter
+import com.rabbitc.subway.data.DataCache
+import com.rabbitc.subway.utils.AmapGeo
+import com.rabbitc.subway.utils.CoordinateUtils
 import com.rabbitc.subway.utils.FutureMode
+import com.rabbitc.subway.utils.LocationHelper
+import com.rabbitc.subway.utils.StationUtils
 
-/** 设置页：高德 Web 服务 API Key + 未来模式开关，界面由 activity_setting.xml 定义。 */
+/** 设置页：高德 API Key、住处位置（详细地址/最近站/步行参数）+ 未来模式开关。 */
 class SettingActivity : AppCompatActivity() {
     private lateinit var keyInput: EditText
     private lateinit var statusView: TextView
     private lateinit var futureSwitch: SwitchCompat
     private lateinit var futureStatus: TextView
+
+    private lateinit var homeAddressInput: EditText
+    private lateinit var homeStationInput: AutoCompleteTextView
+    private lateinit var homeDistanceInput: EditText
+    private lateinit var walkSpeedInput: EditText
+    private lateinit var walkInflateInput: EditText
+    private lateinit var homeStatus: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,8 +56,149 @@ class SettingActivity : AppCompatActivity() {
         findViewById<View>(R.id.amapKeyClearBtn).setOnClickListener { clearKey() }
 
         setupFutureMode()
+        setupHomeSettings()
         refreshStatus()
     }
+
+    // ==================== 住处设置 ====================
+
+    private fun setupHomeSettings() {
+        homeAddressInput = findViewById(R.id.settingHomeAddress)
+        homeStationInput = findViewById(R.id.settingHomeStation)
+        homeDistanceInput = findViewById(R.id.settingHomeDistance)
+        walkSpeedInput = findViewById(R.id.settingWalkSpeed)
+        walkInflateInput = findViewById(R.id.settingWalkInflate)
+        homeStatus = findViewById(R.id.settingHomeStatus)
+
+        homeStationInput.setAdapter(FuzzyStationAdapter(this, StationUtils.getActiveStationList()))
+        homeStationInput.threshold = 1
+
+        homeAddressInput.setText(homePrefs().getString("home_address", ""))
+        homeStationInput.setText(homePrefs().getString("home_station", ""), false)
+        homeDistanceInput.setText(homePrefs().getString("home_distance", ""))
+        walkSpeedInput.setText(homePrefs().getString("walk_speed", ""))
+        walkInflateInput.setText(homePrefs().getString("walk_inflate", ""))
+        refreshHomeStatus()
+
+        findViewById<View>(R.id.settingHomeGpsBtn).setOnClickListener { requestHomeGps() }
+        findViewById<View>(R.id.settingHomeAddressBtn).setOnClickListener { resolveHomeByAddress() }
+    }
+
+    private fun requestHomeGps() {
+        if (!LocationHelper.hasLocationPermission(this)) {
+            ActivityCompat.requestPermissions(this,
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION),
+                REQUEST_HOME_LOCATION)
+            return
+        }
+        homeStatus.text = "正在获取 GPS..."
+        LocationHelper.getCurrentLocation(this, LocationHelper.LOCATION_TIMEOUT_MS,
+            object : LocationHelper.OnLocationResult {
+                override fun onLocation(longitude: Double, latitude: Double) {
+                    // 统一 GCJ-02：和地址解析 / 站点坐标同口径
+                    val gcj = CoordinateUtils.toGcj02IfInChina(longitude, latitude)
+                    val nearest = LocationHelper.findNearestStationGcj(gcj[0], gcj[1])
+                    val key = currentKey()
+                    val address = if (key.isNotEmpty()) AmapGeo.regeo(gcj[0], gcj[1], key) else null
+                    runOnUiThread {
+                        if (nearest == null) {
+                            homeStatus.text = "GPS 已获取，但未找到附近站点"
+                            return@runOnUiThread
+                        }
+                        val inflate = AmapGeo.walkInflate(homePrefs())
+                        val walk = AmapGeo.inflateWalkMeters(nearest.distanceMeters.toDouble(), inflate)
+                        homeStationInput.setText(nearest.name, false)
+                        homeDistanceInput.setText(walk.toString())
+                        if (!address.isNullOrEmpty() && homeAddressInput.text.isNullOrBlank()) {
+                            homeAddressInput.setText(address)
+                        }
+                        homeStatus.text = "GPS 已保存：最近站 ${nearest.name}（步行约 $walk 米）"
+                        saveHome()
+                    }
+                }
+
+                override fun onError(reason: String) {
+                    runOnUiThread { homeStatus.text = "定位失败：$reason" }
+                }
+            })
+    }
+
+    /** 用高德把详细地址解析成最近地铁站 + 估测步行距离（无 Key 时降级为手填）。 */
+    private fun resolveHomeByAddress() {
+        val address = homeAddressInput.text.toString().trim()
+        if (TextUtils.isEmpty(address)) {
+            Toast.makeText(this, "请先填写家的详细地址", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val key = currentKey()
+        if (key.isEmpty()) {
+            homeStatus.text = "未设置高德 Key：请直接填写最近的地铁站和步行距离"
+            Toast.makeText(this, "未设置高德 API Key，请直接填写最近的地铁站和步行距离",
+                Toast.LENGTH_LONG).show()
+            return
+        }
+        homeStatus.text = "正在解析家的地址..."
+        Thread {
+            val coord = AmapGeo.resolveAddress(address, DataCache.getInstance().keyCity, key)
+            if (coord == null) {
+                runOnUiThread { homeStatus.text = "家的地址解析失败（检查地址或 Key）" }
+                return@Thread
+            }
+            val nearest = LocationHelper.findNearestStationGcj(coord[0], coord[1])
+            runOnUiThread {
+                if (nearest == null) {
+                    homeStatus.text = "地址已解析，但附近没有地铁站"
+                    return@runOnUiThread
+                }
+                val inflate = AmapGeo.walkInflate(homePrefs())
+                val speed = AmapGeo.walkSpeed(homePrefs())
+                val walk = AmapGeo.inflateWalkMeters(nearest.distanceMeters.toDouble(), inflate)
+                homeStationInput.setText(nearest.name, false)
+                homeDistanceInput.setText(walk.toString())
+                homeStatus.text = "地址定位成功：最近站 ${nearest.name}（步行约 $walk 米 / " +
+                    "${AmapGeo.walkMinutes(walk.toDouble(), speed)} 分钟，估测）"
+                saveHome()
+            }
+        }.start()
+    }
+
+    private fun saveHome() {
+        homePrefs().edit()
+            .putString("home_address", homeAddressInput.text.toString().trim())
+            .putString("home_station", homeStationInput.text.toString().trim())
+            .putString("home_distance", homeDistanceInput.text.toString().trim())
+            .putString("walk_speed", walkSpeedInput.text.toString().trim())
+            .putString("walk_inflate", walkInflateInput.text.toString().trim())
+            .apply()
+        refreshHomeStatus()
+    }
+
+    private fun refreshHomeStatus() {
+        val station = homePrefs().getString("home_station", "").orEmpty()
+        homeStatus.text = if (station.isBlank()) {
+            "未设置（通勤距离页会用到）"
+        } else {
+            "已保存：$station"
+        }
+    }
+
+    private fun homePrefs() = getSharedPreferences("commute_settings", MODE_PRIVATE)
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_HOME_LOCATION &&
+            grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+        ) {
+            requestHomeGps()
+        }
+    }
+
+    // ==================== Key / 未来模式 ====================
 
     private fun setupFutureMode() {
         futureSwitch.isChecked = FutureMode.isEnabled()
@@ -94,5 +253,9 @@ class SettingActivity : AppCompatActivity() {
 
     private fun maskKey(key: String): String {
         return if (key.length <= 10) "${key.length} 位" else "${key.take(6)}***${key.takeLast(4)}"
+    }
+
+    companion object {
+        private const val REQUEST_HOME_LOCATION = 6002
     }
 }

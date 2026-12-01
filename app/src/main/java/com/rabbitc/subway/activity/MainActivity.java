@@ -508,8 +508,6 @@ public class MainActivity extends AppCompatActivity {
         setDrawerAction(findViewById(R.id.drawerFootAbout), v -> showAboutAuthorDialog());
         setDrawerAction(findViewById(R.id.stationDetectorBtn),
                 v -> startActivity(new Intent(MainActivity.this, StationDetectorActivity.class)));
-        setDrawerAction(findViewById(R.id.amapKeyBtn),
-                v -> startActivity(new Intent(MainActivity.this, SettingActivity.class)));
         setDrawerAction(findViewById(R.id.coveragePreviewBtn), v -> metroTools.showCoverage());
 
         setDrawerAction(checkInBtn, v -> {
@@ -602,6 +600,9 @@ public class MainActivity extends AppCompatActivity {
 
         customWeightButton.setOnClickListener(v -> showCustomWeightDialog());
         setDrawerAction(commuteDistanceButton, v -> startActivity(new Intent(MainActivity.this, CommuteDistanceActivity.class)));
+        // 历史地图：拖时间轴看线网逐年生长（doc/09），只对有 history 数据的城市有内容
+        setDrawerAction(findViewById(R.id.historyMapBtn),
+                v -> startActivity(new Intent(MainActivity.this, HistoryActivity.class)));
 
         // 菜单仅通过右滑打开（见 AGENTS.md），标题与按钮不再绑定开合菜单
 

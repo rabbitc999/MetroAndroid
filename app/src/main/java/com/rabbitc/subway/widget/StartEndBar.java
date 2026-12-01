@@ -32,6 +32,8 @@ public class StartEndBar extends LinearLayout {
     private LinearLayout headBar;
     private LinearLayout selectionRow;
     private Button btnBack;
+    /** 右侧 40dp 占位：与返回按钮对称保证标题居中，返回键隐藏时一并隐藏。 */
+    private View headSpacer;
 
     /** 由 {@code app:alwaysShowSelection} 控制：两端都未选时是否仍显示这一行（地图页需要）。 */
     private boolean alwaysShowSelection;
@@ -89,6 +91,7 @@ public class StartEndBar extends LinearLayout {
         tvEnd = findViewById(R.id.tv_end);
         tvHint = findViewById(R.id.tv_hint);
         btnBack = findViewById(R.id.btn_back);
+        headSpacer = findViewById(R.id.head_spacer);
         selectionRow = findViewById(R.id.selectionRow);
         headBar = findViewById(R.id.headBar);
         tvHeadTitle = findViewById(R.id.tv_head_title);
@@ -119,7 +122,7 @@ public class StartEndBar extends LinearLayout {
             if (endText != null) tvEnd.setText(endText);
             if (hintText != null) tvHint.setText(hintText);
             setTitle(titleText);
-            btnBack.setVisibility(showBack ? View.VISIBLE : View.GONE);
+            showBackButton(showBack);
             tvHint.setVisibility(showHint ? View.VISIBLE : View.GONE);
         }
         // 详情类页面（城市详情 / 线路详情 / 方向详情）没有选中站点时不该露出「未选择 → 未选择」这一行
@@ -204,6 +207,10 @@ public class StartEndBar extends LinearLayout {
      */
     public void showBackButton(boolean show) {
         btnBack.setVisibility(show ? View.VISIBLE : View.GONE);
+        // 标题居中依赖「左 40dp 返回键 + 右 40dp 占位」对称；只藏一边标题就会偏 20dp
+        if (headSpacer != null) {
+            headSpacer.setVisibility(show ? View.VISIBLE : View.GONE);
+        }
     }
 
     /**

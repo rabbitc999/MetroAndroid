@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 设计稿 02「地图页」：func 标题栏 + 搜索胶囊 + 地图信息卡 + 线路图例卡 + 底部三栏；
-     起终点行与「重置路线 / 路线详情」按钮移除，改由右上角可拖动悬浮 Tip 承载（点击弹窗） -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.drawerlayout.widget.DrawerLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mainDrawer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+<FrameLayout
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/qq_page_bg"
@@ -107,6 +111,19 @@
                         style="@style/QqWideButton.Secondary"
                         android:layout_marginTop="0dp"
                         android:layout_marginBottom="0dp"
+                        android:layout_marginEnd="6dp"
+                        android:id="@+id/btnHistoryMap"
+                        android:layout_width="72dp"
+                        android:layout_height="35dp"
+                        android:paddingStart="0dp"
+                        android:paddingEnd="0dp"
+                        android:minWidth="0dp"
+                        android:layout_gravity="center_vertical"
+                        android:text="历史"/>
+                    <Button
+                        style="@style/QqWideButton.Secondary"
+                        android:layout_marginTop="0dp"
+                        android:layout_marginBottom="0dp"
                         android:id="@+id/btnFullScreen"
                         android:layout_width="80dp"
                         android:layout_height="35dp"
@@ -166,3 +183,6 @@
             android:contentDescription="路线信息" />
     </com.rabbitc.subway.widget.DragTipView>
 </FrameLayout>
+
+    <include layout="@layout/include_drawer_panel" />
+</androidx.drawerlayout.widget.DrawerLayout>

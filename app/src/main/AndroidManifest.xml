@@ -94,6 +94,14 @@
             android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
             android:screenOrientation="sensor"
             android:theme="@style/Theme.Subway.Fullscreen" />
+        <!--
+            历史线路页：独立 Activity。时间轴/日期/站点清单都是原生控件，
+            地图仍然交给 SubwayMapView，只按日期重放 history.ops 推导快照。
+        -->
+        <activity
+            android:name=".activity.HistoryActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+            android:screenOrientation="portrait" />
         <activity
             android:name=".activity.DirectionInfoActivity"
             android:screenOrientation="portrait" />

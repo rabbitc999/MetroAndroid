@@ -130,6 +130,72 @@ function generateSmoothPoints(points, closed, segmentsPerSegment) {
 // ============================================================
 let metroData = null;
 const LABEL_BASE_SIZE = 2;
+
+/**
+ * 站名字号基准（地图坐标单位）。
+ *
+ * 屏幕上看到的字号 = 本值 × 缩放倍率 k，而标签随线网一起被 d3 缩放，
+ * 所以代码里用 LABEL_BASE_SIZE / k 抵消，让字号在屏幕上恒定。
+ * 历史模式的倍率是「整张网的点缀」：k 通常在 1~2 之间，抵消后屏幕上只剩 2px，
+ * 站名糊成一片（2026 那档 k≈1 时看着正常，1969 那档 k=1.7 就只有一半大小）。
+ * 所以历史模式把基准翻倍。
+ */
+function labelBaseSize() {
+    // 档位越早期站点越少，字就能放大；线网铺满屏的时候放大只会互相压字
+    return LABEL_BASE_SIZE * historyLabelScale();
+}
+
+function labelMaxSize() {
+    return LABEL_BASE_SIZE * 2 * historyLabelScale();
+}
+
+/**
+ * 历史模式下把互相压字的站名整条藏掉（换乘站优先保留）。
+ *
+ * 只在历史模式做：正常线网视图的站名密度是渲染调好的，动它会改变既有观感。
+ * 比较直接用 getBBox 的局部坐标——所有标签同一个字号、同一个缩放，局部坐标
+ * 的重叠关系等价于屏幕上的重叠关系，不用再乘一次 k。
+ */
+function historyDeclutterLabels() {
+    if (!historyMode || !stationLabels) return;
+    const items = [];
+    stationLabels.each(function (d) {
+        const box = this.getBBox();
+        items.push({ el: this, box, pri: d && d.isTransfer ? 0 : 1 });
+    });
+    // 换乘站优先占位；同优先级按横坐标排，保证每次渲染结果一致
+    items.sort((a, b) => (a.pri - b.pri) || (a.box.x - b.box.x));
+    const kept = [];
+    const pad = 0.35;
+    for (const it of items) {
+        const b = it.box;
+        let clash = false;
+        for (let i = 0; i < kept.length; i++) {
+            const k = kept[i];
+            if (b.x < k.x + k.width + pad && b.x + b.width + pad > k.x &&
+                b.y < k.y + k.height + pad && b.y + b.height + pad > k.y) {
+                clash = true;
+                break;
+            }
+        }
+        it.el.style.display = clash ? 'none' : null;
+        if (!clash) kept.push(b);
+    }
+}
+
+/** 生长动画结束后把 dash 清干净，否则以后改线型（虚线）会被这段 dash 吃掉。 */
+function resetDash(node) {
+    d3.select(node).attr("stroke-dasharray", null).attr("stroke-dashoffset", null);
+}
+
+/** 历史模式下站名字号的放大倍数：稀疏档位 2 倍，密集档位维持原样。 */
+function historyLabelScale() {
+    if (!historyMode) return 1;
+    const n = stationData ? stationData.length : 0;
+    if (n <= 30) return 2;
+    if (n <= 90) return 1.5;
+    return 1;
+}
 let globalBounds = null;
 let currentZoomK = 1;
 let currentMode = 'all'; // 'all' | 'highlight' | 'route'
@@ -402,10 +468,19 @@ function basemapUpdateButton() {
 function basemapToggle() {
     basemapWanted = !basemapWanted;
     try { localStorage.setItem('map.basemap', basemapWanted ? '1' : '0'); } catch (e) { /* 忽略 */ }
+    mapHasBasemap = !!basemapCfg && basemapWanted;
     basemapUpdateButton();
     basemapRebuild();
+    // 底图一开一关，四周留不留白就变了，重新按新语义取景一次
+    zoomToPoints(null);
 }
 
+
+// 历史模式的取景框下限：不小于「今天这张网」包围盒的这个比例。
+// 太小（比如直接按 1969 年那 17 个站取景）会让早期档位糊满整屏，和后面几档的
+// 尺度感完全断掉；太大又会把一根线压成一条头发丝，站名全糊。0.35 是实测下来
+// 1969 那根线既看得出形状、站名又还能认的折中值。
+const HISTORY_MIN_FRAME = 0.15;
 
 // 显示模式：false = 现在模式（默认），true = 未来模式。
 // 由 Android 通过 loadDataFromAndroid(json, futureMode) 注入。
@@ -418,6 +493,9 @@ let futureMode = false;
  * is_future 与 is_future_removed 完全对称，取决于 futureMode。
  */
 function isDirectionVisible(dir) {
+    // 历史模式：快照里没有 is_future / is_future_removed，全部方向都要画。
+    // 在这里短路掉双轴判断，避免现网数据里的未来标记串进历史快照。
+    if (historyMode) return true;
     const isFuture = dir.isFuture === true || dir.is_future === true;
     const isRemoved = dir.isFutureRemoved === true || dir.is_future_removed === true;
     if (isFuture) return futureMode === true;      // 未来方向仅未来模式显示
@@ -642,7 +720,9 @@ function drawMap(data) {
     // 所以「四周留白」其实是 bbox 之外没有瓦片的地方——只要有底图，就该放大到铺满。
     const rawBasemap = data.basemap || (data.layout && data.layout.basemap);
     const hasBasemap = !!(rawBasemap && rawBasemap.dir);
-    mapHasBasemap = hasBasemap;
+    // 注意这里要连「用户此刻开没开底图」一起看：关掉底图后四周是白纸，
+    // 再按 cover 铺满就会把边缘站点裁掉（历史模式里 1969 那根线就是这么被切成半截的）。
+    mapHasBasemap = hasBasemap && basemapWanted;
 
     // 经纬度用**同一个**像素比例（等比），再整体居中：
     //   - 等比才不会把路网/瓦片拉变形（两个轴各自铺满会让纵向比横向多出 10% 左右，瓦片是椭的）；
@@ -698,9 +778,10 @@ function drawMap(data) {
             basemapSchedule();
 
             // 实时更新位置和大小（这些必须立即变化，否则视觉跳跃）
+            const base = labelBaseSize();
             stationLabels
-                .attr("y", d => d.y - LABEL_BASE_SIZE / k)
-                .attr("font-size", Math.min(4, Math.max(1, LABEL_BASE_SIZE / k)) + "px");
+                .attr("y", d => d.y - base / k)
+                .attr("font-size", Math.min(labelMaxSize(), Math.max(1, base / k)) + "px");
 
             stationCircles
                 .attr("r", Math.min(0.3, Math.max(5, 2 / k)));
@@ -717,6 +798,17 @@ function drawMap(data) {
 
     svg.call(zoomBehavior);
     g = svg.append("g");
+
+    // 历史模式换档时整层淡入一下，压掉「整帧替换」的硬切感；
+    // 正常视图不动，免得每次进页面都闪。
+    // 生长动画的时长和下面对齐（380ms / 220ms），两者叠加才是「线在长」的观感。
+    if (historyMode) {
+        // 从 0.72 起淡入，不要从 0：局部生长时老段本来就该一直看得见，
+        // 整层从透明浮上来会让它闪一下。
+        g.style("opacity", 0.72)
+            .transition().duration(220).ease(d3.easeCubicOut)
+            .style("opacity", 1);
+    }
 
     // --- 9.5 底图图层（离线瓦片）：插在 g 的最前面，压在一切线网之下 ---
     basemapInit(data);
@@ -772,6 +864,10 @@ function drawMap(data) {
 
         return {
             name,
+            // 历史模式：站点的非运营状态与当时的叫法（缺省即正常运营 / 用今名）
+            status: historyStatusMap.get(name) || null,
+            labelName: historyDisplayMap.get(name) || name,
+            statusColor: historyStationColor(name),
             lon: info.lon,
             lat: info.lat,
             x: xScale(info.lon),
@@ -890,6 +986,54 @@ function drawMap(data) {
         .attr("opacity", 1)
         .attr("data-group", d => d.groupKey)
         .attr("data-key", d => d.key);
+
+    // --- 15.1 历史模式：这一档新通车的运营区段「长出来」 ---
+    // 段级 diff 只能按站名集合判：direction 的 _h{i} 下标会随段数变化，比 id 会把
+    // 没动过的段也当成新段。history.js 已经把生长计划放进 window.__historyGrow：
+    //   all  = 整条从零长起
+    //   tail = 老段是前缀（线路延长），只长接缝右边那截
+    //   head = 老段是后缀（并线后补了西边一段），从接缝往左长
+    // 两种局部生长的做法都是「用 dash 把老段那一截撑住，只让新的一截显形」，
+    // 老段全程保持可见，不会闪。
+    if (historyMode && window.__historyGrow && window.__historyGrow.length) {
+        const plan = new Map(window.__historyGrow.map(p => [p.key, p]));
+        pathElements.each(function () {
+            const info = plan.get(this.getAttribute("data-key"));
+            if (!info) return;
+            let L = 0;
+            try { L = this.getTotalLength(); } catch (e) { return; }
+            if (!L) return;
+            const el = d3.select(this);
+            const f = Math.max(0, Math.min(1, info.f || 0));
+            const junction = L * f;
+
+            if (info.mode === 'tail') {
+                // 可见区间 [0, junction] 是老段，一直亮着；dash 长度从 junction 涨到 L，
+                // 看起来就是「从接缝往右长出去」。注意别用负 offset 去只显尾巴——
+                // 那样会把老段一起藏掉（试过，整条线消失只剩一个红点）。
+                el.attr("stroke-dasharray", junction + " " + L)
+                    .attr("stroke-dashoffset", 0)
+                    .transition().duration(380).ease(d3.easeCubicOut)
+                    .attrTween("stroke-dasharray", () => t => (junction + (L - junction) * t) + " " + L)
+                    .on("end interrupt", function () { resetDash(this); });
+            } else if (info.mode === 'head') {
+                // 可见区间从 [junction, L] 扩到 [0, L]
+                el.attr("stroke-dasharray", (L - junction) + " " + L)
+                    .attr("stroke-dashoffset", -junction)
+                    .transition().duration(380).ease(d3.easeCubicOut)
+                    .attrTween("stroke-dasharray", () => t => (L - junction * (1 - t)) + " " + L)
+                    .attrTween("stroke-dashoffset", () => t => -(junction * (1 - t)))
+                    .on("end interrupt", function () { resetDash(this); });
+            } else {
+                el.attr("stroke-dasharray", L + " " + L)
+                    .attr("stroke-dashoffset", L)
+                    .transition().duration(420).ease(d3.easeCubicOut)
+                    .attr("stroke-dashoffset", 0)
+                    .on("end interrupt", function () { resetDash(this); });
+            }
+        });
+        window.__historyGrow = null;
+    }
 
     // --- 16. 路段类型叠加层（高架/地下/地面） ---
     const segmentOverlayGroup = pathGroup.append("g").attr("class", "segment-overlay");
@@ -1057,8 +1201,36 @@ function drawMap(data) {
         .on("click", (event, d) => {
             if (d.isFutureOnly) return;
             if (!shouldRespondToEvent(d)) return;
+            if (historyMode) { historyFocusStation(d.name); return; }
             showStationInfo(d.name, d.dirKeys);
         });
+
+    // 历史模式：三种 status 的画法（§09-2.6）
+    // deferred = 暂缓开通：空心虚线圆 + 灰标签；closed = 临时停运：降饱和 + 空心加斜杠
+    stationCircles
+        .attr("class", d => "station" + (d.status ? " station-" + d.status : ""))
+        .filter(d => d.status === "deferred")
+        .attr("fill", "#ffffff")
+        .attr("stroke", d => d.statusColor || "#888")
+        .attr("stroke-width", 0.22)
+        .attr("stroke-dasharray", "0.5,0.35");
+    stationCircles
+        .filter(d => d.status === "closed")
+        .attr("fill", "#ffffff")
+        .attr("stroke", d => d.statusColor || "#888")
+        .attr("stroke-width", 0.22)
+        .attr("opacity", 0.6);
+    if (historyMode) {
+        stationGroup.selectAll(".history-slash")
+            .data(stationData.filter(d => d.status === "closed"))
+            .enter()
+            .append("line")
+            .attr("class", "history-slash")
+            .attr("x1", d => d.x - 0.18).attr("y1", d => d.y - 0.18)
+            .attr("x2", d => d.x + 0.18).attr("y2", d => d.y + 0.18)
+            .attr("stroke", "#666").attr("stroke-width", 0.1)
+            .style("pointer-events", "none");
+    }
 
     // 长按（触屏）
     let longPressTimer = null;
@@ -1069,9 +1241,14 @@ function drawMap(data) {
             return;
         }
         longPressTimer = setTimeout(() => {
-            showStationInfo(d.name, d.dirKeys);
-            if (window.Android && window.Android.onStationLongClick) {
-                window.Android.onStationLongClick(d.name);
+            // 历史模式不进规划：长按只弹站点信息，不再回调 Android 的「设为起点/终点」
+            if (historyMode) {
+                historyFocusStation(d.name);
+            } else {
+                showStationInfo(d.name, d.dirKeys);
+                if (window.Android && window.Android.onStationLongClick) {
+                    window.Android.onStationLongClick(d.name);
+                }
             }
             event.preventDefault();
         }, 500);
@@ -1088,15 +1265,19 @@ function drawMap(data) {
         .append("text")
         .attr("class", "station-label")
         .attr("x", d => d.x)
-        .attr("y", d => d.y - LABEL_BASE_SIZE)
+        .attr("y", d => d.y - labelBaseSize())
         .attr("text-anchor", "middle")
-        .attr("font-size", LABEL_BASE_SIZE + "px")
-        .attr("fill", "#222")
+        .attr("font-size", labelBaseSize() + "px")
+        .attr("fill", d => d.status ? "#9AA0A6" : "#222")
         .attr("opacity", 1.0)
-        .text(d => d.name)
+        .text(d => d.labelName)
         .style("font-family", "Microsoft YaHei, PingFang SC, sans-serif")
         .style("user-select", "none")
         .style("font-weight", "500");
+
+    // 历史模式：早期档位站距很近，站名会叠成一团，反而看不出「哪一段断着」。
+    // 这里做一次贪心避让：换乘站先占位，其余站名压到别人的就整条不画。
+    historyDeclutterLabels();
 
     // --- 18. 绘制平台坐标（虚线空心圆） ---
     const platformCoords = [];
@@ -1156,15 +1337,41 @@ function drawMap(data) {
     tempLineGroup = g.insert('g', '.stations').attr("class", "temp-layer");
 
     // --- 22. 全局边界 ---
+    // 历史模式下用**全部站点**的包围盒，而不是当前这一档的：
+    // 1969 年只有一条横线，按它自己的包围盒去 cover 会瞬间放大到看不清；
+    // 更要紧的是每换一档视野都跟着跳动，就看不出「线在长」了。
     if (stationData.length > 0) {
         const xs = stationData.map(d => d.x);
         const ys = stationData.map(d => d.y);
         globalBounds = {
-            minX: Math.min(...xs),
-            maxX: Math.max(...xs),
-            minY: Math.min(...ys),
-            maxY: Math.max(...ys)
+            minX: Math.min(...xs), maxX: Math.max(...xs),
+            minY: Math.min(...ys), maxY: Math.max(...ys)
         };
+        // 历史模式：取景框跟着这一档走。
+        //   - 宽度取「这一档自己的包围盒 +12% 边」，再用今天这张网的 15% 兜底，
+        //     免得早期只有一条线时放大过猛；
+        //   - 高度不跟着放大，只留一点点余量。给高度也设下限会出大问题：
+        //     一条横线的包围盒高度接近 0，一旦把高度撑起来，contain 就会改成
+        //     「按高度装下」，那条线为了迁就这个空旷的高框，会缩成屏幕中间的一小截。
+        if (historyMode && historyFrameStations) {
+            const frame = Object.entries(stations)
+                .filter(([n]) => historyFrameStations.has(n))
+                .map(([, st]) => ({ x: xScale(st.lon), y: yScale(st.lat) }));
+            if (frame.length) {
+                const fxs = frame.map(pt => pt.x), fys = frame.map(pt => pt.y);
+                const todayW = (Math.max(...fxs) - Math.min(...fxs)) || 1;
+                const tierW = globalBounds.maxX - globalBounds.minX;
+                const tierH = globalBounds.maxY - globalBounds.minY;
+                const fw = Math.max(tierW * 1.12, todayW * HISTORY_MIN_FRAME);
+                const fh = Math.max(tierH * 1.12, fw / 3.5);
+                const cx = (globalBounds.minX + globalBounds.maxX) / 2;
+                const cy = (globalBounds.minY + globalBounds.maxY) / 2;
+                globalBounds = {
+                    minX: cx - fw / 2, maxX: cx + fw / 2,
+                    minY: cy - fh / 2, maxY: cy + fh / 2
+                };
+            }
+        }
     } else {
         globalBounds = { minX: 0, maxX: 1, minY: 0, maxY: 1 };
     }
@@ -1215,6 +1422,8 @@ function updateStyles(k) {
     const baseRadius = 0.1;
     const highlightFactor = 0.5;
     const dimFactor = 0.4;
+    // 历史模式加粗：那一档可能只有一根线，1px 压在底图上基本看不见
+    const histBoost = historyMode ? 2.4 : 1;
 
     const scaledWidth = Math.min(Math.max(baseWidth / k, 0.8), 1);
     const scaledRadius = Math.min(Math.max(baseRadius / k, 0.1), 0.0);
@@ -1229,11 +1438,11 @@ function updateStyles(k) {
     pathElements
         .attr("stroke-width", d => {
             if (isHighlight && d.groupKey === currentHighlightGroupKey) {
-                return scaledWidth * highlightFactor;
+                return scaledWidth * highlightFactor * histBoost;
             } else if (isHighlight) {
-                return scaledWidth * dimFactor;
+                return scaledWidth * dimFactor * histBoost;
             } else {
-                return scaledWidth;
+                return scaledWidth * histBoost;
             }
         })
         .attr("opacity", d => {
@@ -1366,6 +1575,8 @@ function applyStylesSmoothly(k) {
     const baseRadius = 0.1;
     const highlightFactor = 0.5;
     const dimFactor = 0.4;
+    // 历史模式加粗：那一档可能只有一根线，1px 压在底图上基本看不见
+    const histBoost = historyMode ? 2.4 : 1;
 
     const scaledWidth = Math.min(Math.max(baseWidth / k, 0.8), 1);
     const scaledRadius = Math.min(Math.max(baseRadius / k, 0.1), 0.0);
@@ -1380,11 +1591,11 @@ function applyStylesSmoothly(k) {
     pathElements
         .attr("stroke-width", d => {
             if (isHighlight && d.groupKey === currentHighlightGroupKey) {
-                return scaledWidth * highlightFactor;
+                return scaledWidth * highlightFactor * histBoost;
             } else if (isHighlight) {
-                return scaledWidth * dimFactor;
+                return scaledWidth * dimFactor * histBoost;
             } else {
-                return scaledWidth;
+                return scaledWidth * histBoost;
             }
         })
         .attr("opacity", d => {
@@ -1668,6 +1879,14 @@ function loadDataFromAndroid(jsonData, mode, baseUrl) {
                 data = JSON.parse(jsonData);
             }
             console.log('数据解析成功，站点数:', Object.keys(data.stations).length, '模式:', futureMode ? '未来' : '现在');
+            // 历史模式需要「现网全量」当底：坐标 stations[]、basemap、规范站序都从这里取。
+            // 每次重绘只换 lines，不换这份底，所以退出历史模式能原样还原。
+            historyBase = data;
+            historyCfg = data.history || null;
+            historyCanonCache = null;
+            historyDates = [];
+            historyIndex = -1;
+            historyUpdateEntry();
             drawMap(data);
             controls.hidden = false;
             if (window.Android && window.Android.onMapReady) {
@@ -1694,13 +1913,6 @@ function showMapLoadError() {
     status.style.display = 'block';
     status.textContent = '无法加载地图，请返回并选择有效的地图文件。';
 }
-
-document.getElementById('zoom-in').addEventListener('click', () => {
-    svg.transition().duration(180).call(zoomBehavior.scaleBy, 1.4);
-});
-document.getElementById('zoom-out').addEventListener('click', () => {
-    svg.transition().duration(180).call(zoomBehavior.scaleBy, 1 / 1.4);
-});
 
 // 底图开关：记住上次选择，默认开
 (function initBasemapToggle() {

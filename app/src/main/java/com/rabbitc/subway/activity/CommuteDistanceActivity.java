@@ -1,36 +1,30 @@
 package com.rabbitc.subway.activity;
 
-import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
 
 import com.rabbitc.subway.R;
 import com.rabbitc.subway.algroithm.MetroGraph;
 import com.rabbitc.subway.algroithm.TimeCalculator;
-import com.rabbitc.subway.adapter.FuzzyStationAdapter;
 import com.rabbitc.subway.adapter.RouteSegmentAdapter;
 import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.data.PathResult;
 import com.rabbitc.subway.data.RouteSegment;
 import com.rabbitc.subway.data.SearchWeight;
 import com.rabbitc.subway.data.TripHistory;
+import com.rabbitc.subway.utils.AmapGeo;
 import com.rabbitc.subway.utils.CoordinateUtils;
 import com.rabbitc.subway.utils.LocationHelper;
-import com.rabbitc.subway.utils.StationUtils;
 import com.rabbitc.subway.utils.TripHistoryManager;
 import com.rabbitc.subway.utils.WidgetUtils;
 
@@ -54,10 +48,7 @@ import java.util.Map;
  * 换乘次数及票价。</p>
  */
 public class CommuteDistanceActivity extends AppCompatActivity {
-    private static final int REQUEST_LOCATION = 6001;
 
-    private AutoCompleteTextView homeStationInput;
-    private EditText homeDistanceInput;
     private EditText companyAddressInput;
     private TextView tvResult;
     private ListView commuteRouteList;
@@ -66,6 +57,9 @@ public class CommuteDistanceActivity extends AppCompatActivity {
     private TextView tvCommuteTransfers;
     private TextView tvCommuteFare;
 
+    /** 住处配置来自设置页（commute_settings）：最近地铁站 + 步行距离，页面里只读。 */
+    private String homeStation = "";
+    private double homeWalkingMeters = 0;
     private double homeLon = Double.NaN;
     private double homeLat = Double.NaN;
 
@@ -78,8 +72,6 @@ public class CommuteDistanceActivity extends AppCompatActivity {
         Button btnBack = findViewById(R.id.btnBack);
         btnBack.setOnClickListener(v -> finish());
 
-        homeStationInput = findViewById(R.id.homeStationInput);
-        homeDistanceInput = findViewById(R.id.homeDistanceInput);
         companyAddressInput = findViewById(R.id.companyAddressInput);
         tvResult = findViewById(R.id.tvResult);
         commuteRouteList = findViewById(R.id.commuteRouteList);
@@ -88,119 +80,97 @@ public class CommuteDistanceActivity extends AppCompatActivity {
         tvCommuteTransfers = findViewById(R.id.tvCommuteTransfers);
         tvCommuteFare = findViewById(R.id.tvCommuteFare);
 
-        homeStationInput.setAdapter(new FuzzyStationAdapter(this, StationUtils.getActiveStationList()));
-        homeStationInput.setThreshold(1);
-
-        Button btnGpsHome = findViewById(R.id.btnGpsHome);
-        btnGpsHome.setOnClickListener(v -> requestHomeLocation());
-
         Button btnCalculate = findViewById(R.id.btnCalculate);
         btnCalculate.setOnClickListener(v -> calculate());
 
         findViewById(R.id.btnBatchCalc).setOnClickListener(v -> {
             startActivity(new Intent(this, CommuteActivity.class));
         });
+
+        loadHomeFromPrefs();
     }
 
-    /** 请求 GPS 并将最近站点及步行距离回填到家庭位置输入框。 */
-    @SuppressLint("SetTextI18n")
-    private void requestHomeLocation() {
-        if (!LocationHelper.hasLocationPermission(this)) {
-            ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION},
-                    REQUEST_LOCATION);
-            return;
-        }
-        tvResult.setText("正在获取 GPS...");
-        LocationHelper.getCurrentLocation(this, LocationHelper.LOCATION_TIMEOUT_MS,
-                new LocationHelper.OnLocationResult() {
-                    @Override
-                    public void onLocation(double longitude, double latitude) {
-                        homeLon = longitude;
-                        homeLat = latitude;
-                        LocationHelper.NearbyStation nearest = LocationHelper.findNearestStation(longitude, latitude);
-                        runOnUiThread(() -> {
-                            if (nearest != null) {
-                                homeStationInput.setText(nearest.name);
-                                homeDistanceInput.setText(String.valueOf(Math.round(nearest.distanceMeters)));
-                                tvResult.setText("已获取家附近最近站：" + nearest.name);
-                            } else {
-                                tvResult.setText("GPS 已获取，但未找到附近站点");
-                            }
-                        });
-                    }
+    // ==================== 住处配置（设置页写入，这里只读） ====================
 
-                    @Override
-                    public void onError(String reason) {
-                        runOnUiThread(() -> tvResult.setText("定位失败：" + reason));
-                    }
-                });
+    private SharedPreferences homePrefs() {
+        return getSharedPreferences("commute_settings", MODE_PRIVATE);
     }
 
-    @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == REQUEST_LOCATION && grantResults.length > 0
-                && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            requestHomeLocation();
+    private void loadHomeFromPrefs() {
+        SharedPreferences p = homePrefs();
+        homeStation = p.getString("home_station", "").trim();
+        try {
+            homeWalkingMeters = Double.parseDouble(p.getString("home_distance", "").trim());
+        } catch (NumberFormatException e) {
+            homeWalkingMeters = 0;
         }
+        try {
+            homeLon = Double.parseDouble(p.getString("home_lon", "").trim());
+            homeLat = Double.parseDouble(p.getString("home_lat", "").trim());
+        } catch (NumberFormatException e) {
+            homeLon = homeLat = Double.NaN;
+        }
+    }
+
+    private void saveCompanyAddress() {
+        homePrefs().edit()
+                .putString("company_address", companyAddressInput.getText().toString().trim())
+                .apply();
     }
 
     /** 校验输入、调用地理编码服务并异步计算通勤路线。 */
     @SuppressLint("SetTextI18n")
     private void calculate() {
-        String homeStation = homeStationInput.getText().toString().trim();
-        String homeDistanceText = homeDistanceInput.getText().toString().trim();
         String companyAddress = companyAddressInput.getText().toString().trim();
 
-        if (TextUtils.isEmpty(homeStation) && (Double.isNaN(homeLon) || Double.isNaN(homeLat))) {
-            Toast.makeText(this, "请先 GPS 获取或输入家最近地铁站", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        SharedPreferences prefs = getSharedPreferences("amap_settings", MODE_PRIVATE);
-        String apiKey = prefs.getString("amap_api_key", "").trim();
-        if (TextUtils.isEmpty(apiKey)) {
-            Toast.makeText(this, "请先在菜单的“高德 API Key”页面设置 Key", Toast.LENGTH_LONG).show();
+        if (TextUtils.isEmpty(homeStation)) {
+            Toast.makeText(this, "请先在设置页配置住处位置（最近地铁站和步行距离）", Toast.LENGTH_LONG).show();
             return;
         }
         if (TextUtils.isEmpty(companyAddress)) {
             Toast.makeText(this, "请输入公司详细地址", Toast.LENGTH_SHORT).show();
             return;
         }
-
-        double homeWalking = 0;
-        if (!TextUtils.isEmpty(homeDistanceText)) {
-            try { homeWalking = Double.parseDouble(homeDistanceText); } catch (NumberFormatException ignored) {}
+        SharedPreferences prefs = getSharedPreferences("amap_settings", MODE_PRIVATE);
+        String apiKey = prefs.getString("amap_api_key", "").trim();
+        if (TextUtils.isEmpty(apiKey)) {
+            // 家这一侧没有 Key 也能用（手填站名 + 步行距离），但公司地址必须地理编码
+            Toast.makeText(this, "未设置高德 API Key，无法解析公司地址；可在设置页填 Key",
+                    Toast.LENGTH_LONG).show();
+            return;
         }
 
         tvResult.setText("正在解析公司地址...");
+        saveCompanyAddress();                // 公司地址记下来，下次免重填
         final String finalApiKey = apiKey;
+        final String finalHomeStation = homeStation;
         final double finalHomeLon = homeLon;
         final double finalHomeLat = homeLat;
-        final double finalHomeWalking = homeWalking;
+        final double finalHomeWalking = homeWalkingMeters;
+        final float walkSpeed = AmapGeo.walkSpeed(homePrefs());
 
         new Thread(() -> {
-            double[] companyCoord = geocodeAmap(companyAddress, DataCache.getInstance().getKeyCity(), finalApiKey);
+            double[] companyCoord = AmapGeo.resolveAddress(companyAddress, DataCache.getInstance().getKeyCity(), finalApiKey);
             if (companyCoord == null) {
                 runOnUiThread(() -> tvResult.setText("公司地址解析失败"));
                 return;
             }
 
             LocationHelper.NearbyStation homeNearest;
-            if (!TextUtils.isEmpty(homeStation)) {
+            if (!TextUtils.isEmpty(finalHomeStation)) {
                 Map<String, double[]> coords = DataCache.getInstance().getStationCoords();
-                double[] stationCoord = coords != null ? coords.get(homeStation) : null;
-                double homeDist = finalHomeWalking;
+                double[] stationCoord = coords != null ? coords.get(finalHomeStation) : null;
                 if (stationCoord == null) {
-                    runOnUiThread(() -> tvResult.setText("找不到家附近站点：" + homeStation));
+                    runOnUiThread(() -> tvResult.setText("找不到家附近站点：" + finalHomeStation));
                     return;
                 }
-                homeNearest = new LocationHelper.NearbyStation(homeStation, homeDist);
+                homeNearest = new LocationHelper.NearbyStation(finalHomeStation, finalHomeWalking);
             } else {
-                homeNearest = LocationHelper.findNearestStation(finalHomeLon, finalHomeLat);
+                homeNearest = LocationHelper.findNearestStationGcj(finalHomeLon, finalHomeLat);
             }
 
-            LocationHelper.NearbyStation companyNearest = LocationHelper.findNearestStation(companyCoord[0], companyCoord[1]);
+            LocationHelper.NearbyStation companyNearest =
+                    LocationHelper.findNearestStationGcj(companyCoord[0], companyCoord[1]);
             if (homeNearest == null || companyNearest == null) {
                 runOnUiThread(() -> tvResult.setText("未找到附近地铁站"));
                 return;
@@ -251,8 +221,10 @@ public class CommuteDistanceActivity extends AppCompatActivity {
                     double timeMinutes = TimeCalculator.computeTotalTime(path.path, graph, weight, System.currentTimeMillis()) / 60.0;
                     int stationCount = graph.getUniqueStationCount(path.path) - 1;
 
-                    result = "" + homeNearest.name + "（步行 " + CoordinateUtils.formatDistance(homeNearest.distanceMeters) + "）"
-                            + "→" + companyNearest.name + "（步行 " + CoordinateUtils.formatDistance(companyNearest.distanceMeters) + "）";
+                result = "" + homeNearest.name + "（步行 " + CoordinateUtils.formatDistance(homeNearest.distanceMeters)
+                        + " / 约 " + AmapGeo.walkMinutes(homeNearest.distanceMeters, walkSpeed) + " 分钟）"
+                        + "→" + companyNearest.name + "（步行 " + CoordinateUtils.formatDistance(companyNearest.distanceMeters)
+                        + " / 约 " + AmapGeo.walkMinutes(companyNearest.distanceMeters, walkSpeed) + " 分钟）";
                     final List<RouteSegment> finalSegments = segments;
                     runOnUiThread(() -> {
                         commuteRouteList.setAdapter(new RouteSegmentAdapter(this, finalSegments));
@@ -288,36 +260,7 @@ public class CommuteDistanceActivity extends AppCompatActivity {
         }).start();
     }
 
-    private double[] geocodeAmap(String address, String city, String apiKey) {
-        HttpURLConnection conn = null;
-        try {
-            StringBuilder url = new StringBuilder("https://restapi.amap.com/v3/geocode/geo?key=")
-                    .append(apiKey)
-                    .append("&address=").append(URLEncoder.encode(address, "UTF-8"))
-                    .append("&output=JSON");
-            if (!TextUtils.isEmpty(city)) url.append("&city=").append(URLEncoder.encode(city, "UTF-8"));
 
-            conn = (HttpURLConnection) new URL(url.toString()).openConnection();
-            conn.setConnectTimeout(10000);
-            conn.setReadTimeout(10000);
-            BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
-            StringBuilder response = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) response.append(line);
 
-            JSONObject root = new JSONObject(response.toString());
-            if (!"1".equals(root.optString("status"))) return null;
-            JSONArray geocodes = root.optJSONArray("geocodes");
-            if (geocodes == null || geocodes.length() == 0) return null;
-            String location = geocodes.getJSONObject(0).optString("location");
-            if (TextUtils.isEmpty(location)) return null;
-            String[] parts = location.split(",");
-            if (parts.length < 2) return null;
-            return new double[]{Double.parseDouble(parts[0]), Double.parseDouble(parts[1])};
-        } catch (Exception e) {
-            return null;
-        } finally {
-            if (conn != null) conn.disconnect();
-        }
-    }
+
 }

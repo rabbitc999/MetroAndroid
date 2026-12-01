@@ -8,6 +8,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.rabbitc.subway.data.DataCache;
+import com.rabbitc.subway.data.DataLoader;
 import com.rabbitc.subway.utils.FutureMode;
 
 /**
@@ -31,6 +32,14 @@ public abstract class BaseActivity extends AppCompatActivity {
         FutureMode.init(this);
         // 检查数据缓存是否有效
         DataCache cache = DataCache.getInstance();
+        if (!cache.isCacheValid()) {
+            // 进程被系统回收后，从最近任务点回来会直接落到子页面，此时缓存是空的。
+            // prefs 里记着上次用的那张图，自己补加载一次，比把用户弹回首页友好得多。
+            String active = DataLoader.getActiveMapName(this);
+            if (active != null && !active.isEmpty()) {
+                DataLoader.loadMapByName(this, active);
+            }
+        }
         // 子页面不自行加载地图，统一依赖主页面建立好的全局缓存。
         if (!cache.isCacheValid()) {
             Toast.makeText(this, "数据未加载，请返回主界面重新加载地图", Toast.LENGTH_LONG).show();

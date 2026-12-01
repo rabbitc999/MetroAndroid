@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
@@ -25,6 +26,9 @@ import com.rabbitc.subway.utils.StationUtils;
 import com.rabbitc.subway.view.SubwayMapView;
 import com.rabbitc.subway.widget.LegendListView;
 import com.rabbitc.subway.widget.DragTipView;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -92,6 +96,8 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
     protected void onDataReady(Bundle savedInstanceState) {
         try {
             setContentView(R.layout.activity_map);
+            // 右滑抽屉与查询页共用同一份 include_drawer_panel 布局与绑定逻辑
+            com.rabbitc.subway.utils.AppDrawer.bind(this);
             initViews();
             setupListeners();
             com.rabbitc.subway.utils.BottomNavHelper.attach(this, R.id.nav_map);
@@ -118,6 +124,7 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
     @Override
     protected void onResume() {
         super.onResume();
+        com.rabbitc.subway.utils.AppDrawer.refreshProfile(this);
         String currentJson = DataCache.getInstance().getJsonData();
         boolean modeChanged = mapFutureModeSnapshot != null
                 && mapFutureModeSnapshot != FutureMode.isEnabled();
@@ -238,6 +245,7 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
     private void setupListeners() {
         // 地图信息卡右上角的原生「全屏」按钮
         findViewById(R.id.btnFullScreen).setOnClickListener(v -> openFullscreenMap());
+        setupHistoryEntry();
 
         // 图例点击只改变显示状态；真正的路径绘制仍由起终点或外部路径触发。
         legendListView.setItems(legendItems);
@@ -320,6 +328,34 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
             intent.putStringArrayListExtra("path_nodes", new ArrayList<>(incomingPathNodes));
         }
         startActivity(intent);
+    }
+
+    // ---------- 历史 ----------
+
+    /**
+     * 「历史」入口：只有带 {@code history} 节点的地图才显示。
+     *
+     * <p>历史是逐条史料录进去的，目前只有北京有（doc/09）。别的城市点进去只会得到一句
+     * 「还没有历史数据」，不如直接把按钮藏掉——按钮藏着不是功能缺失，是这城还没修史。</p>
+     */
+    private void setupHistoryEntry() {
+        Button button = findViewById(R.id.btnHistoryMap);
+        String json = DataCache.getInstance().getJsonData();
+        boolean hasHistory = false;
+        if (json != null && !json.isEmpty()) {
+            try {
+                JSONObject history = new JSONObject(json).optJSONObject("history");
+                hasHistory = history != null && history.optJSONArray("ops") != null
+                        && history.optJSONArray("ops").length() > 0;
+            } catch (JSONException e) {
+                Log.w("MapView", "解析 history 节点失败", e);
+            }
+        }
+        if (!hasHistory) {
+            button.setVisibility(android.view.View.GONE);
+            return;
+        }
+        button.setOnClickListener(v -> startActivity(new Intent(this, HistoryActivity.class)));
     }
 
     // ---------- 数据加载 ----------

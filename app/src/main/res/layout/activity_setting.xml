@@ -83,6 +83,153 @@
             android:text="清空 API Key" />
     </LinearLayout>
 
+    <!-- 住处位置：详细地址 / 最近地铁站 / 步行距离，供通勤距离页复用 -->
+    <LinearLayout
+        style="@style/QqCard"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/QqCardTitle"
+            android:text="住处位置"
+            app:drawableStartCompat="@drawable/ic_home"
+            app:drawableTint="@color/qq_blue_dark" />
+
+        <LinearLayout style="@style/QqFieldLine">
+
+            <TextView
+                style="@style/QqFieldLabel"
+                android:text="家的详细地址" />
+
+            <EditText
+                android:id="@+id/settingHomeAddress"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:gravity="end"
+                android:hint="小区 / 街道门牌（选填）"
+                android:maxLines="1"
+                android:inputType="text"
+                android:textColor="@color/qq_text"
+                android:textColorHint="@color/qq_muted"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/QqFieldLine">
+
+            <TextView
+                style="@style/QqFieldLabel"
+                android:text="最近地铁站" />
+
+            <AutoCompleteTextView
+                android:id="@+id/settingHomeStation"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:gravity="end"
+                android:hint="输入站名"
+                android:maxLines="1"
+                android:inputType="text"
+                android:textColor="@color/qq_text"
+                android:textColorHint="@color/qq_muted"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/QqFieldLine">
+
+            <TextView
+                style="@style/QqFieldLabel"
+                android:text="家到该站步行距离（米）" />
+
+            <EditText
+                android:id="@+id/settingHomeDistance"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:gravity="end"
+                android:hint="800"
+                android:maxLines="1"
+                android:inputType="numberDecimal"
+                android:textColor="@color/qq_text"
+                android:textColorHint="@color/qq_muted"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/QqFieldLine">
+
+            <TextView
+                style="@style/QqFieldLabel"
+                android:text="步行速度（米/分钟）" />
+
+            <EditText
+                android:id="@+id/settingWalkSpeed"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:gravity="end"
+                android:hint="80"
+                android:maxLines="1"
+                android:inputType="numberDecimal"
+                android:textColor="@color/qq_text"
+                android:textColorHint="@color/qq_muted"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/QqFieldLine">
+
+            <TextView
+                style="@style/QqFieldLabel"
+                android:text="步行距离膨胀系数" />
+
+            <EditText
+                android:id="@+id/settingWalkInflate"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:gravity="end"
+                android:hint="1.3（直线 × 系数 ≈ 实际步行）"
+                android:maxLines="1"
+                android:inputType="numberDecimal"
+                android:textColor="@color/qq_text"
+                android:textColorHint="@color/qq_muted"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/settingHomeStatus"
+            style="@style/QqMetaRow"
+            android:text="未设置"
+            app:drawableStartCompat="@drawable/ic_info"
+            app:drawableTint="@color/qq_muted" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/settingHomeGpsBtn"
+                style="@style/QqWideButton.Secondary"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="使用 GPS 获取" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/settingHomeAddressBtn"
+                style="@style/QqWideButton.Secondary"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_marginStart="@dimen/gap_10"
+                android:text="按地址定位" />
+        </LinearLayout>
+    </LinearLayout>
+
     <!-- 未来模式：解锁 is_future 的线路方向与远期站点 -->
     <LinearLayout
         style="@style/QqCard"

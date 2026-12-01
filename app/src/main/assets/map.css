@@ -468,7 +468,6 @@ body { background: var(--map-bg); color: var(--map-text); }
     font: inherit;
     touch-action: manipulation;
 }
-#map-controls button + button { border-top: 1px solid var(--map-outline); }
 #map-controls button:active { background: var(--map-outline); }
 /* 底图开关：按下态用主色描边，和普通缩放键区分开 */
 #map-controls button.on {

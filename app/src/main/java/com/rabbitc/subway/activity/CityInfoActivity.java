@@ -27,6 +27,7 @@ import com.rabbitc.subway.data.parse.FareSegment;
 import com.rabbitc.subway.data.parse.LinearExtension;
 import com.rabbitc.subway.data.json.MetroData;
 import com.rabbitc.subway.data.json.OperatorCompany;
+import com.rabbitc.subway.utils.AppDrawer;
 import com.rabbitc.subway.utils.BottomNavHelper;
 import com.rabbitc.subway.utils.LegendBuilder;
 import com.rabbitc.subway.utils.WidgetUtils;
@@ -90,11 +91,21 @@ public class CityInfoActivity extends BaseActivity {
     protected void onDataReady(Bundle savedInstanceState) {
         setContentView(R.layout.activity_city_info);
 
+        // 右滑抽屉与查询页共用同一份 include_drawer_panel 布局与绑定逻辑
+        AppDrawer.bind(this);
+
         initViews();
         restoreIntentState();
         displayCityInfo();
         displayPriceTable();
         displayLineList();
+    }
+
+    /** 页面恢复时刷新抽屉资料卡（头像/昵称可能在编辑资料页被改过）。 */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        AppDrawer.refreshProfile(this);
     }
 
     /**
