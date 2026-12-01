@@ -110,7 +110,7 @@ body {
     /* 视觉缩放：下面的字体 / 内边距 / 圆角 / 阴影都按「设计尺寸」写，整体等比缩。
        卡片内 WebView 视口只有约 411px 宽，13px 的浮窗占了三分之一屏宽，太笨重。
        改这一个值即可调大小（1 = 设计尺寸）。 */
-    --tooltip-scale: 0.5;
+    --tooltip-scale: 0.9;
     transform: scale(var(--tooltip-scale)) translate(14px, -10px);
     transform-origin: top left;   /* 以左上角为锚点，缩小时不会偏离光标 */
 
