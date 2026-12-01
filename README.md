@@ -110,8 +110,11 @@ app/src/main/java/com/rabbitc/subway/
 ├── view/          自定义 View（WebView 地图、Canvas 示意图）
 └── widget/        自定义控件（FlowLayout / StartEndBar / DragTipView / LegendListView）
 app/src/main/assets/   map.html / map.css / map.js / d3.min.js / map/*.json
-tools/                 unify_maps.py、运行时间校准与地图构建脚本
+tools/                 unify_maps.py、calibrate_city.py、运行时间校准与地图构建脚本
+doc/                   项目知识库（架构 / 数据口径 / 算法 / 界面 / 工具链 / 接手清单）
 ```
+
+> 想深入了解内部实现（数据流、双时间轴口径、时间与票价算法、幂等校准机制），看 [`doc/00-索引.md`](doc/00-索引.md)。
 
 ### 设计模式
 

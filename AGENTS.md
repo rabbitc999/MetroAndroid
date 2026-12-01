@@ -1,6 +1,8 @@
 # AGENTS.md
 
 > 给在本仓库工作的 AI Agent / 协作者的执行手册。规则、口径、坑位保留细节；变更历史压成表（完整叙述见 git 历史与本文件旧版本）。
+>
+> **想知道「这个项目是怎么运转的」而不只是「该怎么改」，先看 `doc/` 知识库**：`doc/00-索引.md` 是入口（架构、数据流、算法、界面、工具链、接手清单共 7 篇）。
 
 ## 1. 项目与当前阶段
 
@@ -28,7 +30,7 @@
 
 **间距**（`values/dimens.xml`）：页面边距 12dp、卡片 padding 12/14/10、卡片间距 10dp、标题栏 56dp、列表行 44dp、抽屉行 50dp、按钮 40/44dp、卡片圆角 12–16dp；无描边、无阴影。
 
-**结构**：底部三栏（查询 / 地图 / 历史行程，66dp，仅顶层显示）；抽屉从右侧滑出，顶部资料卡（头像+名称+编辑）→ 功能列表（城市详情、站点信息、选择地图、站点打卡、通勤距离、收藏管理、站点探测器、覆盖与打卡预览、地图编辑与实测）→ 底部（设置、关于）；标题栏为纯色浅蓝块、无渐变，二级页左返回箭头 + 居中标题。
+**结构**：底部三栏（查询 / 地图 / 城市详情，66dp，仅顶层显示）；抽屉从右侧滑出，顶部资料卡（头像+名称+编辑）→ 功能列表（城市详情、站点信息、选择地图、站点打卡、通勤距离、收藏管理、站点探测器、覆盖与打卡预览、地图编辑与实测、历史行程）→ 底部（设置、关于）；标题栏为纯色浅蓝块、无渐变，二级页左返回箭头 + 居中标题。
 
 **组件**：统一用 `QqCard / QqCardTitle / QqSectionTitle / QqChipButton(.Primary/.Secondary) / QqFieldLabel / QqFieldValue / QqTileRow / QqTile / QqSummaryTile(Label|Value) / QqMiniTag / QqRowTitle`；共享 drawable `bg_rounded_card / bg_search_bar / bg_summary_tile / bg_tag_pill / bg_tip_bubble / bg_card_gray`。
 
@@ -41,7 +43,8 @@
 - **运营时间**：线路专属记录优先，`line_id` 为空的全局记录兜底且排最后。**发车间隔**用「与运营时段区间重叠」过滤，不能用「完全落在时段内」。
 - **拥挤度**：规则按方向键 `线路|起点|终点` 匹配，JSON 里写方向 `id`（如 `B1_0`），由 `buildDirectionIdMap` 映射；星期统一 3 字母小写，比较走 `DayOfWeekUtils`（兼容 `Monday`）。缺规则方向按同线对向继承，低客流专线（机场/磁浮/浦江/22/24 号线）不编造系数。
 - **特殊票价**：数据统一写 `price.specialLines`，解析层对根级 `special_line_rules` 保留回退（`applyRootSpecialLineRules`）。
-- **虚拟换乘**：只统计当前模式下 `mainDirs` 实际经过的站点，否则每条线都会挂别人的虚拟换乘。
+- **虚拟换乘**：只统计当前模式下 `mainDirs` 实际经过的站点，否则每条线都会挂别人的虚拟换乘。广州现有 3 对（建设六马路↔淘金 5 分、天河路↔体育西路 6 分、广州塔↔赤岗塔 6 分）。注意本项目把虚拟换乘一律按**两段独立计费**处理，与官方「30 分钟内连续计费」不同。
+- **运行/换乘时间校准**：`run_time_seconds` 与换乘 `time` 都遵循「基准 × 系数现算」（`base_*` + `*_calibration_factor`），用 `tools/calibrate_city.py` 维护，**禁止手改最终值**；实测段系数恒 1.0 不得覆盖。详见 `doc/03 §5`。
 - **换乘标签也按时间轴**：线路详情的换乘胶囊与**站点信息页的「所属线路 / 换乘线路」**都用 `LineTagUtils.visibleLineIdsByStation()`（`servesStation()` 判定），该线路在当前模式下必须真的停靠本站才显示。否则广州 10 号线现在只到杨箕东、石牌桥却挂着「10号线」；未来 3 号线支线撤销后，石牌桥又反过来挂着「3号线」。索引按 `FutureMode` 快照缓存，模式变了自动重建。⚠️ 沪京穗三城 `stations[].lines` 是空数组（只有深圳填了），所以站点信息页的「所属线路」不能只读 `stationLineStatusMap`，必须以可见方向索引为主、状态表只用来取 operating/pending。
 - **未开通站**：状态判断用 `StationUtils.isUnavailableStatus()`（只认原始 pending/closed，不受未来模式影响）；实测目标过滤用 `MetroV2.closedStations()`（兼容全局 `stations[].lines[].status`）。
 
@@ -66,8 +69,8 @@
 |:---|:---|:---|
 | 顶层 | 查询 `MainActivity` | 起终点+交换、策略两行（最短时间/最少换乘/更多选项）、收藏、附近站点、结果统计+建议+导航、分段路线 |
 | 顶层 | 地图 `MapViewActivity` | 地图+长按选点、重置路线/路线详情（悬浮 Tip）、线路图例（长按看详情） |
-| 顶层 | 历史行程 `TripHistoryActivity` | 搜索、行=起终点+时间+模式+统计标签、点击回填 |
-| 线路 | 城市详情 `CityInfoActivity` | 城市信息（线路数/里程/版本/公司）、计价表、线路列表 |
+| 顶层 | 城市详情 `CityInfoActivity` | 城市信息（线路数/里程/版本/公司）、计价表、线路列表；作为 tab 时隐藏返回箭头（`EXTRA_AS_TAB`） |
+| 历史 | 历史行程 `TripHistoryActivity` | 抽屉二级页（底栏高亮「查询」）：搜索、分页每页 20 条、行=起终点+时间+模式+统计标签、点击回填 |
 | 线路 | 线路详情 `DirectionInfoActivity` | 8 卡：名称+标签、方向选择、方向信息、站点列表、线路信息、技术参数、概览图、链接 |
 | 线路 | 路线详情 `RouteDetailActivity` | 摘要统计 + 分段卡片 + 步骤化站点 |
 | 线路 | 站点信息 `StationInfoActivity` | 坐标、所属线路、换乘、状态、虚拟换乘、无障碍、收藏/打卡 |
@@ -116,9 +119,10 @@ JAVA_HOME="C:/Program Files/Android/Android Studio/jbr" ./gradlew.bat assembleLi
 | 12-01 | Y | 内置地图精简为四城 + 数据统一（`unify_maps.py`）+ README 重写 + `.gitignore` 完善；修四个「数据到位却不生效」的 bug |
 | 12-01 | Z | 圆形头像、未来模式去掉灰色叠加、虚拟换乘按本线过滤、强制竖屏、`LineTagUtils` 标签按时间轴重算 |
 | 12-01 | AA | 实测页「下一段」自动保存本段 + 清零并自动开跑 |
+| 12-01 | AB | 底栏第三格换城市详情、历史行程降为二级页并分页 20 条、换乘提示去图标、查询结果改 LinearLayout 容器（修高度少算一行）、广州补两对虚拟换乘、新增运行/换乘时间幂等校准工具 `tools/calibrate_city.py`、新增 `doc/` 知识库 |
 
 ## 9. 待清理
 
 - `GraphicsViewUtils.isColorBright`、`ic_moon` 已无调用点，可删。
 - `DataCache.lineSegmentedMap` 暂无消费方（标签已改用 `LineTagUtils`），保留作「现在口径」数据源。
-- 主界面 `MainActivity`（1733 行）暂不重构（用户确认不再大改），后续动它只做最小改动。
+- 主界面 `MainActivity`（约 1750 行）暂不重构（用户确认不再大改），后续动它只做最小改动。
