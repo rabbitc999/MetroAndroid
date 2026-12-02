@@ -33,7 +33,6 @@ data class UserProfile(
     val strengths: List<String> = listOf(
         "MCU平台与驱动：熟悉 STM32、ESP32-S3 等 Cortex-M 平台；能用 C/C++ 和 FreeRTOS 开发，也了解 RT-Thread、CMSIS-RTX5/6 等实时系统；写过 USART/SPI/I2C/CAN 驱动和 DMA 空闲中断收发；能读寄存器定位时序和电平问题。",
         "RTOS与实时性：熟悉 FreeRTOS 的任务划分、优先级与时间片、中断与临界区管理；在 STM32H7 和 K230 双核平台上，按实时性把雷达采集、PID 控制和视觉解析拆成不同任务。",
-        "Linux应用与交叉编译：Qt/C++ 跑在 RK3566 的 Debian 上；交叉编译和 systemd 部署写成脚本一条命令跑完。",
         "编译器与工具链：写过解析器生成器 HareParse（支持 9 种目标语言与 16 种分析模式），配套语言 Lepus 与 8086 风格多核虚拟机 Hydra86。",
         "技能标签：C, C++, Python, Rust, Qt, FreeRTOS, STM32, Linux, Git",
     ),
@@ -61,7 +60,6 @@ data class UserProfile(
     val directionFacts: Map<String, List<String>> = mapOf(
         "embedded" to listOf(
             "在校做的是 STM32H7 双核智能车：FreeRTOS 上按实时性拆任务，DMA 双缓冲加环形 FIFO 做到 115200bps 和 426800bps 两路零丢包，控制周期 80ms 以内，27 类路标识别。",
-            "实习时独立做过 3D 打印机的触摸屏 HMI：Qt/C++ 跑在 RK3566 的 Debian 上，Qt 5.15 连 WebSockets 一起交叉编译，systemd 服务化上机，八种语言。",
         ),
         "compiler" to listOf(
             "自己写过解析器生成器 HareParse：一份文法生成词法器、解析器和可构建工程，支持 9 种目标语言与 16 种分析模式，默认 C++17 + IELR(1)，每次生成附冲突明细。",
@@ -77,7 +75,6 @@ data class UserProfile(
         ),
         "general" to listOf(
             "在校做的是 STM32H7 双核智能车：FreeRTOS 按实时性拆任务，两路串口零丢包，控制周期 80ms 以内，27 类路标识别。",
-            "实习时独立做过 3D 打印机的整机触摸屏：Qt/C++ 跑在 RK3566 的 Debian 上，交叉编译和 systemd 部署写成脚本一条命令跑完。",
         ),
     ),
     val directionClosing: Map<String, String> = mapOf(
@@ -111,26 +108,6 @@ data class UserProfile(
                     ),
                     tags = listOf("STM32", "FreeRTOS", "MCU", "DMA", "PID", "嵌入式", "裸机", "单片机", "RTOS", "驱动"),
                     repo = "https://github.com/rabbitc999/STM32H7-SmartCar",
-                ),
-                ProjectFact(
-                    name = "3D打印机触摸屏HMI适配",
-                    summary = "主导的 Qt Widgets / C++ 整机触摸屏，主控 RK3566 跑 Debian Linux。",
-                    points = listOf(
-                        "通过 Moonraker 的 HTTP/WebSocket 和 Klipper 通信，界面每 2s 拉取温度/层数/进度/打印状态",
-                        "命令区分提交/受理/设备确认三段，断线后停止刷新并提示数据过期",
-                        "Shell 脚本串起 aarch64 交叉编译、打包、scp 上传与 systemd 服务重启",
-                        "内置八种语言，配置用 TOML",
-                    ),
-                    tags = listOf("Linux", "Qt", "C++", "交叉编译", "systemd", "WebSocket", "嵌入式", "HMI"),
-                ),
-                ProjectFact(
-                    name = "Klippy-Rust 配置层重构",
-                    summary = "把主机侧 CFG 解析、配置读写和宏模板预渲染从 Python 迁到 Rust。",
-                    points = listOf(
-                        "CFG 配置文件 AES 加密；CFG 用 LALR(1) 解析器做语法分析",
-                        "全程 Agent 开发，AGENTS.md 要求禁止 unwrap/panic，保证可恢复错误被处理",
-                    ),
-                    tags = listOf("Rust", "解析器", "LALR", "编译器", "词法", "语法分析"),
                 ),
                 ProjectFact(
                     name = "HareParse + Lepus + Hydra86",
