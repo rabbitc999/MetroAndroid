@@ -116,7 +116,11 @@ class ResumePdfExporter {
         // 头部块 = 第一个分区标题之前的内容。照片高度取这些文字的总高、宽度按原图比例，
         // 于是照片天然「上沿对齐姓名、下沿对齐最后一条基础信息」；头部文字按剩余宽度折行。
         val headerEnd = blocks.indexOfFirst { it is Block.SectionTitle }.let { if (it < 0) blocks.size else it }
-        val headPhoto = blocks.subList(0, headerEnd).filterIsInstance<Block.Image>().firstOrNull()
+        val head = blocks.subList(0, headerEnd)
+        // 照片必须排在姓名/基础信息之后才算「头部照片」（写在姓名之前按普通图片处理）
+        val firstHeadText = head.indexOfFirst { it is Block.Name || it is Block.Meta || it is Block.MetaRow }
+        val headPhotoIdx = head.indexOfFirst { it is Block.Image }
+        val headPhoto = if (firstHeadText in 0 until headPhotoIdx) head[headPhotoIdx] as Block.Image else null
         val headBmp = headPhoto?.let { loadBitmap(it.ref, imagesDir) }
         val headerTop = y
         var headColW = photoW
