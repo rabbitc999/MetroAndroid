@@ -838,7 +838,12 @@ function drawMap(data) {
         .attr("height", height)
         .style("background", "transparent");
 
+    // 压住 drawMap 过程中可能出现的样式更新（此时图层还没建全）。
+    // 必须配套一次 rAF 复位：zoom handler 靠 updateScheduled 决定是否调度
+    // applyStylesSmoothly，如果这里只置 true 不复位，缩放时线宽/透明度
+    // 就永远停在初始渲染值——放大后线路会跟着变粗（2026-12 修复）。
     updateScheduled = true;
+    requestAnimationFrame(() => { updateScheduled = false; });
 
     // --- 9. Zoom ---
     zoomBehavior = d3.zoom()
@@ -1362,6 +1367,7 @@ function drawMap(data) {
             const segD = pairPathD(pd, seg.from, seg.to, seg.r0, seg.r1);
             if (!segD) return;
             segmentOverlayGroup.append("path")
+                .datum(pd) // 绑定所属线路数据：updateStyles 高亮/路线模式会读 d.groupKey
                 .attr("class", "segment-overlay-path")
                 .attr("d", segD)
                 .attr("stroke", pd.color)
@@ -1372,6 +1378,7 @@ function drawMap(data) {
                 .attr("stroke-linejoin", "round")
                 .attr("pointer-events", "none");
             segmentOverlayGroup.append("path")
+                .datum(pd) // 同上：updateStyles 会读 d.groupKey
                 .attr("class", "segment-overlay-path")
                 .attr("d", segD)
                 .attr("stroke", OVERLAY_CORE_COLOR)
@@ -1449,6 +1456,7 @@ function drawMap(data) {
             runs.forEach(run => {
                 const dd = "M" + run.map(p => p.join(",")).join("L");
                 fareOverlayGroup.append("path")
+                    .datum(pd) // 绑定所属线路数据：updateStyles 高亮/路线模式会读 d.groupKey
                     .attr("class", "fare-overlay-path")
                     .attr("d", dd)
                     .attr("stroke", pd.color)
@@ -1459,6 +1467,7 @@ function drawMap(data) {
                     .attr("stroke-linejoin", "round")
                     .attr("pointer-events", "none");
                 fareOverlayGroup.append("path")
+                    .datum(pd) // 同上：updateStyles 会读 d.groupKey
                     .attr("class", "fare-overlay-path")
                     .attr("d", dd)
                     .attr("stroke", OVERLAY_CORE_COLOR)
@@ -1490,6 +1499,7 @@ function drawMap(data) {
             if (!segD) return;
 
             serviceOverlayGroup.append("path")
+                .datum(pd) // 绑定所属线路数据：updateStyles 高亮/路线模式会读 d.groupKey
                 .attr("class", "service-overlay-path")
                 .attr("d", segD)
                 .attr("stroke", "#FF7043")

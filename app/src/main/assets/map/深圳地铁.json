@@ -15757,6 +15757,26 @@
               "from": "薯田埔",
               "to": "松岗公园",
               "type": "elevated"
+            },
+            {
+              "from": "深圳北站",
+              "to": "红山",
+              "type": "elevated"
+            },
+            {
+              "from": "红山",
+              "to": "上芬",
+              "type": "elevated"
+            },
+            {
+              "from": "上芬",
+              "to": "元芬",
+              "type": "elevated"
+            },
+            {
+              "from": "元芬",
+              "to": "阳台山东",
+              "type": "elevated"
             }
           ]
         },
@@ -16064,6 +16084,26 @@
             {
               "from": "合水口",
               "to": "公明广场",
+              "type": "elevated"
+            },
+            {
+              "from": "阳台山东",
+              "to": "元芬",
+              "type": "elevated"
+            },
+            {
+              "from": "元芬",
+              "to": "上芬",
+              "type": "elevated"
+            },
+            {
+              "from": "上芬",
+              "to": "红山",
+              "type": "elevated"
+            },
+            {
+              "from": "红山",
+              "to": "深圳北站",
               "type": "elevated"
             }
           ]
