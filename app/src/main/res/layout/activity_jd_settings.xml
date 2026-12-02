@@ -59,7 +59,7 @@
 
                 <TextView
                     style="@style/QqCardTitle"
-                    android:text="AI 端点（DeepSeek）"
+                    android:text="AI 端点"
                     app:drawableStartCompat="@drawable/ic_key"
                     app:drawableTint="@color/qq_blue_dark" />
 
@@ -116,7 +116,7 @@
 
                 <TextView
                     style="@style/QqMetaRow"
-                    android:text="Key 只存本机 filesDir，不上传；不填也能用，AI 会降级为模板招呼语"
+                    android:text="不填也能用，AI 会降级为模板招呼语"
                     app:drawableStartCompat="@drawable/ic_info"
                     app:drawableTint="@color/qq_muted" />
             </LinearLayout>
@@ -144,7 +144,8 @@
                         android:id="@+id/edCommuteFull"
                         style="@style/QqFormInput"
                         android:inputType="numberDecimal"
-                        android:hint="20" />
+                        android:hint="20"
+                        android:layout_marginEnd="2pt" />
 
                     <TextView style="@style/QqFormLabel" android:text="待遇满分" />
 
@@ -168,7 +169,8 @@
                         android:id="@+id/edSalaryMax"
                         style="@style/QqFormInput"
                         android:inputType="numberDecimal"
-                        android:hint="20" />
+                        android:hint="20"
+                        android:layout_marginEnd="2pt" />
 
                     <TextView style="@style/QqFormLabel" android:text="附加满分" />
 
@@ -178,13 +180,6 @@
                         android:inputType="numberDecimal"
                         android:hint="10" />
                 </LinearLayout>
-
-                <TextView
-                    android:id="@+id/tvScoreSummary"
-                    style="@style/QqMetaRow"
-                    android:text="合计 90 分"
-                    app:drawableStartCompat="@drawable/ic_chart"
-                    app:drawableTint="@color/qq_muted" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -199,7 +194,8 @@
                         android:id="@+id/edCommuteZero"
                         style="@style/QqFormInput"
                         android:inputType="numberDecimal"
-                        android:hint="180" />
+                        android:hint="180"
+                        android:layout_marginEnd="2pt" />
 
                     <TextView style="@style/QqFormLabel" android:text="薪资满分K" />
 
@@ -223,7 +219,8 @@
                         android:id="@+id/edTierDirect"
                         style="@style/QqFormInput"
                         android:inputType="numberDecimal"
-                        android:hint="80" />
+                        android:hint="80"
+                        android:layout_marginEnd="2pt"/>
 
                     <TextView style="@style/QqFormLabel" android:text="重点投" />
 
@@ -247,7 +244,8 @@
                         android:id="@+id/edTierMaybe"
                         style="@style/QqFormInput"
                         android:inputType="numberDecimal"
-                        android:hint="55" />
+                        android:hint="55"
+                        android:layout_marginEnd="2pt" />
 
                     <TextView style="@style/QqFormLabel" android:text="观望" />
 
@@ -257,6 +255,13 @@
                         android:inputType="numberDecimal"
                         android:hint="50" />
                 </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvScoreSummary"
+                    style="@style/QqMetaRow"
+                    android:text="合计 90 分"
+                    app:drawableStartCompat="@drawable/ic_chart"
+                    app:drawableTint="@color/qq_muted" />
 
                 <Button
                     android:id="@+id/btnResetScoring"
@@ -289,7 +294,8 @@
                         android:id="@+id/edExpPenaltyMax"
                         style="@style/QqFormInput"
                         android:inputType="numberDecimal"
-                        android:hint="0.4" />
+                        android:hint="0.4"
+                        android:layout_marginEnd="2pt" />
 
                     <TextView style="@style/QqFormLabel" android:text="差值吃满" />
 
@@ -313,7 +319,8 @@
                         android:id="@+id/edExpAlpha"
                         style="@style/QqFormInput"
                         android:inputType="numberDecimal"
-                        android:hint="0.35" />
+                        android:hint="0.35"
+                        android:layout_marginEnd="2pt" />
 
                     <TextView style="@style/QqFormLabel" android:text="未知要求" />
 
@@ -360,7 +367,8 @@
                     <EditText
                         android:id="@+id/edName"
                         style="@style/QqFormInput"
-                        android:hint="姓名" />
+                        android:hint="姓名"
+                        android:layout_marginEnd="2pt" />
 
                     <TextView style="@style/QqFormLabel" android:text="学历" />
 
@@ -445,7 +453,7 @@
                     <EditText
                         android:id="@+id/edWorkYears"
                         style="@style/QqFormInput"
-                        android:hint="应届 / 1年 / 3年" />
+                        android:hint="应届 / xx年" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -471,7 +479,8 @@
                     <EditText
                         android:id="@+id/edExpectCity"
                         style="@style/QqFormInput"
-                        android:hint="深圳" />
+                        android:hint="深圳"
+                        android:layout_marginEnd="2pt"/>
 
                     <TextView style="@style/QqFormLabel" android:text="期望薪资" />
 
@@ -493,7 +502,8 @@
                     <EditText
                         android:id="@+id/edExpectExperience"
                         style="@style/QqFormInput"
-                        android:hint="1-3年" />
+                        android:hint="1-3年"
+                        android:layout_marginEnd="2pt"/>
 
                     <TextView style="@style/QqFormLabel" android:text="期望学历" />
 

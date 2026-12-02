@@ -70,6 +70,7 @@
                 android:maxLines="1"
                 android:textColor="@color/qq_text"
                 android:textColorHint="@color/qq_muted"
+                android:layout_marginStart="2pt"
                 android:textSize="14sp" />
         </LinearLayout>
 
@@ -128,6 +129,7 @@
                 android:background="@android:color/transparent"
                 android:gravity="end"
                 android:hint="小区 / 街道门牌（选填）"
+                android:layout_marginStart="2pt"
                 android:maxLines="1"
                 android:inputType="text"
                 android:textColor="@color/qq_text"
@@ -149,6 +151,7 @@
                 android:background="@android:color/transparent"
                 android:gravity="end"
                 android:hint="输入站名"
+                android:layout_marginStart="2pt"
                 android:maxLines="1"
                 android:inputType="text"
                 android:textColor="@color/qq_text"
@@ -172,6 +175,7 @@
                 android:hint="800"
                 android:maxLines="1"
                 android:inputType="numberDecimal"
+                android:layout_marginStart="2pt"
                 android:textColor="@color/qq_text"
                 android:textColorHint="@color/qq_muted"
                 android:textSize="14sp" />
@@ -194,6 +198,7 @@
                 android:maxLines="1"
                 android:inputType="numberDecimal"
                 android:textColor="@color/qq_text"
+                android:layout_marginStart="2pt"
                 android:textColorHint="@color/qq_muted"
                 android:textSize="14sp" />
         </LinearLayout>
@@ -215,6 +220,7 @@
                 android:maxLines="1"
                 android:inputType="numberDecimal"
                 android:textColor="@color/qq_text"
+                android:layout_marginStart="2pt"
                 android:textColorHint="@color/qq_muted"
                 android:textSize="14sp" />
         </LinearLayout>
@@ -319,7 +325,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/gap_10"
             android:lineSpacingExtra="2dp"
-            android:text="DeepSeek Key、评分口径、个人信息与求职期望、简历主稿都在求职设置里改"
+            android:text="DeepSeek Key、和求职相关的信息都在求职设置里改"
             android:textColor="@color/qq_muted"
             android:textSize="13sp" />
 
