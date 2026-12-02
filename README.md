@@ -28,7 +28,7 @@ Metro View（包名 `com.rabbitc.subway`）是一个 Android 地铁线路浏览�
 - 未来线路模式（双时间轴）：现在模式不出现任何规划方向、也不在地图上预览未来线路；未来模式才放开规划方向，并按线路本色绘制
 - 全界面锁定竖屏，横屏时不会旋转
 - TCP / UDP 设备同步
-- 关于页「作者的故事」：约四千字的作者自述，正文是随包资产 `assets/about/story.md`（不联网、可离线读，退出再进回到上次位置）。排版由 `about/AboutStory.kt` 解析成块、`AboutStoryActivity` 按块渲染；改文章只要改那份 md，卡片上的字数/节数会自己重算
+- 关于页「作者的故事」：约四千五百字的作者自述，正文是随包资产 `assets/about/story.md`（正文随包，阅读不需要网络；退出再进回到上次位置）。排版由 `about/AboutStory.kt` 解析成块、`AboutStoryActivity` 按块渲染；改文章只要改那份 md，卡片上的字数/节数会自己重算
 
 ### 求职助手
 
