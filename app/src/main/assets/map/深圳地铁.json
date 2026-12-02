@@ -197,6 +197,22 @@
       "Lines": [
         "LH"
       ]
+    },
+    {
+      "Id": "SZYB",
+      "Name": "深圳市坪山云巴交通运营有限公司",
+      "ShortName": "深圳云巴",
+      "EnName": "Shenzhen Pingshan Yunba",
+      "Country": "中国",
+      "City": "深圳",
+      "Founded": 2022,
+      "Website": null,
+      "Hotline": null,
+      "Description": "负责坪山云巴1号线的运营。",
+      "LogoBase64": null,
+      "Lines": [
+        "SZYB1"
+      ]
     }
   ],
   "stations": [
@@ -9926,6 +9942,78 @@
       "name": "龙华公园",
       "lon": 114.014509,
       "lat": 22.660136,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "坪山高铁站",
+      "lon": 114.322827,
+      "lat": 22.708368,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "站前路东",
+      "lon": 114.335588,
+      "lat": 22.711207,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "文化聚落",
+      "lon": 114.340622,
+      "lat": 22.712881,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "中芯国际",
+      "lon": 114.350865,
+      "lat": 22.714228,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "综合保税区",
+      "lon": 114.35626,
+      "lat": 22.711988,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "未来城",
+      "lon": 114.347677,
+      "lat": 22.701112,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "自然博物馆西",
+      "lon": 114.35328,
+      "lat": 22.694626,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "龙背",
+      "lon": 114.354563,
+      "lat": 22.690012,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "比亚迪北",
+      "lon": 114.356156,
+      "lat": 22.684829,
       "city": "深圳",
       "otherNames": [],
       "lines": []
@@ -21536,6 +21624,297 @@
           "via_directions": []
         }
       ]
+    },
+    "SZYB1": {
+      "name": "坪山云巴1号线",
+      "english_name": null,
+      "city": "",
+      "color": "#5B8FD9",
+      "open_year": 2022,
+      "maxspeed": 80,
+      "formation": [
+        "云巴4节"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": true,
+      "disabled": false,
+      "pending": [],
+      "image": null,
+      "link": [
+        "https://baike.baidu.com/item/%E6%B7%B1%E5%9C%B3%E4%BA%91%E5%B7%B4"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "SZYB1_0",
+          "start": "坪山高铁站",
+          "end": "比亚迪北",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "坪山高铁站",
+              "next": 1.41487,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "站前路东",
+              "next": 0.576523,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "文化聚落",
+              "next": 0.749091,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "坪山中心",
+              "next": 0.497894,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "中芯国际",
+              "next": 0.637183,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "综合保税区",
+              "next": 0.749026,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "燕子岭",
+              "next": 1.090915,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "未来城",
+              "next": 0.965442,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "自然博物馆西",
+              "next": 0.553257,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "龙背",
+              "next": 0.625781,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "比亚迪北",
+              "next": null,
+              "dwell_time": null,
+              "city": "深圳"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "坪山高铁站",
+              "to": "站前路东",
+              "type": "elevated"
+            },
+            {
+              "from": "站前路东",
+              "to": "文化聚落",
+              "type": "elevated"
+            },
+            {
+              "from": "文化聚落",
+              "to": "坪山中心",
+              "type": "elevated"
+            },
+            {
+              "from": "坪山中心",
+              "to": "中芯国际",
+              "type": "elevated"
+            },
+            {
+              "from": "中芯国际",
+              "to": "综合保税区",
+              "type": "elevated"
+            },
+            {
+              "from": "综合保税区",
+              "to": "燕子岭",
+              "type": "elevated"
+            },
+            {
+              "from": "燕子岭",
+              "to": "未来城",
+              "type": "elevated"
+            },
+            {
+              "from": "未来城",
+              "to": "自然博物馆西",
+              "type": "elevated"
+            },
+            {
+              "from": "自然博物馆西",
+              "to": "龙背",
+              "type": "elevated"
+            },
+            {
+              "from": "龙背",
+              "to": "比亚迪北",
+              "type": "elevated"
+            }
+          ]
+        },
+        {
+          "id": "SZYB1_1",
+          "start": "比亚迪北",
+          "end": "坪山高铁站",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "比亚迪北",
+              "next": 0.625781,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "龙背",
+              "next": 0.553257,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "自然博物馆西",
+              "next": 0.965442,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "未来城",
+              "next": 1.090915,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "燕子岭",
+              "next": 0.749026,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "综合保税区",
+              "next": 0.637183,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "中芯国际",
+              "next": 0.497894,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "坪山中心",
+              "next": 0.749091,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "文化聚落",
+              "next": 0.576523,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "站前路东",
+              "next": 1.41487,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "坪山高铁站",
+              "next": null,
+              "dwell_time": null,
+              "city": "深圳"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "比亚迪北",
+              "to": "龙背",
+              "type": "elevated"
+            },
+            {
+              "from": "龙背",
+              "to": "自然博物馆西",
+              "type": "elevated"
+            },
+            {
+              "from": "自然博物馆西",
+              "to": "未来城",
+              "type": "elevated"
+            },
+            {
+              "from": "未来城",
+              "to": "燕子岭",
+              "type": "elevated"
+            },
+            {
+              "from": "燕子岭",
+              "to": "综合保税区",
+              "type": "elevated"
+            },
+            {
+              "from": "综合保税区",
+              "to": "中芯国际",
+              "type": "elevated"
+            },
+            {
+              "from": "中芯国际",
+              "to": "坪山中心",
+              "type": "elevated"
+            },
+            {
+              "from": "坪山中心",
+              "to": "文化聚落",
+              "type": "elevated"
+            },
+            {
+              "from": "文化聚落",
+              "to": "站前路东",
+              "type": "elevated"
+            },
+            {
+              "from": "站前路东",
+              "to": "坪山高铁站",
+              "type": "elevated"
+            }
+          ]
+        }
+      ]
     }
   },
   "transfers": [
@@ -26085,7 +26464,8 @@
       "SZ25": "SZ25_0",
       "SZ27": "SZ27_0",
       "SZ29": "SZ29_0",
-      "SZ32": "SZ32_0"
+      "SZ32": "SZ32_0",
+      "SZYB1": "SZYB1_0"
     }
   }
 }
