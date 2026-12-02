@@ -124,6 +124,754 @@
           "from": "大兴新城",
           "to": "大兴机场"
         }
+      },
+      {
+        "line": "XJ",
+        "all": true,
+        "fare": 3
+      },
+      {
+        "line": "XJ",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "巴沟",
+          "to": "国家植物园"
+        }
+      },
+      {
+        "line": "XJ",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "国家植物园",
+          "to": "巴沟"
+        }
+      },
+      {
+        "line": "XJ",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "巴沟",
+          "to": "香山"
+        }
+      },
+      {
+        "line": "XJ",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "香山",
+          "to": "巴沟"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": true,
+        "fare": 3
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "老观里",
+          "to": "九号村"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "九号村",
+          "to": "老观里"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "老观里",
+          "to": "泰河路"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "泰河路",
+          "to": "老观里"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "老观里",
+          "to": "鹿圈东"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "鹿圈东",
+          "to": "老观里"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "老观里",
+          "to": "亦庄同仁"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "亦庄同仁",
+          "to": "老观里"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "老观里",
+          "to": "荣昌东街"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "荣昌东街",
+          "to": "老观里"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "老观里",
+          "to": "亦创会展中心"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "亦创会展中心",
+          "to": "老观里"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "老观里",
+          "to": "经海一路"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "经海一路",
+          "to": "老观里"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "老观里",
+          "to": "定海园西"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "定海园西",
+          "to": "老观里"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "老观里",
+          "to": "定海园"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "定海园",
+          "to": "老观里"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "屈庄",
+          "to": "鹿圈东"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "鹿圈东",
+          "to": "屈庄"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "屈庄",
+          "to": "亦庄同仁"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "亦庄同仁",
+          "to": "屈庄"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "屈庄",
+          "to": "荣昌东街"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "荣昌东街",
+          "to": "屈庄"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "屈庄",
+          "to": "亦创会展中心"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "亦创会展中心",
+          "to": "屈庄"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "屈庄",
+          "to": "经海一路"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "经海一路",
+          "to": "屈庄"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "屈庄",
+          "to": "定海园西"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "定海园西",
+          "to": "屈庄"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "屈庄",
+          "to": "定海园"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "定海园",
+          "to": "屈庄"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "融兴街",
+          "to": "亦庄同仁"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "亦庄同仁",
+          "to": "融兴街"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "融兴街",
+          "to": "荣昌东街"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "荣昌东街",
+          "to": "融兴街"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "融兴街",
+          "to": "亦创会展中心"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "亦创会展中心",
+          "to": "融兴街"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "融兴街",
+          "to": "经海一路"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "经海一路",
+          "to": "融兴街"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "融兴街",
+          "to": "定海园西"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "定海园西",
+          "to": "融兴街"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "融兴街",
+          "to": "定海园"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "定海园",
+          "to": "融兴街"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "瑞合庄",
+          "to": "荣昌东街"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "荣昌东街",
+          "to": "瑞合庄"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "瑞合庄",
+          "to": "亦创会展中心"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "亦创会展中心",
+          "to": "瑞合庄"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "瑞合庄",
+          "to": "经海一路"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "经海一路",
+          "to": "瑞合庄"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "瑞合庄",
+          "to": "定海园西"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "定海园西",
+          "to": "瑞合庄"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "瑞合庄",
+          "to": "定海园"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "定海园",
+          "to": "瑞合庄"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "太和桥北",
+          "to": "亦创会展中心"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "亦创会展中心",
+          "to": "太和桥北"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "太和桥北",
+          "to": "经海一路"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "经海一路",
+          "to": "太和桥北"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "太和桥北",
+          "to": "定海园西"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "定海园西",
+          "to": "太和桥北"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "太和桥北",
+          "to": "定海园"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "定海园",
+          "to": "太和桥北"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "四海庄",
+          "to": "经海一路"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "经海一路",
+          "to": "四海庄"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "四海庄",
+          "to": "定海园西"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "定海园西",
+          "to": "四海庄"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "四海庄",
+          "to": "定海园"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "定海园",
+          "to": "四海庄"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "九号村",
+          "to": "定海园西"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "定海园西",
+          "to": "九号村"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "九号村",
+          "to": "定海园"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "定海园",
+          "to": "九号村"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "泰河路",
+          "to": "定海园西"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "定海园西",
+          "to": "泰河路"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "泰河路",
+          "to": "定海园"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "定海园",
+          "to": "泰河路"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "鹿圈东",
+          "to": "定海园"
+        }
+      },
+      {
+        "line": "YT1",
+        "all": false,
+        "fare": 4,
+        "segment": {
+          "from": "定海园",
+          "to": "鹿圈东"
+        }
       }
     ],
     "fare_cap": 0
@@ -279,6 +1027,38 @@
       "LogoBase64": null,
       "Lines": [
         "SD"
+      ]
+    },
+    {
+      "Id": "BJTRAM",
+      "Name": "北京公交集团有轨电车有限公司",
+      "ShortName": "北京公交有轨电车",
+      "EnName": "Beijing Public Tram",
+      "Country": "中国",
+      "City": "北京",
+      "Founded": 2017,
+      "Website": null,
+      "Hotline": "010-96165",
+      "Description": "负责北京现代有轨电车西郊线的运营。",
+      "LogoBase64": null,
+      "Lines": [
+        "XJ"
+      ]
+    },
+    {
+      "Id": "YZTRAM",
+      "Name": "北京亦庄公交有轨电车有限责任公司",
+      "ShortName": "亦庄有轨电车",
+      "EnName": "Yizhuang Tram",
+      "Country": "中国",
+      "City": "北京",
+      "Founded": 2020,
+      "Website": null,
+      "Hotline": "010-96165",
+      "Description": "负责亦庄新城现代有轨电车T1线的运营。",
+      "LogoBase64": null,
+      "Lines": [
+        "YT1"
       ]
     }
   ],
@@ -5279,6 +6059,145 @@
       "link": [
         "https://baike.baidu.com/item/%E5%B7%A6%E5%AE%B6%E5%BA%84%E7%AB%99"
       ]
+    },
+    {
+      "name": "老观里",
+      "lon": 116.514024,
+      "lat": 39.700423,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "YT1",
+          "start": "老观里",
+          "end": "定海园",
+          "status": "pending"
+        },
+        {
+          "id": "YT1",
+          "start": "定海园",
+          "end": "老观里",
+          "status": "pending"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "屈庄",
+      "lon": 116.507168,
+      "lat": 39.714719,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "融兴街",
+      "lon": 116.505369,
+      "lat": 39.721869,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "瑞合庄",
+      "lon": 116.503576,
+      "lat": 39.728999,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "太和桥北",
+      "lon": 116.501886,
+      "lat": 39.741221,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "四海庄",
+      "lon": 116.504556,
+      "lat": 39.746579,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "九号村",
+      "lon": 116.508708,
+      "lat": 39.754868,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "泰河路",
+      "lon": 116.51122,
+      "lat": 39.759899,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "鹿圈东",
+      "lon": 116.513913,
+      "lat": 39.766271,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "亦庄同仁",
+      "lon": 116.518246,
+      "lat": 39.776854,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "亦创会展中心",
+      "lon": 116.527486,
+      "lat": 39.784334,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "经海一路",
+      "lon": 116.541019,
+      "lat": 39.790872,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "定海园西",
+      "lon": 116.551589,
+      "lat": 39.795997,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "定海园",
+      "lon": 116.561959,
+      "lat": 39.800968,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [],
+      "link": []
     }
   ],
   "lines": {
@@ -15120,6 +16039,368 @@
           "via_directions": []
         }
       ]
+    },
+    "XJ": {
+      "name": "西郊线",
+      "english_name": null,
+      "city": "",
+      "color": "#C23A30",
+      "open_year": 2017,
+      "maxspeed": 70,
+      "formation": [
+        "C型5节"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": true,
+      "disabled": false,
+      "pending": [],
+      "image": "",
+      "link": [
+        "https://baike.baidu.com/item/%E5%8C%97%E4%BA%AC%E7%8E%B0%E4%BB%A3%E6%9C%89%E8%BD%A8%E7%94%B5%E8%BD%A6%E8%A5%BF%E9%83%8A%E7%BA%BF"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "XJ_0",
+          "start": "巴沟",
+          "end": "香山",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "巴沟",
+              "next": 2.922,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "颐和园西门",
+              "next": 1.505,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "茶棚",
+              "next": 1.55,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "万安",
+              "next": 1.733,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "国家植物园",
+              "next": 0.983,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "香山",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "XJ_1",
+          "start": "香山",
+          "end": "巴沟",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "香山",
+              "next": 0.983,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "国家植物园",
+              "next": 1.733,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "万安",
+              "next": 1.55,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "茶棚",
+              "next": 1.505,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "颐和园西门",
+              "next": 2.922,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "巴沟",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "YT1": {
+      "name": "亦庄T1线",
+      "english_name": null,
+      "city": "",
+      "color": "#00A78C",
+      "open_year": 2020,
+      "maxspeed": 70,
+      "formation": [
+        "5模块"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": true,
+      "disabled": false,
+      "pending": [],
+      "image": "",
+      "link": [
+        "https://baike.baidu.com/item/%E4%BA%A6%E5%BA%84%E6%96%B0%E5%9F%8E%E7%8E%B0%E4%BB%A3%E6%9C%89%E8%BD%A8%E7%94%B5%E8%BD%A6T1%E7%BA%BF"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "YT1_0",
+          "start": "老观里",
+          "end": "定海园",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "老观里",
+              "next": 1.779,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "屈庄",
+              "next": 0.85,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "融兴街",
+              "next": 0.848,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "瑞合庄",
+              "next": 1.435,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "太和桥北",
+              "next": 0.67,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "四海庄",
+              "next": 1.037,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "九号村",
+              "next": 0.629,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "泰河路",
+              "next": 0.782,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "鹿圈东",
+              "next": 1.295,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "亦庄同仁",
+              "next": 0.604,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "荣昌东街",
+              "next": 1.09,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "亦创会展中心",
+              "next": 1.434,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "经海一路",
+              "next": 1.121,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "定海园西",
+              "next": 1.096,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "定海园",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "YT1_1",
+          "start": "定海园",
+          "end": "老观里",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "定海园",
+              "next": 1.096,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "定海园西",
+              "next": 1.121,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "经海一路",
+              "next": 1.434,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "亦创会展中心",
+              "next": 1.09,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "荣昌东街",
+              "next": 0.604,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "亦庄同仁",
+              "next": 1.295,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "鹿圈东",
+              "next": 0.782,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "泰河路",
+              "next": 0.629,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "九号村",
+              "next": 1.037,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "四海庄",
+              "next": 0.67,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "太和桥北",
+              "next": 1.435,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "瑞合庄",
+              "next": 0.848,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "融兴街",
+              "next": 0.85,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "屈庄",
+              "next": 1.779,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "老观里",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
     }
   },
   "transfers": [
@@ -15493,6 +16774,20 @@
       "to": "CP",
       "type": "SAME",
       "time": 120
+    },
+    {
+      "station": "巴沟",
+      "from": "B10",
+      "to": "XJ",
+      "type": "OUT",
+      "time": 300
+    },
+    {
+      "station": "荣昌东街",
+      "from": "YZ",
+      "to": "YT1",
+      "type": "OUT",
+      "time": 300
     }
   ],
   "open_times": [
@@ -15625,6 +16920,16 @@
       "line_id": "S1",
       "start_time": "05:24",
       "end_time": "23:32"
+    },
+    {
+      "line_id": "XJ",
+      "start_time": "05:25",
+      "end_time": "23:37"
+    },
+    {
+      "line_id": "YT1",
+      "start_time": "06:00",
+      "end_time": "22:55"
     },
     {
       "line_id": null,
@@ -18626,6 +19931,35 @@
           ]
         }
       ]
+    },
+    {
+      "id": "B12_1",
+      "periods": [
+        {
+          "from": "07:30",
+          "to": "09:00",
+          "factor": 1.2,
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri"
+          ]
+        },
+        {
+          "from": "17:30",
+          "to": "19:00",
+          "factor": 1.4,
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri"
+          ]
+        }
+      ]
     }
   ],
   "dwell_rules": [],
@@ -18638,6 +19972,20 @@
       "time_minutes": 6,
       "security_check": false,
       "via_directions": null
+    },
+    {
+      "station_a": "复兴门",
+      "station_b": "太平桥",
+      "time_minutes": 8,
+      "security_check": true,
+      "via_directions": null
+    },
+    {
+      "station_a": "广安门内",
+      "station_b": "牛街",
+      "time_minutes": 8,
+      "security_check": true,
+      "via_directions": null
     }
   ],
   "station_modes": [],
@@ -18645,25 +19993,7 @@
   "labels": [],
   "zones": [],
   "run_time_calibration": null,
-  "basemap": {
-    "dir": "../netmap/beijing/basemap",
-    "zmin": 10,
-    "zmax": 13,
-    "ext": "webp",
-    "source": "amap",
-    "attribution": "© 高德地图",
-    "bbox": [
-      115.95751,
-      39.472909,
-      117.099061,
-      40.253228
-    ],
-    "tile_size": 256,
-    "offset": [
-      0,
-      0
-    ]
-  },
+  "basemap": null,
   "history": {
     "axis": "service",
     "canon": {
@@ -18693,7 +20023,9 @@
       "YZ": "YZ_0",
       "YF": "YF_0",
       "DXJ": "DXJ_1",
-      "S1": "S1_2"
+      "S1": "S1_2",
+      "XJ": "XJ_0",
+      "YT1": "YT1_0"
     },
     "ops": [
       {
@@ -19537,6 +20869,22 @@
         "src": "wiki:北京地铁S1线"
       },
       {
+        "date": "2017-12-30",
+        "op": "create",
+        "line": "XJ",
+        "from": "巴沟",
+        "to": "香山",
+        "name": "西郊线",
+        "note": "开通试运营"
+      },
+      {
+        "date": "2017-12-30",
+        "op": "open",
+        "line": "XJ",
+        "from": "巴沟",
+        "to": "香山"
+      },
+      {
         "date": "2018-12-30",
         "op": "open",
         "line": "B6",
@@ -19736,6 +21084,22 @@
         "from": "东管头南",
         "to": "白盆窑",
         "src": "wiki:北京地铁房山线"
+      },
+      {
+        "date": "2020-12-31",
+        "op": "create",
+        "line": "YT1",
+        "from": "屈庄",
+        "to": "定海园",
+        "name": "亦庄T1线",
+        "note": "屈庄—定海园开通试运营（老观里暂缓）"
+      },
+      {
+        "date": "2020-12-31",
+        "op": "open",
+        "line": "YT1",
+        "from": "屈庄",
+        "to": "定海园"
       },
       {
         "date": "2021-08-26",

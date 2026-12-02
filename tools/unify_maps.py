@@ -111,6 +111,34 @@ OPERATORS = {
             "LogoBase64": None,
             "Lines": ["SD"],
         },
+        {
+            "Id": "BJTRAM",
+            "Name": "北京公交集团有轨电车有限公司",
+            "ShortName": "北京公交有轨电车",
+            "EnName": "Beijing Public Tram",
+            "Country": "中国",
+            "City": "北京",
+            "Founded": 2017,
+            "Website": None,
+            "Hotline": "010-96165",
+            "Description": "负责北京现代有轨电车西郊线的运营。",
+            "LogoBase64": None,
+            "Lines": ["XJ"],
+        },
+        {
+            "Id": "YZTRAM",
+            "Name": "北京亦庄公交有轨电车有限责任公司",
+            "ShortName": "亦庄有轨电车",
+            "EnName": "Yizhuang Tram",
+            "Country": "中国",
+            "City": "北京",
+            "Founded": 2020,
+            "Website": None,
+            "Hotline": "010-96165",
+            "Description": "负责亦庄新城现代有轨电车T1线的运营。",
+            "LogoBase64": None,
+            "Lines": ["YT1"],
+        },
     ],
     "上海": [
         {
@@ -211,6 +239,20 @@ OPERATORS = {
             "LogoBase64": None,
             "Lines": ["SYJ"],
         },
+        {
+            "Id": "SJT",
+            "Name": "中车智能交通运营管理有限公司",
+            "ShortName": "松江有轨电车",
+            "EnName": "CRRC Smart Transport",
+            "Country": "中国",
+            "City": "上海",
+            "Founded": 2018,
+            "Website": None,
+            "Hotline": None,
+            "Description": "负责松江有轨电车T1线、T2线的运营（2024-04 起接替原运营方）。",
+            "LogoBase64": None,
+            "Lines": ["SJT1", "SJT2"],
+        },
     ],
     "广州": [
         {
@@ -241,6 +283,20 @@ OPERATORS = {
             "Description": "负责佛山地铁2号线、3号线运营，4号线、11号线在建。",
             "LogoBase64": None,
             "Lines": ["F2", "F3", "F4", "F11"],
+        },
+        {
+            "Id": "GZTRAM",
+            "Name": "广州有轨电车有限责任公司",
+            "ShortName": "广州有轨电车",
+            "EnName": "Guangzhou Trams",
+            "Country": "中国",
+            "City": "广州",
+            "Founded": 2013,
+            "Website": "https://tram.gzmtr.com",
+            "Hotline": "020-66672800",
+            "Description": "广州地铁全资子公司，负责海珠有轨电车1号线、黄埔有轨电车1/2号线的运营。",
+            "LogoBase64": None,
+            "Lines": ["THZ1", "THP1", "THP2"],
         },
     ],
     "深圳": [
@@ -273,6 +329,20 @@ OPERATORS = {
             "LogoBase64": None,
             "Lines": ["SZ4"],
         },
+        {
+            "Id": "SZTRAM",
+            "Name": "深圳市现代有轨电车有限公司",
+            "ShortName": "深圳有轨电车",
+            "EnName": "Shenzhen Modern Tram",
+            "Country": "中国",
+            "City": "深圳",
+            "Founded": 2017,
+            "Website": None,
+            "Hotline": "0755-21039090",
+            "Description": "负责龙华现代有轨电车示范线的运营。",
+            "LogoBase64": None,
+            "Lines": ["LH"],
+        },
     ],
 }
 
@@ -292,6 +362,7 @@ OPEN_TIMES = {
         "FS": ("05:03", "23:39"), "SD": ("05:28", "23:16"), "CP": ("05:19", "23:41"),
         "YZ": ("05:19", "23:19"), "YF": ("05:05", "22:55"), "DXJ": ("05:30", "23:00"),
         "S1": ("05:24", "23:32"),
+        "XJ": ("05:25", "23:37"), "YT1": ("06:00", "22:55"),
         "_global": ("05:00", "23:30"),
     },
     "上海": {
@@ -302,6 +373,7 @@ OPEN_TIMES = {
         "S13": ("05:30", "22:30"), "S14": ("05:30", "22:30"), "S15": ("05:30", "22:30"),
         "S16": ("05:50", "22:30"), "S17": ("05:30", "23:00"), "S18": ("05:30", "22:30"),
         "CF": ("06:45", "21:42"), "PJX": ("05:10", "22:30"), "SYJ": ("05:45", "22:15"),
+        "SJT1": ("06:00", "22:30"), "SJT2": ("06:00", "22:30"),
         "_global": ("05:30", "22:30"),
     },
     "广州": {
@@ -312,6 +384,7 @@ OPEN_TIMES = {
         "G13": ("06:00", "23:05"), "G14": ("06:00", "22:50"), "G18": ("06:00", "23:15"),
         "G21": ("06:00", "23:05"), "G22": ("06:00", "23:00"),
         "GF": ("06:00", "23:00"), "APM": ("07:00", "23:30"),
+        "THZ1": ("07:30", "22:40"), "THP1": ("05:57", "22:30"), "THP2": ("06:00", "22:52"),
         "F2": ("06:00", "23:30"), "F3": ("06:00", "22:50"),
         "_global": ("06:00", "23:00"),
     },
@@ -345,6 +418,7 @@ ROOT_ORDER = [
     "open_times", "headway_rules", "crowd_rules", "dwell_rules", "speed_limits",
     "special_line_rules", "virtual_transfers",
     "station_modes", "depots", "labels", "zones", "run_time_calibration",
+    "basemap", "history",
 ]
 
 OP_PARAM_DEFAULT = {
@@ -780,6 +854,9 @@ def unify(path: str) -> dict:
     out["labels"] = data.get("labels") or []
     out["zones"] = data.get("zones") or []
     out["run_time_calibration"] = data.get("run_time_calibration")
+    out["basemap"] = data.get("basemap")
+    # 历史时间轴原样透传（由 build_city_history / inject_trams 生成）
+    out["history"] = data.get("history")
 
     # 根级键顺序校验
     assert list(out.keys()) == ROOT_ORDER, list(out.keys())
