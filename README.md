@@ -159,6 +159,7 @@ app/src/main/java/com/rabbitc/subway/
 ├── view/          自定义 View（WebView 地图、Canvas 示意图、GrabScrollView）
 └── widget/        自定义控件（FlowLayout / StartEndBar / DragTipView / LegendListView）
 app/src/main/assets/   map.html / map.css / map.js / d3.min.js / map/*.json / resume_main.md
+app/src/tiles/netmap/  离线底图瓦片（30 MB，仅 full / lite 打包，tiny 不含）
 tools/                 unify_maps.py、calibrate_city.py、运行时间校准与地图构建脚本
 doc/                   项目知识库（架构 / 数据口径 / 算法 / 界面 / 工具链 / 接手清单）
 ```
@@ -229,11 +230,24 @@ JSON / .bmetro
 ## 构建
 
 ```bash
-./gradlew assembleFullDebug      # 全量变体（含 ML Kit OCR，JD 截图可直接识别）
-./gradlew assembleLiteDebug      # 精简变体（不含 OCR，JD 只能粘贴文本）
+./gradlew assembleFullDebug      # 全量：五城数据 + 离线底图 + ML Kit OCR（约 81 MB）
+./gradlew assembleLiteDebug      # 精简：去 OCR，保留底图（约 38 MB）
+./gradlew assembleTinyDebug      # 极简：再去底图瓦片，只留线路数据（约 13 MB）
 ./gradlew assembleRelease
 ./gradlew testFullDebugUnitTest  # 单测按 flavor 跑，lite 用 testLiteDebugUnitTest
 ```
+
+三个包只差资源，代码完全一样：
+
+| flavor | 离线底图 | JD 截图 OCR | 体积 |
+|---|---|---|---|
+| `full` | 有 | 有 | ~81 MB |
+| `lite` | 有 | 无 | ~38 MB |
+| `tiny` | 无 | 无 | ~13 MB |
+
+底图瓦片（30 MB、2495 个文件）放在 `app/src/tiles/netmap`，只有 `full` / `lite` 把它当资源目录；
+`tiny` 不带瓦片，但地图 JSON 里仍写着 `basemap` 字段——运行期由 `map.js` 发现「一张都加载不出来」后
+自动关底图、藏掉开关、把取景从 cover 改回 contain，静默降级，不弹提示。
 
 单测默认跳过真实 AI 调用的用例；要在本地跑通它们，把 Key 放进环境变量即可（构建脚本会透传给测试 JVM）：
 
