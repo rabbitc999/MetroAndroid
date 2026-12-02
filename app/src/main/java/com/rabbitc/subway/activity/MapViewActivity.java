@@ -249,29 +249,7 @@ public class MapViewActivity extends BaseActivity implements OnStationLongClickL
 
         // 图例点击只改变显示状态；真正的路径绘制仍由起终点或外部路径触发。
         legendListView.setItems(legendItems);
-        legendListView.setOnItemSelectedListener(item -> {
-            String lineName = item.lineName;
-            Set<String> lineIds = getLineIdsByName(lineName);
-
-            if (highlightedLineName != null && highlightedLineName.equals(lineName)) {
-                // 取消高亮
-                highlightedLineName = null;
-                legendListView.setSelectedLine(null);
-                if (startStation != null && endStation != null) {
-                    highlightPath();
-                } else {
-                    mapView.clearPath();
-                }
-            } else {
-                // 高亮新线路
-                highlightedLineName = lineName;
-                legendListView.setSelectedLine(lineName);
-                mapView.clearPath();
-                mapView.highlightLines(lineIds);
-                mapView.zoomToFitLines(lineIds);
-            }
-        });
-        legendListView.setOnItemLongClickListener(item -> openLineDetail(item.lineId));
+        legendListView.setOnItemSelectedListener(item -> openLineDetail(item.lineId));
 
         // 设计稿 02：右上角网格入口 → 选择地图
         findViewById(R.id.btnMapGrid).setOnClickListener(

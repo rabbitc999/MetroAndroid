@@ -92,16 +92,14 @@ public class RouteDetailActivity extends BaseActivity {
         boolean isInnerTransfer = false;
         boolean isOutTransfer = false;
         boolean isDirText = false;
-        List<TransferLineInfo> transferLines;
         String distanceStr;
 
         RouteStationItem(int index, String stationName, String timeStr, String extraText,
-                         String distanceStr, List<TransferLineInfo> transferLines) {
+                         String distanceStr) {
             this.index = index;
             this.stationName = stationName;
             this.timeStr = timeStr;
             this.distanceStr = distanceStr;
-            this.transferLines = transferLines;
             this.extraText = extraText;
         }
 
@@ -282,8 +280,7 @@ public class RouteDetailActivity extends BaseActivity {
                         stationIndex,
                         station,
                         nodeTime,
-                        extraText, nodeDist,
-                        buildTransfersForStation(station, seg.lineId, linesObj, keyCity, visibleLines)
+                        extraText, nodeDist
                 );
                 displayItems.add(item);
                 stationIndex++;
@@ -313,8 +310,7 @@ public class RouteDetailActivity extends BaseActivity {
                         Integer.MAX_VALUE,
                         transferDesc,
                         transferTime,
-                        null, null,   // 距离不显示
-                        null
+                        null, null   // 距离不显示
                 );
                 if (nextSeg.isOutStationTransfer) {
                     transferItem.isOutTransfer = true;
@@ -370,59 +366,6 @@ public class RouteDetailActivity extends BaseActivity {
         String colorStr = (line != null && line.color != null) ? line.color : "#999999";
         if (!colorStr.startsWith("#")) colorStr = "#" + colorStr;
         return Color.parseColor(colorStr);
-    }
-
-    @SuppressLint("DefaultLocale")
-    /**
-     * 构建某站点在该线路上的换乘标签列表（补全路线详情页的换乘信息）。
-     *
-     * <p>口径与线路详情页站点列表一致：优先用 {@link LineTagUtils} 的可见线路索引
-     * 自动识别（旧版地图 stations[].lines 为空时是唯一可靠来源），过滤掉当前乘坐
-     * 线路自身，再按线路名排序、按显示名去重。</p>
-     */
-    private List<TransferLineInfo> buildTransfersForStation(String station, String currentLineId,
-                                                            Map<String, Line> linesObj, String keyCity,
-                                                            Map<String, Set<String>> visibleLines) {
-        if (station == null || currentLineId == null) return null;
-        Set<String> lineIds = new LinkedHashSet<>();
-        Set<String> detected = visibleLines.get(station);
-        if (detected != null) {
-            lineIds.addAll(detected);
-        } else {
-            // 索引缺失时回退：方向站点表 + 站点自身 lines
-            Map<String, List<String>> dirStations = DataCache.getInstance().getDirStations();
-            if (dirStations != null) {
-                for (Map.Entry<String, List<String>> entry : dirStations.entrySet()) {
-                    if (entry.getValue() != null && entry.getValue().contains(station)) {
-                        lineIds.add(GraphKeyUtils.getLineIdFromDirKey(entry.getKey()));
-                    }
-                }
-            }
-            Map<String, Map<String, String>> statusMap = DataCache.getInstance().getStationLineStatusMap();
-            if (statusMap != null && statusMap.containsKey(station)) {
-                lineIds.addAll(statusMap.get(station).keySet());
-            }
-        }
-        lineIds.remove(null);
-        lineIds.remove(currentLineId);
-        if (lineIds.isEmpty()) return null;
-
-        Map<String, TransferLineInfo> unique = new LinkedHashMap<>();
-        for (String lid : lineIds) {
-            String display = getLineDisplayName(lid, linesObj, keyCity);
-            String key = lid + "|" + display;
-            if (unique.containsKey(key)) continue;
-            String transferStatus = StationUtils.getTransferStatusForStation(station, currentLineId, lid);
-            unique.put(key, new TransferLineInfo(lid, display, getLineColor(lid, linesObj), transferStatus));
-        }
-        List<TransferLineInfo> temp = new ArrayList<>(unique.values());
-        temp.sort((a, b) -> TextMatchUtils.compareLineName(a.displayName, b.displayName));
-        List<TransferLineInfo> result = new ArrayList<>();
-        Set<String> seen = new HashSet<>();
-        for (TransferLineInfo info : temp) {
-            if (seen.add(info.displayName)) result.add(info);
-        }
-        return result.isEmpty() ? null : result;
     }
 
     private String getLineDisplayName(String lineId, Map<String, Line> linesObj, String keyCity) {
@@ -650,12 +593,6 @@ public class RouteDetailActivity extends BaseActivity {
 
             // 换乘标签
             llTransfer.removeAllViews();
-            if (item.transferLines != null && !item.transferLines.isEmpty()) {
-                for (TransferLineInfo info : item.transferLines) {
-                    TextView tag = createTransferTag(context, info);
-                    llTransfer.addView(tag);
-                }
-            }
 
             // 特殊类型着色
             if (item.isOutTransfer) {
