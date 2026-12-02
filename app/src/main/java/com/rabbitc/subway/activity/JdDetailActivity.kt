@@ -63,6 +63,9 @@ class JdDetailActivity : AppCompatActivity() {
         modeManualBtn.setOnClickListener { switchMode(JobScorer.CommuteMode.MANUAL) }
         findViewById<View>(R.id.btnRecompute).setOnClickListener { recompute(null) }
         findViewById<View>(R.id.btnPickStation).setOnClickListener { askStation() }
+        findViewById<View>(R.id.btnEditRaw).setOnClickListener { editRaw() }
+        findViewById<View>(R.id.btnEditFields).setOnClickListener { editFields() }
+        findViewById<View>(R.id.dvRawText).setOnClickListener { editRaw() }
         findViewById<View>(R.id.btnGreeting).setOnClickListener { generateGreeting() }
         findViewById<View>(R.id.btnResume).setOnClickListener { generateResume() }
         greetingPreview.setOnClickListener { openText(JdTextActivity.KIND_GREETING) }
@@ -132,6 +135,7 @@ class JdDetailActivity : AppCompatActivity() {
         tv(R.id.dvCommuteText, r.commuteText.ifBlank { "通勤未计算" })
         tv(R.id.dvMatchScore, "${r.matchScore} / 100")
         tv(R.id.dvMatchDetail, r.matchDetail.ifBlank { "暂无可比字段" })
+        bindRaw(r)
         statusBtn.text = r.status
 
         val dirLabel = JdAnalyzer.directionLabel(r.direction)
@@ -148,6 +152,23 @@ class JdDetailActivity : AppCompatActivity() {
 
     private fun tv(viewId: Int, text: String) {
         findViewById<TextView>(viewId).text = text
+    }
+
+    /** 识别原文卡：显示 OCR/粘贴进来的原始文本 + 来源，没有原文（手填档案）就没有可改的东西。 */
+    private fun bindRaw(r: JdRecord) {
+        val raw = r.rawText.orEmpty()
+        tv(R.id.dvRawSource, when (r.source) {
+            JdRecord.SOURCE_SHOT -> "截图 OCR"
+            JdRecord.SOURCE_MANUAL -> "手动录入"
+            else -> "粘贴文本"
+        })
+        findViewById<TextView>(R.id.dvRawText).apply {
+            text = raw.ifBlank { "这份档案是手填的，没有识别原文" }
+            setTextColor(getColor(if (raw.isBlank()) R.color.qq_muted else R.color.qq_text))
+        }
+        findViewById<Button>(R.id.btnEditRaw).isEnabled = raw.isNotBlank()
+        findViewById<View>(R.id.dvRawHint).visibility =
+            if (raw.isBlank()) View.GONE else View.VISIBLE
     }
 
     private fun updateModeUi() {
@@ -227,6 +248,83 @@ class JdDetailActivity : AppCompatActivity() {
                 JdUi.toast(this, "已更新：${JdUi.fmt(updated.scoreTotal)} 分 · ${updated.tier}")
             }
         }
+    }
+
+    // ==================== 改识别结果 ====================
+
+    /**
+     * 编辑识别原文：跳到文本页，保存时按新文本重新识别 + 重算。
+     *
+     * 走独立页面而不是弹窗，是因为 OCR 原文动辄上千字、还会折行，弹窗里改很难受。
+     */
+    private fun editRaw() {
+        val r = record ?: return
+        if (r.rawText.isBlank()) {
+            JdUi.toast(this, "这份档案是手填的，没有识别原文可改")
+            return
+        }
+        startActivity(
+            Intent(this, JdTextActivity::class.java)
+                .putExtra(JdTextActivity.EXTRA_ID, r.id)
+                .putExtra(JdTextActivity.EXTRA_KIND, JdTextActivity.KIND_RAW)
+        )
+    }
+
+    /**
+     * 直接改字段：原文懒得动、或者压根没识别出这一项（如「位置未识别」）时用。
+     *
+     * 只覆盖这份档案的 [JdRecord.fields]，不动 rawText —— 所以不影响发给 AI 的 JD 正文；
+     * 改完立刻重算，通勤、四项分、结论一起更新。
+     */
+    private fun editFields() {
+        val r = record ?: return
+        val f = r.fields
+        val view = layoutInflater.inflate(R.layout.dialog_jd_fields, null)
+        fun fill(id: Int, value: String?) {
+            view.findViewById<EditText>(id).setText(value.orEmpty())
+        }
+        fill(R.id.edFieldTitle, f.title)
+        fill(R.id.edFieldCompany, f.company)
+        fill(R.id.edFieldSalary, f.salary)
+        fill(R.id.edFieldCity, f.city)
+        fill(R.id.edFieldDistrict, f.district)
+        fill(R.id.edFieldExp, f.experience)
+        fill(R.id.edFieldEdu, f.education)
+        fill(R.id.edFieldSkills, f.skills.joinToString(","))
+
+        AlertDialog.Builder(this)
+            .setTitle("直接改字段")
+            .setView(view)
+            .setPositiveButton("保存并重算") { _, _ ->
+                fun text(id: Int) = view.findViewById<EditText>(id).text.toString().trim()
+                val title = text(R.id.edFieldTitle)
+                if (title.isBlank()) {
+                    JdUi.toast(this, "职位名不能为空（评分的档位是按职位名算的）")
+                    return@setPositiveButton
+                }
+                val salary = text(R.id.edFieldSalary).ifBlank { null }
+                // 薪资数值跟着文本走，别让 salaryMinK 停在旧值上（解析与评分同一套口径）
+                val range = salary?.let { JobScorer().parseSalary(it) }
+                val updatedFields = f.copy(
+                    title = title,
+                    company = text(R.id.edFieldCompany).ifBlank { null },
+                    salary = salary,
+                    salaryMinK = range?.first?.toInt(),
+                    salaryMaxK = range?.second?.toInt(),
+                    salaryMonths = SALARY_MONTHS.find(salary.orEmpty())?.groupValues
+                        ?.getOrNull(1)?.toIntOrNull(),
+                    city = text(R.id.edFieldCity).ifBlank { null },
+                    district = text(R.id.edFieldDistrict).ifBlank { null },
+                    experience = text(R.id.edFieldExp).ifBlank { null },
+                    education = text(R.id.edFieldEdu).ifBlank { null },
+                    skills = text(R.id.edFieldSkills).split(',', '，')
+                        .map { it.trim() }.filter { it.isNotEmpty() },
+                )
+                record = r.copy(fields = updatedFields, updatedAt = System.currentTimeMillis())
+                recompute(null)
+            }
+            .setNegativeButton("取消", null)
+            .show()
     }
 
     private fun askStation() {
@@ -344,6 +442,9 @@ class JdDetailActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_ID = "jd_id"
+
+        /** 从「薪资」文本里抠出「·13薪」的月数。 */
+        private val SALARY_MONTHS = Regex("""(\d{1,2})\s*薪""")
 
         /** AI 失败时连堆栈一起打出来，否则用户只看到半行 message，没法定位。 */
         private const val TAG = "JdDetail"

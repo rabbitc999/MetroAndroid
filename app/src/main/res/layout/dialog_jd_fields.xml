@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 直接改字段：把 OCR 识别错/没识别到的基本信息手工修一遍，保存后重算分数 -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/gap_16"
+        android:paddingTop="@dimen/gap_8"
+        android:paddingEnd="@dimen/gap_16"
+        android:paddingBottom="@dimen/gap_8">
+
+        <TextView
+            style="@style/QqMetaRow"
+            android:text="识别不准的项在这里直接改，保存后按新值重算。留空表示「没这项」。"
+            app:drawableStartCompat="@drawable/ic_info"
+            app:drawableTint="@color/qq_muted" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_10"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                style="@style/QqFormLabel"
+                android:text="职位" />
+
+            <EditText
+                android:id="@+id/edFieldTitle"
+                style="@style/QqFormInput"
+                android:hint="如 嵌入式软件工程师" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_8"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                style="@style/QqFormLabel"
+                android:text="公司" />
+
+            <EditText
+                android:id="@+id/edFieldCompany"
+                style="@style/QqFormInput"
+                android:hint="公司全名" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_8"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                style="@style/QqFormLabel"
+                android:text="薪资" />
+
+            <EditText
+                android:id="@+id/edFieldSalary"
+                style="@style/QqFormInput"
+                android:hint="如 13-16K·13薪" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_8"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                style="@style/QqFormLabel"
+                android:text="城市" />
+
+            <EditText
+                android:id="@+id/edFieldCity"
+                style="@style/QqFormInput"
+                android:hint="如 深圳" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_8"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                style="@style/QqFormLabel"
+                android:text="区·商圈" />
+
+            <EditText
+                android:id="@+id/edFieldDistrict"
+                style="@style/QqFormInput"
+                android:hint="如 南山区·科技园（决定通勤定位）" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_8"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                style="@style/QqFormLabel"
+                android:text="经验" />
+
+            <EditText
+                android:id="@+id/edFieldExp"
+                style="@style/QqFormInput"
+                android:hint="如 1-3年" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_8"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                style="@style/QqFormLabel"
+                android:text="学历" />
+
+            <EditText
+                android:id="@+id/edFieldEdu"
+                style="@style/QqFormInput"
+                android:hint="如 本科" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_8"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                style="@style/QqFormLabel"
+                android:text="技能标签" />
+
+            <EditText
+                android:id="@+id/edFieldSkills"
+                style="@style/QqFormInput"
+                android:hint="逗号分隔，如 C,C++,FreeRTOS" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/QqMetaRow"
+            android:layout_marginTop="@dimen/gap_10"
+            android:text="只改这份档案的识别结果，原文不动；之后若再「编辑原文并重算」，字段会按原文重来。"
+            app:drawableStartCompat="@drawable/ic_info"
+            app:drawableTint="@color/qq_muted" />
+    </LinearLayout>
+</ScrollView>

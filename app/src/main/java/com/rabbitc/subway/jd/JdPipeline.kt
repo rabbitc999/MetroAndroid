@@ -8,6 +8,7 @@ import com.rabbitc.subway.jd.commute.JdCommute
 import com.rabbitc.subway.jd.commute.JdCommuteResolver
 import com.rabbitc.subway.data.DataCache
 import com.rabbitc.subway.data.DataLoader
+import com.rabbitc.subway.jd.parse.JdFields
 import com.rabbitc.subway.jd.parse.JdParser
 import com.rabbitc.subway.jd.parse.JdRules
 import com.rabbitc.subway.jd.parse.JobScorer
@@ -36,6 +37,26 @@ object JdPipeline {
         val fields = JdParser.parseText(text, rules)
         return JdRecord(fields = fields, source = source, rawText = text)
     }
+
+    /**
+     * 用改过的原文重新识别：字段整个按新文本重解析，其余决定（通勤口径、手填站点/分钟、
+     * 投递状态、已生成的招呼语与简历）原样保留。
+     *
+     * 这条路径是给「OCR 认错字」用的：用户在详情页改了原文，字段必须跟着重来，
+     * 不能出现「文本改了、字段还是旧的」这种前后不一致——AI 拿到的 [JdFields.jdText]
+     * 也是这一步重新填进去的，所以改完直接生成招呼语/简历就是用新文本。
+     *
+     * 只换字段与原文，不跑评分；评分由调用方接着调 [analyze]。
+     */
+    fun reparse(
+        record: JdRecord,
+        text: String,
+        rules: JdRules = JdRules.DEFAULT,
+    ): JdRecord = record.copy(
+        fields = JdParser.parseText(text, rules),
+        rawText = text,
+        updatedAt = System.currentTimeMillis(),
+    )
 
     /**
      * 重算通勤与分数，并把快照写进档案（不落库，由调用方决定是否 [JdStores.records] 保存）。
@@ -133,6 +154,16 @@ object JdPipeline {
 
     // ==================== AI 两件套 ====================
 
+    /**
+     * 保证给 AI 的字段里一定有 JD 正文。
+     *
+     * [JdFields.jdText] 是解析器从正文段里抽出来的（已经滤掉薪资行、公司卡这类噪声），
+     * 抽不到时会为空——那时候 AI 只剩职位名和公司名可用，生成的东西自然空泛。
+     * 这里退回**原文**（用户改过的话就是改过的版本），至少让 AI 看见完整描述。
+     */
+    private fun JdFields.withRawFallback(raw: String): JdFields =
+        if (!jdText.isNullOrBlank() || raw.isBlank()) this else copy(jdText = raw)
+
     /** 生成招呼语；AI 不可用时自动降级模板（来源见 [GreetingGenerator.Result.source]）。 */
     fun greeting(
         context: Context,
@@ -148,7 +179,7 @@ object JdPipeline {
             cfg.copy(apiKey = resolveKey(context, cfg.apiKey)),
             store.loadTemplates(),
         )
-        return gen.generate(record.fields, p, record.location.ifBlank { null })
+        return gen.generate(record.fields.withRawFallback(record.rawText), p, record.location.ifBlank { null })
     }
 
     /** 生成定制简历 md 底稿。 */
@@ -166,7 +197,7 @@ object JdPipeline {
             cfg.copy(apiKey = resolveKey(context, cfg.apiKey)),
             store.loadTemplates(),
         )
-        return tailor.tailor(record.fields, p, store.loadResumeMd(), intent)
+        return tailor.tailor(record.fields.withRawFallback(record.rawText), p, store.loadResumeMd(), intent)
     }
 
     /**

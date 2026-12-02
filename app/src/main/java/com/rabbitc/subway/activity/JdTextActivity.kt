@@ -13,19 +13,22 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import com.rabbitc.subway.R
 import com.rabbitc.subway.jd.JdImages
+import com.rabbitc.subway.jd.JdPipeline
 import com.rabbitc.subway.jd.JdRecord
 import com.rabbitc.subway.jd.JdStores
 import com.rabbitc.subway.jd.JdUi
+import com.rabbitc.subway.jd.parse.JobScorer
 import com.rabbitc.subway.jd.pdf.ResumePdfExporter
 import java.io.File
 
 /**
- * 全屏文本页：招呼语 / 定制简历 / 简历主稿的查看与人工微调。
+ * 全屏文本页：招呼语 / 定制简历 / 简历主稿 / 识别原文的查看与人工微调。
  *
- * 三条内容走同一个页面，靠 [EXTRA_KIND] 区分落库位置：
+ * 四条内容走同一个页面，靠 [EXTRA_KIND] 区分落库位置：
  * - [KIND_GREETING] → 档案的 greeting
  * - [KIND_RESUME] → 档案的 tailoredResumeMd
  * - [KIND_MAIN_RESUME] → 简历主稿（AI 定制的基线）
+ * - [KIND_RAW] → 档案的 rawText；保存即重新识别 + 重算分数（OCR 认错字时用）
  *
  * 版面保持系统状态栏（不做 immersive），与工程其他页一致。
  */
@@ -68,12 +71,21 @@ class JdTextActivity : AppCompatActivity() {
         titleView.text = when (kind) {
             KIND_GREETING -> "招呼语"
             KIND_RESUME -> "定制简历"
+            KIND_RAW -> "识别原文"
             else -> "简历主稿"
         }
+        // 原文是纯文本，插图和导出 PDF 都只对简历有意义
+        val resumeLike = kind == KIND_RESUME || kind == KIND_MAIN_RESUME
         findViewById<View>(R.id.jdTextPdfBtn).visibility =
-            if (kind == KIND_GREETING) View.GONE else View.VISIBLE
+            if (resumeLike) View.VISIBLE else View.GONE
         findViewById<View>(R.id.jdTextImgBtn).visibility =
-            if (kind == KIND_GREETING) View.GONE else View.VISIBLE
+            if (resumeLike) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.jdTextSaveBtn).apply {
+            if (kind == KIND_RAW) {
+                // 这里的「保存」不只是存文本，还会重新识别并重算，按钮上直接写清楚
+                (this as TextView).text = "重新识别并算分"
+            }
+        }
 
         findViewById<View>(R.id.jdTextBackBtn).setOnClickListener { finish() }
         findViewById<View>(R.id.jdTextSaveBtn).setOnClickListener { save() }
@@ -88,9 +100,13 @@ class JdTextActivity : AppCompatActivity() {
     private fun load() {
         JdUi.bg {
             val text = when (kind) {
-                KIND_GREETING, KIND_RESUME -> {
+                KIND_GREETING, KIND_RESUME, KIND_RAW -> {
                     val r = JdStores.records(this).get(recordId)
-                    if (kind == KIND_GREETING) r?.greeting.orEmpty() else r?.tailoredResumeMd.orEmpty()
+                    when (kind) {
+                        KIND_GREETING -> r?.greeting.orEmpty()
+                        KIND_RAW -> r?.rawText.orEmpty()
+                        else -> r?.tailoredResumeMd.orEmpty()
+                    }
                 }
                 else -> JdStores.profile(this).loadResumeMd()
             }
@@ -104,6 +120,10 @@ class JdTextActivity : AppCompatActivity() {
 
     private fun save() {
         val text = content.text.toString()
+        if (kind == KIND_RAW) {
+            saveRaw(text)
+            return
+        }
         JdUi.bg {
             when (kind) {
                 KIND_GREETING, KIND_RESUME -> {
@@ -122,6 +142,50 @@ class JdTextActivity : AppCompatActivity() {
             }
             original = text
             JdUi.toast(this, "已保存")
+        }
+    }
+
+    /**
+     * 识别原文的「保存」：改文本 → 重新识别 → 重算 → 落库。
+     *
+     * 不只是存字符串：字段、通勤、四项分和结论全部按新文本重来，改完直接回到详情页看新分。
+     * 通勤口径（坐地铁/纯步行/手填分钟）、手填站点、投递状态、已生成的招呼语与简历都保留。
+     */
+    private fun saveRaw(text: String) {
+        if (text.isBlank()) {
+            JdUi.toast(this, "原文不能为空")
+            return
+        }
+        original = text
+        JdUi.toast(this, "正在按新文本重新识别…")
+        JdUi.bg {
+            val store = JdStores.records(this)
+            val r = store.get(recordId)
+            if (r == null) {
+                JdUi.toast(this, "档案已不存在")
+                return@bg
+            }
+            val mode = runCatching { JobScorer.CommuteMode.valueOf(r.mode) }
+                .getOrDefault(JobScorer.CommuteMode.METRO)
+            val outcome = runCatching {
+                val reparsed = JdPipeline.reparse(r, text, JdStores.profile(this).loadRules())
+                JdPipeline.analyze(this, reparsed, mode, null, r.manualMinutes.takeIf { it > 0 })
+            }
+            outcome.onFailure { e ->
+                JdUi.ui(this) { JdUi.toast(this, "重新识别失败：${e.message}") }
+            }
+            val updated = outcome.getOrNull() ?: return@bg
+            store.upsert(updated)
+            JdUi.ui(this) {
+                val delta = JdUi.fmt(updated.scoreTotal)
+                val before = JdUi.fmt(r.scoreTotal)
+                JdUi.toast(
+                    this,
+                    if (before == delta) "已按新文本重算：$delta 分"
+                    else "已按新文本重算：$before → $delta 分 · ${updated.tier}"
+                )
+                finish()
+            }
         }
     }
 
@@ -188,5 +252,8 @@ class JdTextActivity : AppCompatActivity() {
         const val KIND_GREETING = "greeting"
         const val KIND_RESUME = "resume"
         const val KIND_MAIN_RESUME = "main_resume"
+
+        /** 识别原文（rawText）：保存时重新识别并重算分数。 */
+        const val KIND_RAW = "raw"
     }
 }

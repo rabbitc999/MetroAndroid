@@ -175,7 +175,8 @@ class JdImportActivity : AppCompatActivity() {
             JdUi.toast(this, "先粘贴 JD 内容")
             return
         }
-        val record = JdPipeline.recordFromText(text, source)
+        // 用设置页配好的规则解析：之前漏传 rules，界面里改的词表/正则在保存时没生效
+        val record = JdPipeline.recordFromText(text, source, rules)
         if (!record.fields.usable) {
             JdUi.toast(this, "没识别到职位名或薪资，检查一下文本是否完整")
             return

@@ -123,6 +123,77 @@
                     app:drawableTint="@color/qq_muted" />
             </LinearLayout>
 
+            <!-- 识别原文：OCR/粘贴进来的原始文本，可改、改完重算 -->
+            <LinearLayout
+                style="@style/QqCard"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        style="@style/QqCardTitle"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_marginBottom="0dp"
+                        android:text="识别原文"
+                        app:drawableStartCompat="@drawable/ic_list"
+                        app:drawableTint="@color/qq_blue_dark" />
+
+                    <TextView
+                        android:id="@+id/dvRawSource"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/gap_8"
+                        android:text="来源未知"
+                        android:textColor="@color/qq_muted"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/dvRawText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_10"
+                    android:background="@drawable/bg_block_text"
+                    android:ellipsize="end"
+                    android:lineSpacingExtra="2dp"
+                    android:maxLines="5"
+                    android:padding="@dimen/gap_12"
+                    android:text="识别原文"
+                    android:textColor="@color/qq_muted"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/dvRawHint"
+                    style="@style/QqMetaRow"
+                    android:layout_marginTop="@dimen/gap_8"
+                    android:text="截图 OCR 可能认错字；改完点左边按钮，字段、通勤和分数都按新文本重来"
+                    app:drawableStartCompat="@drawable/ic_info"
+                    app:drawableTint="@color/qq_muted" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_10"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnEditRaw"
+                        style="@style/QqChipButton.Primary"
+                        android:text="编辑原文并重算" />
+
+                    <Button
+                        android:id="@+id/btnEditFields"
+                        style="@style/QqChipButton"
+                        android:layout_marginStart="@dimen/gap_8"
+                        android:text="直接改字段" />
+                </LinearLayout>
+            </LinearLayout>
+
             <!-- 评分 -->
             <LinearLayout
                 style="@style/QqCard"
