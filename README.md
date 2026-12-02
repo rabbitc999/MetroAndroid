@@ -2,6 +2,8 @@
 
 Metro View（包名 `com.rabbitc.subway`）是一个 Android 地铁线路浏览与路径规划应用，是桌面端编辑器 [Metro Editor](https://github.com/rabbitc999/MetroEditor) 的配套**纯消费端**：只读取编辑器产出的地图数据，不包含任何地图编辑功能。
 
+除地铁本身，应用还内置一个**求职助手**：把招聘 JD 变成可评分、可对比、可产出招呼语与 PDF 简历的一条流水线，通勤成本直接复用本应用的地铁数据计算（见[求职助手](#求职助手)）。
+
 ## 截图
 
 <table>
@@ -26,6 +28,20 @@ Metro View（包名 `com.rabbitc.subway`）是一个 Android 地铁线路浏览�
 - 未来线路模式（双时间轴）：现在模式不出现任何规划方向、也不在地图上预览未来线路；未来模式才放开规划方向，并按线路本色绘制
 - 全界面锁定竖屏，横屏时不会旋转
 - TCP / UDP 设备同步
+
+### 求职助手
+
+入口：抽屉「求职助手」、设置页「求职设置」。整条链路是「导入 JD → 解析评分 → 记录对比 → 出招呼语/简历 → 导出 PDF」，图片与配置全部落在 `filesDir/jd/`，不联网保存任何数据。
+
+- **JD 导入**：直接粘贴文本，或从相册选截图走本地 OCR。OCR 模型（ML Kit 中文，约 20 MB）**只打进 `full` 变体**；`lite` 变体通过反射探测，拿不到就降级为「粘贴文本」
+- **字段解析**：岗位/公司/薪资/经验/学历/城市/商圈/福利/技能关键词、公司规模与融资阶段，全部落成结构化记录（`records.jsonl`，一行一条，可人工编辑）
+- **90 分制评分**：通勤 + 待遇 + 薪资 + 附加四大项，另有 100 分制「字段匹配」口径；档位（直接投/重点投/可投/观望/回绝）阈值可改
+- **评分比例自定义**：四项满分（默认 20 / 40 / 20 / 10）在设置页直接改，待遇内部四项按原比例缩放，附加分由满分反推单项分值；改完即时显示合计与占比
+- **通勤联动**：用「城市 + 区 + 商圈」定位到最近地铁站，再用本应用的地图数据算站到站里程、时间与票价，折成通勤分；额度用尽或定位失败时可「手填公司站」
+- **经验折损曲线**：按「要求年限 − 我的年限」的差值折损，与通勤同思路用 tanh 收口。要求 `3-5年` 取中位 **4**、`1年以下` 取 **1**、`10年以上` 取 **10**；差值 ≤ 0 不折。曲线参数（最多折 / 差值吃满 / 陡度 / 未知要求）在设置页可调，并实时预览「差 1/3/5 年」各折多少
+- **AI 招呼语与定制简历**：DeepSeek 兼容接口，Key 只存本机 `ai.json`；没有 Key 时降级为模板招呼语。产出可全屏人工微调（保留系统状态栏）
+- **简历可配置**：工作/教育/项目三组条目可增删改并一键生成主稿；头部支持**一行 2~3 个字段**（`phone: … | email: … | major: …`），避免个人信息占掉半页
+- **插图与 PDF**：招呼语/简历页可「插图」，图片落到 `filesDir/jd/images/`，正文只写文件名。导出 A4 PDF（`android.graphics.pdf` 离线排版，无 LaTeX 依赖）：**证件照走右侧一栏，高度等于头部文字总高**——上沿齐姓名、下沿齐最后一条基础信息；正文图片默认按 1 寸（25×35 mm）靠右，也可写 `![图](x.png:40%)` 指定占正文宽度比例
 
 ## 内置地图
 
@@ -85,31 +101,44 @@ python tools/unify_maps.py --check    # 只统计不写盘
 
 | 项目 | 版本 / 技术 |
 |:---|:---|
-| 语言 | Java 11（业务代码无 Kotlin） |
+| 语言 | Java 11（地图/路线主链路）+ Kotlin 2.1.20（求职助手模块） |
 | 最低 SDK | 31（Android 12） |
 | 编译 / 目标 SDK | 35（Android 15） |
 | 构建工具 | Gradle + AGP 8.8.0 |
-| JSON 解析 | Gson 2.11.0 |
+| JSON 解析 | Gson 2.11.0（地图数据）／kotlinx.serialization 1.7.3（求职助手） |
 | UI | Material 1.10.0 + AndroidX |
 | 地图渲染 | WebView + D3.js（全图）／Canvas（单线示意图） |
+| 网络 | OkHttp 4.12.0（DeepSeek 兼容接口） |
+| 协程 | kotlinx-coroutines 1.8.1 |
+| OCR | ML Kit 中文文字识别 16.0.1（**仅 `full` 变体**） |
+| PDF | `android.graphics.pdf` 离线 A4 排版（无 LaTeX / 第三方 PDF 库） |
 | 依赖管理 | Gradle Version Catalog（`gradle/libs.versions.toml`） |
 
 ### 目录结构
 
 ```text
 app/src/main/java/com/rabbitc/subway/
-├── activity/     27 个 Activity（清单注册，含 BaseActivity 模板基类）
+├── activity/     36 个 Activity（22 Java + 14 Kotlin，清单注册，含 BaseActivity 模板基类）
 ├── adapter/       5 个 ListView 适配器
 ├── algroithm/     图构建、路径搜索、票价/时间计算（包名历史拼写，保持不动）
-├── data/          全局缓存、加载器、解析器（19 个）
-│   ├── json/      Gson POJO（29 个，与 JSON 字段一一对应）
+├── data/          全局缓存、加载器、解析器（20 个）
+│   ├── json/      Gson POJO（30 个，与 JSON 字段一一对应）
 │   └── parse/     解析后的运行时结构（10 个）
+├── jd/            求职助手（Kotlin）
+│   ├── JdPipeline  JD 流水线：解析 → 评分 → 落库 → AI
+│   ├── JdStore     记录存储（records.jsonl）与单例入口
+│   ├── parse/      字段解析、评分、评分口径、简历排版（10 个）
+│   ├── ai/         招呼语 / 简历定制（3 个，OkHttp 调 DeepSeek 兼容接口）
+│   ├── commute/    站到站通勤内核与「城市·区·商圈 → 最近站」解析（2 个）
+│   ├── pdf/        md → A4 PDF 离线排版
+│   ├── ocr/        图片 OCR（`full` 源集提供实现，`main` 侧反射探测）
+│   └── JdImages    简历图片素材目录；ResumeRender 由档案渲染主稿
 ├── listener/      站点交互回调（2 个）
 ├── network/       TCP/UDP 设备同步（3 个）
-├── utils/         工具类（22 个）
+├── utils/         工具类（25 个）
 ├── view/          自定义 View（WebView 地图、Canvas 示意图）
 └── widget/        自定义控件（FlowLayout / StartEndBar / DragTipView / LegendListView）
-app/src/main/assets/   map.html / map.css / map.js / d3.min.js / map/*.json
+app/src/main/assets/   map.html / map.css / map.js / d3.min.js / map/*.json / resume_main.md
 tools/                 unify_maps.py、calibrate_city.py、运行时间校准与地图构建脚本
 doc/                   项目知识库（架构 / 数据口径 / 算法 / 界面 / 工具链 / 接手清单）
 ```
@@ -147,6 +176,21 @@ JSON / .bmetro
    → 结果卡片 / 地图绘制路径
 ```
 
+### 求职数据流
+
+```text
+粘贴文本 / 相册截图（OCR）
+   → JdParser.parse()        正则 + 关键词表 → JdFields（岗位/薪资/经验/福利/商圈…）
+   → JdCommuteResolver       城市·区·商圈 → 最近地铁站
+   → CommuteEngine           站到站里程 / 时间 / 票价（复用本应用地图数据）
+   → JobScorer.score()       通勤 + 待遇 + 薪资 + 附加；经验按差值曲线折损（ExperienceRules）
+   → JdRecordStore           追加到 filesDir/jd/records.jsonl
+   → GreetingGenerator / ResumeTailor   DeepSeek 兼容接口（无 Key 降级模板）
+   → JdTextActivity          全屏微调 → ResumePdfExporter 导出 A4 PDF
+```
+
+配置文件全部在 `filesDir/jd/`：`ai.json`（Key/端点/模型）、`scoring.json`（评分口径）、`profile.json`（个人信息与素材）、`records.jsonl`（JD 记录）、`images/`（简历图片）、`exports/`（导出的 PDF）。
+
 ## 关键类
 
 - **`MetroGraph`**：换乘图与线路邻接表构建、Dijkstra 变体最短路径、DFS 最长/随机路径；支持支线、环线、快车、未来线路过滤。
@@ -155,14 +199,26 @@ JSON / .bmetro
 - **`FareCalculator`**：分段计价、线性延伸、特殊线路（统一票价 / 区间加价）、换乘优惠、票价封顶。
 - **`DataCache`**：全局缓存与索引，含线路分段、里程、方向键映射等派生数据。
 - **`MainActivity`**：主界面，起终点模糊搜索（Levenshtein）、策略选择、附近站点、收藏与历史入口。
+- **`JdPipeline`**：求职助手总入口。进程被回收后缓存为空时自行补 `DataLoader.loadMapByName`，所以从 JD 页直接算通勤不会拿不到地铁数据。
+- **`JobScorer`** / **`ExperienceRules`**：90 分制评分与经验折损。给了「我的经验年限」就走差值曲线（要求 3-5 年取 4、1 年以下取 1、10 年以上取 10），拿不到则退回旧的 BOSS 标签查表，兼容历史 `scoring.json`。
+- **`ScoringConfig`**：全部评分口径的唯一来源（通勤/薪资 tanh 参数、四项满分、档位阈值、经验曲线），JSON 持久化；`withScale()` 负责「只改比例不改内部关系」。
+- **`ResumeLayout`**：md2resume 风格 md → 排版块（姓名 / 单字段与多字段头部 / 分区 / 条目 / 条目要点 / 图片），纯 Kotlin 可在 JVM 单测。
+- **`ResumePdfExporter`**：排版块 → A4 PDF。头部图片走右侧一栏、高度取头部总高；其余图片默认 1 寸靠右；页满自动换页。
+- **`CommuteEngine`** / **`JdCommuteResolver`**：站到站里程/时间/票价内核，以及「城市·区·商圈 → 最近站」的定位解析（含同站、额度用尽、定位失败等降级路径）。
 
 ## 构建
 
 ```bash
-./gradlew assembleFullDebug      # 全量变体
-./gradlew assembleLiteDebug      # 精简变体
+./gradlew assembleFullDebug      # 全量变体（含 ML Kit OCR，JD 截图可直接识别）
+./gradlew assembleLiteDebug      # 精简变体（不含 OCR，JD 只能粘贴文本）
 ./gradlew assembleRelease
-./gradlew testDebugUnitTest
+./gradlew testFullDebugUnitTest  # 单测按 flavor 跑，lite 用 testLiteDebugUnitTest
+```
+
+单测默认跳过真实 AI 调用的用例；要在本地跑通它们，把 Key 放进环境变量即可（构建脚本会透传给测试 JVM）：
+
+```bash
+DEEPSEEK_API_KEY=sk-xxx ./gradlew testFullDebugUnitTest
 ```
 
 前置条件：Android Studio Hedgehog 以上、JDK 11+、Android SDK 35。
@@ -192,6 +248,15 @@ adb shell run-as com.rabbitc.subway cp /data/local/tmp/北京地铁.json files/m
 adb shell date 11301820        # 11-30 18:20，落在晚高峰窗口内
 ```
 
+求职助手的数据都在 `filesDir/jd/`，排查时常看这几处：
+
+```bash
+adb shell run-as com.rabbitc.subway cat files/jd/scoring.json    # 当前评分口径
+adb shell run-as com.rabbitc.subway cat files/jd/records.jsonl   # JD 记录（一行一条）
+adb shell run-as com.rabbitc.subway ls -l files/jd/images        # 简历图片素材
+adb shell run-as com.rabbitc.subway ls -l files/jd/exports       # 导出的 PDF
+```
+
 项目同时提供 [Android 闭环调试 MCP](tools/android_debug_mcp/README.md)，可脚本化执行 Gradle 构建、APK 安装启动、截图与 UI hierarchy 导出、控件点击与文本输入、logcat 采集：
 
 ```bash
@@ -201,7 +266,7 @@ python tools/android_debug_mcp/server.py
 
 ## 编码约定
 
-- 界面全部用 XML 布局，Java 只做逻辑绑定；颜色统一引用 `colors.xml` 的 QQ 色板，禁止硬编码色值。
+- 界面全部用 XML 布局，逻辑用 Java（地图/路线主链路）或 Kotlin（求职助手模块）；颜色统一引用 `colors.xml` 的 QQ 色板，禁止硬编码色值。
 - 全应用锁竖屏：`AndroidManifest.xml` 里每个 `<activity>` 都写了 `android:screenOrientation="portrait"`（`<application>` 不支持该属性）。**新增 Activity 必须同样加上**，否则会出现横屏版面。
 - 头像统一用 `ShapeableImageView` + `ShapeAppearanceOverlay.Circle`（`cornerSize=50%`）显示正圆，不要用 `ImageView` 或 `clipToOutline` 的老写法。
 - 主操作 `qq_blue + 白字`，次级操作 `qq_blue_soft + qq_blue_dark 字`，危险操作 `qq_danger`。
@@ -217,6 +282,10 @@ python tools/android_debug_mcp/server.py
 **新增路径策略**：`MetroGraph` 实现搜索方法 → `MainActivity` 策略列表加入口 → `strings.xml` 补名称。
 
 **新增城市数据**：用 Metro Editor 编辑导出后放入 `assets/map/`，再执行 `tools/unify_maps.py` 对齐四城字段结构，最后在应用内「选择地图」中切换。
+
+**新增评分维度**：`ScoringConfig` 加字段（给默认值，坏 JSON 要能兜底）→ `JobScorer.score()` 里累加、并同步 `totalMax()` 与 `weights()` → `JobScorerTest` 补断言 → `activity_jd_settings.xml` 加输入框，`JdSettingsActivity` 的 `fillScoring()` / `save()` 两处一起改（漏一处就会出现「改了不生效」或「保存即失真」）。
+
+**改简历版式**：只动 `ResumeLayout`（md → 块）或 `ResumePdfExporter`（块 → PDF），两者之间是纯数据结构，前者可在 JVM 单测里断言，后者靠模拟器导出 PDF 后用 `pymupdf` 量 bbox 验证（例如证件照应满足「上沿 = 姓名行顶、下沿 = 末条基础信息底、右缘 = 正文右边界」）。
 
 ## 相关资源
 
