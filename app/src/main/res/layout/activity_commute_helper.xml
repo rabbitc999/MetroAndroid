@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 通勤助手：参照「通勤距离」页版式（通栏浅蓝标题 + 卡片 + 整宽按钮），
+     住处信息只留一行站名/步行距离（详细地址在设置页，不在这里重复） -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:background="@color/qq_page_bg"
+    tools:ignore="HardcodedText,Autofill">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="@dimen/page_padding_bottom">
+
+        <LinearLayout
+            style="@style/QqHeadBar"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <Button
+                android:id="@+id/commuteHelperBackBtn"
+                style="@style/QqBackIconButton"
+                android:text=""
+                android:contentDescription="返回" />
+
+            <TextView
+                style="@style/QqHeadTitle"
+                android:text="通勤助手" />
+
+            <Button
+                android:id="@+id/commuteHelperSettingBtn"
+                style="@style/QqHeadAction"
+                android:text="设置" />
+        </LinearLayout>
+
+        <!-- 住处：只保留通勤要用的一行，详细地址在设置页 -->
+        <LinearLayout
+            style="@style/QqCard"
+            android:layout_marginStart="@dimen/page_margin"
+            android:layout_marginEnd="@dimen/page_margin"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/QqCardTitle"
+                android:text="住处"
+                app:drawableStartCompat="@drawable/ic_home"
+                app:drawableTint="@color/qq_blue_dark" />
+
+            <LinearLayout style="@style/QqFieldLine">
+
+                <TextView
+                    style="@style/QqFieldLabel"
+                    android:text="最近地铁站" />
+
+                <TextView
+                    android:id="@+id/tvHomeStation"
+                    style="@style/QqFieldValue"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="未设置" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/QqFieldLine">
+
+                <TextView
+                    style="@style/QqFieldLabel"
+                    android:text="步行到站" />
+
+                <TextView
+                    android:id="@+id/tvHomeWalk"
+                    style="@style/QqFieldValue"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="—" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnEditHome"
+                style="@style/QqWideButton.Secondary"
+                android:text="修改住处位置" />
+        </LinearLayout>
+
+        <!-- 工具 -->
+        <LinearLayout
+            style="@style/QqCard"
+            android:layout_marginStart="@dimen/page_margin"
+            android:layout_marginEnd="@dimen/page_margin"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/QqCardTitle"
+                android:text="通勤工具"
+                app:drawableStartCompat="@drawable/ic_train"
+                app:drawableTint="@color/qq_blue_dark" />
+
+            <Button
+                android:id="@+id/btnSingleCommute"
+                style="@style/QqWideButton"
+                android:text="单次通勤距离" />
+
+            <Button
+                android:id="@+id/btnBatchCommute"
+                style="@style/QqWideButton.Secondary"
+                android:layout_marginTop="@dimen/gap_10"
+                android:text="批量通勤分析" />
+
+            <Button
+                android:id="@+id/btnCommuteHistory"
+                style="@style/QqWideButton.Secondary"
+                android:layout_marginTop="@dimen/gap_10"
+                android:text="历史行程" />
+
+            <TextView
+                style="@style/QqMetaRow"
+                android:text="单次：公司地址 → 距离/用时/票价；批量：住处出发算全城"
+                app:drawableStartCompat="@drawable/ic_info"
+                app:drawableTint="@color/qq_muted" />
+        </LinearLayout>
+
+        <!-- 口径说明 -->
+        <LinearLayout
+            style="@style/QqCard"
+            android:layout_marginStart="@dimen/page_margin"
+            android:layout_marginEnd="@dimen/page_margin"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/QqCardTitle"
+                android:text="评分怎么算"
+                app:drawableStartCompat="@drawable/ic_chart"
+                app:drawableTint="@color/qq_blue_dark" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="3dp"
+                android:text="地铁模式：单程 = 地铁分钟 + 站距×10 + 20 分钟接驳步行。\n纯步行模式：单程 = 直线距离×膨胀×12 分钟/km + 10 分钟。\n同一条曲线：80 分钟 ≈ 10 分（满分 20），180 分钟记 0 分。"
+                android:textColor="@color/qq_muted"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

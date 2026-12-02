@@ -1,0 +1,76 @@
+package com.rabbitc.subway.jd.parse
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import java.io.File
+
+/** AI 端点配置（DeepSeek 等 OpenAI 兼容服务）。 */
+@Serializable
+data class AiConfig(
+    val baseUrl: String = "https://api.deepseek.com/v1",
+    val model: String = "deepseek-chat",
+    val temperature: Double = 0.7,
+    val maxOutputTokens: Int = 4096,
+    /** 不落库：运行时传入（设置页/环境变量）。 */
+    val apiKey: String = "",
+) {
+    companion object {
+        private val json = Json { ignoreUnknownKeys = true }
+
+        fun fromJson(text: String?): AiConfig =
+            if (text.isNullOrBlank()) AiConfig()
+            else runCatching { json.decodeFromString(serializer(), text) }.getOrDefault(AiConfig())
+    }
+}
+
+/**
+ * 个人配置持久化（profile.json / ai.json / scoring.json / resume_main.md）。
+ *
+ * 目录约定：
+ * - Android App：context.filesDir/config/
+ * - JVM 测试/桌面：任意目录
+ */
+class ProfileStore(
+    dir: File,
+    private val defaultResumeMd: () -> String,
+) {
+    private val dir = dir.apply { mkdirs() }
+    private val json = Json { ignoreUnknownKeys = true; prettyPrint = true }
+
+    // ---- 个人信息 / 项目集 / 偏好 ----
+    fun loadProfile(): UserProfile =
+        runCatching {
+            json.decodeFromString(UserProfile.serializer(), dir.resolve("profile.json").readText())
+        }.getOrElse { UserProfile() }
+
+    fun saveProfile(p: UserProfile) {
+        dir.resolve("profile.json").writeText(json.encodeToString(UserProfile.serializer(), p))
+    }
+
+    // ---- AI 端点（key 不落库时也可传 env）----
+    fun loadAiConfig(): AiConfig = AiConfig.fromJson(runCatching {
+        dir.resolve("ai.json").readText()
+    }.getOrNull())
+
+    fun saveAiConfig(c: AiConfig) {
+        dir.resolve("ai.json").writeText(json.encodeToString(AiConfig.serializer(), c))
+    }
+
+    // ---- 评分口径 ----
+    fun loadScoringConfig(): ScoringConfig =
+        ScoringConfig.fromJson(runCatching { dir.resolve("scoring.json").readText() }.getOrNull())
+
+    fun saveScoringConfig(c: ScoringConfig) {
+        dir.resolve("scoring.json").writeText(
+            Json { prettyPrint = true }.encodeToString(ScoringConfig.serializer(), c)
+        )
+    }
+
+    // ---- 简历主稿（md，AI 定制的基线）----
+    fun loadResumeMd(): String =
+        runCatching { dir.resolve("resume_main.md").readText() }.getOrElse { defaultResumeMd() }
+
+    fun saveResumeMd(md: String) {
+        dir.resolve("resume_main.md").writeText(md)
+    }
+}

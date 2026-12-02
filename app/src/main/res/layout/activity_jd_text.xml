@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 全屏文本：招呼语 / 定制简历 的查看与人工微调（保留系统状态栏） -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/qq_page_bg"
+    android:fitsSystemWindows="true"
+    tools:ignore="HardcodedText">
+
+    <LinearLayout
+        style="@style/QqHeadBar"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <Button
+            android:id="@+id/jdTextBackBtn"
+            style="@style/QqBackIconButton"
+            android:text=""
+            android:contentDescription="返回" />
+
+        <TextView
+            android:id="@+id/jdTextTitle"
+            style="@style/QqHeadTitle"
+            android:text="招呼语" />
+
+        <TextView
+            android:id="@+id/jdTextSaveBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/gap_12"
+            android:paddingEnd="@dimen/gap_4"
+            android:paddingTop="@dimen/gap_8"
+            android:paddingBottom="@dimen/gap_8"
+            android:text="保存"
+            android:textColor="@color/qq_blue_dark"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <EditText
+        android:id="@+id/jdTextContent"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@android:color/transparent"
+        android:gravity="top|start"
+        android:hint="（空）"
+        android:inputType="textMultiLine"
+        android:lineSpacingExtra="4dp"
+        android:paddingStart="@dimen/page_margin"
+        android:paddingEnd="@dimen/page_margin"
+        android:paddingTop="@dimen/gap_8"
+        android:paddingBottom="@dimen/gap_8"
+        android:scrollbars="vertical"
+        android:textColor="@color/qq_text"
+        android:textSize="14sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/page_margin"
+        android:paddingEnd="@dimen/page_margin"
+        android:paddingTop="@dimen/gap_8"
+        android:paddingBottom="@dimen/page_padding_bottom">
+
+        <Button
+            android:id="@+id/jdTextCopyBtn"
+            style="@style/QqChipButton"
+            android:text="复制" />
+
+        <Button
+            android:id="@+id/jdTextRevertBtn"
+            style="@style/QqChipButton"
+            android:layout_marginStart="@dimen/gap_8"
+            android:text="还原" />
+
+        <Button
+            android:id="@+id/jdTextPdfBtn"
+            style="@style/QqChipButton"
+            android:layout_marginStart="@dimen/gap_8"
+            android:text="导出 PDF" />
+    </LinearLayout>
+</LinearLayout>

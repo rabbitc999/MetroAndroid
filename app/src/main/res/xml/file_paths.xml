@@ -2,4 +2,6 @@
 <paths>
     <!-- 打卡拍照临时文件目录 -->
     <cache-path name="checkin_images" path="checkin_images/" />
+    <!-- 求职助手：定制简历 PDF 导出目录（给系统「打开/分享」用） -->
+    <files-path name="jd_exports" path="jd/exports/" />
 </paths>

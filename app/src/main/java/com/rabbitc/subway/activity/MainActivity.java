@@ -104,7 +104,7 @@ public class MainActivity extends AppCompatActivity {
     private View mapFileBtn;
     private Button timeMinButton, transferMinButton, crowdMinButton;
     private Button shortestDistanceButton, cheapRouteButton, customWeightButton;
-    private View commuteDistanceButton;
+    private View jdAssistantBtn;
     private TextView summaryText;
     private LinearLayout favoriteContainer;
     private Button btnSaveFavorite, btnShowPath;
@@ -460,7 +460,7 @@ public class MainActivity extends AppCompatActivity {
         shortestDistanceButton = findViewById(R.id.shortestDistanceButton);
         cheapRouteButton = findViewById(R.id.cheapRouteButton);
         customWeightButton = findViewById(R.id.customWeightButton);
-        commuteDistanceButton = findViewById(R.id.commuteDistanceButton);
+        jdAssistantBtn = findViewById(R.id.jdAssistantBtn);
         tvTitle = findViewById(R.id.tvTitle);
         mainDrawer = findViewById(R.id.mainDrawer);
         // 设计稿：抽屉宽度 = 屏宽 82%
@@ -597,7 +597,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         customWeightButton.setOnClickListener(v -> showCustomWeightDialog());
-        setDrawerAction(commuteDistanceButton, v -> startActivity(new Intent(MainActivity.this, CommuteDistanceActivity.class)));
+        setDrawerAction(jdAssistantBtn, v -> startActivity(new Intent(MainActivity.this, JdListActivity.class)));
         // 历史地图：拖时间轴看线网逐年生长（doc/09），只对有 history 数据的城市有内容
         setDrawerAction(findViewById(R.id.historyMapBtn),
                 v -> startActivity(new Intent(MainActivity.this, HistoryActivity.class)));
@@ -1683,7 +1683,6 @@ public class MainActivity extends AppCompatActivity {
         shortestDistanceButton.setEnabled(enabled);
         cheapRouteButton.setEnabled(enabled);
         customWeightButton.setEnabled(enabled);
-        commuteDistanceButton.setEnabled(enabled);
         randomBtn.setEnabled(enabled);
     }
 

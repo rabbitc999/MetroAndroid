@@ -23,6 +23,7 @@
             android:contentDescription="返回" />
 
         <TextView
+            android:id="@+id/commuteHeadTitle"
             style="@style/QqHeadTitle"
             android:text="通勤距离计算" />
 
@@ -190,6 +191,16 @@
                 app:icon="@drawable/ic_download"
                 app:iconSize="16dp"
                 app:iconTint="@color/qq_blue_dark" />
+
+            <!-- 仅「通勤助手」页显示：地址 → 工时/路费 的单次测算 -->
+            <Button
+                android:id="@+id/btnCommuteDistance"
+                style="@style/QqChipButton"
+                android:layout_width="wrap_content"
+                android:layout_weight="0"
+                android:layout_marginStart="@dimen/gap_8"
+                android:text="通勤距离"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/csvCount"

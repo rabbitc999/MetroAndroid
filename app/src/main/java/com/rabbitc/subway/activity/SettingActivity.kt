@@ -54,6 +54,10 @@ class SettingActivity : AppCompatActivity() {
         findViewById<View>(R.id.editorBackBtn).setOnClickListener { finish() }
         findViewById<View>(R.id.amapKeySaveBtn).setOnClickListener { saveKey() }
         findViewById<View>(R.id.amapKeyClearBtn).setOnClickListener { clearKey() }
+        // 求职助手自己那套配置（Key/口径/个人信息）在独立页面维护
+        findViewById<View>(R.id.settingJdBtn).setOnClickListener {
+            startActivity(android.content.Intent(this, JdSettingsActivity::class.java))
+        }
 
         setupFutureMode()
         setupHomeSettings()

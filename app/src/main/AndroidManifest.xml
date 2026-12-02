@@ -155,6 +155,35 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
+        <!-- 求职助手：JD 解析 / 评分 / AI 招呼语与定制简历 -->
+        <activity
+            android:name=".activity.JdListActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.JdImportActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activity.JdDetailActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.JdTextActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activity.JdSettingsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activity.CommuteHelperActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <!-- 打卡拍照：临时图片文件共享 -->
         <provider
             android:name="androidx.core.content.FileProvider"

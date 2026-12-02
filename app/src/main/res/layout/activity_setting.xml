@@ -300,6 +300,34 @@
             app:drawableStartCompat="@drawable/ic_info"
             app:drawableTint="@color/qq_muted" />
     </LinearLayout>
+
+    <!-- 求职助手设置入口：DeepSeek Key / 评分口径 / 个人信息 -->
+    <LinearLayout
+        style="@style/QqCard"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/QqCardTitle"
+            android:text="求职助手"
+            app:drawableStartCompat="@drawable/ic_clipboard"
+            app:drawableTint="@color/qq_blue_dark" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/gap_10"
+            android:lineSpacingExtra="2dp"
+            android:text="DeepSeek Key、评分口径、个人信息与求职期望、简历主稿都在求职设置里改"
+            android:textColor="@color/qq_muted"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/settingJdBtn"
+            style="@style/QqWideButton.Secondary"
+            android:text="打开求职设置" />
+    </LinearLayout>
     </LinearLayout>
     </ScrollView>
 </LinearLayout>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 档案行：职位 / 薪资 → 公司 → 城市·区 → 评分 + 匹配 + 状态 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/list_row_min_height"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/gap_12"
+    android:paddingBottom="@dimen/gap_12"
+    tools:ignore="HardcodedText">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/itemJdTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="嵌入式软件工程师"
+            android:textColor="@color/qq_text"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/itemJdSalary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/gap_8"
+            android:text="15-25K"
+            android:textColor="@color/qq_pink_dark"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/itemJdCompany"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/gap_4"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="某某科技有限公司 (A轮) · 100-499人"
+        android:textColor="@color/qq_text"
+        android:textSize="13sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/gap_6"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/itemJdLocation"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="深圳·南山区·科技园"
+            android:textColor="@color/qq_muted"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/itemJdScore"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="86 分 · 直接投"
+            android:textColor="@color/qq_blue_dark"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/itemJdStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/gap_8"
+            android:background="@drawable/bg_edit_tag"
+            android:paddingStart="@dimen/gap_8"
+            android:paddingEnd="@dimen/gap_8"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp"
+            android:text="待投"
+            android:textColor="@color/qq_blue_dark"
+            android:textSize="11sp" />
+    </LinearLayout>
+</LinearLayout>

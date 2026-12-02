@@ -295,7 +295,7 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/commuteDistanceButton"
+                android:id="@+id/jdAssistantBtn"
                 style="@style/QqDrawerRow">
 
                 <ImageView
@@ -303,7 +303,7 @@
                     android:layout_height="@dimen/row_icon_size"
                     android:background="@drawable/bg_drawer_row_icon"
                     android:padding="5dp"
-                    android:src="@drawable/ic_home"
+                    android:src="@drawable/ic_clipboard"
                     app:tint="@color/qq_blue_dark"
                     android:contentDescription="" />
 
@@ -312,7 +312,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="@dimen/head_gap"
-                    android:text="通勤距离"
+                    android:text="求职助手"
                     android:textSize="14sp"
                     android:textColor="@color/qq_text" />
 

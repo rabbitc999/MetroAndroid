@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 导入 JD：识别方式 + 文本输入 + 实时解析预览 + 保存 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/qq_page_bg"
+    android:fitsSystemWindows="true"
+    tools:ignore="HardcodedText">
+
+    <LinearLayout
+        style="@style/QqHeadBar"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <Button
+            android:id="@+id/jdImportBackBtn"
+            style="@style/QqBackIconButton"
+            android:text=""
+            android:contentDescription="返回" />
+
+        <TextView
+            style="@style/QqHeadTitle"
+            android:text="导入 JD" />
+
+        <View
+            android:layout_width="@dimen/head_icon_size"
+            android:layout_height="@dimen/head_icon_size" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/page_margin"
+        android:paddingEnd="@dimen/page_margin"
+        android:paddingBottom="@dimen/page_padding_bottom">
+
+        <LinearLayout
+            style="@style/QqCard"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/QqCardTitle"
+                android:text="识别方式"
+                app:drawableStartCompat="@drawable/ic_image"
+                app:drawableTint="@color/qq_blue_dark" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/jdModeTextBtn"
+                    style="@style/QqChipButton.Primary"
+                    android:text="粘贴文本" />
+
+                <Button
+                    android:id="@+id/jdModeShotBtn"
+                    style="@style/QqChipButton"
+                    android:layout_marginStart="@dimen/gap_8"
+                    android:text="选截图识别" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/jdImportHint"
+                style="@style/QqMetaRow"
+                android:text="把 BOSS 详情页文字整段贴进来，识别率最高"
+                app:drawableStartCompat="@drawable/ic_info"
+                app:drawableTint="@color/qq_muted" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/QqCard"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/QqCardTitle"
+                android:text="JD 内容"
+                app:drawableStartCompat="@drawable/ic_clipboard"
+                app:drawableTint="@color/qq_blue_dark" />
+
+            <EditText
+                android:id="@+id/jdInput"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_block_text"
+                android:gravity="top|start"
+                android:hint="粘贴职位详情…"
+                android:inputType="textMultiLine"
+                android:minLines="6"
+                android:padding="@dimen/gap_12"
+                android:scrollbars="vertical"
+                android:textColor="@color/qq_text"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/QqCard"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/QqCardTitle"
+                android:text="解析预览"
+                app:drawableStartCompat="@drawable/ic_search"
+                app:drawableTint="@color/qq_blue_dark" />
+
+            <TextView
+                android:id="@+id/jdPreview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="2dp"
+                android:maxLines="8"
+                android:ellipsize="end"
+                android:text="等待输入…"
+                android:textColor="@color/qq_muted"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/jdSaveBtn"
+            style="@style/QqWideButton"
+            android:text="保存并评分" />
+    </LinearLayout>
+</LinearLayout>

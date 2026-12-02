@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- JD 详情：岗位卡 / 评分卡 / 通勤卡 / 匹配卡 / AI 卡 / 状态与删除 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/qq_page_bg"
+    android:fitsSystemWindows="true"
+    tools:ignore="HardcodedText">
+
+    <LinearLayout
+        style="@style/QqHeadBar"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <Button
+            android:id="@+id/jdDetailBackBtn"
+            style="@style/QqBackIconButton"
+            android:text=""
+            android:contentDescription="返回" />
+
+        <TextView
+            android:id="@+id/jdDetailHeadTitle"
+            style="@style/QqHeadTitle"
+            android:text="JD 详情"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+        <TextView
+            android:id="@+id/jdStatusBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/gap_12"
+            android:paddingEnd="@dimen/gap_4"
+            android:paddingTop="@dimen/gap_8"
+            android:paddingBottom="@dimen/gap_8"
+            android:text="待投"
+            android:textColor="@color/qq_blue_dark"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/page_margin"
+            android:paddingEnd="@dimen/page_margin"
+            android:paddingBottom="@dimen/page_padding_bottom">
+
+            <!-- 岗位 -->
+            <LinearLayout
+                style="@style/QqCard"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:id="@+id/dvJobTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="职位"
+                        android:textColor="@color/qq_text"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/dvSalary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/gap_8"
+                        android:text="薪资"
+                        android:textColor="@color/qq_pink_dark"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/dvCompany"
+                    style="@style/QqMetaRow"
+                    android:text="公司"
+                    app:drawableStartCompat="@drawable/ic_building"
+                    app:drawableTint="@color/qq_muted" />
+
+                <TextView
+                    android:id="@+id/dvLocation"
+                    style="@style/QqMetaRow"
+                    android:text="城市·区·商圈"
+                    app:drawableStartCompat="@drawable/ic_pin"
+                    app:drawableTint="@color/qq_muted" />
+
+                <TextView
+                    android:id="@+id/dvExpEdu"
+                    style="@style/QqMetaRow"
+                    android:text="经验 / 学历"
+                    app:drawableStartCompat="@drawable/ic_people"
+                    app:drawableTint="@color/qq_muted" />
+
+                <TextView
+                    android:id="@+id/dvHr"
+                    style="@style/QqMetaRow"
+                    android:text="招聘者"
+                    app:drawableStartCompat="@drawable/ic_people"
+                    app:drawableTint="@color/qq_muted" />
+
+                <TextView
+                    android:id="@+id/dvSkills"
+                    style="@style/QqMetaRow"
+                    android:text="技能标签"
+                    app:drawableStartCompat="@drawable/ic_star"
+                    app:drawableTint="@color/qq_muted" />
+            </LinearLayout>
+
+            <!-- 评分 -->
+            <LinearLayout
+                style="@style/QqCard"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="工作评分"
+                    app:drawableStartCompat="@drawable/ic_chart"
+                    app:drawableTint="@color/qq_blue_dark" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="bottom">
+
+                    <TextView
+                        android:id="@+id/dvTotal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0"
+                        android:textColor="@color/qq_blue_dark"
+                        android:textSize="32sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/dvScoreMax"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/gap_4"
+                        android:paddingBottom="@dimen/gap_4"
+                        android:text="/ 90"
+                        android:textColor="@color/qq_muted"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/dvTier"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="end"
+                        android:paddingBottom="@dimen/gap_6"
+                        android:text="未评分"
+                        android:textColor="@color/qq_blue_dark"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/dvVerdict"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text=""
+                    android:textColor="@color/qq_muted"
+                    android:textSize="12sp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="@dimen/gap_10"
+                    android:layout_marginBottom="@dimen/gap_10"
+                    android:background="@color/qq_line" />
+
+                <TextView
+                    android:id="@+id/dvCommutePart"
+                    style="@style/QqMetaRow"
+                    android:text="通勤 0 / 20" />
+
+                <TextView
+                    android:id="@+id/dvBenefitPart"
+                    style="@style/QqMetaRow"
+                    android:text="待遇 0 / 40" />
+
+                <TextView
+                    android:id="@+id/dvSalaryPart"
+                    style="@style/QqMetaRow"
+                    android:text="薪资 0 / 20" />
+
+                <TextView
+                    android:id="@+id/dvExtraPart"
+                    style="@style/QqMetaRow"
+                    android:text="附加 0 / 10" />
+
+                <TextView
+                    android:id="@+id/dvExpNote"
+                    style="@style/QqMetaRow"
+                    android:text="经验系数：—"
+                    app:drawableStartCompat="@drawable/ic_info"
+                    app:drawableTint="@color/qq_muted" />
+            </LinearLayout>
+
+            <!-- 通勤 -->
+            <LinearLayout
+                style="@style/QqCard"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="通勤测算"
+                    app:drawableStartCompat="@drawable/ic_home"
+                    app:drawableTint="@color/qq_blue_dark" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnModeMetro"
+                        style="@style/QqChipButton.Primary"
+                        android:text="坐地铁" />
+
+                    <Button
+                        android:id="@+id/btnModeWalk"
+                        style="@style/QqChipButton"
+                        android:layout_marginStart="@dimen/gap_8"
+                        android:text="纯步行" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/dvCommuteText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_10"
+                    android:text="通勤未计算"
+                    android:textColor="@color/qq_text"
+                    android:textSize="13sp"
+                    android:lineSpacingExtra="2dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_10"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnPickStation"
+                        style="@style/QqChipButton"
+                        android:text="手填公司站" />
+
+                    <Button
+                        android:id="@+id/btnRecompute"
+                        style="@style/QqChipButton.Primary"
+                        android:layout_marginStart="@dimen/gap_8"
+                        android:text="重算" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 简历匹配 -->
+            <LinearLayout
+                style="@style/QqCard"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="简历匹配"
+                    app:drawableStartCompat="@drawable/ic_note"
+                    app:drawableTint="@color/qq_blue_dark" />
+
+                <TextView
+                    android:id="@+id/dvMatchScore"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="0 / 100"
+                    android:textColor="@color/qq_text"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/dvMatchDetail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_6"
+                    android:text=""
+                    android:textColor="@color/qq_muted"
+                    android:textSize="12sp"
+                    android:lineSpacingExtra="2dp" />
+            </LinearLayout>
+
+            <!-- AI -->
+            <LinearLayout
+                style="@style/QqCard"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="AI 定制"
+                    app:drawableStartCompat="@drawable/ic_star"
+                    app:drawableTint="@color/qq_blue_dark" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnGreeting"
+                        style="@style/QqChipButton.Primary"
+                        android:text="生成招呼语" />
+
+                    <Button
+                        android:id="@+id/btnResume"
+                        style="@style/QqChipButton"
+                        android:layout_marginStart="@dimen/gap_8"
+                        android:text="定制简历" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/dvAiStatus"
+                    style="@style/QqMetaRow"
+                    android:text="未生成"
+                    app:drawableStartCompat="@drawable/ic_info"
+                    app:drawableTint="@color/qq_muted" />
+
+                <TextView
+                    android:id="@+id/dvGreetingPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_6"
+                    android:background="@drawable/bg_block_text"
+                    android:ellipsize="end"
+                    android:maxLines="4"
+                    android:padding="@dimen/gap_12"
+                    android:text="招呼语会显示在这里，点卡片可全屏查看与微调"
+                    android:textColor="@color/qq_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnDelete"
+                style="@style/QqChipButton"
+                android:layout_width="match_parent"
+                android:text="删除这份档案"
+                android:textColor="@color/qq_danger" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
