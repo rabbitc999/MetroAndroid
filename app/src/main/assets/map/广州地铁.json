@@ -3,7 +3,7 @@
   "author": "小兔糖糖_OvO",
   "version": "V1.0",
   "create_date": "",
-  "update_date": "2026-12-01",
+  "update_date": "2026-12-02",
   "other_cities": [
     "佛山",
     "中山"
@@ -5761,7 +5761,19 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "林岳西",
+              "to": "石洲",
+              "type": "elevated"
+            },
+            {
+              "from": "石洲",
+              "to": "仙涌",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "F2_1",
@@ -5879,7 +5891,19 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "仙涌",
+              "to": "石洲",
+              "type": "elevated"
+            },
+            {
+              "from": "石洲",
+              "to": "林岳西",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -6134,7 +6158,19 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "广教",
+              "to": "伦教",
+              "type": "elevated"
+            },
+            {
+              "from": "佛山大学",
+              "to": "南海大学城",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "F3_1",
@@ -6366,7 +6402,19 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "伦教",
+              "to": "广教",
+              "type": "elevated"
+            },
+            {
+              "from": "南海大学城",
+              "to": "佛山大学",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -7199,7 +7247,14 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "坑口",
+              "to": "西塱",
+              "type": "ground"
+            }
+          ]
         },
         {
           "id": "G1_1",
@@ -7311,7 +7366,14 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "西塱",
+              "to": "坑口",
+              "type": "ground"
+            }
+          ]
         }
       ]
     },
@@ -8959,7 +9021,54 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "官桥",
+              "to": "石碁",
+              "type": "elevated"
+            },
+            {
+              "from": "石碁",
+              "to": "海傍",
+              "type": "elevated"
+            },
+            {
+              "from": "海傍",
+              "to": "低涌",
+              "type": "elevated"
+            },
+            {
+              "from": "低涌",
+              "to": "东涌",
+              "type": "elevated"
+            },
+            {
+              "from": "东涌",
+              "to": "庆盛",
+              "type": "elevated"
+            },
+            {
+              "from": "庆盛",
+              "to": "黄阁汽车城",
+              "type": "elevated"
+            },
+            {
+              "from": "黄阁汽车城",
+              "to": "黄阁",
+              "type": "elevated"
+            },
+            {
+              "from": "黄阁",
+              "to": "蕉门",
+              "type": "elevated"
+            },
+            {
+              "from": "蕉门",
+              "to": "金洲",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "G4_1",
@@ -9119,7 +9228,54 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "金洲",
+              "to": "蕉门",
+              "type": "elevated"
+            },
+            {
+              "from": "蕉门",
+              "to": "黄阁",
+              "type": "elevated"
+            },
+            {
+              "from": "黄阁",
+              "to": "黄阁汽车城",
+              "type": "elevated"
+            },
+            {
+              "from": "黄阁汽车城",
+              "to": "庆盛",
+              "type": "elevated"
+            },
+            {
+              "from": "庆盛",
+              "to": "东涌",
+              "type": "elevated"
+            },
+            {
+              "from": "东涌",
+              "to": "低涌",
+              "type": "elevated"
+            },
+            {
+              "from": "低涌",
+              "to": "海傍",
+              "type": "elevated"
+            },
+            {
+              "from": "海傍",
+              "to": "石碁",
+              "type": "elevated"
+            },
+            {
+              "from": "石碁",
+              "to": "官桥",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -9338,7 +9494,14 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "坦尾",
+              "to": "滘口",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "G5_1",
@@ -9534,7 +9697,14 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "滘口",
+              "to": "坦尾",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -9765,7 +9935,19 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "沙贝",
+              "to": "横沙",
+              "type": "elevated"
+            },
+            {
+              "from": "横沙",
+              "to": "浔峰岗",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "G6_1",
@@ -9973,7 +10155,19 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "浔峰岗",
+              "to": "横沙",
+              "type": "elevated"
+            },
+            {
+              "from": "横沙",
+              "to": "沙贝",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -14340,7 +14534,19 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "长平",
+              "to": "金坑",
+              "type": "elevated"
+            },
+            {
+              "from": "朱村",
+              "to": "山田",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "G21_2",
@@ -14476,7 +14682,19 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "金坑",
+              "to": "长平",
+              "type": "elevated"
+            },
+            {
+              "from": "山田",
+              "to": "朱村",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -15763,7 +15981,54 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "广州塔",
+              "to": "猎德大桥南",
+              "type": "ground"
+            },
+            {
+              "from": "猎德大桥南",
+              "to": "琶醍",
+              "type": "ground"
+            },
+            {
+              "from": "琶醍",
+              "to": "南风",
+              "type": "ground"
+            },
+            {
+              "from": "南风",
+              "to": "会展西",
+              "type": "ground"
+            },
+            {
+              "from": "会展西",
+              "to": "会展中",
+              "type": "ground"
+            },
+            {
+              "from": "会展中",
+              "to": "会展东",
+              "type": "ground"
+            },
+            {
+              "from": "会展东",
+              "to": "琶洲大桥南",
+              "type": "ground"
+            },
+            {
+              "from": "琶洲大桥南",
+              "to": "琶洲塔",
+              "type": "ground"
+            },
+            {
+              "from": "琶洲塔",
+              "to": "万胜围",
+              "type": "ground"
+            }
+          ]
         },
         {
           "id": "THZ1_1",
@@ -15839,7 +16104,54 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "万胜围",
+              "to": "琶洲塔",
+              "type": "ground"
+            },
+            {
+              "from": "琶洲塔",
+              "to": "琶洲大桥南",
+              "type": "ground"
+            },
+            {
+              "from": "琶洲大桥南",
+              "to": "会展东",
+              "type": "ground"
+            },
+            {
+              "from": "会展东",
+              "to": "会展中",
+              "type": "ground"
+            },
+            {
+              "from": "会展中",
+              "to": "会展西",
+              "type": "ground"
+            },
+            {
+              "from": "会展西",
+              "to": "南风",
+              "type": "ground"
+            },
+            {
+              "from": "南风",
+              "to": "琶醍",
+              "type": "ground"
+            },
+            {
+              "from": "琶醍",
+              "to": "猎德大桥南",
+              "type": "ground"
+            },
+            {
+              "from": "猎德大桥南",
+              "to": "广州塔",
+              "type": "ground"
+            }
+          ]
         }
       ]
     },
@@ -15992,7 +16304,99 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "地铁香雪",
+              "to": "区少年宫(萝岗)",
+              "type": "ground"
+            },
+            {
+              "from": "区少年宫(萝岗)",
+              "to": "线坑",
+              "type": "ground"
+            },
+            {
+              "from": "线坑",
+              "to": "市民广场",
+              "type": "ground"
+            },
+            {
+              "from": "市民广场",
+              "to": "会议中心",
+              "type": "ground"
+            },
+            {
+              "from": "会议中心",
+              "to": "地铁水西",
+              "type": "ground"
+            },
+            {
+              "from": "地铁水西",
+              "to": "峻泰路",
+              "type": "ground"
+            },
+            {
+              "from": "峻泰路",
+              "to": "水西(有轨)",
+              "type": "ground"
+            },
+            {
+              "from": "水西(有轨)",
+              "to": "北师大实验学校",
+              "type": "ground"
+            },
+            {
+              "from": "北师大实验学校",
+              "to": "地铁长平",
+              "type": "ground"
+            },
+            {
+              "from": "地铁长平",
+              "to": "羌洞",
+              "type": "ground"
+            },
+            {
+              "from": "羌洞",
+              "to": "长岭居小学",
+              "type": "ground"
+            },
+            {
+              "from": "长岭居小学",
+              "to": "岭头",
+              "type": "ground"
+            },
+            {
+              "from": "岭头",
+              "to": "干部健康中心",
+              "type": "ground"
+            },
+            {
+              "from": "干部健康中心",
+              "to": "岭头东",
+              "type": "ground"
+            },
+            {
+              "from": "岭头东",
+              "to": "贤江西",
+              "type": "ground"
+            },
+            {
+              "from": "贤江西",
+              "to": "贤江公园",
+              "type": "ground"
+            },
+            {
+              "from": "贤江公园",
+              "to": "贤江",
+              "type": "ground"
+            },
+            {
+              "from": "贤江",
+              "to": "新丰路",
+              "type": "ground"
+            }
+          ]
         },
         {
           "id": "THP1_1",
@@ -16122,7 +16526,99 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "新丰路",
+              "to": "贤江",
+              "type": "ground"
+            },
+            {
+              "from": "贤江",
+              "to": "贤江公园",
+              "type": "ground"
+            },
+            {
+              "from": "贤江公园",
+              "to": "贤江西",
+              "type": "ground"
+            },
+            {
+              "from": "贤江西",
+              "to": "岭头东",
+              "type": "ground"
+            },
+            {
+              "from": "岭头东",
+              "to": "干部健康中心",
+              "type": "ground"
+            },
+            {
+              "from": "干部健康中心",
+              "to": "岭头",
+              "type": "ground"
+            },
+            {
+              "from": "岭头",
+              "to": "长岭居小学",
+              "type": "ground"
+            },
+            {
+              "from": "长岭居小学",
+              "to": "羌洞",
+              "type": "ground"
+            },
+            {
+              "from": "羌洞",
+              "to": "地铁长平",
+              "type": "ground"
+            },
+            {
+              "from": "地铁长平",
+              "to": "北师大实验学校",
+              "type": "ground"
+            },
+            {
+              "from": "北师大实验学校",
+              "to": "水西(有轨)",
+              "type": "ground"
+            },
+            {
+              "from": "水西(有轨)",
+              "to": "峻泰路",
+              "type": "ground"
+            },
+            {
+              "from": "峻泰路",
+              "to": "地铁水西",
+              "type": "ground"
+            },
+            {
+              "from": "地铁水西",
+              "to": "会议中心",
+              "type": "ground"
+            },
+            {
+              "from": "会议中心",
+              "to": "市民广场",
+              "type": "ground"
+            },
+            {
+              "from": "市民广场",
+              "to": "线坑",
+              "type": "ground"
+            },
+            {
+              "from": "线坑",
+              "to": "区少年宫(萝岗)",
+              "type": "ground"
+            },
+            {
+              "from": "区少年宫(萝岗)",
+              "to": "地铁香雪",
+              "type": "ground"
+            }
+          ]
         }
       ]
     },
@@ -16209,7 +16705,44 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "地铁香雪",
+              "to": "黄埔图书馆",
+              "type": "ground"
+            },
+            {
+              "from": "黄埔图书馆",
+              "to": "下中路",
+              "type": "ground"
+            },
+            {
+              "from": "下中路",
+              "to": "萝峰",
+              "type": "ground"
+            },
+            {
+              "from": "萝峰",
+              "to": "香雪大道东",
+              "type": "ground"
+            },
+            {
+              "from": "香雪大道东",
+              "to": "香雪公园",
+              "type": "ground"
+            },
+            {
+              "from": "香雪公园",
+              "to": "玉岩路",
+              "type": "ground"
+            },
+            {
+              "from": "玉岩路",
+              "to": "开源大道东",
+              "type": "ground"
+            }
+          ]
         },
         {
           "id": "THP2_1",
@@ -16273,7 +16806,44 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "开源大道东",
+              "to": "玉岩路",
+              "type": "ground"
+            },
+            {
+              "from": "玉岩路",
+              "to": "香雪公园",
+              "type": "ground"
+            },
+            {
+              "from": "香雪公园",
+              "to": "香雪大道东",
+              "type": "ground"
+            },
+            {
+              "from": "香雪大道东",
+              "to": "萝峰",
+              "type": "ground"
+            },
+            {
+              "from": "萝峰",
+              "to": "下中路",
+              "type": "ground"
+            },
+            {
+              "from": "下中路",
+              "to": "黄埔图书馆",
+              "type": "ground"
+            },
+            {
+              "from": "黄埔图书馆",
+              "to": "地铁香雪",
+              "type": "ground"
+            }
+          ]
         }
       ]
     }
@@ -20825,6 +21395,13 @@
       "time_minutes": 4,
       "security_check": false,
       "via_directions": null
+    },
+    {
+      "station_a": "乐嘉路",
+      "station_b": "飞翔公园",
+      "time_minutes": 5,
+      "security_check": false,
+      "via_directions": null
     }
   ],
   "station_modes": [],
@@ -20832,7 +21409,25 @@
   "labels": [],
   "zones": [],
   "run_time_calibration": null,
-  "basemap": null,
+  "basemap": {
+    "dir": "../netmap/guangzhou/basemap",
+    "zmin": 10,
+    "zmax": 13,
+    "ext": "webp",
+    "source": "amap",
+    "attribution": "© 高德地图",
+    "bbox": [
+      112.865492,
+      22.509337,
+      113.818612,
+      23.579542
+    ],
+    "tile_size": 256,
+    "offset": [
+      0,
+      0
+    ]
+  },
   "history": {
     "ops": [
       {

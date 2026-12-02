@@ -30,20 +30,38 @@ public class GraphicsViewUtils {
      */
     public static Path createSmoothPath(List<PointF> points, boolean closed, int segmentsPerSegment) {
         Path path = new Path();
-        if (points == null || points.size() < 2) return path;
+        List<PointF> samples = createSmoothPoints(points, closed, segmentsPerSegment);
+        if (samples.isEmpty()) return path;
+        boolean first = true;
+        for (PointF p : samples) {
+            if (first) {
+                path.moveTo(p.x, p.y);
+                first = false;
+            } else {
+                path.lineTo(p.x, p.y);
+            }
+        }
+        return path;
+    }
+
+    /**
+     * 与 {@link #createSmoothPath(List, boolean, int)} 完全同源的采样点版本：
+     * 返回平滑折线的采样点列表（站点 i 恰好落在第 i * segmentsPerSegment 个采样上，
+     * 末站不含在内——与既有路径行为一致）。供需要在平滑路径上截取子段
+     * （如高架段叠加）的视图复用。
+     */
+    public static List<PointF> createSmoothPoints(List<PointF> points, boolean closed, int segmentsPerSegment) {
+        List<PointF> samples = new ArrayList<>();
+        if (points == null || points.size() < 2) return samples;
         if (points.size() == 2) {
-            path.moveTo(points.get(0).x, points.get(0).y);
-            path.lineTo(points.get(1).x, points.get(1).y);
-            return path;
+            samples.add(points.get(0));
+            samples.add(points.get(1));
+            return samples;
         }
         List<PointF> pts = new ArrayList<>(points);
         if (pts.size() < 4) {
-            path.moveTo(pts.get(0).x, pts.get(0).y);
-            for (int i = 1; i < pts.size(); i++) {
-                path.lineTo(pts.get(i).x, pts.get(i).y);
-            }
-            if (closed) path.close();
-            return path;
+            samples.addAll(pts);
+            return samples;
         }
         List<PointF> expanded = new ArrayList<>();
         if (closed) {
@@ -63,7 +81,6 @@ public class GraphicsViewUtils {
             expanded.add(new PointF(last.x + (last.x - prevLast.x), last.y + (last.y - prevLast.y)));
         }
 
-        boolean firstPoint = true;
         for (int i = 0; i < expanded.size() - 3; i++) {
             PointF p0 = expanded.get(i);
             PointF p1 = expanded.get(i + 1);
@@ -81,15 +98,10 @@ public class GraphicsViewUtils {
                         (-p0.y + p2.y) * t +
                         (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 +
                         (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
-                if (firstPoint) {
-                    path.moveTo(x, y);
-                    firstPoint = false;
-                } else {
-                    path.lineTo(x, y);
-                }
+                samples.add(new PointF(x, y));
             }
         }
-        return path;
+        return samples;
     }
 
     /**

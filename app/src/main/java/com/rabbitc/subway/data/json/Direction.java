@@ -58,4 +58,8 @@ public class Direction {
     /** 该方向经过的其他方向键列表，用于复杂线路的路径描述（JSON: "via_directions"） */
     @SerializedName("via_directions")
     public List<String> viaDirections;
+
+    /** 路段敷设类型叠加：高架/地面段声明（JSON: "segment_types"） */
+    @SerializedName("segment_types")
+    public List<SegmentType> segmentTypes;
 }

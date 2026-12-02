@@ -9771,7 +9771,19 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "机场东",
+              "to": "后瑞",
+              "type": "elevated"
+            },
+            {
+              "from": "后瑞",
+              "to": "固戍",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "SZ1_1",
@@ -10053,7 +10065,19 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "固戍",
+              "to": "后瑞",
+              "type": "elevated"
+            },
+            {
+              "from": "后瑞",
+              "to": "机场东",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -10470,7 +10494,79 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "草埔",
+              "to": "布吉",
+              "type": "elevated"
+            },
+            {
+              "from": "布吉",
+              "to": "木棉湾",
+              "type": "elevated"
+            },
+            {
+              "from": "木棉湾",
+              "to": "大芬",
+              "type": "elevated"
+            },
+            {
+              "from": "大芬",
+              "to": "丹竹头",
+              "type": "elevated"
+            },
+            {
+              "from": "丹竹头",
+              "to": "六约",
+              "type": "elevated"
+            },
+            {
+              "from": "横岗",
+              "to": "永湖",
+              "type": "elevated"
+            },
+            {
+              "from": "永湖",
+              "to": "荷坳",
+              "type": "elevated"
+            },
+            {
+              "from": "荷坳",
+              "to": "大运",
+              "type": "elevated"
+            },
+            {
+              "from": "大运",
+              "to": "爱联",
+              "type": "elevated"
+            },
+            {
+              "from": "爱联",
+              "to": "吉祥",
+              "type": "elevated"
+            },
+            {
+              "from": "吉祥",
+              "to": "龙城广场",
+              "type": "elevated"
+            },
+            {
+              "from": "龙城广场",
+              "to": "南联",
+              "type": "elevated"
+            },
+            {
+              "from": "南联",
+              "to": "双龙",
+              "type": "elevated"
+            },
+            {
+              "from": "双龙",
+              "to": "梨园",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "SZ3_1",
@@ -10861,7 +10957,79 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "六约",
+              "to": "丹竹头",
+              "type": "elevated"
+            },
+            {
+              "from": "丹竹头",
+              "to": "大芬",
+              "type": "elevated"
+            },
+            {
+              "from": "大芬",
+              "to": "木棉湾",
+              "type": "elevated"
+            },
+            {
+              "from": "木棉湾",
+              "to": "布吉",
+              "type": "elevated"
+            },
+            {
+              "from": "布吉",
+              "to": "草埔",
+              "type": "elevated"
+            },
+            {
+              "from": "梨园",
+              "to": "双龙",
+              "type": "elevated"
+            },
+            {
+              "from": "双龙",
+              "to": "南联",
+              "type": "elevated"
+            },
+            {
+              "from": "南联",
+              "to": "龙城广场",
+              "type": "elevated"
+            },
+            {
+              "from": "龙城广场",
+              "to": "吉祥",
+              "type": "elevated"
+            },
+            {
+              "from": "吉祥",
+              "to": "爱联",
+              "type": "elevated"
+            },
+            {
+              "from": "爱联",
+              "to": "大运",
+              "type": "elevated"
+            },
+            {
+              "from": "大运",
+              "to": "荷坳",
+              "type": "elevated"
+            },
+            {
+              "from": "荷坳",
+              "to": "永湖",
+              "type": "elevated"
+            },
+            {
+              "from": "永湖",
+              "to": "横岗",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -11103,7 +11271,54 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "上梅林",
+              "to": "民乐",
+              "type": "ground"
+            },
+            {
+              "from": "民乐",
+              "to": "白石龙",
+              "type": "ground"
+            },
+            {
+              "from": "白石龙",
+              "to": "深圳北站",
+              "type": "elevated"
+            },
+            {
+              "from": "深圳北站",
+              "to": "红山",
+              "type": "elevated"
+            },
+            {
+              "from": "红山",
+              "to": "上塘",
+              "type": "elevated"
+            },
+            {
+              "from": "上塘",
+              "to": "龙胜",
+              "type": "elevated"
+            },
+            {
+              "from": "龙胜",
+              "to": "龙华",
+              "type": "elevated"
+            },
+            {
+              "from": "龙华",
+              "to": "清湖",
+              "type": "elevated"
+            },
+            {
+              "from": "清湖",
+              "to": "清湖北",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "SZ4_1",
@@ -11322,7 +11537,54 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "白石龙",
+              "to": "民乐",
+              "type": "ground"
+            },
+            {
+              "from": "民乐",
+              "to": "上梅林",
+              "type": "ground"
+            },
+            {
+              "from": "清湖北",
+              "to": "清湖",
+              "type": "elevated"
+            },
+            {
+              "from": "清湖",
+              "to": "龙华",
+              "type": "elevated"
+            },
+            {
+              "from": "龙华",
+              "to": "龙胜",
+              "type": "elevated"
+            },
+            {
+              "from": "龙胜",
+              "to": "上塘",
+              "type": "elevated"
+            },
+            {
+              "from": "上塘",
+              "to": "红山",
+              "type": "elevated"
+            },
+            {
+              "from": "红山",
+              "to": "深圳北站",
+              "type": "elevated"
+            },
+            {
+              "from": "深圳北站",
+              "to": "白石龙",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -12513,7 +12775,14 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "塘朗",
+              "to": "长岭陂",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "SZ5_1",
@@ -12858,7 +13127,14 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "长岭陂",
+              "to": "塘朗",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -13116,7 +13392,34 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "机场",
+              "to": "碧海湾",
+              "type": "elevated"
+            },
+            {
+              "from": "沙井",
+              "to": "马安山",
+              "type": "elevated"
+            },
+            {
+              "from": "马安山",
+              "to": "塘尾",
+              "type": "elevated"
+            },
+            {
+              "from": "塘尾",
+              "to": "桥头",
+              "type": "elevated"
+            },
+            {
+              "from": "桥头",
+              "to": "福永",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "SZ11_1",
@@ -13352,7 +13655,34 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "碧海湾",
+              "to": "机场",
+              "type": "elevated"
+            },
+            {
+              "from": "福永",
+              "to": "桥头",
+              "type": "elevated"
+            },
+            {
+              "from": "桥头",
+              "to": "塘尾",
+              "type": "elevated"
+            },
+            {
+              "from": "塘尾",
+              "to": "马安山",
+              "type": "elevated"
+            },
+            {
+              "from": "马安山",
+              "to": "沙井",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -14826,7 +15156,59 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "官田",
+              "to": "上屋",
+              "type": "elevated"
+            },
+            {
+              "from": "长圳",
+              "to": "凤凰城",
+              "type": "elevated"
+            },
+            {
+              "from": "凤凰城",
+              "to": "光明大街",
+              "type": "elevated"
+            },
+            {
+              "from": "光明大街",
+              "to": "光明",
+              "type": "elevated"
+            },
+            {
+              "from": "光明",
+              "to": "科学公园",
+              "type": "elevated"
+            },
+            {
+              "from": "科学公园",
+              "to": "楼村",
+              "type": "elevated"
+            },
+            {
+              "from": "楼村",
+              "to": "红花山",
+              "type": "elevated"
+            },
+            {
+              "from": "公明广场",
+              "to": "合水口",
+              "type": "elevated"
+            },
+            {
+              "from": "合水口",
+              "to": "薯田埔",
+              "type": "elevated"
+            },
+            {
+              "from": "薯田埔",
+              "to": "松岗公园",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "SZ6_1",
@@ -15082,7 +15464,59 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "上屋",
+              "to": "官田",
+              "type": "elevated"
+            },
+            {
+              "from": "红花山",
+              "to": "楼村",
+              "type": "elevated"
+            },
+            {
+              "from": "楼村",
+              "to": "科学公园",
+              "type": "elevated"
+            },
+            {
+              "from": "科学公园",
+              "to": "光明",
+              "type": "elevated"
+            },
+            {
+              "from": "光明",
+              "to": "光明大街",
+              "type": "elevated"
+            },
+            {
+              "from": "光明大街",
+              "to": "凤凰城",
+              "type": "elevated"
+            },
+            {
+              "from": "凤凰城",
+              "to": "长圳",
+              "type": "elevated"
+            },
+            {
+              "from": "松岗公园",
+              "to": "薯田埔",
+              "type": "elevated"
+            },
+            {
+              "from": "薯田埔",
+              "to": "合水口",
+              "type": "elevated"
+            },
+            {
+              "from": "合水口",
+              "to": "公明广场",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -23384,7 +23818,25 @@
     "filled_unmeasured": true,
     "note": "仅用于未实测区间；实测 run_time_seconds 始终优先。"
   },
-  "basemap": null,
+  "basemap": {
+    "dir": "../netmap/shenzhen/basemap",
+    "zmin": 10,
+    "zmax": 13,
+    "ext": "webp",
+    "source": "amap",
+    "attribution": "© 高德地图",
+    "bbox": [
+      113.754629,
+      22.463464,
+      114.419307,
+      22.819785
+    ],
+    "tile_size": 256,
+    "offset": [
+      0,
+      0
+    ]
+  },
   "history": {
     "ops": [
       {

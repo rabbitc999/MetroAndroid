@@ -6645,7 +6645,69 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "四惠东",
+              "to": "四惠",
+              "type": "ground"
+            },
+            {
+              "from": "高碑店",
+              "to": "四惠东",
+              "type": "elevated"
+            },
+            {
+              "from": "传媒大学",
+              "to": "高碑店",
+              "type": "ground"
+            },
+            {
+              "from": "双桥",
+              "to": "传媒大学",
+              "type": "elevated"
+            },
+            {
+              "from": "临河里",
+              "to": "梨园",
+              "type": "elevated"
+            },
+            {
+              "from": "梨园",
+              "to": "九棵树",
+              "type": "elevated"
+            },
+            {
+              "from": "九棵树",
+              "to": "果园",
+              "type": "elevated"
+            },
+            {
+              "from": "果园",
+              "to": "通州北苑",
+              "type": "elevated"
+            },
+            {
+              "from": "通州北苑",
+              "to": "八里桥",
+              "type": "elevated"
+            },
+            {
+              "from": "八里桥",
+              "to": "管庄",
+              "type": "elevated"
+            },
+            {
+              "from": "管庄",
+              "to": "双桥",
+              "type": "elevated"
+            },
+            {
+              "from": "土桥",
+              "to": "临河里",
+              "type": "ground"
+            }
+          ]
         },
         {
           "id": "B1_1",
@@ -6883,7 +6945,69 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "四惠",
+              "to": "四惠东",
+              "type": "ground"
+            },
+            {
+              "from": "四惠东",
+              "to": "高碑店",
+              "type": "elevated"
+            },
+            {
+              "from": "高碑店",
+              "to": "传媒大学",
+              "type": "ground"
+            },
+            {
+              "from": "传媒大学",
+              "to": "双桥",
+              "type": "elevated"
+            },
+            {
+              "from": "双桥",
+              "to": "管庄",
+              "type": "elevated"
+            },
+            {
+              "from": "管庄",
+              "to": "八里桥",
+              "type": "elevated"
+            },
+            {
+              "from": "八里桥",
+              "to": "通州北苑",
+              "type": "elevated"
+            },
+            {
+              "from": "通州北苑",
+              "to": "果园",
+              "type": "elevated"
+            },
+            {
+              "from": "果园",
+              "to": "九棵树",
+              "type": "elevated"
+            },
+            {
+              "from": "九棵树",
+              "to": "梨园",
+              "type": "elevated"
+            },
+            {
+              "from": "梨园",
+              "to": "临河里",
+              "type": "elevated"
+            },
+            {
+              "from": "临河里",
+              "to": "土桥",
+              "type": "ground"
+            }
+          ]
         },
         {
           "id": "B1_2",
@@ -7157,7 +7281,69 @@
           "is_future": true,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "四惠东",
+              "to": "四惠",
+              "type": "ground"
+            },
+            {
+              "from": "高碑店",
+              "to": "四惠东",
+              "type": "elevated"
+            },
+            {
+              "from": "传媒大学",
+              "to": "高碑店",
+              "type": "ground"
+            },
+            {
+              "from": "双桥",
+              "to": "传媒大学",
+              "type": "elevated"
+            },
+            {
+              "from": "临河里",
+              "to": "梨园",
+              "type": "elevated"
+            },
+            {
+              "from": "梨园",
+              "to": "九棵树",
+              "type": "elevated"
+            },
+            {
+              "from": "九棵树",
+              "to": "果园",
+              "type": "elevated"
+            },
+            {
+              "from": "果园",
+              "to": "通州北苑",
+              "type": "elevated"
+            },
+            {
+              "from": "通州北苑",
+              "to": "八里桥",
+              "type": "elevated"
+            },
+            {
+              "from": "八里桥",
+              "to": "管庄",
+              "type": "elevated"
+            },
+            {
+              "from": "管庄",
+              "to": "双桥",
+              "type": "elevated"
+            },
+            {
+              "from": "土桥",
+              "to": "临河里",
+              "type": "ground"
+            }
+          ]
         },
         {
           "id": "B1_3",
@@ -7431,7 +7617,69 @@
           "is_future": true,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "四惠",
+              "to": "四惠东",
+              "type": "ground"
+            },
+            {
+              "from": "四惠东",
+              "to": "高碑店",
+              "type": "elevated"
+            },
+            {
+              "from": "高碑店",
+              "to": "传媒大学",
+              "type": "ground"
+            },
+            {
+              "from": "传媒大学",
+              "to": "双桥",
+              "type": "elevated"
+            },
+            {
+              "from": "双桥",
+              "to": "管庄",
+              "type": "elevated"
+            },
+            {
+              "from": "管庄",
+              "to": "八里桥",
+              "type": "elevated"
+            },
+            {
+              "from": "八里桥",
+              "to": "通州北苑",
+              "type": "elevated"
+            },
+            {
+              "from": "通州北苑",
+              "to": "果园",
+              "type": "elevated"
+            },
+            {
+              "from": "果园",
+              "to": "九棵树",
+              "type": "elevated"
+            },
+            {
+              "from": "九棵树",
+              "to": "梨园",
+              "type": "elevated"
+            },
+            {
+              "from": "梨园",
+              "to": "临河里",
+              "type": "elevated"
+            },
+            {
+              "from": "临河里",
+              "to": "土桥",
+              "type": "ground"
+            }
+          ]
         }
       ]
     },
@@ -8230,7 +8478,24 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "安河桥北",
+              "to": "北宫门",
+              "type": "ground"
+            },
+            {
+              "from": "新宫",
+              "to": "西红门",
+              "type": "elevated"
+            },
+            {
+              "from": "西红门",
+              "to": "高米店北",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "B4_1",
@@ -8456,7 +8721,24 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "北宫门",
+              "to": "安河桥北",
+              "type": "ground"
+            },
+            {
+              "from": "西红门",
+              "to": "新宫",
+              "type": "elevated"
+            },
+            {
+              "from": "高米店北",
+              "to": "西红门",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -8633,7 +8915,39 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "大屯路东",
+              "to": "北苑路北",
+              "type": "elevated"
+            },
+            {
+              "from": "北苑路北",
+              "to": "立水桥南",
+              "type": "elevated"
+            },
+            {
+              "from": "立水桥南",
+              "to": "立水桥",
+              "type": "ground"
+            },
+            {
+              "from": "立水桥",
+              "to": "天通苑南",
+              "type": "elevated"
+            },
+            {
+              "from": "天通苑南",
+              "to": "天通苑",
+              "type": "elevated"
+            },
+            {
+              "from": "天通苑",
+              "to": "天通苑北",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "B5_1",
@@ -8787,7 +9101,39 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "立水桥南",
+              "to": "北苑路北",
+              "type": "elevated"
+            },
+            {
+              "from": "北苑路北",
+              "to": "大屯路东",
+              "type": "elevated"
+            },
+            {
+              "from": "立水桥",
+              "to": "立水桥南",
+              "type": "ground"
+            },
+            {
+              "from": "天通苑北",
+              "to": "天通苑",
+              "type": "elevated"
+            },
+            {
+              "from": "天通苑",
+              "to": "天通苑南",
+              "type": "elevated"
+            },
+            {
+              "from": "天通苑南",
+              "to": "立水桥",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -9926,7 +10272,19 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "五福堂",
+              "to": "德茂",
+              "type": "elevated"
+            },
+            {
+              "from": "德茂",
+              "to": "瀛海",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "B8_1",
@@ -10152,7 +10510,19 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "五福堂",
+              "to": "德茂",
+              "type": "elevated"
+            },
+            {
+              "from": "德茂",
+              "to": "瀛海",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -11702,7 +12072,84 @@
           "is_future": false,
           "is_future_removed": true,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "柳芳",
+              "to": "光熙门",
+              "type": "ground"
+            },
+            {
+              "from": "光熙门",
+              "to": "芍药居",
+              "type": "ground"
+            },
+            {
+              "from": "芍药居",
+              "to": "望京西",
+              "type": "ground"
+            },
+            {
+              "from": "望京西",
+              "to": "北苑",
+              "type": "ground"
+            },
+            {
+              "from": "北苑",
+              "to": "立水桥",
+              "type": "ground"
+            },
+            {
+              "from": "立水桥",
+              "to": "霍营",
+              "type": "ground"
+            },
+            {
+              "from": "霍营",
+              "to": "回龙观",
+              "type": "ground"
+            },
+            {
+              "from": "回龙观",
+              "to": "龙泽",
+              "type": "ground"
+            },
+            {
+              "from": "龙泽",
+              "to": "西二旗",
+              "type": "ground"
+            },
+            {
+              "from": "西二旗",
+              "to": "清河站",
+              "type": "ground"
+            },
+            {
+              "from": "清河站",
+              "to": "上地",
+              "type": "ground"
+            },
+            {
+              "from": "上地",
+              "to": "五道口",
+              "type": "ground"
+            },
+            {
+              "from": "五道口",
+              "to": "知春路",
+              "type": "ground"
+            },
+            {
+              "from": "知春路",
+              "to": "大钟寺",
+              "type": "ground"
+            },
+            {
+              "from": "大钟寺",
+              "to": "西直门",
+              "type": "ground"
+            }
+          ]
         },
         {
           "id": "B13_1",
@@ -11820,7 +12267,84 @@
           "is_future": false,
           "is_future_removed": true,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "西直门",
+              "to": "大钟寺",
+              "type": "ground"
+            },
+            {
+              "from": "大钟寺",
+              "to": "知春路",
+              "type": "ground"
+            },
+            {
+              "from": "知春路",
+              "to": "五道口",
+              "type": "ground"
+            },
+            {
+              "from": "五道口",
+              "to": "上地",
+              "type": "ground"
+            },
+            {
+              "from": "上地",
+              "to": "清河站",
+              "type": "ground"
+            },
+            {
+              "from": "清河站",
+              "to": "西二旗",
+              "type": "ground"
+            },
+            {
+              "from": "西二旗",
+              "to": "龙泽",
+              "type": "ground"
+            },
+            {
+              "from": "龙泽",
+              "to": "回龙观",
+              "type": "ground"
+            },
+            {
+              "from": "回龙观",
+              "to": "霍营",
+              "type": "ground"
+            },
+            {
+              "from": "霍营",
+              "to": "立水桥",
+              "type": "ground"
+            },
+            {
+              "from": "立水桥",
+              "to": "北苑",
+              "type": "ground"
+            },
+            {
+              "from": "北苑",
+              "to": "望京西",
+              "type": "ground"
+            },
+            {
+              "from": "望京西",
+              "to": "芍药居",
+              "type": "ground"
+            },
+            {
+              "from": "芍药居",
+              "to": "光熙门",
+              "type": "ground"
+            },
+            {
+              "from": "光熙门",
+              "to": "柳芳",
+              "type": "ground"
+            }
+          ]
         },
         {
           "id": "B13_7",
@@ -12269,7 +12793,24 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "郭庄子",
+              "to": "大瓦窑",
+              "type": "elevated"
+            },
+            {
+              "from": "大瓦窑",
+              "to": "园博园",
+              "type": "elevated"
+            },
+            {
+              "from": "园博园",
+              "to": "张郭庄",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "B14_1",
@@ -12495,7 +13036,24 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "张郭庄",
+              "to": "园博园",
+              "type": "elevated"
+            },
+            {
+              "from": "园博园",
+              "to": "大瓦窑",
+              "type": "elevated"
+            },
+            {
+              "from": "大瓦窑",
+              "to": "郭庄子",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -12654,7 +13212,24 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "后沙峪",
+              "to": "花梨坎",
+              "type": "elevated"
+            },
+            {
+              "from": "花梨坎",
+              "to": "国展",
+              "type": "elevated"
+            },
+            {
+              "from": "国展",
+              "to": "孙河",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "B15_1",
@@ -12790,7 +13365,24 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "孙河",
+              "to": "国展",
+              "type": "elevated"
+            },
+            {
+              "from": "国展",
+              "to": "花梨坎",
+              "type": "elevated"
+            },
+            {
+              "from": "花梨坎",
+              "to": "后沙峪",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -15012,7 +15604,54 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "稻田",
+              "to": "长阳",
+              "type": "elevated"
+            },
+            {
+              "from": "长阳",
+              "to": "篱笆房",
+              "type": "elevated"
+            },
+            {
+              "from": "篱笆房",
+              "to": "广阳城",
+              "type": "elevated"
+            },
+            {
+              "from": "广阳城",
+              "to": "良乡大学城北",
+              "type": "elevated"
+            },
+            {
+              "from": "良乡大学城北",
+              "to": "良乡大学城",
+              "type": "elevated"
+            },
+            {
+              "from": "良乡大学城",
+              "to": "良乡大学城西",
+              "type": "elevated"
+            },
+            {
+              "from": "良乡大学城西",
+              "to": "良乡南关",
+              "type": "elevated"
+            },
+            {
+              "from": "良乡南关",
+              "to": "苏庄",
+              "type": "elevated"
+            },
+            {
+              "from": "苏庄",
+              "to": "阎村东",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "FS_1",
@@ -15124,7 +15763,54 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "阎村东",
+              "to": "苏庄",
+              "type": "elevated"
+            },
+            {
+              "from": "苏庄",
+              "to": "良乡南关",
+              "type": "elevated"
+            },
+            {
+              "from": "良乡南关",
+              "to": "良乡大学城西",
+              "type": "elevated"
+            },
+            {
+              "from": "良乡大学城西",
+              "to": "良乡大学城",
+              "type": "elevated"
+            },
+            {
+              "from": "良乡大学城",
+              "to": "良乡大学城北",
+              "type": "elevated"
+            },
+            {
+              "from": "良乡大学城北",
+              "to": "广阳城",
+              "type": "elevated"
+            },
+            {
+              "from": "广阳城",
+              "to": "篱笆房",
+              "type": "elevated"
+            },
+            {
+              "from": "篱笆房",
+              "to": "长阳",
+              "type": "elevated"
+            },
+            {
+              "from": "长阳",
+              "to": "稻田",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -15199,7 +15885,59 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "waypoints": [
+            {
+              "after": "2号航站楼",
+              "points": [
+                [
+                  116.586,
+                  40.0675
+                ],
+                [
+                  116.5925,
+                  40.0585
+                ],
+                [
+                  116.6005,
+                  40.054
+                ]
+              ]
+            },
+            {
+              "after": "3号航站楼",
+              "points": [
+                [
+                  116.6005,
+                  40.054
+                ],
+                [
+                  116.578,
+                  40.039
+                ],
+                [
+                  116.549,
+                  40.024
+                ],
+                [
+                  116.51,
+                  40.002
+                ]
+              ]
+            }
+          ],
+          "segment_types": [
+            {
+              "from": "3号航站楼",
+              "to": "望京南",
+              "type": "elevated"
+            },
+            {
+              "from": "望京南",
+              "to": "三元桥",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "SD_1",
@@ -15251,7 +15989,19 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "三元桥",
+              "to": "望京南",
+              "type": "elevated"
+            },
+            {
+              "from": "望京南",
+              "to": "3号航站楼",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -15404,7 +16154,54 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "昌平西山口",
+              "to": "十三陵景区",
+              "type": "elevated"
+            },
+            {
+              "from": "十三陵景区",
+              "to": "昌平",
+              "type": "elevated"
+            },
+            {
+              "from": "昌平",
+              "to": "昌平东关",
+              "type": "elevated"
+            },
+            {
+              "from": "昌平东关",
+              "to": "北邵洼",
+              "type": "elevated"
+            },
+            {
+              "from": "北邵洼",
+              "to": "南邵",
+              "type": "elevated"
+            },
+            {
+              "from": "南邵",
+              "to": "沙河高教园",
+              "type": "elevated"
+            },
+            {
+              "from": "沙河高教园",
+              "to": "沙河",
+              "type": "elevated"
+            },
+            {
+              "from": "沙河",
+              "to": "巩华城",
+              "type": "elevated"
+            },
+            {
+              "from": "巩华城",
+              "to": "朱辛庄",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "CP_1",
@@ -15534,7 +16331,54 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "朱辛庄",
+              "to": "巩华城",
+              "type": "elevated"
+            },
+            {
+              "from": "巩华城",
+              "to": "沙河",
+              "type": "elevated"
+            },
+            {
+              "from": "沙河",
+              "to": "沙河高教园",
+              "type": "elevated"
+            },
+            {
+              "from": "沙河高教园",
+              "to": "南邵",
+              "type": "elevated"
+            },
+            {
+              "from": "南邵",
+              "to": "北邵洼",
+              "type": "elevated"
+            },
+            {
+              "from": "北邵洼",
+              "to": "昌平东关",
+              "type": "elevated"
+            },
+            {
+              "from": "昌平东关",
+              "to": "昌平",
+              "type": "elevated"
+            },
+            {
+              "from": "昌平",
+              "to": "十三陵景区",
+              "type": "elevated"
+            },
+            {
+              "from": "十三陵景区",
+              "to": "昌平西山口",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -15657,7 +16501,44 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "旧宫",
+              "to": "亦庄桥",
+              "type": "elevated"
+            },
+            {
+              "from": "亦庄桥",
+              "to": "亦庄文化园",
+              "type": "elevated"
+            },
+            {
+              "from": "亦庄文化园",
+              "to": "万源街",
+              "type": "elevated"
+            },
+            {
+              "from": "万源街",
+              "to": "荣京东街",
+              "type": "elevated"
+            },
+            {
+              "from": "荣京东街",
+              "to": "荣昌东街",
+              "type": "elevated"
+            },
+            {
+              "from": "荣昌东街",
+              "to": "同济南路",
+              "type": "elevated"
+            },
+            {
+              "from": "同济南路",
+              "to": "经海路",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "YZ_1",
@@ -15757,7 +16638,44 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "经海路",
+              "to": "同济南路",
+              "type": "elevated"
+            },
+            {
+              "from": "同济南路",
+              "to": "荣昌东街",
+              "type": "elevated"
+            },
+            {
+              "from": "荣昌东街",
+              "to": "荣京东街",
+              "type": "elevated"
+            },
+            {
+              "from": "荣京东街",
+              "to": "万源街",
+              "type": "elevated"
+            },
+            {
+              "from": "万源街",
+              "to": "亦庄文化园",
+              "type": "elevated"
+            },
+            {
+              "from": "亦庄文化园",
+              "to": "亦庄桥",
+              "type": "elevated"
+            },
+            {
+              "from": "亦庄桥",
+              "to": "旧宫",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -15850,7 +16768,49 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "阎村东",
+              "to": "紫草坞",
+              "type": "elevated"
+            },
+            {
+              "from": "紫草坞",
+              "to": "阎村",
+              "type": "elevated"
+            },
+            {
+              "from": "阎村",
+              "to": "星城",
+              "type": "elevated"
+            },
+            {
+              "from": "星城",
+              "to": "大石河东",
+              "type": "elevated"
+            },
+            {
+              "from": "大石河东",
+              "to": "马各庄",
+              "type": "elevated"
+            },
+            {
+              "from": "马各庄",
+              "to": "饶乐府",
+              "type": "elevated"
+            },
+            {
+              "from": "饶乐府",
+              "to": "房山城关",
+              "type": "elevated"
+            },
+            {
+              "from": "房山城关",
+              "to": "燕山",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "YF_1",
@@ -15920,7 +16880,49 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "燕山",
+              "to": "房山城关",
+              "type": "elevated"
+            },
+            {
+              "from": "房山城关",
+              "to": "饶乐府",
+              "type": "elevated"
+            },
+            {
+              "from": "饶乐府",
+              "to": "马各庄",
+              "type": "elevated"
+            },
+            {
+              "from": "马各庄",
+              "to": "大石河东",
+              "type": "elevated"
+            },
+            {
+              "from": "大石河东",
+              "to": "星城",
+              "type": "elevated"
+            },
+            {
+              "from": "星城",
+              "to": "阎村",
+              "type": "elevated"
+            },
+            {
+              "from": "阎村",
+              "to": "紫草坞",
+              "type": "elevated"
+            },
+            {
+              "from": "紫草坞",
+              "to": "阎村东",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -15983,7 +16985,14 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "大兴新城",
+              "to": "大兴机场",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "DXJ_3",
@@ -16023,7 +17032,14 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "大兴机场",
+              "to": "大兴新城",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -16110,7 +17126,44 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "苹果园",
+              "to": "金安桥",
+              "type": "elevated"
+            },
+            {
+              "from": "金安桥",
+              "to": "四道桥",
+              "type": "elevated"
+            },
+            {
+              "from": "四道桥",
+              "to": "桥户营",
+              "type": "elevated"
+            },
+            {
+              "from": "桥户营",
+              "to": "上岸",
+              "type": "elevated"
+            },
+            {
+              "from": "上岸",
+              "to": "栗园庄",
+              "type": "elevated"
+            },
+            {
+              "from": "栗园庄",
+              "to": "小园",
+              "type": "elevated"
+            },
+            {
+              "from": "小园",
+              "to": "石厂",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "S1_3",
@@ -16174,7 +17227,44 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "石厂",
+              "to": "小园",
+              "type": "elevated"
+            },
+            {
+              "from": "小园",
+              "to": "栗园庄",
+              "type": "elevated"
+            },
+            {
+              "from": "栗园庄",
+              "to": "上岸",
+              "type": "elevated"
+            },
+            {
+              "from": "上岸",
+              "to": "桥户营",
+              "type": "elevated"
+            },
+            {
+              "from": "桥户营",
+              "to": "四道桥",
+              "type": "elevated"
+            },
+            {
+              "from": "四道桥",
+              "to": "金安桥",
+              "type": "elevated"
+            },
+            {
+              "from": "金安桥",
+              "to": "苹果园",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -16249,7 +17339,34 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "巴沟",
+              "to": "颐和园西门",
+              "type": "ground"
+            },
+            {
+              "from": "颐和园西门",
+              "to": "茶棚",
+              "type": "ground"
+            },
+            {
+              "from": "茶棚",
+              "to": "万安",
+              "type": "ground"
+            },
+            {
+              "from": "万安",
+              "to": "国家植物园",
+              "type": "ground"
+            },
+            {
+              "from": "国家植物园",
+              "to": "香山",
+              "type": "ground"
+            }
+          ]
         },
         {
           "id": "XJ_1",
@@ -16301,7 +17418,34 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "香山",
+              "to": "国家植物园",
+              "type": "ground"
+            },
+            {
+              "from": "国家植物园",
+              "to": "万安",
+              "type": "ground"
+            },
+            {
+              "from": "万安",
+              "to": "茶棚",
+              "type": "ground"
+            },
+            {
+              "from": "茶棚",
+              "to": "颐和园西门",
+              "type": "ground"
+            },
+            {
+              "from": "颐和园西门",
+              "to": "巴沟",
+              "type": "ground"
+            }
+          ]
         }
       ]
     },
@@ -16430,7 +17574,79 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "老观里",
+              "to": "屈庄",
+              "type": "ground"
+            },
+            {
+              "from": "屈庄",
+              "to": "融兴街",
+              "type": "ground"
+            },
+            {
+              "from": "融兴街",
+              "to": "瑞合庄",
+              "type": "ground"
+            },
+            {
+              "from": "瑞合庄",
+              "to": "太和桥北",
+              "type": "ground"
+            },
+            {
+              "from": "太和桥北",
+              "to": "四海庄",
+              "type": "ground"
+            },
+            {
+              "from": "四海庄",
+              "to": "九号村",
+              "type": "ground"
+            },
+            {
+              "from": "九号村",
+              "to": "泰河路",
+              "type": "ground"
+            },
+            {
+              "from": "泰河路",
+              "to": "鹿圈东",
+              "type": "ground"
+            },
+            {
+              "from": "鹿圈东",
+              "to": "亦庄同仁",
+              "type": "ground"
+            },
+            {
+              "from": "亦庄同仁",
+              "to": "荣昌东街",
+              "type": "ground"
+            },
+            {
+              "from": "荣昌东街",
+              "to": "亦创会展中心",
+              "type": "ground"
+            },
+            {
+              "from": "亦创会展中心",
+              "to": "经海一路",
+              "type": "ground"
+            },
+            {
+              "from": "经海一路",
+              "to": "定海园西",
+              "type": "ground"
+            },
+            {
+              "from": "定海园西",
+              "to": "定海园",
+              "type": "ground"
+            }
+          ]
         },
         {
           "id": "YT1_1",
@@ -16536,7 +17752,79 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "定海园",
+              "to": "定海园西",
+              "type": "ground"
+            },
+            {
+              "from": "定海园西",
+              "to": "经海一路",
+              "type": "ground"
+            },
+            {
+              "from": "经海一路",
+              "to": "亦创会展中心",
+              "type": "ground"
+            },
+            {
+              "from": "亦创会展中心",
+              "to": "荣昌东街",
+              "type": "ground"
+            },
+            {
+              "from": "荣昌东街",
+              "to": "亦庄同仁",
+              "type": "ground"
+            },
+            {
+              "from": "亦庄同仁",
+              "to": "鹿圈东",
+              "type": "ground"
+            },
+            {
+              "from": "鹿圈东",
+              "to": "泰河路",
+              "type": "ground"
+            },
+            {
+              "from": "泰河路",
+              "to": "九号村",
+              "type": "ground"
+            },
+            {
+              "from": "九号村",
+              "to": "四海庄",
+              "type": "ground"
+            },
+            {
+              "from": "四海庄",
+              "to": "太和桥北",
+              "type": "ground"
+            },
+            {
+              "from": "太和桥北",
+              "to": "瑞合庄",
+              "type": "ground"
+            },
+            {
+              "from": "瑞合庄",
+              "to": "融兴街",
+              "type": "ground"
+            },
+            {
+              "from": "融兴街",
+              "to": "屈庄",
+              "type": "ground"
+            },
+            {
+              "from": "屈庄",
+              "to": "老观里",
+              "type": "ground"
+            }
+          ]
         }
       ]
     },
@@ -20505,7 +21793,25 @@
   "labels": [],
   "zones": [],
   "run_time_calibration": null,
-  "basemap": null,
+  "basemap": {
+    "dir": "../netmap/beijing/basemap",
+    "zmin": 10,
+    "zmax": 13,
+    "ext": "webp",
+    "source": "amap",
+    "attribution": "© 高德地图",
+    "bbox": [
+      115.95751,
+      39.472909,
+      117.099061,
+      40.253228
+    ],
+    "tile_size": 256,
+    "offset": [
+      0,
+      0
+    ]
+  },
   "history": {
     "axis": "service",
     "canon": {

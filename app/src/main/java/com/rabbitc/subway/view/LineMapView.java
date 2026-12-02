@@ -16,6 +16,9 @@ import androidx.annotation.NonNull;
 import com.rabbitc.subway.R;
 import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.data.LineDirection;
+import com.rabbitc.subway.data.json.MetroData;
+import com.rabbitc.subway.data.json.SegmentType;
+import com.rabbitc.subway.data.json.SpecialLineRule;
 import com.rabbitc.subway.utils.FutureMode;
 import com.rabbitc.subway.utils.GraphKeyUtils;
 import com.rabbitc.subway.utils.GraphicsViewUtils;
@@ -52,6 +55,14 @@ public class LineMapView extends View {
     private static final float TRANSFER_DOT_RING = 2f;
     private static final int TRANSFER_DOT_COLOR = 0xFFFFC107;
 
+    // 叠加层（高架/地面空心胶囊 + 独立计费白芯）宽度：按 map.js 的
+    // 线宽 1.2 : 底 1.9 : 芯 1.05 比例换算到主线 8f 的画布。
+    private static final float OVERLAY_CASING_WIDTH = 10.5f;
+    private static final float OVERLAY_CORE_WIDTH = 5f;
+    private static final float FARE_CASING_WIDTH = 9f;
+    private static final float FARE_CORE_WIDTH = 4f;
+    private static final int OVERLAY_CORE_COLOR = 0xFFFFFFFF;
+
     // ==================== 成员变量 ====================
     private final List<LineDirection> directions;
     private final Map<String, double[]> coords;
@@ -76,6 +87,10 @@ public class LineMapView extends View {
     private final Paint transferDotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint transferRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint highlightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint overlayCasingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint overlayCorePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fareCasingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fareCorePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     // ==================== 构造方法 ====================
     /**
@@ -115,6 +130,33 @@ public class LineMapView extends View {
         // 高亮画笔（填充圆）
         highlightPaint.setColor(Color.RED);
         highlightPaint.setStyle(Paint.Style.FILL);
+
+        // 叠加层画笔：色底胶囊（同线色）+ 浅色芯，画在主线之上
+        overlayCasingPaint.setColor(lineColor);
+        overlayCasingPaint.setStyle(Paint.Style.STROKE);
+        overlayCasingPaint.setStrokeWidth(OVERLAY_CASING_WIDTH);
+        overlayCasingPaint.setStrokeCap(Paint.Cap.ROUND);
+        overlayCasingPaint.setStrokeJoin(Paint.Join.ROUND);
+        overlayCorePaint.setColor(OVERLAY_CORE_COLOR);
+        overlayCorePaint.setStyle(Paint.Style.STROKE);
+        overlayCorePaint.setStrokeWidth(OVERLAY_CORE_WIDTH);
+        overlayCorePaint.setStrokeCap(Paint.Cap.ROUND);
+        overlayCorePaint.setStrokeJoin(Paint.Join.ROUND);
+        // 白芯不要纯白实心，85% 不透明度与 map.js 的叠加层口径一致
+        overlayCorePaint.setAlpha(217);
+
+        // 独立计费段画笔：略窄的白芯轨道样式（与官方图例「市郊铁路」一致）
+        fareCasingPaint.setColor(lineColor);
+        fareCasingPaint.setStyle(Paint.Style.STROKE);
+        fareCasingPaint.setStrokeWidth(FARE_CASING_WIDTH);
+        fareCasingPaint.setStrokeCap(Paint.Cap.ROUND);
+        fareCasingPaint.setStrokeJoin(Paint.Join.ROUND);
+        fareCorePaint.setColor(OVERLAY_CORE_COLOR);
+        fareCorePaint.setStyle(Paint.Style.STROKE);
+        fareCorePaint.setStrokeWidth(FARE_CORE_WIDTH);
+        fareCorePaint.setStrokeCap(Paint.Cap.ROUND);
+        fareCorePaint.setStrokeJoin(Paint.Join.ROUND);
+        fareCorePaint.setAlpha(217);
     }
 
     // ==================== 公共 API ====================
@@ -337,7 +379,12 @@ public class LineMapView extends View {
     private void drawLines(Canvas canvas) {
         // 每个方向独立绘制，环线通过闭合参数生成平滑路径，未来方向再覆盖灰色。
         for (LineDirection dir : directions) {
-            List<PointF> points = getPointsForStations(dir.stations);
+            // 先过滤缺坐标的站，保证「站序 ↔ 屏幕点序」一一对应（站对匹配用）
+            List<String> validStations = new ArrayList<>();
+            for (String station : dir.stations) {
+                if (coords.containsKey(station)) validStations.add(station);
+            }
+            List<PointF> points = getPointsForStations(validStations);
             if (points.size() < 2) continue;
 
             boolean isLoop = Boolean.TRUE.equals(DataCache.getInstance().getDirLoopMap().get(
@@ -349,7 +396,102 @@ public class LineMapView extends View {
             // 现在模式由调用方直接不传未来方向（见 DirectionInfoActivity#filterDirections），
             // 概览图只画当前运营的线段，全部用线路本色。
             canvas.drawPath(path, mainLinePaint);
+
+            drawSegmentOverlays(canvas, dir, validStations, points, isLoop);
         }
+    }
+
+    // ==================== 叠加层（高架/地面胶囊 + 独立计费白芯） ====================
+    /**
+     * 在主线上叠加两类区段样式（与 map.js 同口径）：
+     * <ul>
+     * <li>segment_types 声明的 elevated / ground 相邻站对：空心胶囊（宽色底 + 浅色芯）；
+     *     underground 即默认画法，不叠加；</li>
+     * <li>price.specialLines 声明的独立计费区段：白芯轨道样式（整线或 from..to 区间）。</li>
+     * </ul>
+     * 子段取自与主线完全同源的平滑采样（站点 i 落在第 i * SMOOTH_SEGMENTS 个采样上），
+     * 保证叠加层与主线逐点贴合。
+     */
+    private void drawSegmentOverlays(Canvas canvas, LineDirection dir,
+                                     List<String> stations, List<PointF> points, boolean isLoop) {
+        int n = stations.size();
+        if (n < 2) return;
+
+        // 与主线同一套采样（站点 i = 第 i * SMOOTH_SEGMENTS 个采样）
+        List<PointF> samples = GraphicsViewUtils.createSmoothPoints(points, isLoop, SMOOTH_SEGMENTS);
+        if (samples.isEmpty()) return;
+
+        // 1) segment_types：只处理相邻站（与 map.js 同口径）
+        Set<Integer> elevatedPairs = new HashSet<>();
+        if (dir.segmentTypes != null) {
+            for (SegmentType seg : dir.segmentTypes) {
+                if (seg == null || seg.from == null || seg.to == null) continue;
+                String type = seg.type == null ? "" : seg.type.toLowerCase();
+                if (!"elevated".equals(type) && !"ground".equals(type)) continue;
+                int i = stations.indexOf(seg.from);
+                int j = stations.indexOf(seg.to);
+                if (i < 0 || j < 0 || Math.abs(i - j) != 1) continue;
+                elevatedPairs.add(Math.min(i, j));
+            }
+        }
+
+        // 2) 独立计费区段：price.specialLines 按 line 匹配，整线或 from..to 区间展开
+        Set<Integer> farePairs = new HashSet<>();
+        DataCache cache = DataCache.getInstance();
+        MetroData metroData = cache.getMetroData();
+        List<SpecialLineRule> rules =
+                (metroData != null && metroData.price != null) ? metroData.price.specialLines : null;
+        if (rules != null) {
+            for (SpecialLineRule rule : rules) {
+                if (rule == null || dir.lineID == null || !dir.lineID.equals(rule.line)) continue;
+                if (rule.all) {
+                    for (int i = 0; i < n - 1; i++) farePairs.add(i);
+                } else if (rule.segment != null && rule.segment.from != null && rule.segment.to != null) {
+                    int i = stations.indexOf(rule.segment.from);
+                    int j = stations.indexOf(rule.segment.to);
+                    if (i < 0 || j < 0) continue;
+                    for (int k = Math.min(i, j); k < Math.max(i, j); k++) farePairs.add(k);
+                }
+            }
+        }
+        farePairs.removeAll(elevatedPairs); // 高架胶囊已覆盖的段不再叠白芯
+
+        // 逐段取平滑采样子段绘制
+        for (Integer pairIdx : elevatedPairs) {
+            Path sub = smoothSubPath(samples, points, pairIdx);
+            if (sub != null) {
+                canvas.drawPath(sub, overlayCasingPaint);
+                canvas.drawPath(sub, overlayCorePaint);
+            }
+        }
+        for (Integer pairIdx : farePairs) {
+            Path sub = smoothSubPath(samples, points, pairIdx);
+            if (sub != null) {
+                canvas.drawPath(sub, fareCasingPaint);
+                canvas.drawPath(sub, fareCorePaint);
+            }
+        }
+    }
+
+    /**
+     * 取第 pairIdx 段（站 pairIdx → pairIdx+1）的平滑采样子路径。
+     * 每段贡献 SMOOTH_SEGMENTS 个采样且不含端点，末站采样缺失时补上精确站坐标。
+     */
+    private Path smoothSubPath(List<PointF> samples, List<PointF> points, int pairIdx) {
+        int from = pairIdx * SMOOTH_SEGMENTS;
+        if (from < 0 || from >= samples.size()) return null;
+        int to = Math.min((pairIdx + 1) * SMOOTH_SEGMENTS, samples.size() - 1);
+        Path path = new Path();
+        path.moveTo(samples.get(from).x, samples.get(from).y);
+        for (int i = from + 1; i <= to; i++) {
+            path.lineTo(samples.get(i).x, samples.get(i).y);
+        }
+        // 最后一段的终点采样缺失时，补精确站坐标（与主线缺口一致，胶囊能盖住）
+        if ((pairIdx + 1) * SMOOTH_SEGMENTS > to && pairIdx + 1 < points.size()) {
+            PointF end = points.get(pairIdx + 1);
+            path.lineTo(end.x, end.y);
+        }
+        return path;
     }
 
     // ==================== 绘制换乘站 ====================

@@ -1,5 +1,7 @@
 package com.rabbitc.subway.data;
 
+import com.rabbitc.subway.data.json.SegmentType;
+
 import java.util.List;
 
 /**
@@ -25,13 +27,23 @@ public class LineDirection {
     /** 线路ID */
     public String lineID;
 
+    /** 路段敷设类型叠加（高架/地面段声明），可为 null */
+    public List<SegmentType> segmentTypes;
+
     /** 创建一个线路方向模型。 */
     public LineDirection(String lineID, String start, String end, List<String> stations,
                          boolean isFuture) {
+        this(lineID, start, end, stations, isFuture, null);
+    }
+
+    /** 创建一个线路方向模型（带敷设类型叠加）。 */
+    public LineDirection(String lineID, String start, String end, List<String> stations,
+                         boolean isFuture, List<SegmentType> segmentTypes) {
         this.lineID = lineID;
         this.start = start;
         this.end = end;
         this.stations = stations;
         this.isFuture = isFuture;
+        this.segmentTypes = segmentTypes;
     }
 }

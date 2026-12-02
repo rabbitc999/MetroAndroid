@@ -6002,7 +6002,24 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "沈杜公路",
+              "to": "联航路",
+              "type": "elevated"
+            },
+            {
+              "from": "联航路",
+              "to": "江月路",
+              "type": "elevated"
+            },
+            {
+              "from": "江月路",
+              "to": "浦江镇",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "S8_1",
@@ -6198,7 +6215,24 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "浦江镇",
+              "to": "江月路",
+              "type": "elevated"
+            },
+            {
+              "from": "江月路",
+              "to": "联航路",
+              "type": "elevated"
+            },
+            {
+              "from": "联航路",
+              "to": "沈杜公路",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -6411,7 +6445,139 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "友谊路",
+              "to": "宝杨路",
+              "type": "elevated"
+            },
+            {
+              "from": "宝杨路",
+              "to": "水产路",
+              "type": "elevated"
+            },
+            {
+              "from": "水产路",
+              "to": "淞滨路",
+              "type": "elevated"
+            },
+            {
+              "from": "淞滨路",
+              "to": "张华浜",
+              "type": "elevated"
+            },
+            {
+              "from": "张华浜",
+              "to": "淞发路",
+              "type": "elevated"
+            },
+            {
+              "from": "淞发路",
+              "to": "长江南路",
+              "type": "elevated"
+            },
+            {
+              "from": "长江南路",
+              "to": "殷高西路",
+              "type": "elevated"
+            },
+            {
+              "from": "殷高西路",
+              "to": "江湾镇",
+              "type": "elevated"
+            },
+            {
+              "from": "江湾镇",
+              "to": "大柏树",
+              "type": "elevated"
+            },
+            {
+              "from": "大柏树",
+              "to": "赤峰路",
+              "type": "elevated"
+            },
+            {
+              "from": "赤峰路",
+              "to": "虹口足球场",
+              "type": "elevated"
+            },
+            {
+              "from": "虹口足球场",
+              "to": "东宝兴路",
+              "type": "elevated"
+            },
+            {
+              "from": "东宝兴路",
+              "to": "宝山路",
+              "type": "elevated"
+            },
+            {
+              "from": "宝山路",
+              "to": "上海火车站",
+              "type": "elevated"
+            },
+            {
+              "from": "上海火车站",
+              "to": "中潭路",
+              "type": "elevated"
+            },
+            {
+              "from": "中潭路",
+              "to": "镇坪路",
+              "type": "elevated"
+            },
+            {
+              "from": "镇坪路",
+              "to": "曹杨路",
+              "type": "elevated"
+            },
+            {
+              "from": "曹杨路",
+              "to": "金沙江路",
+              "type": "elevated"
+            },
+            {
+              "from": "金沙江路",
+              "to": "中山公园",
+              "type": "elevated"
+            },
+            {
+              "from": "中山公园",
+              "to": "延安西路",
+              "type": "elevated"
+            },
+            {
+              "from": "延安西路",
+              "to": "虹桥路",
+              "type": "elevated"
+            },
+            {
+              "from": "虹桥路",
+              "to": "宜山路",
+              "type": "elevated"
+            },
+            {
+              "from": "宜山路",
+              "to": "漕溪路",
+              "type": "elevated"
+            },
+            {
+              "from": "漕溪路",
+              "to": "龙漕路",
+              "type": "elevated"
+            },
+            {
+              "from": "石龙路",
+              "to": "上海南站",
+              "type": "ground"
+            },
+            {
+              "from": "江杨北路",
+              "to": "铁力路",
+              "type": "ground"
+            }
+          ]
         },
         {
           "id": "S3_1",
@@ -6601,7 +6767,139 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "龙漕路",
+              "to": "漕溪路",
+              "type": "elevated"
+            },
+            {
+              "from": "漕溪路",
+              "to": "宜山路",
+              "type": "elevated"
+            },
+            {
+              "from": "宜山路",
+              "to": "虹桥路",
+              "type": "elevated"
+            },
+            {
+              "from": "虹桥路",
+              "to": "延安西路",
+              "type": "elevated"
+            },
+            {
+              "from": "延安西路",
+              "to": "中山公园",
+              "type": "elevated"
+            },
+            {
+              "from": "中山公园",
+              "to": "金沙江路",
+              "type": "elevated"
+            },
+            {
+              "from": "金沙江路",
+              "to": "曹杨路",
+              "type": "elevated"
+            },
+            {
+              "from": "曹杨路",
+              "to": "镇坪路",
+              "type": "elevated"
+            },
+            {
+              "from": "镇坪路",
+              "to": "中潭路",
+              "type": "elevated"
+            },
+            {
+              "from": "中潭路",
+              "to": "上海火车站",
+              "type": "elevated"
+            },
+            {
+              "from": "上海火车站",
+              "to": "宝山路",
+              "type": "elevated"
+            },
+            {
+              "from": "宝山路",
+              "to": "东宝兴路",
+              "type": "elevated"
+            },
+            {
+              "from": "东宝兴路",
+              "to": "虹口足球场",
+              "type": "elevated"
+            },
+            {
+              "from": "虹口足球场",
+              "to": "赤峰路",
+              "type": "elevated"
+            },
+            {
+              "from": "赤峰路",
+              "to": "大柏树",
+              "type": "elevated"
+            },
+            {
+              "from": "大柏树",
+              "to": "江湾镇",
+              "type": "elevated"
+            },
+            {
+              "from": "江湾镇",
+              "to": "殷高西路",
+              "type": "elevated"
+            },
+            {
+              "from": "殷高西路",
+              "to": "长江南路",
+              "type": "elevated"
+            },
+            {
+              "from": "长江南路",
+              "to": "淞发路",
+              "type": "elevated"
+            },
+            {
+              "from": "淞发路",
+              "to": "张华浜",
+              "type": "elevated"
+            },
+            {
+              "from": "张华浜",
+              "to": "淞滨路",
+              "type": "elevated"
+            },
+            {
+              "from": "淞滨路",
+              "to": "水产路",
+              "type": "elevated"
+            },
+            {
+              "from": "水产路",
+              "to": "宝杨路",
+              "type": "elevated"
+            },
+            {
+              "from": "宝杨路",
+              "to": "友谊路",
+              "type": "elevated"
+            },
+            {
+              "from": "上海南站",
+              "to": "石龙路",
+              "type": "ground"
+            },
+            {
+              "from": "铁力路",
+              "to": "江杨北路",
+              "type": "ground"
+            }
+          ]
         }
       ]
     },
@@ -6796,7 +7094,39 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "中潭路",
+              "to": "镇坪路",
+              "type": "elevated"
+            },
+            {
+              "from": "镇坪路",
+              "to": "曹杨路",
+              "type": "elevated"
+            },
+            {
+              "from": "曹杨路",
+              "to": "金沙江路",
+              "type": "elevated"
+            },
+            {
+              "from": "金沙江路",
+              "to": "中山公园",
+              "type": "elevated"
+            },
+            {
+              "from": "中山公园",
+              "to": "延安西路",
+              "type": "elevated"
+            },
+            {
+              "from": "延安西路",
+              "to": "虹桥路",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "S4_1",
@@ -6968,7 +7298,39 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "虹桥路",
+              "to": "延安西路",
+              "type": "elevated"
+            },
+            {
+              "from": "延安西路",
+              "to": "中山公园",
+              "type": "elevated"
+            },
+            {
+              "from": "中山公园",
+              "to": "金沙江路",
+              "type": "elevated"
+            },
+            {
+              "from": "金沙江路",
+              "to": "曹杨路",
+              "type": "elevated"
+            },
+            {
+              "from": "曹杨路",
+              "to": "镇坪路",
+              "type": "elevated"
+            },
+            {
+              "from": "镇坪路",
+              "to": "中潭路",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -7211,7 +7573,29 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "双江路",
+              "to": "高桥西",
+              "type": "elevated"
+            },
+            {
+              "from": "高桥西",
+              "to": "高桥",
+              "type": "elevated"
+            },
+            {
+              "from": "高桥",
+              "to": "港城路",
+              "type": "elevated"
+            },
+            {
+              "from": "港城路",
+              "to": "基隆路",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "S10_1",
@@ -7425,7 +7809,29 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "双江路",
+              "to": "高桥西",
+              "type": "elevated"
+            },
+            {
+              "from": "高桥西",
+              "to": "高桥",
+              "type": "elevated"
+            },
+            {
+              "from": "高桥",
+              "to": "港城路",
+              "type": "elevated"
+            },
+            {
+              "from": "港城路",
+              "to": "基隆路",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "S10_2",
@@ -7645,7 +8051,29 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "基隆路",
+              "to": "港城路",
+              "type": "elevated"
+            },
+            {
+              "from": "港城路",
+              "to": "高桥",
+              "type": "elevated"
+            },
+            {
+              "from": "高桥",
+              "to": "高桥西",
+              "type": "elevated"
+            },
+            {
+              "from": "高桥西",
+              "to": "双江路",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "S10_3",
@@ -7859,7 +8287,29 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "基隆路",
+              "to": "港城路",
+              "type": "elevated"
+            },
+            {
+              "from": "港城路",
+              "to": "高桥",
+              "type": "elevated"
+            },
+            {
+              "from": "高桥",
+              "to": "高桥西",
+              "type": "elevated"
+            },
+            {
+              "from": "高桥西",
+              "to": "双江路",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -8088,7 +8538,64 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "富锦路",
+              "to": "友谊西路",
+              "type": "elevated"
+            },
+            {
+              "from": "友谊西路",
+              "to": "宝安公路",
+              "type": "elevated"
+            },
+            {
+              "from": "宝安公路",
+              "to": "共富新村",
+              "type": "elevated"
+            },
+            {
+              "from": "共富新村",
+              "to": "呼兰路",
+              "type": "elevated"
+            },
+            {
+              "from": "呼兰路",
+              "to": "通河新村",
+              "type": "elevated"
+            },
+            {
+              "from": "通河新村",
+              "to": "共康路",
+              "type": "elevated"
+            },
+            {
+              "from": "共康路",
+              "to": "彭浦新村",
+              "type": "elevated"
+            },
+            {
+              "from": "彭浦新村",
+              "to": "汶水路",
+              "type": "elevated"
+            },
+            {
+              "from": "锦江乐园",
+              "to": "莲花路",
+              "type": "ground"
+            },
+            {
+              "from": "莲花路",
+              "to": "外环路",
+              "type": "ground"
+            },
+            {
+              "from": "外环路",
+              "to": "莘庄",
+              "type": "ground"
+            }
+          ]
         },
         {
           "id": "S1_1",
@@ -8272,7 +8779,64 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "汶水路",
+              "to": "彭浦新村",
+              "type": "elevated"
+            },
+            {
+              "from": "彭浦新村",
+              "to": "共康路",
+              "type": "elevated"
+            },
+            {
+              "from": "共康路",
+              "to": "通河新村",
+              "type": "elevated"
+            },
+            {
+              "from": "通河新村",
+              "to": "呼兰路",
+              "type": "elevated"
+            },
+            {
+              "from": "呼兰路",
+              "to": "共富新村",
+              "type": "elevated"
+            },
+            {
+              "from": "共富新村",
+              "to": "宝安公路",
+              "type": "elevated"
+            },
+            {
+              "from": "宝安公路",
+              "to": "友谊西路",
+              "type": "elevated"
+            },
+            {
+              "from": "友谊西路",
+              "to": "富锦路",
+              "type": "elevated"
+            },
+            {
+              "from": "莘庄",
+              "to": "外环路",
+              "type": "ground"
+            },
+            {
+              "from": "外环路",
+              "to": "莲花路",
+              "type": "ground"
+            },
+            {
+              "from": "莲花路",
+              "to": "锦江乐园",
+              "type": "ground"
+            }
+          ]
         }
       ]
     },
@@ -8515,7 +9079,24 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "泗泾",
+              "to": "佘山",
+              "type": "elevated"
+            },
+            {
+              "from": "佘山",
+              "to": "洞泾",
+              "type": "elevated"
+            },
+            {
+              "from": "洞泾",
+              "to": "松江大学城",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "S9_1",
@@ -8735,7 +9316,24 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "松江大学城",
+              "to": "洞泾",
+              "type": "elevated"
+            },
+            {
+              "from": "洞泾",
+              "to": "佘山",
+              "type": "elevated"
+            },
+            {
+              "from": "佘山",
+              "to": "泗泾",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -9453,7 +10051,49 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "五莲路",
+              "to": "巨峰路",
+              "type": "elevated"
+            },
+            {
+              "from": "巨峰路",
+              "to": "东靖路",
+              "type": "elevated"
+            },
+            {
+              "from": "东靖路",
+              "to": "五洲大道",
+              "type": "elevated"
+            },
+            {
+              "from": "五洲大道",
+              "to": "洲海路",
+              "type": "elevated"
+            },
+            {
+              "from": "洲海路",
+              "to": "外高桥保税区南",
+              "type": "elevated"
+            },
+            {
+              "from": "外高桥保税区南",
+              "to": "航津路",
+              "type": "elevated"
+            },
+            {
+              "from": "航津路",
+              "to": "外高桥保税区北",
+              "type": "elevated"
+            },
+            {
+              "from": "外高桥保税区北",
+              "to": "港城路",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "S6_1",
@@ -9637,7 +10277,49 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "港城路",
+              "to": "外高桥保税区北",
+              "type": "elevated"
+            },
+            {
+              "from": "外高桥保税区北",
+              "to": "航津路",
+              "type": "elevated"
+            },
+            {
+              "from": "航津路",
+              "to": "外高桥保税区南",
+              "type": "elevated"
+            },
+            {
+              "from": "外高桥保税区南",
+              "to": "洲海路",
+              "type": "elevated"
+            },
+            {
+              "from": "洲海路",
+              "to": "五洲大道",
+              "type": "elevated"
+            },
+            {
+              "from": "五洲大道",
+              "to": "东靖路",
+              "type": "elevated"
+            },
+            {
+              "from": "东靖路",
+              "to": "巨峰路",
+              "type": "elevated"
+            },
+            {
+              "from": "巨峰路",
+              "to": "五莲路",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -9766,7 +10448,59 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "春申路",
+              "to": "莘庄",
+              "type": "ground"
+            },
+            {
+              "from": "奉浦大道",
+              "to": "萧塘",
+              "type": "elevated"
+            },
+            {
+              "from": "萧塘",
+              "to": "西渡",
+              "type": "elevated"
+            },
+            {
+              "from": "西渡",
+              "to": "江川路",
+              "type": "elevated"
+            },
+            {
+              "from": "江川路",
+              "to": "东川路",
+              "type": "elevated"
+            },
+            {
+              "from": "东川路",
+              "to": "剑川路",
+              "type": "elevated"
+            },
+            {
+              "from": "剑川路",
+              "to": "北桥",
+              "type": "elevated"
+            },
+            {
+              "from": "北桥",
+              "to": "颛桥",
+              "type": "elevated"
+            },
+            {
+              "from": "颛桥",
+              "to": "银都路",
+              "type": "elevated"
+            },
+            {
+              "from": "银都路",
+              "to": "春申路",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "S5_1",
@@ -9848,7 +10582,34 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "春申路",
+              "to": "莘庄",
+              "type": "ground"
+            },
+            {
+              "from": "闵行开发区",
+              "to": "文井路",
+              "type": "elevated"
+            },
+            {
+              "from": "文井路",
+              "to": "华宁路",
+              "type": "elevated"
+            },
+            {
+              "from": "华宁路",
+              "to": "金平路",
+              "type": "elevated"
+            },
+            {
+              "from": "金平路",
+              "to": "东川路",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "S5_2",
@@ -9954,7 +10715,59 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "莘庄",
+              "to": "春申路",
+              "type": "ground"
+            },
+            {
+              "from": "春申路",
+              "to": "银都路",
+              "type": "elevated"
+            },
+            {
+              "from": "银都路",
+              "to": "颛桥",
+              "type": "elevated"
+            },
+            {
+              "from": "颛桥",
+              "to": "北桥",
+              "type": "elevated"
+            },
+            {
+              "from": "北桥",
+              "to": "剑川路",
+              "type": "elevated"
+            },
+            {
+              "from": "剑川路",
+              "to": "东川路",
+              "type": "elevated"
+            },
+            {
+              "from": "东川路",
+              "to": "江川路",
+              "type": "elevated"
+            },
+            {
+              "from": "江川路",
+              "to": "西渡",
+              "type": "elevated"
+            },
+            {
+              "from": "西渡",
+              "to": "萧塘",
+              "type": "elevated"
+            },
+            {
+              "from": "萧塘",
+              "to": "奉浦大道",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "S5_3",
@@ -10036,7 +10849,34 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "莘庄",
+              "to": "春申路",
+              "type": "ground"
+            },
+            {
+              "from": "东川路",
+              "to": "金平路",
+              "type": "elevated"
+            },
+            {
+              "from": "金平路",
+              "to": "华宁路",
+              "type": "elevated"
+            },
+            {
+              "from": "华宁路",
+              "to": "文井路",
+              "type": "elevated"
+            },
+            {
+              "from": "文井路",
+              "to": "闵行开发区",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -10153,7 +10993,49 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "野生动物园",
+              "to": "新场",
+              "type": "elevated"
+            },
+            {
+              "from": "新场",
+              "to": "航头东",
+              "type": "elevated"
+            },
+            {
+              "from": "航头东",
+              "to": "鹤沙航城",
+              "type": "elevated"
+            },
+            {
+              "from": "鹤沙航城",
+              "to": "周浦东",
+              "type": "elevated"
+            },
+            {
+              "from": "周浦东",
+              "to": "罗山路",
+              "type": "elevated"
+            },
+            {
+              "from": "罗山路",
+              "to": "华夏中路",
+              "type": "elevated"
+            },
+            {
+              "from": "华夏中路",
+              "to": "龙阳路",
+              "type": "elevated"
+            },
+            {
+              "from": "书院",
+              "to": "惠南东",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "S16_1",
@@ -10247,7 +11129,49 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "龙阳路",
+              "to": "华夏中路",
+              "type": "elevated"
+            },
+            {
+              "from": "华夏中路",
+              "to": "罗山路",
+              "type": "elevated"
+            },
+            {
+              "from": "罗山路",
+              "to": "周浦东",
+              "type": "elevated"
+            },
+            {
+              "from": "周浦东",
+              "to": "鹤沙航城",
+              "type": "elevated"
+            },
+            {
+              "from": "鹤沙航城",
+              "to": "航头东",
+              "type": "elevated"
+            },
+            {
+              "from": "航头东",
+              "to": "新场",
+              "type": "elevated"
+            },
+            {
+              "from": "新场",
+              "to": "野生动物园",
+              "type": "elevated"
+            },
+            {
+              "from": "惠南东",
+              "to": "书院",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -10947,7 +11871,49 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "上海汽车城",
+              "to": "安亭",
+              "type": "elevated"
+            },
+            {
+              "from": "安亭",
+              "to": "兆丰路",
+              "type": "elevated"
+            },
+            {
+              "from": "兆丰路",
+              "to": "光明路",
+              "type": "elevated"
+            },
+            {
+              "from": "光明路",
+              "to": "花桥",
+              "type": "elevated"
+            },
+            {
+              "from": "康新公路",
+              "to": "秀沿路",
+              "type": "elevated"
+            },
+            {
+              "from": "秀沿路",
+              "to": "罗山路",
+              "type": "elevated"
+            },
+            {
+              "from": "上海赛车场",
+              "to": "昌吉东路",
+              "type": "ground"
+            },
+            {
+              "from": "昌吉东路",
+              "to": "上海汽车城",
+              "type": "ground"
+            }
+          ]
         },
         {
           "id": "S11_1",
@@ -11161,7 +12127,49 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "南翔",
+              "to": "陈翔公路",
+              "type": "elevated"
+            },
+            {
+              "from": "陈翔公路",
+              "to": "马陆",
+              "type": "elevated"
+            },
+            {
+              "from": "马陆",
+              "to": "嘉定新城",
+              "type": "elevated"
+            },
+            {
+              "from": "嘉定新城",
+              "to": "白银路",
+              "type": "elevated"
+            },
+            {
+              "from": "白银路",
+              "to": "嘉定西",
+              "type": "elevated"
+            },
+            {
+              "from": "嘉定西",
+              "to": "嘉定北",
+              "type": "elevated"
+            },
+            {
+              "from": "康新公路",
+              "to": "秀沿路",
+              "type": "elevated"
+            },
+            {
+              "from": "秀沿路",
+              "to": "罗山路",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "S11_2",
@@ -11399,7 +12407,49 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "花桥",
+              "to": "光明路",
+              "type": "elevated"
+            },
+            {
+              "from": "光明路",
+              "to": "兆丰路",
+              "type": "elevated"
+            },
+            {
+              "from": "兆丰路",
+              "to": "安亭",
+              "type": "elevated"
+            },
+            {
+              "from": "安亭",
+              "to": "上海汽车城",
+              "type": "elevated"
+            },
+            {
+              "from": "罗山路",
+              "to": "秀沿路",
+              "type": "elevated"
+            },
+            {
+              "from": "秀沿路",
+              "to": "康新公路",
+              "type": "elevated"
+            },
+            {
+              "from": "昌吉东路",
+              "to": "上海赛车场",
+              "type": "ground"
+            },
+            {
+              "from": "上海汽车城",
+              "to": "昌吉东路",
+              "type": "ground"
+            }
+          ]
         },
         {
           "id": "S11_3",
@@ -11613,7 +12663,49 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "嘉定北",
+              "to": "嘉定西",
+              "type": "elevated"
+            },
+            {
+              "from": "嘉定西",
+              "to": "白银路",
+              "type": "elevated"
+            },
+            {
+              "from": "白银路",
+              "to": "嘉定新城",
+              "type": "elevated"
+            },
+            {
+              "from": "嘉定新城",
+              "to": "马陆",
+              "type": "elevated"
+            },
+            {
+              "from": "马陆",
+              "to": "陈翔公路",
+              "type": "elevated"
+            },
+            {
+              "from": "陈翔公路",
+              "to": "南翔",
+              "type": "elevated"
+            },
+            {
+              "from": "罗山路",
+              "to": "秀沿路",
+              "type": "elevated"
+            },
+            {
+              "from": "秀沿路",
+              "to": "康新公路",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -11838,7 +12930,19 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "远东大道",
+              "to": "海天三路",
+              "type": "elevated"
+            },
+            {
+              "from": "海天三路",
+              "to": "浦东1号2号航站楼",
+              "type": "ground"
+            }
+          ]
         },
         {
           "id": "S2_1",
@@ -12040,7 +13144,19 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "海天三路",
+              "to": "远东大道",
+              "type": "elevated"
+            },
+            {
+              "from": "浦东1号2号航站楼",
+              "to": "海天三路",
+              "type": "ground"
+            }
+          ]
         }
       ]
     },
@@ -12163,7 +13279,34 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "徐盈路",
+              "to": "徐泾北城",
+              "type": "elevated"
+            },
+            {
+              "from": "徐泾北城",
+              "to": "嘉松中路",
+              "type": "elevated"
+            },
+            {
+              "from": "嘉松中路",
+              "to": "赵巷",
+              "type": "elevated"
+            },
+            {
+              "from": "朱家角",
+              "to": "东方绿舟",
+              "type": "elevated"
+            },
+            {
+              "from": "东方绿舟",
+              "to": "西岑",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "S17_1",
@@ -12263,7 +13406,34 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "赵巷",
+              "to": "嘉松中路",
+              "type": "elevated"
+            },
+            {
+              "from": "嘉松中路",
+              "to": "徐泾北城",
+              "type": "elevated"
+            },
+            {
+              "from": "徐泾北城",
+              "to": "徐盈路",
+              "type": "elevated"
+            },
+            {
+              "from": "西岑",
+              "to": "东方绿舟",
+              "type": "elevated"
+            },
+            {
+              "from": "东方绿舟",
+              "to": "朱家角",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -12500,7 +13670,14 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "罗南新村",
+              "to": "美兰湖",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "S7_1",
@@ -12714,7 +13891,14 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "美兰湖",
+              "to": "罗南新村",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -14034,7 +15218,14 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "龙阳路",
+              "to": "浦东1号2号航站楼",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "CF_1",
@@ -14062,7 +15253,14 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "浦东1号2号航站楼",
+              "to": "龙阳路",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -14137,7 +15335,34 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "汇臻路",
+              "to": "东城一路",
+              "type": "elevated"
+            },
+            {
+              "from": "东城一路",
+              "to": "浦航路",
+              "type": "elevated"
+            },
+            {
+              "from": "浦航路",
+              "to": "闵瑞路",
+              "type": "elevated"
+            },
+            {
+              "from": "闵瑞路",
+              "to": "三鲁公路",
+              "type": "elevated"
+            },
+            {
+              "from": "三鲁公路",
+              "to": "沈杜公路",
+              "type": "elevated"
+            }
+          ]
         },
         {
           "id": "PJX_1",
@@ -14189,7 +15414,34 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "沈杜公路",
+              "to": "三鲁公路",
+              "type": "elevated"
+            },
+            {
+              "from": "三鲁公路",
+              "to": "闵瑞路",
+              "type": "elevated"
+            },
+            {
+              "from": "闵瑞路",
+              "to": "浦航路",
+              "type": "elevated"
+            },
+            {
+              "from": "浦航路",
+              "to": "东城一路",
+              "type": "elevated"
+            },
+            {
+              "from": "东城一路",
+              "to": "汇臻路",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -14505,7 +15757,119 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "仓华路",
+              "to": "三新北路",
+              "type": "ground"
+            },
+            {
+              "from": "三新北路",
+              "to": "仓汇路",
+              "type": "ground"
+            },
+            {
+              "from": "仓汇路",
+              "to": "玉树路",
+              "type": "ground"
+            },
+            {
+              "from": "玉树路",
+              "to": "荣乐路西林北路",
+              "type": "ground"
+            },
+            {
+              "from": "荣乐路西林北路",
+              "to": "人民北路",
+              "type": "ground"
+            },
+            {
+              "from": "人民北路",
+              "to": "松江体育中心",
+              "type": "ground"
+            },
+            {
+              "from": "松江体育中心",
+              "to": "谷阳北路",
+              "type": "ground"
+            },
+            {
+              "from": "谷阳北路",
+              "to": "荣乐路通波塘",
+              "type": "ground"
+            },
+            {
+              "from": "荣乐路通波塘",
+              "to": "方塔北路",
+              "type": "ground"
+            },
+            {
+              "from": "方塔北路",
+              "to": "松东路",
+              "type": "ground"
+            },
+            {
+              "from": "松东路",
+              "to": "松卫公路",
+              "type": "ground"
+            },
+            {
+              "from": "松卫公路",
+              "to": "宝胜路",
+              "type": "ground"
+            },
+            {
+              "from": "宝胜路",
+              "to": "东兴路",
+              "type": "ground"
+            },
+            {
+              "from": "东兴路",
+              "to": "联阳路",
+              "type": "ground"
+            },
+            {
+              "from": "联阳路",
+              "to": "锦昔路",
+              "type": "ground"
+            },
+            {
+              "from": "锦昔路",
+              "to": "曹农路",
+              "type": "ground"
+            },
+            {
+              "from": "曹农路",
+              "to": "新庙三路",
+              "type": "ground"
+            },
+            {
+              "from": "新庙三路",
+              "to": "漕河路",
+              "type": "ground"
+            },
+            {
+              "from": "漕河路",
+              "to": "新车公路",
+              "type": "ground"
+            },
+            {
+              "from": "新车公路",
+              "to": "新镇街",
+              "type": "ground"
+            },
+            {
+              "from": "新镇街",
+              "to": "新站路",
+              "type": "ground"
+            },
+            {
+              "from": "新站路",
+              "to": "新桥火车站",
+              "type": "ground"
+            }
+          ]
         },
         {
           "id": "SJT1_1",
@@ -14659,7 +16023,119 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "新桥火车站",
+              "to": "新站路",
+              "type": "ground"
+            },
+            {
+              "from": "新站路",
+              "to": "新镇街",
+              "type": "ground"
+            },
+            {
+              "from": "新镇街",
+              "to": "新车公路",
+              "type": "ground"
+            },
+            {
+              "from": "新车公路",
+              "to": "漕河路",
+              "type": "ground"
+            },
+            {
+              "from": "漕河路",
+              "to": "新庙三路",
+              "type": "ground"
+            },
+            {
+              "from": "新庙三路",
+              "to": "曹农路",
+              "type": "ground"
+            },
+            {
+              "from": "曹农路",
+              "to": "锦昔路",
+              "type": "ground"
+            },
+            {
+              "from": "锦昔路",
+              "to": "联阳路",
+              "type": "ground"
+            },
+            {
+              "from": "联阳路",
+              "to": "东兴路",
+              "type": "ground"
+            },
+            {
+              "from": "东兴路",
+              "to": "宝胜路",
+              "type": "ground"
+            },
+            {
+              "from": "宝胜路",
+              "to": "松卫公路",
+              "type": "ground"
+            },
+            {
+              "from": "松卫公路",
+              "to": "松东路",
+              "type": "ground"
+            },
+            {
+              "from": "松东路",
+              "to": "方塔北路",
+              "type": "ground"
+            },
+            {
+              "from": "方塔北路",
+              "to": "荣乐路通波塘",
+              "type": "ground"
+            },
+            {
+              "from": "荣乐路通波塘",
+              "to": "谷阳北路",
+              "type": "ground"
+            },
+            {
+              "from": "谷阳北路",
+              "to": "松江体育中心",
+              "type": "ground"
+            },
+            {
+              "from": "松江体育中心",
+              "to": "人民北路",
+              "type": "ground"
+            },
+            {
+              "from": "人民北路",
+              "to": "荣乐路西林北路",
+              "type": "ground"
+            },
+            {
+              "from": "荣乐路西林北路",
+              "to": "玉树路",
+              "type": "ground"
+            },
+            {
+              "from": "玉树路",
+              "to": "仓汇路",
+              "type": "ground"
+            },
+            {
+              "from": "仓汇路",
+              "to": "三新北路",
+              "type": "ground"
+            },
+            {
+              "from": "三新北路",
+              "to": "仓华路",
+              "type": "ground"
+            }
+          ]
         }
       ]
     },
@@ -14914,7 +16390,184 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "松江大学城",
+              "to": "广富林路谷阳北路",
+              "type": "ground"
+            },
+            {
+              "from": "广富林路谷阳北路",
+              "to": "光星路",
+              "type": "ground"
+            },
+            {
+              "from": "光星路",
+              "to": "茸宁路",
+              "type": "ground"
+            },
+            {
+              "from": "茸宁路",
+              "to": "茸惠路",
+              "type": "ground"
+            },
+            {
+              "from": "茸惠路",
+              "to": "中辰路",
+              "type": "ground"
+            },
+            {
+              "from": "中辰路",
+              "to": "徐塘路",
+              "type": "ground"
+            },
+            {
+              "from": "徐塘路",
+              "to": "明南路",
+              "type": "ground"
+            },
+            {
+              "from": "明南路",
+              "to": "江田东路",
+              "type": "ground"
+            },
+            {
+              "from": "江田东路",
+              "to": "锦昔路",
+              "type": "ground"
+            },
+            {
+              "from": "锦昔路",
+              "to": "联阳路",
+              "type": "ground"
+            },
+            {
+              "from": "联阳路",
+              "to": "东兴路",
+              "type": "ground"
+            },
+            {
+              "from": "东兴路",
+              "to": "宝胜路",
+              "type": "ground"
+            },
+            {
+              "from": "宝胜路",
+              "to": "松卫公路",
+              "type": "ground"
+            },
+            {
+              "from": "松卫公路",
+              "to": "松东路",
+              "type": "ground"
+            },
+            {
+              "from": "松东路",
+              "to": "方塔北路",
+              "type": "ground"
+            },
+            {
+              "from": "方塔北路",
+              "to": "荣乐路通波塘",
+              "type": "ground"
+            },
+            {
+              "from": "荣乐路通波塘",
+              "to": "谷阳北路",
+              "type": "ground"
+            },
+            {
+              "from": "谷阳北路",
+              "to": "松江体育中心",
+              "type": "ground"
+            },
+            {
+              "from": "松江体育中心",
+              "to": "人民北路",
+              "type": "ground"
+            },
+            {
+              "from": "人民北路",
+              "to": "荣乐路西林北路",
+              "type": "ground"
+            },
+            {
+              "from": "荣乐路西林北路",
+              "to": "玉树路",
+              "type": "ground"
+            },
+            {
+              "from": "玉树路",
+              "to": "仓汇路",
+              "type": "ground"
+            },
+            {
+              "from": "仓汇路",
+              "to": "三新北路",
+              "type": "ground"
+            },
+            {
+              "from": "三新北路",
+              "to": "思贤路",
+              "type": "ground"
+            },
+            {
+              "from": "思贤路",
+              "to": "文诚路",
+              "type": "ground"
+            },
+            {
+              "from": "文诚路",
+              "to": "泰晤士小镇西",
+              "type": "ground"
+            },
+            {
+              "from": "泰晤士小镇西",
+              "to": "泰晤士小镇北",
+              "type": "ground"
+            },
+            {
+              "from": "泰晤士小镇北",
+              "to": "龙源路",
+              "type": "ground"
+            },
+            {
+              "from": "龙源路",
+              "to": "江学路",
+              "type": "ground"
+            },
+            {
+              "from": "江学路",
+              "to": "新松江路西林北路",
+              "type": "ground"
+            },
+            {
+              "from": "新松江路西林北路",
+              "to": "人民北路新松江路",
+              "type": "ground"
+            },
+            {
+              "from": "人民北路新松江路",
+              "to": "文汇路",
+              "type": "ground"
+            },
+            {
+              "from": "文汇路",
+              "to": "梅家浜路",
+              "type": "ground"
+            },
+            {
+              "from": "梅家浜路",
+              "to": "广富林路",
+              "type": "ground"
+            },
+            {
+              "from": "广富林路",
+              "to": "龙马路",
+              "type": "ground"
+            }
+          ]
         },
         {
           "id": "SJT2_1",
@@ -15146,7 +16799,14 @@
           "is_future": false,
           "is_future_removed": false,
           "connect_station": null,
-          "via_directions": []
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "松江大学城",
+              "to": "龙马路",
+              "type": "ground"
+            }
+          ]
         }
       ]
     }
@@ -18534,7 +20194,25 @@
   "labels": [],
   "zones": [],
   "run_time_calibration": null,
-  "basemap": null,
+  "basemap": {
+    "dir": "../netmap/shanghai/basemap",
+    "zmin": 10,
+    "zmax": 13,
+    "ext": "webp",
+    "source": "amap",
+    "attribution": "© 高德地图",
+    "bbox": [
+      120.949316,
+      30.899867,
+      121.935172,
+      31.420105
+    ],
+    "tile_size": 256,
+    "offset": [
+      0,
+      0
+    ]
+  },
   "history": {
     "ops": [
       {
