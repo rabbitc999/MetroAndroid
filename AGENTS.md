@@ -47,7 +47,8 @@
 - **有轨电车（2026-12-02 新增 8 条）**：北京 XJ 西郊线（6 站）/YT1 亦庄T1（14 站+老观里暂缓）、上海 SJT1/SJT2 松江电车（T2 是环线，`is_loop`、B2 式双方向）、广州 THZ1 海珠（会展西 2025-05 起飞站、2026-07 预计恢复，历史里有 close/open）/THP1/THP2 黄埔、深圳 LH 龙华（Y 形主线+支线 4 方向）。全部 `special:true` 走 `specialLines` 扁平票价（松江/海珠/黄埔/龙华 2 元，西郊线/亦庄T1 3 元起 + ≥6km 4 元分段），无拥挤度规则（按 1.0 平峰），不走实测校准——**电车距离是 wiki 逐站里程或高德坐标直线 ×1.05 估算**，未经实测不要拿去对比里程口径。`open_times` 缺 LH/SJT（回退全局）。电车↔地铁换乘：同名站（巴沟、荣昌东街、松江体育中心、清湖、广州塔、万胜围）用 OUT 条目，异名站（地铁香雪/市民广场/地铁水西/地铁长平↔对应地铁站、新澜↔观澜）用 virtual_transfers。电车线路色是近似值（官方未公示或未确认），待校准。
 - **运行/换乘时间校准**：`run_time_seconds` 与换乘 `time` 都遵循「基准 × 系数现算」（`base_*` + `*_calibration_factor`），用 `tools/calibrate_city.py` 维护，**禁止手改最终值**；实测段系数恒 1.0 不得覆盖。详见 `doc/03 §5`。
 - **换乘标签也按时间轴**：线路详情的换乘胶囊与**站点信息页的「所属线路 / 换乘线路」**都用 `LineTagUtils.visibleLineIdsByStation()`（`servesStation()` 判定），该线路在当前模式下必须真的停靠本站才显示。否则广州 10 号线现在只到杨箕东、石牌桥却挂着「10号线」；未来 3 号线支线撤销后，石牌桥又反过来挂着「3号线」。索引按 `FutureMode` 快照缓存，模式变了自动重建。⚠️ 沪京穗三城 `stations[].lines` 是空数组（只有深圳填了），所以站点信息页的「所属线路」不能只读 `stationLineStatusMap`，必须以可见方向索引为主、状态表只用来取 operating/pending。
-- **未开通站**：状态判断用 `StationUtils.isUnavailableStatus()`（只认原始 pending/closed，不受未来模式影响）；实测目标过滤用 `MetroV2.closedStations()`（兼容全局 `stations[].lines[].status`）。
+- **未开通站**：状态判断用 `StationUtils.isUnavailableStatus()`（只认原始 pending/closed，不受未来模式影响）；实测目标过滤用 `MetroV2.closedStations()`（兼容全局 `stations[].lines[].status`）。两种表达：**北京模式**（部分开通线含未开通站，如 B1 福寿岭、合肥 S1 的寿县段/新桥T1/五里墩）＝方向写全序站 + `stations[].lines[]` 标 `{id,start,end,status:"pending"}`——现在模式起终点禁行、`buildDirectionDisplay`/`effectiveDirectionTerminal` 自动把「开往 X」回退到最后一个非暂缓站、未来模式放行；history 侧配 `station_status deferred`（历史地图画空心圆车过不停、check_cities 终态通过）。**整线未开通**（北京 22、广州 24 等）用 `is_future` 方向。⚠️ 合肥 L6「市博物馆」曾只靠 history deferred、`stations[].lines` 为空导致现在模式仍可规划到，2026-12-02 已补 pending 条目——新增暂缓站两处都要写。
+- **合肥 S1 线（2026-12-02 新增）**：市域线 47.5km/14 站，2026-11-19 开通省中医院西区→新桥2号航站楼（10 站），寿县炎刘/寿县经开区/新桥1号航站楼（约 2028）/五里墩（约 2027）为 pending 未开通站。标志色「明茶褐」取近似 #9E8368（官方未发色号）；maxspeed 120、4B 编组；票价走全网里程计价（无 specialLines）；距离用高德 S1 站点 POI 直线（合计 47.6 ≈ 官方 47.5，寿县两未开通站取镇区/产业园锚点）；`open_times` 合肥全城为空，S1 不单独记。换乘：合肥西站↔3号线、五里墩↔2号线均为同名既有站，无需 virtual_transfers。注入脚本 `tools/history/inject_hf_s1.py`（幂等：S1 已存在即退出）。
 
 ## 5. 已知坑位（都踩过）
 
@@ -128,6 +129,7 @@ JAVA_HOME="C:/Program Files/Android/Android Studio/jbr" ./gradlew.bat assembleLi
 | 12-02 | AC | 历史地图上线（抽屉入口 + 历史四城数据，见 doc/09）；地图页/城市详情页右滑抽屉（抽屉抽成 `include_drawer_panel` + `AppDrawer`）；`StartEndBar` 标题居中修对称占位；住处配置移入设置页、通勤页只填公司地址；地图页 ＋/− 缩放按钮删除 |
 | 12-02 | AD | 换乘列表自动识别补全（线路预览图换乘点 + 路线详情站点行，`LineTagUtils` 索引口径）；悬浮 Tip 球换少女粉（#FFD9E8 底 + #F06292 图标）；设置页滚动条 + API Key 密码框；抽屉「选择地图」提首、删「关于作者」行；新增 `tools/route_planner.py`（规划算法 Python 全链路复刻 CLI，实测对齐 App）；**lite flavor 停用出包**（代码保留，见 §7） |
 | 12-02 | AE | 四城历史核查修正（广州/合肥时间轴、上海逐线核查、北京通州站）；**新增 8 条有轨电车**（京 XJ/YT1、沪 SJT1/SJT2、穗 THZ1/THP1/THP2、深 LH，见 §4）+ 109 站（高德批量地理编码 `tools/geo_amap.py` + `tools/history/inject_trams.py`）；虚拟换乘补齐双机制（北京 2 对、深圳 4 对 + OUT 4 条、广州 OUT 4 条、上海曹杨路 OUT 4 条）；`unify_maps.py` 透传 `history`/`basemap` 并把四城 JSON 归一为 indent=2 |
+| 12-02 | AF | **合肥 S1 线上线**（47.5km/14 站，市域 120km/h 4B，见 §4）：2026-11-19 开通省中医院西区→新桥2号航站楼 10 站，寿县段/T1/五里墩 pending（北京福寿岭模式 + history deferred，`tools/history/inject_hf_s1.py`）；顺带修 L6「市博物馆」现在模式可规划到的漏洞（补 `stations[].lines` pending） |
 
 ## 9. 待清理
 
