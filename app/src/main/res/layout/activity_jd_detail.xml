@@ -266,15 +266,15 @@
                     android:orientation="horizontal">
 
                     <Button
-                        android:id="@+id/btnPickStation"
-                        style="@style/QqChipButton"
-                        android:text="手填公司站" />
-
-                    <Button
                         android:id="@+id/btnRecompute"
                         style="@style/QqChipButton.Primary"
-                        android:layout_marginStart="@dimen/gap_8"
                         android:text="重算" />
+
+                    <Button
+                        android:id="@+id/btnPickStation"
+                        style="@style/QqChipButton"
+                        android:layout_marginStart="@dimen/gap_8"
+                        android:text="手填公司站" />
                 </LinearLayout>
             </LinearLayout>
 
