@@ -297,6 +297,13 @@ let mapHasBasemap = false;
 let basemapCfg = null;       // 由 JSON 的 basemap 字段解析而来
 let basemapLayer = null;     // <g class="basemap">
 let basemapTiles = new Map();// "z/x/y" → <image>，按需复用，避免重复加载
+// 「JSON 说有瓦片」和「包里真有瓦片」是两件事：tiny 版按设计不带那 30 MB 底图，
+// 用户导入的 zip 也可能只给了线路没给图。下面三个变量就是为这种情况准备的。
+let basemapMissing = new Set();  // 已经 404 过的 "z/x/y"，不再重复请求
+let basemapMissRun = 0;          // 连续失败块数（成功一块就归零）
+let basemapHitRun = 0;           // 成功加载过的块数（整个会话累计）
+let basemapAutoOff = false;      // 已判定「整包没有瓦片」，底图永久关闭
+const BASEMAP_MISS_LIMIT = 3;    // 连续丢这么多块且一块没成，就认定没有瓦片
 let basemapWanted = true;    // 用户开关
 let basemapTimer = 0;
 // 当前地图 JSON 的地址（Android 注入时传入）。basemap.dir 是相对它的路径，
@@ -409,6 +416,9 @@ function basemapReset() {
     if (basemapLayer) basemapLayer.remove();
     basemapLayer = null;
     basemapTiles.clear();
+    basemapMissing.clear();   // 换城市要重新试，路径和瓦片都不一样
+    basemapMissRun = 0;
+    basemapHitRun = 0;
     basemapCfg = null;
 }
 
@@ -417,6 +427,10 @@ function basemapInit(data) {
     basemapReset();
     basemapCfg = basemapParseCfg(data);
     if (!basemapCfg || !g) return;
+    if (basemapAutoOff) {          // 已经确认这个包没有瓦片，别再建图层触发 404
+        basemapUpdateButton();
+        return;
+    }
     basemapLayer = g.insert('g', ':first-child').attr('class', 'basemap');
     basemapUpdateButton();
     basemapRebuild();
@@ -434,6 +448,7 @@ function basemapSchedule() {
 /** 按当前视口和倍率，铺出需要的瓦片 */
 function basemapRebuild() {
     if (!basemapLayer || !basemapCfg || !mapXScale || !svg) return;
+    if (basemapAutoOff) return;
     if (!basemapWanted) {
         basemapLayer.style('display', 'none');
         return;
@@ -502,12 +517,16 @@ function basemapRebuild() {
 
             const key = z + '/' + tx + '/' + ty;
             need.add(key);
+            if (basemapMissing.has(key)) continue;   // 已知没有，别再请求
             let img = basemapTiles.get(key);
             if (!img) {
+                const tileKey = key;
                 img = basemapLayer.append('image')
                     .attr('class', 'basemap-tile')
                     .attr('preserveAspectRatio', 'none')
                     .attr('href', basemapCfg.base + z + '/' + tx + '/' + ty + '.' + basemapCfg.ext);
+                img.on('load', () => basemapTileLoaded());
+                img.on('error', () => basemapTileFailed(tileKey, img));
                 basemapTiles.set(key, img);
             }
             img.attr('x', Math.min(x1, x2))
@@ -526,16 +545,67 @@ function basemapRebuild() {
     }
 }
 
+/**
+ * 一块瓦片加载成功：记一笔，并把连续失败计数归零。
+ *
+ * 只要这个包里出现过成功的一块，就说明瓦片是有的，后面零星缺的（城市边缘、
+ * 没切到的格子）不算异常，让它空着即可，不触发降级。
+ */
+function basemapTileLoaded() {
+    basemapHitRun++;
+    basemapMissRun = 0;
+}
+
+/**
+ * 一块瓦片加载失败。
+ *
+ * 记进 basemapMissing 是为了不再重复请求——缩放一次会算出上百个格子，
+ * 不记账的话每帧都在发 404，WebView 那边的日志会被刷满，缩放也会卡。
+ */
+function basemapTileFailed(key, img) {
+    basemapMissing.add(key);
+    basemapTiles.delete(key);
+    if (img) img.remove();
+    basemapMissRun++;
+    if (!basemapAutoOff && basemapHitRun === 0 && basemapMissRun >= BASEMAP_MISS_LIMIT) {
+        basemapGiveUp();
+    }
+}
+
+/**
+ * 判定「这个包没有离线底图」，整体降级一次：
+ *   - 关底图、清瓦片、藏掉开关（点开也是白屏，不如别给这个入口）
+ *   - 把取景从 cover 改回 contain（按「有底图」放大铺满会裁掉边缘站点）
+ *   - 通知 Android 弹一次提示，告诉用户不是坏了，是这个包本来就没带
+ */
+function basemapGiveUp() {
+    if (basemapAutoOff) return;
+    basemapAutoOff = true;
+    basemapWanted = false;
+    mapHasBasemap = false;
+    if (basemapLayer) {
+        basemapLayer.selectAll('image').remove();
+        basemapLayer.style('display', 'none');
+    }
+    basemapTiles.clear();
+    basemapUpdateButton();
+    try { zoomToPoints(null); } catch (e) { /* 数据还没画完，忽略 */ }
+    // 静默降级：不弹提示。这个包本来就没带瓦片，用户没有做错什么，
+    // 弹一句「没带底图」只会在每次打开地图时打扰一次。
+    console.info('底图瓦片缺失，已自动关闭底图');
+}
+
 /** 开关按钮状态 */
 function basemapUpdateButton() {
     const btn = document.getElementById('basemap-toggle');
     if (!btn) return;
-    btn.hidden = !basemapCfg;
-    btn.setAttribute('aria-pressed', basemapWanted && basemapCfg ? 'true' : 'false');
-    btn.classList.toggle('on', !!(basemapWanted && basemapCfg));
+    btn.hidden = !basemapCfg || basemapAutoOff;
+    btn.setAttribute('aria-pressed', basemapWanted && basemapCfg && !basemapAutoOff ? 'true' : 'false');
+    btn.classList.toggle('on', !!(basemapWanted && basemapCfg && !basemapAutoOff));
 }
 
 function basemapToggle() {
+    if (basemapAutoOff) return;    // 没有瓦片，开关已经藏起来了，兜一下
     basemapWanted = !basemapWanted;
     try { localStorage.setItem('map.basemap', basemapWanted ? '1' : '0'); } catch (e) { /* 忽略 */ }
     mapHasBasemap = !!basemapCfg && basemapWanted;

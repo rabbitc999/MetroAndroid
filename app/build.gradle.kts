@@ -13,21 +13,41 @@ android {
         applicationId = "com.rabbitc.subway"
         minSdk = 31
         targetSdk = 35
-        versionCode = 231
-        versionName = "1.0.0"
+        versionCode = 232
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     flavorDimensions += listOf("edition")
     productFlavors {
+        // full：五城数据 + 离线底图瓦片 + ML Kit 中文 OCR（约 81 MB）
         create("full") {
             dimension = "edition"
             versionNameSuffix = "-full"
         }
+        // lite：去 OCR，保留底图（约 37 MB）
         create("lite") {
             dimension = "edition"
             versionNameSuffix = "-lite"
+        }
+        // tiny：再去底图瓦片，还剩线路数据本身（约 8 MB）
+        create("tiny") {
+            dimension = "edition"
+            versionNameSuffix = "-tiny"
+        }
+    }
+
+    sourceSets {
+        // 底图瓦片有 30 MB、2495 个文件，放在 src/tiles 而不是 main/assets：
+        // 只有 full / lite 把它当资源目录，tiny 因此天然不带瓦片。
+        // 运行时靠 map.js 的兜底发现「JSON 写着 basemap 但没有图」，自动关底图。
+        getByName("full").assets.srcDir("src/tiles")
+        getByName("lite").assets.srcDir("src/tiles")
+        // tiny 复用 lite 的无 OCR 实现与资源，不复制第二份
+        getByName("tiny") {
+            java.srcDirs("src/tiny/java", "src/lite/java")
+            res.srcDirs("src/tiny/res", "src/lite/res")
         }
     }
 
