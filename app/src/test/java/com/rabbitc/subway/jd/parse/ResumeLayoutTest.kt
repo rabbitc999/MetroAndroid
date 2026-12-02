@@ -12,8 +12,8 @@ class ResumeLayoutTest {
     private val md = """
         # 小兔糖糖_OvO
         intention: 嵌入式软件工程师
-        phone: 199-6623-6803
-        email: rabbitc999@outlook.com
+        phone: 123-4567-8900
+        email: test@outlook.com
         theme: ink
         version: 定制版（嵌入式软件工程师）
 
@@ -60,13 +60,13 @@ class ResumeLayoutTest {
 
     @Test
     fun `head row packs 2 to 3 fields in one line`() {
-        val line = "phone: 199-6623-6803 | email: rabbitc999@outlook.com | major: 计算机"
+        val line = "phone: 123-4567-8900 | email: test@outlook.com | major: 计算机"
         val blocks = ResumeLayout.parse("# 小兔糖糖_OvO\n$line\n\n## 个人优势")
         assertEquals(Block.Name("小兔糖糖_OvO"), blocks[0])
         val row = blocks[1] as Block.MetaRow
         assertEquals(3, row.fields.size)
-        assertEquals(MetaField("phone", "199-6623-6803"), row.fields[0])
-        assertEquals(MetaField("email", "rabbitc999@outlook.com"), row.fields[1])
+        assertEquals(MetaField("phone", "123-4567-8900"), row.fields[0])
+        assertEquals(MetaField("email", "test@outlook.com"), row.fields[1])
         assertEquals(MetaField("major", "计算机"), row.fields[2])
         assertTrue(blocks[2] is Block.SectionTitle)
     }
@@ -81,8 +81,8 @@ class ResumeLayoutTest {
 
     @Test
     fun `single field head row stays Meta`() {
-        val blocks = ResumeLayout.parse("phone: 199-6623-6803")
-        assertEquals(Block.Meta("phone", "199-6623-6803"), blocks.single())
+        val blocks = ResumeLayout.parse("phone: 123-4567-8900")
+        assertEquals(Block.Meta("phone", "123-4567-8900"), blocks.single())
     }
 
     @Test
