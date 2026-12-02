@@ -233,7 +233,21 @@ NAME_TIMELINE = {
 }
 
 # 同日事件的处理顺序：先换名，再开关区间，最后打暂缓标记
-OP_RANK = {"rename": 0, "create": 1, "open": 1, "station_status": 2}
+OP_RANK = {"rename": 0, "create": 1, "open": 1, "close": 1, "station_status": 2}
+
+# 手工 op：生成器只产「开通」语义，停运这类反向事件在这里补
+MANUAL_OPS = {
+    ("上海", "S13"): [
+        # 世博专线（马当路—世博大道）2010-11-01 世博闭幕后停用，
+        # 2015-12-19 随一期贯通重启；wiki 逐站表只记 2010 的开通日，
+        # 停运/重开要手工 close + open（重开事件必须显式补，trimmed 生成
+        # 的 2015 事件只框当日新站，盖不到 2010 就开过的世博段）
+        {"date": "2010-11-02", "op": "close", "from": "马当路", "to": "世博大道",
+         "note": "世博专线闭幕后停用"},
+        {"date": "2015-12-19", "op": "open", "from": "马当路", "to": "世博大道",
+         "note": "随一期贯通重启"},
+    ],
+}
 
 
 def canon_direction(line_info, allow_future=False):
@@ -500,6 +514,11 @@ def build_city(city, check_only):
             ops[0]["name"] = tl[0][1]
             for rdate, rname in tl[1:]:
                 ops.append({"date": rdate, "op": "rename", "line": key, "name": rname})
+        # 手工 op（停运等反向事件）混进本线的事件流，date 排序时归位
+        for mop in MANUAL_OPS.get((city, key), []):
+            op = dict(mop)
+            op.setdefault("line", key)
+            ops.append(op)
         # 同日事件里 rename 最先、open 在 deferred 前面（后发的暂缓才不被清掉）
         ops.sort(key=lambda o: (o["date"], OP_RANK[o["op"]]))
 
