@@ -3,7 +3,7 @@
   "author": "小兔糖糖_OvO",
   "version": "V1.0",
   "create_date": "2026-08-19",
-  "update_date": "2026-12-01",
+  "update_date": "2026-12-02",
   "other_cities": [],
   "operation_params": {
     "inner_transfer_time": 180,
@@ -155,7 +155,9 @@
         "SZ13",
         "SZ14",
         "SZ16",
-        "SZ20"
+        "SZ20",
+        "SZ15",
+        "SZ22"
       ]
     },
     {
@@ -9201,6 +9203,270 @@
         }
       ],
       "link": []
+    },
+    {
+      "name": "前保",
+      "lon": 113.876137,
+      "lat": 22.508442,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "通港路",
+      "lon": 113.88376,
+      "lat": 22.496961,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "月亮湾公园",
+      "lon": 113.899343,
+      "lat": 22.500306,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "东滨路",
+      "lon": 113.93217,
+      "lat": 22.506027,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "名海",
+      "lon": 113.932484,
+      "lat": 22.514884,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "深大北",
+      "lon": 113.935662,
+      "lat": 22.539632,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "麻雀岭",
+      "lon": 113.93605,
+      "lat": 22.546248,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "朗山路",
+      "lon": 113.939151,
+      "lat": 22.556803,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "打石山",
+      "lon": 113.938976,
+      "lat": 22.572347,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "同乐关",
+      "lon": 113.925026,
+      "lat": 22.57079,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "宝安公园",
+      "lon": 113.903681,
+      "lat": 22.581591,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "西乡公园",
+      "lon": 113.882626,
+      "lat": 22.578524,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "海城",
+      "lon": 113.864575,
+      "lat": 22.561376,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "金港",
+      "lon": 113.861817,
+      "lat": 22.553403,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "铲湾中",
+      "lon": 113.864971,
+      "lat": 22.53661,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "铲湾南",
+      "lon": 113.867669,
+      "lat": 22.528366,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "听海",
+      "lon": 113.874467,
+      "lat": 22.513613,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "香蜜西",
+      "lon": 114.033174,
+      "lat": 22.535217,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "红荔西",
+      "lon": 114.033,
+      "lat": 22.5445,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "北环中学",
+      "lon": 114.0525,
+      "lat": 22.5613,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "横岭",
+      "lon": 114.046468,
+      "lat": 22.610369,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "油松",
+      "lon": 114.038572,
+      "lat": 22.640214,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "松和",
+      "lon": 114.045686,
+      "lat": 22.653398,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "凯丰",
+      "lon": 114.063621,
+      "lat": 22.568998,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "民治北",
+      "lon": 114.037208,
+      "lat": 22.631399,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "岗头北",
+      "lon": 114.0604,
+      "lat": 22.665234,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "风门坳",
+      "lon": 114.066558,
+      "lat": 22.671523,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "观湖",
+      "lon": 114.070953,
+      "lat": 22.689538,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "鹭湖",
+      "lon": 114.072142,
+      "lat": 22.699307,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "鹭湖北",
+      "lon": 114.0685,
+      "lat": 22.7103,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "桂花",
+      "lon": 114.050137,
+      "lat": 22.731223,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "库坑",
+      "lon": 114.033544,
+      "lat": 22.73734,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "黎光",
+      "lon": 114.038447,
+      "lat": 22.757226,
+      "city": "深圳",
+      "otherNames": [],
+      "lines": []
     }
   ],
   "lines": {
@@ -18326,6 +18592,656 @@
           "via_directions": []
         }
       ]
+    },
+    "SZ15": {
+      "name": "15号线",
+      "english_name": null,
+      "city": "",
+      "color": "#94C83D",
+      "open_year": 2028,
+      "maxspeed": 80,
+      "formation": [
+        "4A/6A"
+      ],
+      "power_kw": null,
+      "brake": null,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": null,
+      "link": [
+        "https://baike.baidu.com/item/%E6%B7%B1%E5%9C%B3%E5%9C%B0%E9%93%8115%E5%8F%B7%E7%BA%BF/10338997"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "SZ15_0",
+          "start": "前保",
+          "end": "听海",
+          "is_loop": true,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "前保",
+              "next": 1.521866,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "通港路",
+              "next": 1.083713,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "铁路公园",
+              "next": 1.693523,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "月亮湾公园",
+              "next": 1.878559,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "四海",
+              "next": 1.624956,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "东滨路",
+              "next": 0.999448,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "名海",
+              "next": 1.60247,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "深大南",
+              "next": 1.288685,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "深大北",
+              "next": 0.74727,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "麻雀岭",
+              "next": 1.234024,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "朗山路",
+              "next": 1.283158,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "西丽高铁站",
+              "next": 0.472184,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "打石山",
+              "next": 1.473145,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "同乐关",
+              "next": 2.158678,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "洪浪北",
+              "next": 0.494374,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "宝安公园",
+              "next": 2.079571,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "流塘",
+              "next": 0.93992,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "西乡公园",
+              "next": 1.916659,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "坪洲",
+              "next": 1.199205,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "海城",
+              "next": 0.944569,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "金港",
+              "next": 1.922603,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "铲湾中",
+              "next": 0.971874,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "铲湾南",
+              "next": 1.810206,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "听海",
+              "next": 0.608933,
+              "dwell_time": null,
+              "city": "深圳"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "SZ15_1",
+          "start": "听海",
+          "end": "前保",
+          "is_loop": true,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "听海",
+              "next": 1.810206,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "铲湾南",
+              "next": 0.971874,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "铲湾中",
+              "next": 1.922603,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "金港",
+              "next": 0.944569,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "海城",
+              "next": 1.199205,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "坪洲",
+              "next": 1.916659,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "西乡公园",
+              "next": 0.93992,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "流塘",
+              "next": 2.079571,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "宝安公园",
+              "next": 0.494374,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "洪浪北",
+              "next": 2.158678,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "同乐关",
+              "next": 1.473145,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "打石山",
+              "next": 0.472184,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "西丽高铁站",
+              "next": 1.283158,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "朗山路",
+              "next": 1.234024,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "麻雀岭",
+              "next": 0.74727,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "深大北",
+              "next": 1.288685,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "深大南",
+              "next": 1.60247,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "名海",
+              "next": 0.999448,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "东滨路",
+              "next": 1.624956,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "四海",
+              "next": 1.878559,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "月亮湾公园",
+              "next": 1.693523,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "铁路公园",
+              "next": 1.083713,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "通港路",
+              "next": 1.521866,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "前保",
+              "next": 0.608933,
+              "dwell_time": null,
+              "city": "深圳"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "SZ22": {
+      "name": "22号线",
+      "english_name": null,
+      "city": "",
+      "color": "#FCD425",
+      "open_year": 2028,
+      "maxspeed": 100,
+      "formation": [
+        "6A/8A"
+      ],
+      "power_kw": null,
+      "brake": null,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": null,
+      "link": [
+        "https://baike.baidu.com/item/%E6%B7%B1%E5%9C%B3%E5%9C%B0%E9%93%8122%E5%8F%B7%E7%BA%BF"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "SZ22_0",
+          "start": "上沙",
+          "end": "黎光",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "上沙",
+              "next": 0.93032,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "香蜜西",
+              "next": 1.047109,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "红荔西",
+              "next": 1.476019,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "香梅北",
+              "next": 2.640973,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "北环中学",
+              "next": 1.453786,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "凯丰",
+              "next": 3.790306,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "民乐",
+              "next": 1.536994,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "横岭",
+              "next": 1.560821,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "民治",
+              "next": 1.253723,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "民治北",
+              "next": 1.004392,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "油松",
+              "next": 1.663326,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "松和",
+              "next": 2.039347,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "岗头北",
+              "next": 0.958838,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "风门坳",
+              "next": 2.083278,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "观湖",
+              "next": 1.10878,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "鹭湖",
+              "next": 1.297171,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "鹭湖北",
+              "next": 1.778945,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "松元厦",
+              "next": 1.303485,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "桂花",
+              "next": 1.869633,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "库坑",
+              "next": 2.300786,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "黎光",
+              "next": null,
+              "dwell_time": null,
+              "city": "深圳"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "SZ22_1",
+          "start": "黎光",
+          "end": "上沙",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "黎光",
+              "next": 2.300786,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "库坑",
+              "next": 1.869633,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "桂花",
+              "next": 1.303485,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "松元厦",
+              "next": 1.778945,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "鹭湖北",
+              "next": 1.297171,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "鹭湖",
+              "next": 1.10878,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "观湖",
+              "next": 2.083278,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "风门坳",
+              "next": 0.958838,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "岗头北",
+              "next": 2.039347,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "松和",
+              "next": 1.663326,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "油松",
+              "next": 1.004392,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "民治北",
+              "next": 1.253723,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "民治",
+              "next": 1.560821,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "横岭",
+              "next": 1.536994,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "民乐",
+              "next": 3.790306,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "凯丰",
+              "next": 1.453786,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "北环中学",
+              "next": 2.640973,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "香梅北",
+              "next": 1.476019,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "红荔西",
+              "next": 1.047109,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "香蜜西",
+              "next": 0.93032,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "上沙",
+              "next": null,
+              "dwell_time": null,
+              "city": "深圳"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
     }
   },
   "transfers": [
@@ -22849,7 +23765,9 @@
       "SZ12": "SZ12_0",
       "SZ16": "SZ16_0",
       "SZ13": "SZ13_0",
-      "LH": "LH_0"
+      "LH": "LH_0",
+      "SZ15": "SZ15_0",
+      "SZ22": "SZ22_0"
     }
   }
 }
