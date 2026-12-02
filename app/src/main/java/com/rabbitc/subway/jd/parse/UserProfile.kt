@@ -12,20 +12,20 @@ import kotlinx.serialization.Serializable
 data class UserProfile(
     // 基本信息
     val name: String = "小兔糖糖_OvO",
-    val phone: String = "199-6623-6803",
-    val email: String = "rabbitc999@outlook.com",
-    val major: String = "计算机科学与技术",
+    val phone: String = "123-4567-8900",
+    val email: String = "test@outlook.com",
+    val major: String = "测试专业",
     val degree: String = "本科",
-    val graduationYear: Int = 2026,
-    val github: String = "rabbitc999",
+    val graduationYear: Int = 2024,
+    val github: String = "github.com/test",
     /** 工作经验年数（简历头部 workyears，可自定义，如「应届」「1 年」）。 */
-    val workYears: String = "应届",
+    val workYears: String = "3-5年",
     // 求职期望（喂给字段匹配评分 match 口径）
     val expectCity: String? = "深圳",
     val expectSalary: String? = "10-20K",
     val expectExperience: String? = "1-3年",
     val expectEducation: String? = "本科",
-    val expectKeywords: String? = "嵌入式",
+    val expectKeywords: String? = "测试",
     // 偏好行业 / 标签
     val preferredIndustries: List<String> = listOf("智能硬件", "消费电子", "机器人"),
     val preferredTags: List<String> = listOf("双休", "五险一金", "带薪年假"),
@@ -42,19 +42,19 @@ data class UserProfile(
     // 工作经历
     val workExperience: List<WorkEntry> = listOf(
         WorkEntry(
-            company = "深圳市叁生造物科技有限公司",
-            role = "嵌入式助理工程师",
-            period = "2026年08月 - 2026年11月",
-            summary = "产品软件方向，独立负责触摸屏 HMI 和切片软件适配两条线；2026 年 11 月公司经营终止、团队解散，属非个人原因离职。",
+            company = "深圳某某科技有限公司",
+            role = "测试岗位",
+            period = "2024年07月 - 至今",
+            summary = "负责测试。",
         ),
     ),
     // 教育
     val educationEntries: List<WorkEntry> = listOf(
         WorkEntry(
-            company = "安徽新华学院",
+            company = "深圳大学",
             role = "计算机科学与技术 · 本科",
-            period = "2022年09月 - 2026年07月",
-            summary = "主修：单片机原理及应用(94)、C 语言程序设计(96)、数字逻辑电路(84)；TI 杯电子设计大赛安徽省二等奖、CMC 数学竞赛安徽省三等奖；软考程序员。",
+            period = "2020年09月 - 2024年06月",
+            summary = "GPA 3.8/4.0。",
         ),
     ),
     // 招呼语方向素材（可覆盖；key = direction）
