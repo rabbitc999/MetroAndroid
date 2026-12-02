@@ -27,7 +27,7 @@ Metro View（包名 `com.rabbitc.subway`）是一个 Android 地铁线路浏览�
 - 虚拟换乘（如深圳老街 ↔ 东门这类出站步行换乘），只统计本线路实际经过的站点
 - 未来线路模式（双时间轴）：现在模式不出现任何规划方向、也不在地图上预览未来线路；未来模式才放开规划方向，并按线路本色绘制
 - 全界面锁定竖屏，横屏时不会旋转
-- TCP / UDP 设备同步
+- TCP / UDP 设备同步：抽屉「多端同步」里一台开「开始接收」、另一台填地址连过去，一次连接双向互换（打卡、行程、投递记录、求职配置、简历主稿）。只走局域网、不经服务器；记录按 id/时间戳去重取新，配置逐字段补缺，简历主稿本机改过就保留本机，API Key 不同步
 - 关于页「作者的故事」：约五千字的作者自述，正文是随包资产 `assets/about/story.md`（正文随包，阅读不需要网络；退出再进回到上次位置）。排版由 `about/AboutStory.kt` 解析成块、`AboutStoryActivity` 按块渲染；改文章只要改那份 md，卡片上的字数/节数会自己重算
 
 ### 求职助手
@@ -154,7 +154,7 @@ app/src/main/java/com/rabbitc/subway/
 │   ├── ocr/        图片 OCR（`full` 源集提供实现，`main` 侧反射探测）
 │   └── JdImages    简历图片素材目录；ResumeRender 由档案渲染主稿
 ├── listener/      站点交互回调（2 个）
-├── network/       TCP/UDP 设备同步（3 个）
+├── network/       TCP/UDP 设备同步（6 个）
 ├── utils/         工具类（25 个）
 ├── view/          自定义 View（WebView 地图、Canvas 示意图、GrabScrollView）
 └── widget/        自定义控件（FlowLayout / StartEndBar / DragTipView / LegendListView）

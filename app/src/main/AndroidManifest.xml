@@ -115,6 +115,10 @@
         <activity
             android:name=".activity.MapManageActivity"
             android:screenOrientation="portrait" />
+        <!-- 多端同步：两台设备在局域网内互换打卡与行程 -->
+        <activity
+            android:name=".activity.SyncActivity"
+            android:screenOrientation="portrait" />
         <activity
             android:name=".activity.RouteDetailActivity"
             android:screenOrientation="portrait" />

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 多端同步：本机开监听等对方连过来，或主动连到另一台设备；两边都走同一套协议 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/qq_page_bg"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <include layout="@layout/metro_editor_header" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/gap_16">
+
+            <!-- 本机 -->
+            <LinearLayout
+                style="@style/QqCard"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="本机"
+                    app:drawableStartCompat="@drawable/ic_download"
+                    app:drawableTint="@color/qq_blue_dark" />
+
+                <LinearLayout style="@style/QqFieldLine">
+
+                    <TextView
+                        style="@style/QqFieldLabel"
+                        android:text="地址" />
+
+                    <TextView
+                        android:id="@+id/syncLocalAddr"
+                        style="@style/QqFieldValue"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="取 IP 中…" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/QqFieldLine">
+
+                    <TextView
+                        style="@style/QqFieldLabel"
+                        android:text="状态" />
+
+                    <TextView
+                        android:id="@+id/syncLocalStatus"
+                        style="@style/QqFieldValue"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="未开启" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_8"
+                    android:lineSpacingExtra="2dp"
+                    android:text="开启后另一台设备填上面的地址连过来，连上就互换打卡、行程、投递记录、求职配置与简历主稿。只走局域网，不上传任何服务器；API Key 不同步。"
+                    android:textColor="@color/qq_muted"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/syncServeBtn"
+                    style="@style/QqWideButton.Secondary"
+                    android:layout_marginTop="@dimen/gap_10"
+                    android:text="开始接收" />
+            </LinearLayout>
+
+            <!-- 连到对方 -->
+            <LinearLayout
+                style="@style/QqCard"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="连到另一台设备"
+                    app:drawableStartCompat="@drawable/ic_navigation"
+                    app:drawableTint="@color/qq_blue_dark" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_10"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/QqFormLabel"
+                        android:text="地址" />
+
+                    <EditText
+                        android:id="@+id/syncPeerIp"
+                        style="@style/QqFormInput"
+                        android:hint="192.168.1.100"
+                        android:inputType="text" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_8"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/QqFormLabel"
+                        android:text="端口" />
+
+                    <EditText
+                        android:id="@+id/syncPeerPort"
+                        style="@style/QqFormInput"
+                        android:hint="28080"
+                        android:inputType="number"
+                        android:text="28080" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/syncConnectBtn"
+                    style="@style/QqWideButton.Secondary"
+                    android:layout_marginTop="@dimen/gap_10"
+                    android:text="连接" />
+            </LinearLayout>
+
+            <!-- 日志 -->
+            <LinearLayout
+                style="@style/QqCard"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="同步日志"
+                    app:drawableStartCompat="@drawable/ic_note"
+                    app:drawableTint="@color/qq_blue_dark" />
+
+                <TextView
+                    android:id="@+id/syncLog"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:lineSpacingExtra="3dp"
+                    android:text="还没有记录。开启接收或连接对方之后，过程会写在这里。"
+                    android:textColor="@color/qq_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -6,8 +6,6 @@ import android.os.Looper;
 import android.util.Log;
 
 import com.rabbitc.subway.data.DataLoader;
-import com.rabbitc.subway.utils.CheckInManager;
-import com.rabbitc.subway.utils.TripHistoryManager;
 
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
@@ -320,14 +318,11 @@ public class TcpSyncClient {
      * @param recordType 记录类型：1=打卡，2=行程
      */
     private void handleRequestRecords(byte recordType) {
-        String json;
-        String typeName;
-        if (recordType == RECORD_TYPE_CHECKIN) {
-            json = new CheckInManager(context).exportAsJson();
-            typeName = "打卡记录";
-        } else {
-            json = new TripHistoryManager(context).exportAsJson();
-            typeName = "行程记录";
+        String typeName = SyncRecordCodec.name(recordType);
+        String json = SyncRecordCodec.export(context, recordType);
+        if (json.isEmpty()) {
+            notifyLog("本机没有" + typeName + "，跳过");
+            return;
         }
         try {
             byte[] jsonBytes = json.getBytes(StandardCharsets.UTF_8);
@@ -371,21 +366,9 @@ public class TcpSyncClient {
                     resultMsg = "数据长度不匹配";
                 } else {
                     String json = new String(body, 5, jsonLen, StandardCharsets.UTF_8);
-                    int added;
-                    String typeName;
-                    if (recordType == RECORD_TYPE_CHECKIN) {
-                        added = new CheckInManager(context).mergeFromJson(json);
-                        typeName = "打卡记录";
-                    } else {
-                        added = new TripHistoryManager(context).mergeFromJson(json);
-                        typeName = "行程记录";
-                    }
-                    if (added < 0) {
-                        resultMsg = typeName + "JSON解析失败";
-                    } else {
-                        success = true;
-                        resultMsg = typeName + "合并完成，新增 " + added + " 条";
-                    }
+                    SyncRecordCodec.Result result = SyncRecordCodec.merge(context, recordType, json);
+                    success = result.ok;
+                    resultMsg = result.message;
                 }
             }
         } catch (Exception e) {

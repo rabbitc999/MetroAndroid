@@ -127,6 +127,30 @@ class JdRecordStore(private val dir: File) {
         write(emptyList())
     }
 
+    /**
+     * 多端同步的合并入口：按 id 对齐，[JdRecord.updatedAt] 新的胜出。
+     *
+     * <p>不用 [upsert] 是因为它会重打 updatedAt —— 那等于「谁后同步谁的就新」，
+     * 会把另一台设备上刚改成「已投」的状态按回去。这里原样保留对方的时间戳。</p>
+     *
+     * @return 实际新增或更新的条数
+     */
+    @Synchronized
+    fun mergeIncoming(incoming: List<JdRecord>): Int {
+        if (incoming.isEmpty()) return 0
+        val byId = all().associateBy { it.id }.toMutableMap()
+        var changed = 0
+        for (record in incoming) {
+            val local = byId[record.id]
+            if (local == null || record.updatedAt > local.updatedAt) {
+                byId[record.id] = record
+                changed++
+            }
+        }
+        if (changed > 0) write(byId.values.sortedByDescending { it.createdAt })
+        return changed
+    }
+
     /** 仅更新状态（列表页左滑/长按用），避免整条记录回写。 */
     @Synchronized
     fun updateStatus(id: String, status: String) {
