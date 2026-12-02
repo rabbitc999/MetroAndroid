@@ -15,6 +15,7 @@ import androidx.core.app.ActivityCompat
 import com.rabbitc.subway.R
 import com.rabbitc.subway.adapter.FuzzyStationAdapter
 import com.rabbitc.subway.data.DataCache
+import com.rabbitc.subway.update.UpdateChecker
 import com.rabbitc.subway.utils.AmapGeo
 import com.rabbitc.subway.utils.CoordinateUtils
 import com.rabbitc.subway.utils.FutureMode
@@ -61,7 +62,28 @@ class SettingActivity : AppCompatActivity() {
 
         setupFutureMode()
         setupHomeSettings()
+        setupUpdateCheck()
         refreshStatus()
+    }
+
+    // ==================== 更新检查 ====================
+
+    private fun setupUpdateCheck() {
+        val switch = findViewById<SwitchCompat>(R.id.settingUpdateSwitch)
+        val status = findViewById<TextView>(R.id.settingUpdateStatus)
+        switch.isChecked = UpdateChecker.isEnabled(this)
+        fun render() {
+            status.text = if (switch.isChecked) {
+                "开启 · 启动时一天最多查一次，只读版本号"
+            } else {
+                "已关闭 · 不会发起任何网络请求"
+            }
+        }
+        render()
+        switch.setOnCheckedChangeListener { _, checked ->
+            UpdateChecker.setEnabled(this, checked)
+            render()
+        }
     }
 
     // ==================== 住处设置 ====================

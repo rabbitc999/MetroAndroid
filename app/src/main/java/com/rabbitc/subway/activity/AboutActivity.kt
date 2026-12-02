@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.rabbitc.subway.R
 import com.rabbitc.subway.about.AboutStory
+import com.rabbitc.subway.update.UpdateChecker
 
 /**
  * 关于作者页（原为 dialog_about.xml + AlertDialog，现已改成独立全屏页）。
@@ -31,6 +32,50 @@ class AboutActivity : AppCompatActivity() {
         findViewById<View>(R.id.aboutBilibiliRow).setOnClickListener { openBilibiliSpace() }
 
         bindStory()
+        bindUpdate()
+    }
+
+    // ==================== 更新检查 ====================
+
+    /** 进页面就静默查一次；有新版时这一行变成入口，点一下弹下载提示。 */
+    private fun bindUpdate() {
+        val row = findViewById<View>(R.id.aboutUpdateRow)
+        if (!UpdateChecker.isEnabled(this)) {
+            updateValue().text = "已在设置里关闭"
+            return
+        }
+        runUpdateCheck()
+        row.setOnClickListener {
+            val info = pending
+            if (info != null) UpdateChecker.showDialog(this, info) else runUpdateCheck()
+        }
+    }
+
+    private var pending: UpdateChecker.Result.Newer? = null
+
+    private fun updateValue(): TextView = findViewById(R.id.aboutUpdateValue)
+
+    private fun runUpdateCheck() {
+        pending = null
+        updateValue().text = "检查中…"
+        val app = applicationContext
+        Thread {
+            val result = UpdateChecker.checkSync(app)
+            UpdateChecker.markChecked(app)
+            runOnUiThread {
+                if (isFinishing) return@runOnUiThread
+                pending = null
+                updateValue().text = when (result) {
+                    is UpdateChecker.Result.Newer -> {
+                        pending = result
+                        "有新版本 ${result.version} · 去下载"
+                    }
+                    is UpdateChecker.Result.Latest -> "已是最新"
+                    UpdateChecker.Result.NoRelease -> "还没有发布版"
+                    is UpdateChecker.Result.Failed -> "检查失败（${result.reason}）· 点这里重试"
+                }
+            }
+        }.start()
     }
 
     /**

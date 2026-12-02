@@ -63,6 +63,7 @@ import com.rabbitc.subway.utils.RouteSession;
 import com.rabbitc.subway.utils.GraphKeyUtils;
 import com.rabbitc.subway.utils.GraphicsViewUtils;
 import com.rabbitc.subway.utils.LocationHelper;
+import com.rabbitc.subway.update.UpdateChecker;
 import com.rabbitc.subway.utils.BottomNavHelper;
 import com.rabbitc.subway.utils.ProfileStore;
 import com.rabbitc.subway.utils.StationUtils;
@@ -173,6 +174,8 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         metroTools = new MetroTools(this);
         setContentView(R.layout.activity_main);
+        // 不上架商店就没有更新通道：启动时静默查一次 GitHub 发行版（一天最多一次，可在设置里关）
+        UpdateChecker.checkOnLaunch(this);
         excludeSystemGestureForDrawer();
 
         initViews();

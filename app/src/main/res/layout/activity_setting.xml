@@ -307,6 +307,59 @@
             app:drawableTint="@color/qq_muted" />
     </LinearLayout>
 
+    <!-- 更新检查：只读 GitHub 上的发行版版本号，不上传任何内容 -->
+    <LinearLayout
+        style="@style/QqCard"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/QqCardTitle"
+            android:text="更新检查"
+            app:drawableStartCompat="@drawable/ic_download"
+            app:drawableTint="@color/qq_blue_dark" />
+
+        <LinearLayout style="@style/QqFieldLine">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="检查 GitHub 发行版"
+                    android:textSize="14sp"
+                    android:textColor="@color/qq_text" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="只读取版本号，不上传任何内容"
+                    android:textSize="12sp"
+                    android:textColor="@color/qq_muted" />
+            </LinearLayout>
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/settingUpdateSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:contentDescription="更新检查开关" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/settingUpdateStatus"
+            style="@style/QqMetaRow"
+            android:text="开启 · 启动时一天最多查一次"
+            app:drawableStartCompat="@drawable/ic_info"
+            app:drawableTint="@color/qq_muted" />
+    </LinearLayout>
+
     <!-- 求职助手设置入口：DeepSeek Key / 评分口径 / 个人信息 -->
     <LinearLayout
         style="@style/QqCard"

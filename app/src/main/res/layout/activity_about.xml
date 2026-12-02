@@ -57,6 +57,26 @@
                 android:layout_weight="1"
                 android:text="1.0" />
         </LinearLayout>
+
+        <!-- 更新：查 GitHub 发行版，有新版本时这里会变成可点的入口 -->
+        <LinearLayout
+            android:id="@+id/aboutUpdateRow"
+            style="@style/QqFieldLine"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                style="@style/QqFieldLabel"
+                android:text="更新" />
+
+            <TextView
+                android:id="@+id/aboutUpdateValue"
+                style="@style/QqFieldValue"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="检查中…" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- 相关链接 -->

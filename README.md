@@ -254,6 +254,17 @@ adb install -r -g app/build/outputs/apk/full/debug/app-full-debug.apk
 adb shell monkey -p com.rabbitc.subway 1
 ```
 
+## 更新通道
+
+这个应用不上架商店，装完就定格：作者补了线路、修了 bug，拿到 APK 的人不会知道。所以内置了一个只读的更新检查（`update/UpdateChecker.kt`）——向 GitHub 的 `releases/latest` 取一次版本号，与本机 `versionName` 比大小。
+
+- 只发一个 GET，读 `tag_name` 与 `.apk` 资产地址；不上传任何内容，作者也没有服务器
+- 启动时静默检查，**一天最多一次**；只有「有新版本」且该版本没提示过才弹窗，同一版本不会反复打扰
+- 关于页的「更新」一行是手动入口，也会显示当前状态（已是最新 / 还没有发布版 / 检查失败可重试）
+- 设置页「更新检查」可整体关闭，关掉后不发起任何网络请求
+
+发布新版本时，在 GitHub 建 release、打 `v1.2.0` 这样的 tag，并把两个 APK 作为资产上传即可——`full` 版挑文件名带 `full` 的包，`lite` 版挑 `lite` 的；没有对应资产就退回发行版页面。
+
 ## 调试
 
 ```bash
