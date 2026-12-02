@@ -70,6 +70,11 @@ class ResumePdfExporter {
         val itemPaint = textPaint(11f, bold = true)
         val datePaint = textPaint(9f, color = Color.rgb(110, 110, 110))
         val bodyPaint = textPaint(9.5f)
+        // 项目符号画成实心圆点：跟正文同色，但比「·」重、且大小可控
+        val bulletPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = bodyPaint.color
+            style = Paint.Style.FILL
+        }
 
         fun newPageIfNeeded(height: Float) {
             if (y + height > pageH - margin) {
@@ -230,9 +235,11 @@ class ResumePdfExporter {
                     y += head.height + 4f
                 }
                 is Block.Bullet -> {
+                    // 悬挂缩进：正文每一行都从缩进槽右侧开始，圆点画在槽里。
+                    // 原来是把「· 」拼进文本再整体左缩进，结果续行跟圆点对齐、而不是跟正文对齐，
+                    // 看着像没缩进；而且「·」在 9.5pt 下小得几乎看不见。
+                    val dotSlot = (bodyPaint.textSize * 1.2f).toInt()
                     val span = SpannableStringBuilder()
-                    span.append("· ")
-                    val hangIndent = (bodyPaint.measureText("· ")).toInt()
                     if (b.bold != null) {
                         val start = span.length
                         span.append("${b.bold}：")
@@ -240,12 +247,24 @@ class ResumePdfExporter {
                     }
                     span.append(b.text)
                     val sl = StaticLayout.Builder
-                        .obtain(span, 0, span.length, bodyPaint, textWidth - hangIndent)
+                        .obtain(span, 0, span.length, bodyPaint, textWidth - dotSlot)
                         .setAlignment(Layout.Alignment.ALIGN_NORMAL)
                         .setLineSpacing(0f, 1.35f)
-                        .setIndents(intArrayOf(hangIndent, 0), null)
+                        .setIndents(intArrayOf(dotSlot), null)
                         .build()
-                    draw(sl)
+                    newPageIfNeeded(sl.height.toFloat())
+                    canvas.save()
+                    canvas.translate(margin, y)
+                    sl.draw(canvas)
+                    // 实心圆点：半径 0.18em，纵向落在首行大写字母的视觉中心
+                    canvas.drawCircle(
+                        dotSlot * 0.42f,
+                        bodyPaint.textSize * 0.62f,
+                        bodyPaint.textSize * 0.18f,
+                        bulletPaint,
+                    )
+                    canvas.restore()
+                    y += sl.height + 2f
                 }
                 is Block.Image -> if (headBmp != null && b === headPhoto) {
                     drawHeaderPhoto(headBmp, headerH)

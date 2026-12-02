@@ -121,6 +121,8 @@ object ResumeLayout {
             sawHeadKey = true
             if (key.lowercase() in HEAD_KEYS) {
                 if (key.lowercase() in TAG_KEYS) continue
+                // 值为空直接跳过：个人信息没填的项（电话/邮箱/版本…）不要留一个空的「标签：」在简历上
+                if (value.isEmpty()) continue
                 fields.add(MetaField(key.lowercase(), value))
             }
         }

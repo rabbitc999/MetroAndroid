@@ -91,6 +91,29 @@ class ResumeLayoutTest {
         assertTrue(blocks.single() is Block.Bullet)
     }
 
+    // ==================== 空值字段 ====================
+
+    @Test
+    fun `empty meta value is skipped`() {
+        // 没填的项（电话/版本）不该在简历上留一个空的「版本：」
+        // 一行多字段：空值那项从行里消失，剩下两个照样拼成一行
+        val row = ResumeLayout.parse("phone: 123 | version:  | email: a@b.c")
+            .filterIsInstance<Block.MetaRow>().single()
+        assertEquals(listOf("phone", "email"), row.fields.map { it.key })
+        // 一行一个字段：空值也不产出 Meta
+        val metas = ResumeLayout.parse("phone: 123\nversion: \nemail: a@b.c")
+        assertEquals(
+            listOf(Block.Meta("phone", "123"), Block.Meta("email", "a@b.c")),
+            metas,
+        )
+    }
+
+    @Test
+    fun `head row with only empty values produces nothing`() {
+        val blocks = ResumeLayout.parse("# 名字\nphone:  | version: ")
+        assertEquals(listOf(Block.Name("名字")), blocks)
+    }
+
     // ==================== 图片 ====================
 
     @Test
