@@ -44,6 +44,9 @@ class JdSettingsActivity : AppCompatActivity() {
                     .putExtra(JdTextActivity.EXTRA_KIND, JdTextActivity.KIND_MAIN_RESUME)
             )
         }
+        findViewById<View>(R.id.jdTemplateRow).setOnClickListener {
+            startActivity(Intent(this, JdTemplateActivity::class.java))
+        }
 
         JdUi.bg {
             val profile = store.loadProfile()

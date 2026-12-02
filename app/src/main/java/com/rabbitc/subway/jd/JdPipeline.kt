@@ -9,6 +9,7 @@ import com.rabbitc.subway.jd.commute.JdCommuteResolver
 import com.rabbitc.subway.data.DataCache
 import com.rabbitc.subway.data.DataLoader
 import com.rabbitc.subway.jd.parse.JdParser
+import com.rabbitc.subway.jd.parse.JdRules
 import com.rabbitc.subway.jd.parse.JobScorer
 import com.rabbitc.subway.jd.parse.ScoringConfig
 import com.rabbitc.subway.jd.parse.UserProfile
@@ -22,9 +23,17 @@ import java.io.File
  */
 object JdPipeline {
 
-    /** 解析文本生成一条待评估档案（还没算分）。 */
-    fun recordFromText(text: String, source: String = JdRecord.SOURCE_TEXT): JdRecord {
-        val fields = JdParser.parseText(text)
+    /**
+     * 解析文本生成一条待评估档案（还没算分）。
+     *
+     * @param rules 解析规则；不传则用默认规则（设置页改过的话由调用方传入 `store.loadRules()`）
+     */
+    fun recordFromText(
+        text: String,
+        source: String = JdRecord.SOURCE_TEXT,
+        rules: JdRules = JdRules.DEFAULT,
+    ): JdRecord {
+        val fields = JdParser.parseText(text, rules)
         return JdRecord(fields = fields, source = source, rawText = text)
     }
 
@@ -123,7 +132,11 @@ object JdPipeline {
         val p = profile ?: store.loadProfile()
         val cfg = store.loadAiConfig()
         val client = AiClient()
-        val gen = GreetingGenerator(client, cfg.copy(apiKey = resolveKey(context, cfg.apiKey)))
+        val gen = GreetingGenerator(
+            client,
+            cfg.copy(apiKey = resolveKey(context, cfg.apiKey)),
+            store.loadTemplates(),
+        )
         return gen.generate(record.fields, p, record.location.ifBlank { null })
     }
 
@@ -137,7 +150,11 @@ object JdPipeline {
         val store = JdStores.profile(context)
         val p = profile ?: store.loadProfile()
         val cfg = store.loadAiConfig()
-        val tailor = ResumeTailor(AiClient(), cfg.copy(apiKey = resolveKey(context, cfg.apiKey)))
+        val tailor = ResumeTailor(
+            AiClient(),
+            cfg.copy(apiKey = resolveKey(context, cfg.apiKey)),
+            store.loadTemplates(),
+        )
         return tailor.tailor(record.fields, p, store.loadResumeMd(), intent)
     }
 

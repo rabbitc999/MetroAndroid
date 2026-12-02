@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模板与规则：JD 解析规则 / 招呼语模板 / AI 提示词，五项都在这里改 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/qq_page_bg"
+    android:fitsSystemWindows="true"
+    tools:ignore="HardcodedText">
+
+    <LinearLayout
+        style="@style/QqHeadBar"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <Button
+            android:id="@+id/jdTplBackBtn"
+            style="@style/QqBackIconButton"
+            android:text=""
+            android:contentDescription="返回" />
+
+        <TextView
+            style="@style/QqHeadTitle"
+            android:text="模板与规则" />
+
+        <TextView
+            android:id="@+id/jdTplSaveBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/gap_12"
+            android:paddingEnd="@dimen/gap_4"
+            android:paddingTop="@dimen/gap_8"
+            android:paddingBottom="@dimen/gap_8"
+            android:text="保存"
+            android:textColor="@color/qq_blue_dark"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- 选择器 -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/gap_16"
+        android:paddingEnd="@dimen/gap_16"
+        android:paddingTop="@dimen/gap_8"
+        android:paddingBottom="@dimen/gap_4"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/jdTplChips"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
+    <TextView
+        android:id="@+id/jdTplHint"
+        style="@style/QqMetaRow"
+        android:layout_marginStart="@dimen/gap_16"
+        android:layout_marginEnd="@dimen/gap_16"
+        android:text=""
+        app:drawableStartCompat="@drawable/ic_info"
+        app:drawableTint="@color/qq_muted" />
+
+    <!-- 编辑区：规则是表单（jdTplFormScroll），模板/提示词是整段文本（jdTplEditor），同一时刻只显示一个 -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginStart="@dimen/gap_16"
+        android:layout_marginEnd="@dimen/gap_16"
+        android:layout_marginTop="@dimen/gap_8">
+
+        <com.rabbitc.subway.view.GrabScrollView
+            android:id="@+id/jdTplFormScroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_card_rounded"
+            android:padding="@dimen/gap_12"
+            android:fillViewport="true"
+            android:scrollbars="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/jdTplForm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </com.rabbitc.subway.view.GrabScrollView>
+
+        <EditText
+            android:id="@+id/jdTplEditor"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_card_rounded"
+            android:padding="@dimen/gap_12"
+            android:gravity="top|start"
+            android:inputType="textMultiLine|textNoSuggestions"
+            android:scrollbars="vertical"
+            android:textSize="12sp"
+            android:typeface="monospace"
+            android:textColor="@color/qq_text"
+            android:hint="在此编辑…" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="@dimen/gap_16">
+
+        <Button
+            android:id="@+id/jdTplResetBtn"
+            style="@style/QqChipButton"
+            android:text="恢复默认" />
+
+        <Button
+            android:id="@+id/jdTplCheckBtn"
+            style="@style/QqChipButton"
+            android:layout_marginStart="@dimen/gap_8"
+            android:text="校验" />
+
+        <Button
+            android:id="@+id/jdTplExportBtn"
+            style="@style/QqChipButton"
+            android:layout_marginStart="@dimen/gap_8"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:maxLines="1"
+            android:text="导出JSON" />
+    </LinearLayout>
+</LinearLayout>

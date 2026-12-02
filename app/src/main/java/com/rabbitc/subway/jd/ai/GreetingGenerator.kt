@@ -3,6 +3,8 @@ package com.rabbitc.subway.jd.ai
 import com.rabbitc.subway.jd.parse.AiConfig
 import com.rabbitc.subway.jd.parse.DirectionDetector
 import com.rabbitc.subway.jd.parse.JdFields
+import com.rabbitc.subway.jd.parse.JdTemplateRender
+import com.rabbitc.subway.jd.parse.JdTemplates
 import com.rabbitc.subway.jd.parse.UserProfile
 
 /**
@@ -10,10 +12,14 @@ import com.rabbitc.subway.jd.parse.UserProfile
  *
  * AI 版会把「个人信息配置」（项目集/优势/期望）附进 prompt，按 JD 方向挑事实，
  * 输出格式同模板口径：第一段自我介绍 + 两段项目事实 + 结尾动作，附短版。
+ *
+ * 降级模板与 AI 提示词都来自 [JdTemplates]（`filesDir/jd/templates.json`，设置页可编辑），
+ * 不传时用默认模板（等于改造前的写死文案）。
  */
 class GreetingGenerator(
     private val client: AiClient? = null,
     private val endpoint: AiConfig? = null,
+    private val templates: JdTemplates = JdTemplates.DEFAULT,
 ) {
 
     data class Result(val text: String, val source: String, val direction: String)
@@ -37,14 +43,7 @@ class GreetingGenerator(
                 (jd.jdText?.contains(p.name, ignoreCase = true) == true)
         }.ifEmpty { profile.projects.take(2) }
 
-        val system = """
-            你是求职招呼语写手。要求：
-            1. 只使用给出的真实事实与数字，禁止编造任何经历、数字、技术细节；
-            2. 招呼语结构（与参考格式一致）：第一段自我介绍（姓名/学历届别/投递岗位），第二、三段各一个带数字的项目事实（从事实素材里挑与 JD 最相关的），结尾一句动作（约面试时间）；
-            3. 语气自然口语化，每段 1-2 句，不要空洞形容词，不要出现「贵公司」这类客套堆砌；
-            4. 用简体中文，总长不超过 220 字；
-            5. 输出后另起一行加「---」，再给一个只含前两段的短版（时间原因可只发前两段）。
-        """.trimIndent()
+        val system = JdTemplateRender.prompt(templates.greetingAiSystem, jd, profile, direction, location)
 
         val user = buildString {
             appendLine("【岗位信息】")
@@ -72,20 +71,7 @@ class GreetingGenerator(
         )).trim()
     }
 
-    // ---------------- 模板降级（boss-agent-cli build_greeting 口径）----------------
-    fun templateGreeting(jd: JdFields, profile: UserProfile, direction: String, location: String?): String {
-        val facts = profile.directionFacts[direction] ?: profile.directionFacts["general"] ?: emptyList()
-        val closing = profile.directionClosing[direction] ?: profile.directionClosing["general"].orEmpty()
-        val company = jd.company?.takeIf { it.isNotBlank() }
-        val position = jd.title ?: "这个岗位"
-        val lines = listOf(
-            "您好，我是${profile.name}，${profile.graduationYear} 届 ${profile.major} ${profile.degree}，投的是${company?.plus("的") ?: ""}$position${if (location.isNullOrBlank()) "" else "（$location）"}。",
-            facts.getOrNull(0) ?: "",
-            facts.getOrNull(1) ?: "",
-            "$closing 这周周四或周五方便约个时间。",
-        )
-        val full = lines.joinToString("\n")
-        val short = lines.take(3).joinToString("\n") + "\n这周周四或周五方便约个时间。"
-        return "$full\n\n---\n时间原因可只发前两段：\n$short"
-    }
+    // ---------------- 模板降级（boss-agent-cli build_greeting 口径，模板可编辑） ----------------
+    fun templateGreeting(jd: JdFields, profile: UserProfile, direction: String, location: String?): String =
+        JdTemplateRender.greeting(templates, jd, profile, direction, location)
 }

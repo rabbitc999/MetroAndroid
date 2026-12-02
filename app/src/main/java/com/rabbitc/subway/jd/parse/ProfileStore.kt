@@ -73,4 +73,29 @@ class ProfileStore(
     fun saveResumeMd(md: String) {
         dir.resolve("resume_main.md").writeText(md)
     }
+
+    // ---- JD 解析规则（jd_rules.json）----
+    /** 坏文件/坏正则都兜底为默认规则，不让解析整条链路挂掉。 */
+    fun loadRules(): JdRules =
+        JdRules.fromJson(runCatching { dir.resolve("jd_rules.json").readText() }.getOrNull())
+
+    fun saveRules(r: JdRules) {
+        dir.resolve("jd_rules.json").writeText(JdRules.toJson(r))
+    }
+
+    fun resetRules() {
+        dir.resolve("jd_rules.json").delete()
+    }
+
+    // ---- 招呼语模板与 AI 提示词（templates.json）----
+    fun loadTemplates(): JdTemplates =
+        JdTemplates.fromJson(runCatching { dir.resolve("templates.json").readText() }.getOrNull())
+
+    fun saveTemplates(t: JdTemplates) {
+        dir.resolve("templates.json").writeText(JdTemplates.toJson(t))
+    }
+
+    fun resetTemplates() {
+        dir.resolve("templates.json").delete()
+    }
 }

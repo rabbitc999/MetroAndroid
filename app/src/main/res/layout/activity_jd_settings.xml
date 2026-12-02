@@ -647,6 +647,53 @@
                     android:src="@drawable/ic_chevron_right"
                     android:contentDescription="" />
             </LinearLayout>
+
+            <!-- 模板与规则：JD 解析规则、招呼语模板、AI 提示词 -->
+            <LinearLayout
+                android:id="@+id/jdTemplateRow"
+                style="@style/QqCard"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:layout_width="@dimen/row_icon_size"
+                    android:layout_height="@dimen/row_icon_size"
+                    android:background="@drawable/bg_drawer_row_icon"
+                    android:padding="5dp"
+                    android:src="@drawable/ic_layers"
+                    app:tint="@color/qq_blue_dark"
+                    android:contentDescription="" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/head_gap"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="模板与规则"
+                        android:textColor="@color/qq_text"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvTemplateHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="JD 解析规则 / 招呼语模板 / AI 提示词，都可改成自己的"
+                        android:textColor="@color/qq_muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_chevron_right"
+                    android:contentDescription="" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

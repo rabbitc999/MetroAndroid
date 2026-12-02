@@ -21,6 +21,7 @@ import com.rabbitc.subway.jd.JdUi
 import com.rabbitc.subway.jd.ocr.JdOcrEngine
 import com.rabbitc.subway.jd.ocr.JdOcrLoader
 import com.rabbitc.subway.jd.parse.JdParser
+import com.rabbitc.subway.jd.parse.JdRules
 import com.rabbitc.subway.jd.parse.JobScorer
 import kotlinx.coroutines.runBlocking
 
@@ -55,6 +56,7 @@ class JdImportActivity : AppCompatActivity() {
         hint = findViewById(R.id.jdImportHint)
         modeTextBtn = findViewById(R.id.jdModeTextBtn)
         modeShotBtn = findViewById(R.id.jdModeShotBtn)
+        rules = JdStores.profile(this).loadRules()
 
         findViewById<View>(R.id.jdImportBackBtn).setOnClickListener { finish() }
         modeTextBtn.setOnClickListener { source = JdRecord.SOURCE_TEXT; updateModeUi() }
@@ -137,6 +139,9 @@ class JdImportActivity : AppCompatActivity() {
         }
     }
 
+    /** 解析规则（设置页可改），进页面时读一次。 */
+    private var rules: JdRules = JdRules.DEFAULT
+
     /** 输入停顿 400ms 再解析，避免每个字符都跑一遍正则。 */
     private fun schedulePreview() {
         pendingParse?.let { handler.removeCallbacks(it) }
@@ -151,7 +156,7 @@ class JdImportActivity : AppCompatActivity() {
             preview.text = "等待输入…"
             return
         }
-        val f = JdParser.parseText(text)
+        val f = JdParser.parseText(text, rules)
         preview.text = buildString {
             append("职位：").append(f.title ?: "未识别").append('\n')
             append("薪资：").append(f.salary ?: "未识别").append('\n')

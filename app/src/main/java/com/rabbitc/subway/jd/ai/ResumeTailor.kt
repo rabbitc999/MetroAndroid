@@ -3,6 +3,8 @@ package com.rabbitc.subway.jd.ai
 import com.rabbitc.subway.jd.parse.AiConfig
 import com.rabbitc.subway.jd.parse.DirectionDetector
 import com.rabbitc.subway.jd.parse.JdFields
+import com.rabbitc.subway.jd.parse.JdTemplateRender
+import com.rabbitc.subway.jd.parse.JdTemplates
 import com.rabbitc.subway.jd.parse.UserProfile
 
 /**
@@ -16,6 +18,7 @@ import com.rabbitc.subway.jd.parse.UserProfile
 class ResumeTailor(
     private val client: AiClient? = null,
     private val endpoint: AiConfig? = null,
+    private val templates: JdTemplates = JdTemplates.DEFAULT,
 ) {
 
     /** 生成定制简历 md 底稿。 */
@@ -26,18 +29,8 @@ class ResumeTailor(
         val corpus = (listOf(jd.jdText, jd.title, jd.company).filterNotNull() + jd.skills).joinToString("\n")
         val direction = DirectionDetector.detect(corpus)
 
-        val system = """
-            你是简历定制助手。输入是一份真实主简历 md 与一个 JD，输出针对该 JD 的定制简历底稿 md。
-            硬约束：
-            1. 数字、经历、项目细节一律来自主简历，禁止编造或夸大；
-            2. 保持 md2resume 输入格式：头部字段（# 姓名 / intention: / phone: / email: / major: / education: / github: / theme: / version:）+ ## 二级标题段落（个人优势/公司项目/个人项目/工作经历/教育经历），条目「### 标题 | 起始 | 结束」；
-            3. 「个人优势」按与 JD 的相关度重排并微调措辞（不得改数字），首条必须直击 JD 核心要求；
-            4. 项目按相关性挑 1~3 个，弱相关的删除——简历上多一个弱项目会稀释主项目可信度；
-            5. 「技能标签」按 JD 关键词调整顺序（仍然只用主简历里出现过的技能）；
-            6. intention 行写本次 JD 的目标岗位；version 行注明「定制版（岗位名）」；
-            7. 总量控制在两页 A4 可排下的规模（md 正文不超过 90 行）。
-            只输出 md 正文，不要任何解释。
-        """.trimIndent()
+        // system 提示词来自 templates.json（设置页可编辑），支持 {{name}}/{{position}} 等占位符
+        val system = JdTemplateRender.prompt(templates.resumeAiSystem, jd, profile, direction, null)
 
         val user = buildString {
             appendLine("【JD 信息】")

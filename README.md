@@ -41,23 +41,25 @@ Metro View（包名 `com.rabbitc.subway`）是一个 Android 地铁线路浏览�
 - **经验折损曲线**：按「要求年限 − 我的年限」的差值折损，与通勤同思路用 tanh 收口。要求 `3-5年` 取中位 **4**、`1年以下` 取 **1**、`10年以上` 取 **10**；差值 ≤ 0 不折。曲线参数（最多折 / 差值吃满 / 陡度 / 未知要求）在设置页可调，并实时预览「差 1/3/5 年」各折多少
 - **AI 招呼语与定制简历**：DeepSeek 兼容接口，Key 只存本机 `ai.json`；没有 Key 时降级为模板招呼语。产出可全屏人工微调（保留系统状态栏）
 - **简历可配置**：工作/教育/项目三组条目可增删改并一键生成主稿；头部支持**一行 2~3 个字段**（`phone: … | email: … | major: …`），避免个人信息占掉半页
+- **规则与模板可配**：设置页「模板与规则」把 JD 解析词表/正则、招呼语正文与短版、两个 AI 提示词都搬到界面里改，规则是表单（一行一个词 + 逐条正则校验），配置可导出成 JSON 备份包（见[能配什么](#能配什么三块可定制版式仍写死)）
 - **插图与 PDF**：招呼语/简历页可「插图」，图片落到 `filesDir/jd/images/`，正文只写文件名。导出 A4 PDF（`android.graphics.pdf` 离线排版，无 LaTeX 依赖）：**证件照走右侧一栏，高度等于头部文字总高**——上沿齐姓名、下沿齐最后一条基础信息；正文图片默认按 1 寸（25×35 mm）靠右，也可写 `![图](x.png:40%)` 指定占正文宽度比例
 
-#### 已知限制：能配的是数据，不是模板
+#### 能配什么：三块可定制，版式仍写死
 
-先把话说清楚：**JD 侧没有"模板"这个概念，也不支持定制**。当前真正可配置的只有数据与口径，凡是"模板/版式/提示词"都写在代码里。
+入口是「求职设置 → 模板与规则」，顶部胶囊切五页：**解析规则 / 招呼语正文 / 招呼语短版 / 招呼语提示词 / 简历提示词**。前四页是整段文本（支持 `{{name}}` 这类占位符），规则那页是**表单**——JSON 对非技术用户不友好，引号逗号错一个就整份作废，所以词表做成了「一行一个词」的多行输入，正则则是每条一个框、右下角可单条「默认」还原。
 
 | 对象 | 能否定制 | 实际情况 |
 |:---|:---|:---|
-| JD 字段解析 | ❌ 不能 | `JdParser` 的正则、噪音词表、分区标题表全是 `private val` 常量；不能自定义要抽哪些字段，也不能改字段映射。JD 是外部输入，解析规则是写死的 |
-| 招呼语模板 | ❌ 结构固定 | `GreetingGenerator.templateGreeting` 的段落顺序与句式写死（自我介绍 + 两段项目事实 + 结尾动作），可换的只有素材 |
-| AI 提示词 | ❌ 不能 | `ResumeTailor` 的 system prompt、`GreetingGenerator.aiGreeting` 的要求段落都是 Kotlin 字符串常量，设置页改不到 |
-| PDF 版式 | ❌ 不能 | 字号（20/13/11/9.5pt）、行距、页边距 42pt、照片位置与尺寸都是 `ResumePdfExporter` 里的常量 |
+| JD 字段解析 | ✅ 可以 | 10 张词表（噪音词 / 短噪音词 / 分区标题 / 职责与要求标题 / 正文起点 / 公司后缀 / 公司标签 / 福利词）逐行增删；8 条正则（薪资、城市行、经验、学历、招聘者、规模等）可改，保存时逐条编译校验，写坏只拦下那一条并定位到它，不会退回默认值让你以为改成功了 |
+| 招呼语正文 | ✅ 可以 | 全文可改，占位符：`name / year / major / degree / company / company_of / position / location / fact1 / fact2 / closing / direction / salary / experience / education / skills / short`；`{{short}}` 会被「短版」替换。某一行只有一个空占位符时整行自动消失，不会留空行 |
+| AI 提示词 | ✅ 可以 | 招呼语 system 与简历定制 system 都可改，同样支持占位符；不写占位符就原样发送 |
+| PDF 版式 | ❌ 不能 | 字号（20/13/11/9.5pt）、行距、页边距 42pt、照片位置与尺寸都是 `ResumePdfExporter` 里的常量。这一块没做，因为「版式」一改就容易破版，收益也最低 |
 | 简历条目与内容 | ✅ 可以 | 工作/教育/项目可增删改，头部字段随意写（一行 2~3 个），图片可插，md 全文可人工微调 |
 | 评分口径 | ✅ 可以 | 四项满分比例、档位阈值、通勤/薪资曲线锚点、经验折损参数 |
-| 招呼语素材 | ⚠️ 部分 | `UserProfile.directionFacts` / `directionClosing` 可按方向换文案，但改不了段落结构 |
 
-要做成真正"模板可定制"，需要把这三块外置成配置文件（`templates/` 下的 JD 规则表、prompt 模板、版式 JSON），再在设置页给编辑入口；现在的实现只做到"数据可配置"。
+**还存在一个硬边界**：JD 侧能改的是「怎么从一段文本里抽字段」，改不了「抽哪些字段」。字段集（标题、公司、薪资、经验、学历、地点、职责、要求…）与 `ScoringConfig` 的评分项一一对应，加减字段要同时改 `JdInfo`、`JobScorer`、详情页与简历渲染，属于改代码而不是改配置。
+
+配置落两个文件：`filesDir/jd/jd_rules.json` 与 `templates.json`（都在 `ProfileStore` 里读写，坏 JSON 静默退回 `JdRules.DEFAULT`）。页面右下角「导出JSON」会把规则、模板、评分口径、个人信息（含简历结构）和简历主稿 md 打成一个备份包 `filesDir/jd/exports/jd-config-<时间>.json` 并弹分享——换机、改坏配置、或者想把「自己的口径」发给别人时用。
 
 ## 内置地图
 
@@ -134,7 +136,7 @@ python tools/unify_maps.py --check    # 只统计不写盘
 
 ```text
 app/src/main/java/com/rabbitc/subway/
-├── activity/     36 个 Activity（22 Java + 14 Kotlin，清单注册，含 BaseActivity 模板基类）
+├── activity/     38 个 Activity（22 Java + 16 Kotlin，清单注册，含 BaseActivity 模板基类）
 ├── adapter/       5 个 ListView 适配器
 ├── algroithm/     图构建、路径搜索、票价/时间计算（包名历史拼写，保持不动）
 ├── data/          全局缓存、加载器、解析器（20 个）
@@ -143,7 +145,7 @@ app/src/main/java/com/rabbitc/subway/
 ├── jd/            求职助手（Kotlin）
 │   ├── JdPipeline  JD 流水线：解析 → 评分 → 落库 → AI
 │   ├── JdStore     记录存储（records.jsonl）与单例入口
-│   ├── parse/      字段解析、评分、评分口径、简历排版（10 个）
+│   ├── parse/      字段解析、规则与模板、评分、评分口径、简历排版（12 个）
 │   ├── ai/         招呼语 / 简历定制（3 个，OkHttp 调 DeepSeek 兼容接口）
 │   ├── commute/    站到站通勤内核与「城市·区·商圈 → 最近站」解析（2 个）
 │   ├── pdf/        md → A4 PDF 离线排版
@@ -152,7 +154,7 @@ app/src/main/java/com/rabbitc/subway/
 ├── listener/      站点交互回调（2 个）
 ├── network/       TCP/UDP 设备同步（3 个）
 ├── utils/         工具类（25 个）
-├── view/          自定义 View（WebView 地图、Canvas 示意图）
+├── view/          自定义 View（WebView 地图、Canvas 示意图、GrabScrollView）
 └── widget/        自定义控件（FlowLayout / StartEndBar / DragTipView / LegendListView）
 app/src/main/assets/   map.html / map.css / map.js / d3.min.js / map/*.json / resume_main.md
 tools/                 unify_maps.py、calibrate_city.py、运行时间校准与地图构建脚本
@@ -205,7 +207,7 @@ JSON / .bmetro
    → JdTextActivity          全屏微调 → ResumePdfExporter 导出 A4 PDF
 ```
 
-配置文件全部在 `filesDir/jd/`：`ai.json`（Key/端点/模型）、`scoring.json`（评分口径）、`profile.json`（个人信息与素材）、`records.jsonl`（JD 记录）、`images/`（简历图片）、`exports/`（导出的 PDF）。
+配置文件全部在 `filesDir/jd/`：`ai.json`（Key/端点/模型）、`scoring.json`（评分口径）、`profile.json`（个人信息与素材）、`resume_main.md`（简历主稿）、`jd_rules.json`（JD 解析规则）、`templates.json`（招呼语模板与 AI 提示词）、`records.jsonl`（JD 记录）、`images/`（简历图片）、`exports/`（导出的 PDF 与配置备份）。
 
 ## 关键类
 
@@ -268,9 +270,11 @@ adb shell date 11301820        # 11-30 18:20，落在晚高峰窗口内
 
 ```bash
 adb shell run-as com.rabbitc.subway cat files/jd/scoring.json    # 当前评分口径
+adb shell run-as com.rabbitc.subway cat files/jd/jd_rules.json   # JD 解析规则（词表 + 正则）
+adb shell run-as com.rabbitc.subway cat files/jd/templates.json  # 招呼语模板与 AI 提示词
 adb shell run-as com.rabbitc.subway cat files/jd/records.jsonl   # JD 记录（一行一条）
 adb shell run-as com.rabbitc.subway ls -l files/jd/images        # 简历图片素材
-adb shell run-as com.rabbitc.subway ls -l files/jd/exports       # 导出的 PDF
+adb shell run-as com.rabbitc.subway ls -l files/jd/exports       # 导出的 PDF 与配置备份
 ```
 
 项目同时提供 [Android 闭环调试 MCP](tools/android_debug_mcp/README.md)，可脚本化执行 Gradle 构建、APK 安装启动、截图与 UI hierarchy 导出、控件点击与文本输入、logcat 采集：
