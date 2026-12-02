@@ -1361,8 +1361,7 @@ public class MainActivity extends AppCompatActivity {
 
         for (LocationHelper.NearbyStation station : nearby) {
             View card = getLayoutInflater().inflate(R.layout.item_near_favorite_route, favoriteContainer, false);
-            // 附近站点的气泡用浅灰底，和白色卡片本体拉开层次；
-            // item_near_favorite_route 同时也是「收藏路线」的条目，那边保持白底，所以只在这里改。
+            // 附近站点的气泡用浅灰底；收藏路线另有 item_favorite_chip（浅主题色 + 星标），两者不共用。
             card.setBackgroundResource(R.drawable.bg_card_gray);
             TextView tvInfo = card.findViewById(R.id.tvFavoriteInfo);
             tvInfo.setText(station.name + " (" + station.getDistanceText() + ")");
@@ -1450,7 +1449,9 @@ public class MainActivity extends AppCompatActivity {
             if (shown >= 3) continue;
             shown++;
 
-            View card = getLayoutInflater().inflate(R.layout.item_near_favorite_route, favoriteContainer, false);
+            // 收藏用浅主题色星标胶囊，和下面「附近站点」的灰块区分开：
+            // 这两个区块语义不同（自己存的常用路线 vs 定位给的候选项），长得一样容易点错。
+            View card = getLayoutInflater().inflate(R.layout.item_favorite_chip, favoriteContainer, false);
             TextView tvInfo = card.findViewById(R.id.tvFavoriteInfo);
             String display = TextUtils.isEmpty(route.label)
                     ? (route.start + " → " + route.end)

@@ -170,27 +170,34 @@
                                 android:layout_marginEnd="8dp"
                                 android:text="最短时间"
                                 android:enabled="false"
-                                app:drawableStartCompat="@drawable/ic_clock"
-                                app:drawableTint="@color/metro_accent"
-                                android:drawablePadding="8dp"/>
-
+                                app:icon="@drawable/ic_clock"
+                                app:iconTint="@color/metro_accent"
+                                app:iconGravity="textStart"
+                                app:iconSize="16dp"
+                                app:iconPadding="5dp"/>
                             <Button
                                 android:id="@+id/transferMinButton"
                                 style="@style/GridModeButton"
                                 android:layout_marginEnd="8dp"
                                 android:text="最少换乘"
                                 android:enabled="false"
-                                app:drawableStartCompat="@drawable/ic_refresh"
-                                app:drawableTint="@color/metro_accent"
-                                android:drawablePadding="8dp"/>
-
+                                app:icon="@drawable/ic_refresh"
+                                app:iconTint="@color/metro_accent"
+                                app:iconGravity="textStart"
+                                app:iconSize="16dp"
+                                app:iconPadding="5dp"/>
+                            <!-- 粉色：它和其它「选一种算法」的按钮不是一类，是展开更多入口 -->
                             <Button
                                 android:id="@+id/moreStrategyBtn"
                                 style="@style/GridModeButton"
                                 android:text="更多选项"
-                                app:drawableStartCompat="@drawable/ic_plus"
-                                app:drawableTint="@color/metro_accent"
-                                android:drawablePadding="8dp"/>
+                                android:textColor="@color/qq_pink_dark"
+                                app:backgroundTint="@color/qq_pink_soft"
+                                app:icon="@drawable/ic_plus"
+                                app:iconTint="@color/qq_pink_dark"
+                                app:iconGravity="textStart"
+                                app:iconSize="16dp"
+                                app:iconPadding="5dp"/>
                         </GridLayout>
 
                         <!-- 第二行：其余 7 个策略按钮（默认隐藏） -->
@@ -209,58 +216,64 @@
                                 android:layout_marginEnd="8dp"
                                 android:enabled="true"
                                 android:text="收藏路线"
-                                app:drawableStartCompat="@drawable/ic_save"
-                                app:drawableTint="@color/metro_accent"
-                                android:drawablePadding="8dp"/>
-
+                                app:icon="@drawable/ic_save"
+                                app:iconTint="@color/metro_accent"
+                                app:iconGravity="textStart"
+                                app:iconSize="16dp"
+                                app:iconPadding="5dp"/>
                             <Button
                                 android:id="@+id/crowdMinButton"
                                 style="@style/GridModeButton"
                                 android:text="最不拥挤"
                                 android:layout_marginEnd="8dp"
                                 android:enabled="false"
-                                app:drawableStartCompat="@drawable/ic_people"
-                                app:drawableTint="@color/metro_accent"
-                                android:drawablePadding="8dp"/>
-
+                                app:icon="@drawable/ic_people"
+                                app:iconTint="@color/metro_accent"
+                                app:iconGravity="textStart"
+                                app:iconSize="16dp"
+                                app:iconPadding="5dp"/>
                             <Button
                                 android:id="@+id/randomBtn"
                                 style="@style/GridModeButton"
                                 android:text="随机路线"
                                 android:enabled="false"
-                                app:drawableStartCompat="@drawable/ic_dice"
-                                app:drawableTint="@color/metro_accent"
-                                android:drawablePadding="8dp"/>
-
+                                app:icon="@drawable/ic_dice"
+                                app:iconTint="@color/metro_accent"
+                                app:iconGravity="textStart"
+                                app:iconSize="16dp"
+                                app:iconPadding="5dp"/>
                             <Button
                                 android:id="@+id/shortestDistanceButton"
                                 style="@style/GridModeButton"
                                 android:text="最短距离"
                                 android:enabled="false"
                                 android:layout_marginEnd="8dp"
-                                app:drawableStartCompat="@drawable/ic_ruler"
-                                app:drawableTint="@color/metro_accent"
-                                android:drawablePadding="8dp"/>
-
+                                app:icon="@drawable/ic_ruler"
+                                app:iconTint="@color/metro_accent"
+                                app:iconGravity="textStart"
+                                app:iconSize="16dp"
+                                app:iconPadding="5dp"/>
                             <Button
                                 android:id="@+id/cheapRouteButton"
                                 style="@style/GridModeButton"
                                 android:text="氪金路线"
                                 android:enabled="false"
                                 android:layout_marginEnd="8dp"
-                                app:drawableStartCompat="@drawable/ic_money"
-                                app:drawableTint="@color/metro_accent"
-                                android:drawablePadding="8dp"/>
-
+                                app:icon="@drawable/ic_money"
+                                app:iconTint="@color/metro_accent"
+                                app:iconGravity="textStart"
+                                app:iconSize="16dp"
+                                app:iconPadding="5dp"/>
                             <Button
                                 android:id="@+id/customWeightButton"
                                 style="@style/GridModeButton"
                                 android:text="自定义权重"
                                 android:enabled="false"
-                                app:drawableStartCompat="@drawable/ic_balance"
-                                app:drawableTint="@color/metro_accent"
-                                android:drawablePadding="8dp"/>
-
+                                app:icon="@drawable/ic_balance"
+                                app:iconTint="@color/metro_accent"
+                                app:iconGravity="textStart"
+                                app:iconSize="16dp"
+                                app:iconPadding="5dp"/>
                         </GridLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -272,6 +285,7 @@
                 android:layout_height="wrap_content"
                 android:id="@+id/favoriteView"
                 android:orientation="vertical">
+                    <!-- 标题也带星标，样式对齐下面「附近站点」的 pin，两张卡才像同一套 -->
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -279,6 +293,10 @@
                         android:textSize="16sp"
                         android:textStyle="bold"
                         android:textColor="@color/qq_text"
+                        android:gravity="center_vertical"
+                        app:drawableStartCompat="@drawable/ic_star"
+                        app:drawableTint="@color/qq_blue_dark"
+                        android:drawablePadding="8dp"
                         app:cornerRadius="0dp"/>
 
                     <HorizontalScrollView
