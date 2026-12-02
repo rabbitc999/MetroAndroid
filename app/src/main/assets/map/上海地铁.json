@@ -564,7 +564,12 @@
         "S1",
         "S5",
         "S9",
-        "S10"
+        "S10",
+        "S22",
+        "S21",
+        "S19",
+        "S23",
+        "S20"
       ]
     },
     {
@@ -1674,8 +1679,8 @@
     },
     {
       "name": "国家会展中心",
-      "lon": 121.296487,
-      "lat": 31.191228,
+      "lon": 121.290818,
+      "lat": 31.193664,
       "city": "上海",
       "otherNames": [],
       "lines": [],
@@ -2023,8 +2028,8 @@
     },
     {
       "name": "华夏中路",
-      "lon": 121.576703,
-      "lat": 31.176715,
+      "lon": 121.578899,
+      "lat": 31.177979,
       "city": "上海",
       "otherNames": [],
       "lines": [],
@@ -2804,8 +2809,8 @@
     },
     {
       "name": "龙华",
-      "lon": 121.448204,
-      "lat": 31.176644,
+      "lon": 121.448368,
+      "lat": 31.174581,
       "city": "上海",
       "otherNames": [],
       "lines": [],
@@ -3101,8 +3106,8 @@
     },
     {
       "name": "南京西路",
-      "lon": 121.45798,
-      "lat": 31.230473,
+      "lon": 121.455393,
+      "lat": 31.231749,
       "city": "上海",
       "otherNames": [],
       "lines": [],
@@ -3241,8 +3246,8 @@
     },
     {
       "name": "浦东南路",
-      "lon": 121.511116,
-      "lat": 31.235458,
+      "lon": 121.508009,
+      "lat": 31.24057,
       "city": "上海",
       "otherNames": [],
       "lines": [],
@@ -4470,8 +4475,8 @@
     },
     {
       "name": "徐家汇",
-      "lon": 121.433879,
-      "lat": 31.195084,
+      "lon": 121.431978,
+      "lat": 31.197384,
       "city": "上海",
       "otherNames": [],
       "lines": [],
@@ -5784,6 +5789,598 @@
           "status": "pending"
         }
       ]
+    },
+    {
+      "name": "平利路",
+      "lon": 121.425868,
+      "lat": 31.270566,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "金吉路",
+      "lon": 121.62416,
+      "lat": 31.26648,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "周家嘴路",
+      "lon": 121.496867,
+      "lat": 31.260491,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "上海体育大学",
+      "lon": 121.518746,
+      "lat": 31.316762,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "裕安",
+      "lon": 121.860024,
+      "lat": 31.526269,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "放鹤路",
+      "lon": 121.452683,
+      "lat": 31.050231,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "川沙路",
+      "lon": 121.706196,
+      "lat": 31.152731,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "康南路",
+      "lon": 121.614305,
+      "lat": 31.167701,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "高宝路",
+      "lon": 121.62225,
+      "lat": 31.294004,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "虹建路",
+      "lon": 121.440393,
+      "lat": 31.088596,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "龙瑞路",
+      "lon": 121.449453,
+      "lat": 31.141747,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "凌空北路",
+      "lon": 121.668282,
+      "lat": 31.295694,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "龙吴路",
+      "lon": 121.4505,
+      "lat": 31.0922,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "台南西路",
+      "lon": 121.603142,
+      "lat": 31.318675,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "中华艺术宫南",
+      "lon": 121.489507,
+      "lat": 31.184428,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "紫龙路",
+      "lon": 121.464828,
+      "lat": 31.035845,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "一二八纪念路",
+      "lon": 121.462748,
+      "lat": 31.330746,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "张衡路",
+      "lon": 121.608332,
+      "lat": 31.19426,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "呼玛东路",
+      "lon": 121.459898,
+      "lat": 31.345285,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "上海宝山站",
+      "lon": 121.441685,
+      "lat": 31.406017,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "长兴岛",
+      "lon": 121.71685,
+      "lat": 31.391245,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "凉城路",
+      "lon": 121.464577,
+      "lat": 31.28177,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "浦东北路",
+      "lon": 121.573812,
+      "lat": 31.318551,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "江杨南路",
+      "lon": 121.46074,
+      "lat": 31.351763,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "联曹路",
+      "lon": 121.439099,
+      "lat": 31.09826,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "墨江路",
+      "lon": 121.455478,
+      "lat": 31.074633,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "华泾路",
+      "lon": 121.452302,
+      "lat": 31.121925,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "吴泾北",
+      "lon": 121.4512,
+      "lat": 31.0608,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "泰和路",
+      "lon": 121.463113,
+      "lat": 31.364838,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "上海东站",
+      "lon": 121.77849,
+      "lat": 31.113382,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "张杨北路",
+      "lon": 121.585241,
+      "lat": 31.318614,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "浦东机场T3航站楼",
+      "lon": 121.7894,
+      "lat": 31.1439,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "车站南路",
+      "lon": 121.472308,
+      "lat": 31.294828,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "施新路",
+      "lon": 121.753885,
+      "lat": 31.150774,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "金闻路",
+      "lon": 121.770275,
+      "lat": 31.120046,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "德州路",
+      "lon": 121.473164,
+      "lat": 31.167174,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "华丰路",
+      "lon": 121.502339,
+      "lat": 31.194559,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "陈家镇",
+      "lon": 121.789824,
+      "lat": 31.491307,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "铁山路",
+      "lon": 121.450585,
+      "lat": 31.388081,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "广灵四路",
+      "lon": 121.461249,
+      "lat": 31.287884,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "江川东路",
+      "lon": 121.453551,
+      "lat": 31.018388,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "古桐南路",
+      "lon": 121.609166,
+      "lat": 31.202143,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "虹湾路",
+      "lon": 121.463308,
+      "lat": 31.314098,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "唐黄路",
+      "lon": 121.678916,
+      "lat": 31.145596,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "车站北路",
+      "lon": 121.462637,
+      "lat": 31.299045,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "沪金高速",
+      "lon": 121.4306,
+      "lat": 31.0236,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "博宇路",
+      "lon": 121.610961,
+      "lat": 31.176468,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "佳林路",
+      "lon": 121.600299,
+      "lat": 31.273758,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "交通路",
+      "lon": 121.379171,
+      "lat": 31.269396,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "共青森林公园",
+      "lon": 121.542271,
+      "lat": 31.316691,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "东方美谷大道",
+      "lon": 121.472493,
+      "lat": 30.950402,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "环城北路",
+      "lon": 121.449632,
+      "lat": 30.960212,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "铁通路",
+      "lon": 121.447814,
+      "lat": 31.393789,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "潍坊路",
+      "lon": 121.513553,
+      "lat": 31.225277,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "南码头路",
+      "lon": 121.504836,
+      "lat": 31.198272,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "北新园路",
+      "lon": 121.625106,
+      "lat": 31.321914,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "闻居路",
+      "lon": 121.759858,
+      "lat": 31.132739,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "甜爱路",
+      "lon": 121.479094,
+      "lat": 31.266356,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "大宁公园",
+      "lon": 121.433127,
+      "lat": 31.27762,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "紫光路",
+      "lon": 121.452153,
+      "lat": 31.014965,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "澄江路",
+      "lon": 121.455045,
+      "lat": 31.086142,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "真华路",
+      "lon": 121.408099,
+      "lat": 31.263302,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "景联路",
+      "lon": 121.449927,
+      "lat": 31.103317,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "万安路",
+      "lon": 121.471804,
+      "lat": 31.302995,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "龙启路",
+      "lon": 121.444665,
+      "lat": 31.160535,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "东滩",
+      "lon": 121.852035,
+      "lat": 31.50256,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "上海植物园",
+      "lon": 121.445833,
+      "lat": 31.150961,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "徐浦大桥",
+      "lon": 121.451374,
+      "lat": 31.12911,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "龙东大道",
+      "lon": 121.612594,
+      "lat": 31.222969,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "申江南路",
+      "lon": 121.621968,
+      "lat": 31.140801,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "兰岗路",
+      "lon": 121.456427,
+      "lat": 31.379496,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "云桥路",
+      "lon": 121.610987,
+      "lat": 31.251137,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "广灵二路",
+      "lon": 121.474599,
+      "lat": 31.283884,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "上海外国语大学",
+      "lon": 121.476583,
+      "lat": 31.276794,
+      "city": "上海",
+      "otherNames": [],
+      "lines": []
     }
   ],
   "lines": {
@@ -7125,6 +7722,16 @@
               "from": "延安西路",
               "to": "虹桥路",
               "type": "elevated"
+            },
+            {
+              "from": "宝山路",
+              "to": "上海火车站",
+              "type": "elevated"
+            },
+            {
+              "from": "上海火车站",
+              "to": "中潭路",
+              "type": "elevated"
             }
           ]
         },
@@ -7327,6 +7934,16 @@
             },
             {
               "from": "镇坪路",
+              "to": "中潭路",
+              "type": "elevated"
+            },
+            {
+              "from": "宝山路",
+              "to": "上海火车站",
+              "type": "elevated"
+            },
+            {
+              "from": "上海火车站",
               "to": "中潭路",
               "type": "elevated"
             }
@@ -14780,7 +15397,7 @@
         {
           "id": "S15_0",
           "start": "顾村公园",
-          "end": "紫竹高新区",
+          "end": "望园路",
           "is_loop": false,
           "is_fast": false,
           "direction_type": "",
@@ -14961,6 +15578,30 @@
             },
             {
               "name": "紫竹高新区",
+              "next": 1.486015,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "紫光路",
+              "next": 6.422347,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "环城北路",
+              "next": 2.583334,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "东方美谷大道",
+              "next": 1.989947,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "望园路",
               "next": null,
               "dwell_time": null,
               "city": "上海"
@@ -14975,12 +15616,36 @@
         },
         {
           "id": "S15_1",
-          "start": "紫竹高新区",
+          "start": "紫光路",
           "end": "顾村公园",
           "is_loop": false,
           "is_fast": false,
           "direction_type": "",
           "station": [
+            {
+              "name": "望园路",
+              "next": 1.989947,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "东方美谷大道",
+              "next": 2.583334,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "环城北路",
+              "next": 6.422347,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "紫光路",
+              "next": 1.486015,
+              "dwell_time": null,
+              "city": "上海"
+            },
             {
               "name": "紫竹高新区",
               "next": 1.85,
@@ -15469,7 +16134,7 @@
         {
           "id": "SYJ_0",
           "start": "虹桥2号航站楼",
-          "end": "浦东1号2号航站楼",
+          "end": "上海东站",
           "is_loop": false,
           "is_fast": false,
           "direction_type": "",
@@ -15512,6 +16177,18 @@
             },
             {
               "name": "浦东1号2号航站楼",
+              "next": 1.611923,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "浦东机场T3航站楼",
+              "next": 3.74275,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "上海东站",
               "next": null,
               "dwell_time": null,
               "city": "上海"
@@ -15526,12 +16203,24 @@
         },
         {
           "id": "SYJ_1",
-          "start": "浦东1号2号航站楼",
+          "start": "浦东机场T3航站楼",
           "end": "虹桥2号航站楼",
           "is_loop": false,
           "is_fast": false,
           "direction_type": "",
           "station": [
+            {
+              "name": "上海东站",
+              "next": 3.74275,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "浦东机场T3航站楼",
+              "next": 1.611923,
+              "dwell_time": null,
+              "city": "上海"
+            },
             {
               "name": "浦东1号2号航站楼",
               "next": 11.99429,
@@ -16807,6 +17496,1577 @@
               "type": "ground"
             }
           ]
+        }
+      ]
+    },
+    "S22": {
+      "name": "22号线(崇明线)",
+      "english_name": null,
+      "city": "",
+      "color": "#5D3A9B",
+      "open_year": 2026,
+      "maxspeed": 120,
+      "formation": [
+        "6A"
+      ],
+      "power_kw": null,
+      "brake": null,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": null,
+      "link": [
+        "https://baike.baidu.com/item/%E4%B8%8A%E6%B5%B7%E5%9C%B0%E9%93%8122%E5%8F%B7%E7%BA%BF"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "S22_0",
+          "start": "金吉路",
+          "end": "裕安",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "金吉路",
+              "next": 1.859806,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "申江路",
+              "next": 1.373178,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "高宝路",
+              "next": 4.645676,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "凌空北路",
+              "next": 12.221887,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "长兴岛",
+              "next": 13.838748,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "陈家镇",
+              "next": 6.396751,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "东滩",
+              "next": 2.892674,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "裕安",
+              "next": null,
+              "dwell_time": null,
+              "city": "上海"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "S22_1",
+          "start": "裕安",
+          "end": "金吉路",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "裕安",
+              "next": 2.892674,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "东滩",
+              "next": 6.396751,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "陈家镇",
+              "next": 13.838748,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "长兴岛",
+              "next": 12.221887,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "凌空北路",
+              "next": 4.645676,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "高宝路",
+              "next": 1.373178,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "申江路",
+              "next": 1.859806,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "金吉路",
+              "next": null,
+              "dwell_time": null,
+              "city": "上海"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "S21": {
+      "name": "21号线",
+      "english_name": null,
+      "city": "",
+      "color": "#E9C765",
+      "open_year": 2027,
+      "maxspeed": 100,
+      "formation": [
+        "6A"
+      ],
+      "power_kw": null,
+      "brake": null,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": null,
+      "link": [
+        "https://baike.baidu.com/item/%E4%B8%8A%E6%B5%B7%E5%9C%B0%E9%93%8121%E5%8F%B7%E7%BA%BF"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "S21_0",
+          "start": "东靖路",
+          "end": "浦东机场T3航站楼",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "东靖路",
+              "next": 1.914838,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "杨高北路",
+              "next": 1.00076,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "佳林路",
+              "next": 1.431769,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "金桥",
+              "next": 1.452088,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "云桥路",
+              "next": 0.865223,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "浦东足球场",
+              "next": 2.443767,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "龙东大道",
+              "next": 1.230156,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "广兰路",
+              "next": 1.505766,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "古桐南路",
+              "next": 0.927748,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "张衡路",
+              "next": 1.055331,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "学林路",
+              "next": 1.046789,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "博宇路",
+              "next": 1.081574,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "康南路",
+              "next": 2.216606,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "康桥东",
+              "next": 1.493224,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "申江南路",
+              "next": 4.162352,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "迪士尼",
+              "next": 1.623388,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "唐黄路",
+              "next": 2.879037,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "川沙路",
+              "next": 4.821273,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "施新路",
+              "next": 2.198171,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "闻居路",
+              "next": 1.822185,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "金闻路",
+              "next": 1.139628,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "上海东站",
+              "next": 3.74275,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "浦东机场T3航站楼",
+              "next": null,
+              "dwell_time": null,
+              "city": "上海"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "S21_1",
+          "start": "浦东机场T3航站楼",
+          "end": "东靖路",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "浦东机场T3航站楼",
+              "next": 3.74275,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "上海东站",
+              "next": 1.139628,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "金闻路",
+              "next": 1.822185,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "闻居路",
+              "next": 2.198171,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "施新路",
+              "next": 4.821273,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "川沙路",
+              "next": 2.879037,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "唐黄路",
+              "next": 1.623388,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "迪士尼",
+              "next": 4.162352,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "申江南路",
+              "next": 1.493224,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "康桥东",
+              "next": 2.216606,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "康南路",
+              "next": 1.081574,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "博宇路",
+              "next": 1.046789,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "学林路",
+              "next": 1.055331,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "张衡路",
+              "next": 0.927748,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "古桐南路",
+              "next": 1.505766,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "广兰路",
+              "next": 1.230156,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "龙东大道",
+              "next": 2.443767,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "浦东足球场",
+              "next": 0.865223,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "云桥路",
+              "next": 1.452088,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "金桥",
+              "next": 1.431769,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "佳林路",
+              "next": 1.00076,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "杨高北路",
+              "next": 1.914838,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "东靖路",
+              "next": null,
+              "dwell_time": null,
+              "city": "上海"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "S19": {
+      "name": "19号线",
+      "english_name": null,
+      "city": "",
+      "color": "#FFA46B",
+      "open_year": 2027,
+      "maxspeed": 80,
+      "formation": [
+        "6A"
+      ],
+      "power_kw": null,
+      "brake": null,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": null,
+      "link": [
+        "https://baike.baidu.com/item/%E4%B8%8A%E6%B5%B7%E5%9C%B0%E9%93%8119%E5%8F%B7%E7%BA%BF"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "S19_0",
+          "start": "虹建路",
+          "end": "上海宝山站",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "虹建路",
+              "next": 1.140183,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "联曹路",
+              "next": 1.582664,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "景洪路",
+              "next": 1.742965,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "华泾路",
+              "next": 3.122962,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "三林南",
+              "next": 1.797546,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "凌兆新村",
+              "next": 1.683878,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "东方体育中心",
+              "next": 1.410451,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "德州路",
+              "next": 0.875158,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "后滩",
+              "next": 1.640918,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "世博大道",
+              "next": 0.968087,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "中华艺术宫南",
+              "next": 1.757194,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "华丰路",
+              "next": 0.502895,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "南码头路",
+              "next": 1.868403,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "塘桥",
+              "next": 1.562751,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "潍坊路",
+              "next": 0.841623,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "商城路",
+              "next": 1.043308,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "浦东南路",
+              "next": 1.825335,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "提篮桥",
+              "next": 0.814414,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "周家嘴路",
+              "next": 1.162996,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "海伦路",
+              "next": 0.897918,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "甜爱路",
+              "next": 1.249315,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "上海外国语大学",
+              "next": 1.343916,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "凉城路",
+              "next": 0.79128,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "广灵四路",
+              "next": 1.315582,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "车站北路",
+              "next": 1.765571,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "虹湾路",
+              "next": 1.952032,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "一二八纪念路",
+              "next": 1.728071,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "呼玛东路",
+              "next": 0.763975,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "江杨南路",
+              "next": 1.550987,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "泰和路",
+              "next": 1.845316,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "兰岗路",
+              "next": 1.16566,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "铁山路",
+              "next": 0.724893,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "铁通路",
+              "next": 1.560464,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "上海宝山站",
+              "next": null,
+              "dwell_time": null,
+              "city": "上海"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "S19_1",
+          "start": "上海宝山站",
+          "end": "虹建路",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "上海宝山站",
+              "next": 1.560464,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "铁通路",
+              "next": 0.724893,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "铁山路",
+              "next": 1.16566,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "兰岗路",
+              "next": 1.845316,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "泰和路",
+              "next": 1.550987,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "江杨南路",
+              "next": 0.763975,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "呼玛东路",
+              "next": 1.728071,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "一二八纪念路",
+              "next": 1.952032,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "虹湾路",
+              "next": 1.765571,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "车站北路",
+              "next": 1.315582,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "广灵四路",
+              "next": 0.79128,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "凉城路",
+              "next": 1.343916,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "上海外国语大学",
+              "next": 1.249315,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "甜爱路",
+              "next": 0.897918,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "海伦路",
+              "next": 1.162996,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "周家嘴路",
+              "next": 0.814414,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "提篮桥",
+              "next": 1.825335,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "浦东南路",
+              "next": 1.043308,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "商城路",
+              "next": 0.841623,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "潍坊路",
+              "next": 1.562751,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "塘桥",
+              "next": 1.868403,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "南码头路",
+              "next": 0.502895,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "华丰路",
+              "next": 1.757194,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "中华艺术宫南",
+              "next": 0.968087,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "世博大道",
+              "next": 1.640918,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "后滩",
+              "next": 0.875158,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "德州路",
+              "next": 1.410451,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "东方体育中心",
+              "next": 1.683878,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "凌兆新村",
+              "next": 1.797546,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "三林南",
+              "next": 3.122962,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "华泾路",
+              "next": 1.742965,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "景洪路",
+              "next": 1.582664,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "联曹路",
+              "next": 1.140183,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "虹建路",
+              "next": null,
+              "dwell_time": null,
+              "city": "上海"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "S23": {
+      "name": "23号线",
+      "english_name": null,
+      "city": "",
+      "color": "#82B49A",
+      "open_year": 2028,
+      "maxspeed": 80,
+      "formation": [
+        "6A"
+      ],
+      "power_kw": null,
+      "brake": null,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": null,
+      "link": [
+        "https://baike.baidu.com/item/%E5%9C%B0%E9%93%8123%E5%8F%B7%E7%BA%BF"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "S23_0",
+          "start": "上海体育场",
+          "end": "闵行开发区",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "上海体育场",
+              "next": 1.958857,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "龙漕路",
+              "next": 1.283841,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "龙启路",
+              "next": 1.128294,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "上海植物园",
+              "next": 1.140121,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "龙瑞路",
+              "next": 1.493764,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "徐浦大桥",
+              "next": 0.847313,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "华泾路",
+              "next": 2.194094,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "景联路",
+              "next": 1.304245,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "龙吴路",
+              "next": 0.845615,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "澄江路",
+              "next": 1.349613,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "墨江路",
+              "next": 1.677954,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "吴泾北",
+              "next": 1.247769,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "放鹤路",
+              "next": 2.085798,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "紫龙路",
+              "next": 2.34233,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "江川东路",
+              "next": 1.216599,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "紫竹高新区",
+              "next": 1.596948,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "沪金高速",
+              "next": 1.590759,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "东川路",
+              "next": 1.276961,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "金平路",
+              "next": 1.571233,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "华宁路",
+              "next": 1.529348,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "文井路",
+              "next": 1.174782,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "闵行开发区",
+              "next": null,
+              "dwell_time": null,
+              "city": "上海"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "S23_1",
+          "start": "闵行开发区",
+          "end": "上海体育场",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "闵行开发区",
+              "next": 1.174782,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "文井路",
+              "next": 1.529348,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "华宁路",
+              "next": 1.571233,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "金平路",
+              "next": 1.276961,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "东川路",
+              "next": 1.590759,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "沪金高速",
+              "next": 1.596948,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "紫竹高新区",
+              "next": 1.216599,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "江川东路",
+              "next": 2.34233,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "紫龙路",
+              "next": 2.085798,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "放鹤路",
+              "next": 1.247769,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "吴泾北",
+              "next": 1.677954,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "墨江路",
+              "next": 1.349613,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "澄江路",
+              "next": 0.845615,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "龙吴路",
+              "next": 1.304245,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "景联路",
+              "next": 2.194094,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "华泾路",
+              "next": 0.847313,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "徐浦大桥",
+              "next": 1.493764,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "龙瑞路",
+              "next": 1.140121,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "上海植物园",
+              "next": 1.128294,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "龙启路",
+              "next": 1.283841,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "龙漕路",
+              "next": 1.958857,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "上海体育场",
+              "next": null,
+              "dwell_time": null,
+              "city": "上海"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "S20": {
+      "name": "20号线",
+      "english_name": null,
+      "city": "",
+      "color": "#4CA757",
+      "open_year": 2030,
+      "maxspeed": 80,
+      "formation": [
+        "6A"
+      ],
+      "power_kw": null,
+      "brake": null,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": null,
+      "link": [
+        "https://baike.baidu.com/item/%E4%B8%8A%E6%B5%B7%E5%9C%B0%E9%93%8120%E5%8F%B7%E7%BA%BF"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "S20_0",
+          "start": "交通路",
+          "end": "北新园路",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "交通路",
+              "next": 1.766747,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "上海西站",
+              "next": 1.25018,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "真华路",
+              "next": 1.032331,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "新村路",
+              "next": 0.981398,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "平利路",
+              "next": 1.104305,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "大宁公园",
+              "next": 1.504339,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "上海马戏城",
+              "next": 1.749767,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "凉城路",
+              "next": 1.040585,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "广灵二路",
+              "next": 1.30332,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "车站南路",
+              "next": 0.958555,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "万安路",
+              "next": 0.986391,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "江湾镇",
+              "next": 1.220804,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "上海财经大学",
+              "next": 1.349415,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "三门路",
+              "next": 1.501097,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "上海体育大学",
+              "next": 0.889324,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "嫩江路",
+              "next": 1.482194,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "共青森林公园",
+              "next": 3.187006,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "浦东北路",
+              "next": 1.152131,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "张杨北路",
+              "next": 1.804534,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "台南西路",
+              "next": 2.246363,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "北新园路",
+              "next": null,
+              "dwell_time": null,
+              "city": "上海"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "S20_1",
+          "start": "北新园路",
+          "end": "交通路",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "北新园路",
+              "next": 2.246363,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "台南西路",
+              "next": 1.804534,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "张杨北路",
+              "next": 1.152131,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "浦东北路",
+              "next": 3.187006,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "共青森林公园",
+              "next": 1.482194,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "嫩江路",
+              "next": 0.889324,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "上海体育大学",
+              "next": 1.501097,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "三门路",
+              "next": 1.349415,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "上海财经大学",
+              "next": 1.220804,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "江湾镇",
+              "next": 0.986391,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "万安路",
+              "next": 0.958555,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "车站南路",
+              "next": 1.30332,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "广灵二路",
+              "next": 1.040585,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "凉城路",
+              "next": 1.749767,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "上海马戏城",
+              "next": 1.504339,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "大宁公园",
+              "next": 1.104305,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "平利路",
+              "next": 0.981398,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "新村路",
+              "next": 1.032331,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "真华路",
+              "next": 1.25018,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "上海西站",
+              "next": 1.766747,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "交通路",
+              "next": null,
+              "dwell_time": null,
+              "city": "上海"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
         }
       ]
     }
@@ -20906,7 +23166,12 @@
       "PJX": "PJX_0",
       "SYJ": "SYJ_0",
       "SJT1": "SJT1_0",
-      "SJT2": "SJT2_0"
+      "SJT2": "SJT2_0",
+      "S22": "S22_0",
+      "S21": "S21_0",
+      "S19": "S19_0",
+      "S23": "S23_0",
+      "S20": "S20_0"
     }
   }
 }

@@ -74,7 +74,7 @@ def _pick_tram(pois):
     return None
 
 
-def _query(city, keyword, types=None, offset=5, tram=False):
+def _query_pois(city, keyword, types=None, offset=5):
     params = {
         "key": KEY,
         "keywords": keyword,
@@ -88,10 +88,38 @@ def _query(city, keyword, types=None, offset=5, tram=False):
     data = _request(params)
     if data.get("status") != "1":
         raise RuntimeError(f"amap error: {data.get('info')} ({keyword})")
-    pois = data.get("pois") or []
-    if tram:
-        return _pick_tram(pois)
-    return _pick(pois)
+    return data.get("pois") or []
+
+
+def _name_base(poi_name):
+    """去掉 POI 名的括号附注与「站」后缀，得到基名。"""
+    import re as _re
+    s = _re.sub(r"[（(].*?[)）]", "", poi_name or "")
+    s = s.replace("地铁站", "")
+    if s.endswith("站"):
+        s = s[:-1]
+    return s.strip()
+
+
+def name_matches(station_name, poi_name, exact=False):
+    """POI 名称校验：拒绝有轨电车/公交兜底与出入口 POI。
+
+    exact=True 时仅接受基名与站名完全相等（防止 福田->福田口岸、岗厦->岗厦北、
+    湾华->粤泰荔湾华府 这类互含误匹配）；exact=False 允许互含。
+    """
+    import re as _re
+    if not poi_name:
+        return False
+    if "有轨电车" in poi_name or "公交" in poi_name:
+        return False
+    if "出口" in poi_name or _re.search(r"[A-Za-z]?\d*号?口$", poi_name):
+        return False
+    base = _name_base(poi_name)
+    if not base:
+        return False
+    if exact:
+        return base == station_name
+    return base == station_name or base in station_name or station_name in base
 
 
 def geocode(city, keyword, use_cache=True):
@@ -108,15 +136,15 @@ def geocode(city, keyword, use_cache=True):
     for attempt in ("tram_exact", "tram", "metro", "any", "suffixed"):
         try:
             if attempt == "tram_exact":
-                result = _query(city, keyword + "(有轨电车站)")
+                result = _pick(_query_pois(city, keyword + "(有轨电车站)"))
             elif attempt == "tram":
-                result = _query(city, keyword, offset=25, tram=True)
+                result = _pick_tram(_query_pois(city, keyword, offset=25))
             elif attempt == "metro":
-                result = _query(city, keyword, types="150500")
+                result = _pick(_query_pois(city, keyword, types="150500"))
             elif attempt == "any":
-                result = _query(city, keyword)
+                result = _pick(_query_pois(city, keyword))
             else:
-                result = _query(city, keyword + "站", types="150500")
+                result = _pick(_query_pois(city, keyword + "站", types="150500"))
         except RuntimeError as e:
             print(f"  [warn] {ck}: {e}")
             result = None
@@ -127,6 +155,46 @@ def geocode(city, keyword, use_cache=True):
         _save()
     if not result:
         print(f"  [miss] {ck}")
+    return result
+
+
+def geocode_metro(city, keyword, use_cache=True):
+    """地铁站专属检索：只采信名称匹配的 POI（拒绝有轨电车/公交兜底）。
+
+    依次尝试: 地铁类型精确词 -> 地铁类型加「站」-> 全类型名称匹配。
+    返回 (lon, lat, poi_name, address) 或 None。缓存 key 前缀 metro|。
+    """
+    ck = f"m2|{city}|{keyword}"
+    cache = _cache()
+    if use_cache and ck in cache:
+        v = cache[ck]
+        return tuple(v) if v is not None else None
+
+    result = None
+    for attempt in ("metro", "metro_sfx", "any"):
+        try:
+            if attempt == "metro":
+                pois = _query_pois(city, keyword, types="150500", offset=25)
+            elif attempt == "metro_sfx":
+                pois = _query_pois(city, keyword + "站", types="150500", offset=25)
+            else:
+                pois = _query_pois(city, keyword, offset=25)
+        except RuntimeError as e:
+            print(f"  [warn] {ck}: {e}")
+            continue
+        for exact in (True, False):   # 精确名优先，互含兜底
+            for p in pois:
+                if name_matches(keyword, p.get("name", ""), exact):
+                    result = _pick([p])
+                    break
+            if result:
+                break
+        if result:
+            break
+    cache[ck] = list(result) if result else None
+    _save()
+    if not result:
+        print(f"  [metro-miss] {ck}")
     return result
 
 
