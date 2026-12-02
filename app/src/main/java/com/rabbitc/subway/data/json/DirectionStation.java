@@ -21,4 +21,11 @@ public class DirectionStation {
     /** 从本站出发到下一站的实测行车秒数。 */
     @SerializedName("run_time_seconds")
     public Double runTimeSeconds;
+
+    /**
+     * 站点状态（JSON: "status"，可选）。
+     * <p>"pending" = 在建站：线路已铺轨、列车过站不停，该站不参与建图
+     * （首都机场线望京南站）；缺省为正常运营站。</p>
+     */
+    public String status;
 }

@@ -626,11 +626,14 @@ function drawMap(data) {
     d3.select("#loading").style("display", "none");
 
     // --- 填充 activeStationSet（当前显示模式下在营站点） ---
+    // direction.station[].status === "pending" 的单站在建站不算在营：
+    // 线路过站不停（首都机场线望京南站），站本身不能换乘 / 作起终点。
     activeStationSet.clear();
     for (const lineInfo of Object.values(lines)) {
         for (const dir of lineInfo.direction) {
             if (isDirectionVisible(dir)) {
                 for (const st of dir.station) {
+                    if (st.status === 'pending') continue;
                     activeStationSet.add(st.name);
                 }
             }
@@ -914,6 +917,10 @@ function drawMap(data) {
         dirKeys.forEach(k => {
             const dir = rawDirections.find(di => di.key === k);
             if (dir && dir.visible) {
+                // 在建站（过站不停）不计入该线的换乘关系
+                const raw = dir.dirObj && dir.dirObj.station &&
+                    dir.dirObj.station.find(s => s.name === name);
+                if (raw && raw.status === 'pending') return;
                 const gk = dirKeyToGroupKey.get(k);
                 if (gk) uniqueGroupKeys.add(gk);
             }
@@ -1291,8 +1298,11 @@ function drawMap(data) {
     const ELEVATED_CASING_W = 1.55, ELEVATED_CORE_W = 0.7;
     const OVERLAY_CORE_COLOR = '#FFFFFF';
 
-    // 按站对名取该站的采样点并拼成 path d（缺采样返回空串）
-    function pairPathD(pd, fromName, toName) {
+    // 按站对名取该站的采样点并拼成 path d（缺采样返回空串）。
+    // r0/r1（可选，0~1）：沿 from→to 采样序列的比例位置，用来画「区间内某一段」
+    // 的叠加层——例如朱辛庄站出站才入地、机场线进 T3 站前是高架。
+    // 缺省 r0=0 / r1=1（整段）。
+    function pairPathD(pd, fromName, toName, r0, r1) {
         if (!pd.stationPairMap) return "";
         const kk = fromName < toName ? fromName + "|" + toName : toName + "|" + fromName;
         const arrs = pd.stationPairMap[kk];
@@ -1303,7 +1313,24 @@ function drawMap(data) {
             else flat.push(...s.slice(1));
         });
         if (flat.length < 2) return "";
-        return "M" + flat.map(p => p.join(",")).join("L");
+        const a = Math.max(0, Math.min(1, Number(r0) || 0));
+        const b = Math.max(0, Math.min(1, (r1 == null || r1 === '') ? 1 : Number(r1)));
+        if (a <= 0 && b >= 1) {
+            return "M" + flat.map(p => p.join(",")).join("L");
+        }
+        // 切到 [a, b]：整数下标直接取，分数位置沿线段插值，避免断头错位
+        const n = flat.length - 1;
+        const pos = f => Math.max(0, Math.min(n, f * n));
+        const lerp = idx => {
+            const i0 = Math.floor(idx), i1 = Math.min(n, i0 + 1), t = idx - i0;
+            const p0 = flat[i0], p1 = flat[i1];
+            return [p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t];
+        };
+        const i0 = Math.ceil(pos(a)), i1 = Math.floor(pos(b));
+        const out = [lerp(pos(a))];
+        for (let i = i0; i <= i1; i++) out.push(flat[i]);
+        out.push(lerp(pos(b)));
+        return "M" + out.map(p => p.join(",")).join("L");
     }
 
     pathData.forEach(pd => {
@@ -1312,7 +1339,7 @@ function drawMap(data) {
             if (!seg || !seg.from || !seg.to) return;
             const segType = (seg.type || '').toLowerCase();
             if (segType !== 'elevated' && segType !== 'ground') return;
-            const segD = pairPathD(pd, seg.from, seg.to);
+            const segD = pairPathD(pd, seg.from, seg.to, seg.r0, seg.r1);
             if (!segD) return;
             segmentOverlayGroup.append("path")
                 .attr("class", "segment-overlay-path")

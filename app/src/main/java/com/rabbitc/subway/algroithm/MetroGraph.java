@@ -176,9 +176,24 @@ public class MetroGraph {
                 String dirKey = GraphKeyUtils.makeDirKey(lineId, start, end);
                 hasLoopMap.put(lineId, isLoop);
 
-                // 解析站点列表
+                // 解析站点列表；在建站（status=pending）不进图——列车过站不停，
+                // 其两侧距离并入跨站区间（望京南站这类运营线路上的在建换乘站）。
                 List<DirectionStation> stationList = dir.station;
                 if (stationList == null || stationList.isEmpty()) continue;
+
+                List<DirectionStation> openList = new ArrayList<>();
+                double[] pendingDistBefore = new double[stationList.size() + 1];
+                double pendingAcc = 0;
+                for (DirectionStation ds : stationList) {
+                    if (ds.name == null) continue;
+                    if ("pending".equals(ds.status)) {
+                        if (ds.next != null) pendingAcc += ds.next;
+                        continue;
+                    }
+                    pendingDistBefore[openList.size()] = pendingAcc;
+                    pendingAcc = 0;
+                    openList.add(ds);
+                }
 
                 List<String> stationNames = new ArrayList<>();
                 Map<String, Map<String, Double>> adj = new HashMap<>();
@@ -186,36 +201,35 @@ public class MetroGraph {
                 dirStations.put(dirKey, stationNames);
 
                 // 遍历站点，建立相邻距离
-                for (int i = 0; i < stationList.size(); i++) {
-                    DirectionStation ds = stationList.get(i);
-                    String name = ds.name;
-                    if (name == null) continue;
-                    stationNames.add(name);
+                for (int i = 0; i < openList.size(); i++) {
+                    DirectionStation ds = openList.get(i);
+                    stationNames.add(ds.name);
 
-                    if (i < stationList.size() - 1) {
-                        String nxt = stationList.get(i + 1).name;
-                        recordRunTime(dirKey, name, nxt, ds.runTimeSeconds);
-                        // Gson 直接解析 Double，不再需要 getDoubleSafely
+                    if (i < openList.size() - 1) {
+                        DirectionStation nxtDs = openList.get(i + 1);
+                        // 跨在建站的区间距离 = 前站 next + 中间在建站 next 之和
+                        double bridged = pendingDistBefore[i + 1];
                         if (ds.next != null) {
-                            double dist = ds.next;
-                            adj.computeIfAbsent(name, k -> new HashMap<>()).put(nxt, dist);
-                            adj.computeIfAbsent(nxt, k -> new HashMap<>()).put(name, dist);
+                            double dist = ds.next + bridged;
+                            adj.computeIfAbsent(ds.name, k -> new HashMap<>()).put(nxtDs.name, dist);
+                            adj.computeIfAbsent(nxtDs.name, k -> new HashMap<>()).put(ds.name, dist);
+                        }
+                        // 跨在建站的区间运行时间不可靠（缺中间停站），不记录，走距离模型
+                        if (bridged <= 0) {
+                            recordRunTime(dirKey, ds.name, nxtDs.name, ds.runTimeSeconds);
                         }
                     }
                 }
 
                 // 环线闭合边
-                if (isLoop && stationList.size() > 1) {
-                    String first = stationNames.get(0);
-                    String last = stationNames.get(stationNames.size() - 1);
-                    DirectionStation lastDs = stationList.get(stationList.size() - 1);
-                    recordRunTime(dirKey, last, first, lastDs.runTimeSeconds);
-
-                    // 直接使用 Gson 解析出的 Double，非 Number 不再需要强转
+                if (isLoop && openList.size() > 1) {
+                    DirectionStation lastDs = openList.get(openList.size() - 1);
+                    // 闭合区间跨过的在建站 = 尾段未清空的 pending 累计
+                    double bridged = pendingAcc;
                     if (lastDs.next != null) {
-                        double dist = lastDs.next;
-                        adj.computeIfAbsent(last, k -> new HashMap<>()).put(first, dist);
-                        adj.computeIfAbsent(first, k -> new HashMap<>()).put(last, dist);
+                        double dist = lastDs.next + bridged;
+                        adj.computeIfAbsent(lastDs.name, k -> new HashMap<>()).put(openList.get(0).name, dist);
+                        adj.computeIfAbsent(openList.get(0).name, k -> new HashMap<>()).put(lastDs.name, dist);
                     }
                 }
 

@@ -25,7 +25,7 @@ RANGES = {
         "S2": [("远东大道", "海天三路", "elevated"), ("海天三路", "浦东1号2号航站楼", "ground")],
         "S3": [("友谊路", "龙漕路", "elevated"), ("石龙路", "上海南站", "ground"),
                ("铁力路", "江杨北路", "ground")],
-        "S4": [("中潭路", "虹桥路", "elevated"), ("东宝兴路", "宝山路", "elevated")],
+        "S4": [("宝山路", "虹桥路", "elevated")],   # 共线段与 3 号线同轨同标记
         "S5": [("春申路", "莘庄", "ground"), ("奉浦大道", "春申路", "elevated"),
                ("东川路", "闵行开发区", "elevated")],
         "S6": [("五莲路", "港城路", "elevated")],
@@ -51,7 +51,8 @@ RANGES = {
                ("西红门", "高米店北", "elevated")],
         "B5": [("大屯路东", "立水桥南", "elevated"), ("立水桥南", "立水桥", "ground"),
                ("立水桥", "天通苑北", "elevated")],
-        "B8": [("五福堂", "德茂", "elevated"), ("德茂", "瀛海", "elevated")],
+        "B8": [("朱辛庄", "育知路", "elevated", None, 0.35),
+               ("五福堂", "德茂", "elevated"), ("德茂", "瀛海", "elevated")],
         "B13": [("西直门", "柳芳", "ground")],
         "B14": [("张郭庄", "郭庄子", "elevated")],
         "B15": [("后沙峪", "孙河", "elevated")],
@@ -60,7 +61,9 @@ RANGES = {
         "CP": [("昌平西山口", "朱辛庄", "elevated")],
         "YF": [("阎村东", "燕山", "elevated")],
         "S1": [("苹果园", "石厂", "elevated")],
-        "SD": [("三元桥", "3号航站楼", "elevated")],
+        "SD": [("2号航站楼", "3号航站楼", "elevated", 0.75, None),
+               ("望京南", "三元桥", "elevated", None, 0.95),
+               ("3号航站楼", "望京南", "elevated")],
         "DXJ": [("大兴新城", "大兴机场", "elevated")],
         "XJ": [("巴沟", "香山", "ground")],
         "YT1": [("老观里", "定海园", "ground")],
@@ -89,15 +92,21 @@ RANGES = {
 }
 
 
-def expand_range(names, a, b, seg_type):
-    """把站名区间展开成相邻站对；返回 [{from,to,type}] 列表。"""
+def expand_range(names, a, b, seg_type, r0=None, r1=None):
+    """把站名区间展开成相邻站对；返回 [{from,to,type,r0?,r1?}] 列表。
+    r0/r1 只在单站对区间时有意义（多站对无法拆比例）。"""
     if a not in names or b not in names:
         return []
     ia, ib = names.index(a), names.index(b)
     lo, hi = min(ia, ib), max(ia, ib)
     out = []
     for i in range(lo, hi):
-        out.append({"from": names[i], "to": names[i + 1], "type": seg_type})
+        e = {"from": names[i], "to": names[i + 1], "type": seg_type}
+        if r0 is not None:
+            e["r0"] = r0
+        if r1 is not None:
+            e["r1"] = r1
+        out.append(e)
     return out
 
 
@@ -117,8 +126,11 @@ def inject(city_file, line_ranges):
                 continue  # 幂等：已有声明不覆盖
             names = [s["name"] for s in direction["station"]]
             entries = []
-            for (a, b, seg_type) in ranges:
-                entries.extend(expand_range(names, a, b, seg_type))
+            for t in ranges:
+                a, b, seg_type = t[0], t[1], t[2]
+                r0 = t[3] if len(t) > 3 else None
+                r1 = t[4] if len(t) > 4 else None
+                entries.extend(expand_range(names, a, b, seg_type, r0, r1))
             if entries:
                 direction["segment_types"] = entries
                 total += len(entries)

@@ -1,9 +1,16 @@
 // 临时调试脚本：通过 Chrome DevTools Protocol 读取 WebView 内部状态
 // 用法: node tools/devtools_eval.js "<expression>"
+//       node tools/devtools_eval.js --file tools/out/expr.txt
+const fs = require('fs');
 const port = 9222;
 
 async function main() {
-    const expr = process.argv[2] || 'document.title';
+    let expr;
+    if (process.argv[2] === '--file') {
+        expr = fs.readFileSync(process.argv[3], 'utf-8');
+    } else {
+        expr = process.argv[2] || 'document.title';
+    }
     const pages = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
     // 取可见的全屏页面（第一个 attached 且 visible）
     const page = pages.find(p => p.type === 'page') || pages[0];

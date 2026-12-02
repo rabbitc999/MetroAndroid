@@ -26,6 +26,7 @@ import com.rabbitc.subway.utils.LineTagUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -421,8 +422,9 @@ public class LineMapView extends View {
         List<PointF> samples = GraphicsViewUtils.createSmoothPoints(points, isLoop, SMOOTH_SEGMENTS);
         if (samples.isEmpty()) return;
 
-        // 1) segment_types：只处理相邻站（与 map.js 同口径）
-        Set<Integer> elevatedPairs = new HashSet<>();
+        // 1) segment_types：只处理相邻站（与 map.js 同口径）。
+        //    r0/r1（可选）= 沿方向站序的站对采样比例，画「区间内某一段」。
+        Map<Integer, float[]> elevatedPairs = new HashMap<>();
         if (dir.segmentTypes != null) {
             for (SegmentType seg : dir.segmentTypes) {
                 if (seg == null || seg.from == null || seg.to == null) continue;
@@ -431,7 +433,14 @@ public class LineMapView extends View {
                 int i = stations.indexOf(seg.from);
                 int j = stations.indexOf(seg.to);
                 if (i < 0 || j < 0 || Math.abs(i - j) != 1) continue;
-                elevatedPairs.add(Math.min(i, j));
+                int pairIdx = Math.min(i, j);
+                float r0 = seg.r0 == null ? 0f : seg.r0.floatValue();
+                float r1 = seg.r1 == null ? 1f : seg.r1.floatValue();
+                if (r0 <= 0f && r1 >= 1f) {
+                    elevatedPairs.put(pairIdx, null);   // 整段
+                } else {
+                    elevatedPairs.put(pairIdx, new float[]{r0, r1});
+                }
             }
         }
 
@@ -454,18 +463,20 @@ public class LineMapView extends View {
                 }
             }
         }
-        farePairs.removeAll(elevatedPairs); // 高架胶囊已覆盖的段不再叠白芯
+        farePairs.removeAll(elevatedPairs.keySet()); // 高架胶囊已覆盖的段不再叠白芯
 
         // 逐段取平滑采样子段绘制
-        for (Integer pairIdx : elevatedPairs) {
-            Path sub = smoothSubPath(samples, points, pairIdx);
+        for (Map.Entry<Integer, float[]> e : elevatedPairs.entrySet()) {
+            float[] rr = e.getValue();
+            Path sub = smoothSubPath(samples, points, e.getKey(),
+                    rr == null ? 0f : rr[0], rr == null ? 1f : rr[1]);
             if (sub != null) {
                 canvas.drawPath(sub, overlayCasingPaint);
                 canvas.drawPath(sub, overlayCorePaint);
             }
         }
         for (Integer pairIdx : farePairs) {
-            Path sub = smoothSubPath(samples, points, pairIdx);
+            Path sub = smoothSubPath(samples, points, pairIdx, 0f, 1f);
             if (sub != null) {
                 canvas.drawPath(sub, fareCasingPaint);
                 canvas.drawPath(sub, fareCorePaint);
@@ -476,22 +487,53 @@ public class LineMapView extends View {
     /**
      * 取第 pairIdx 段（站 pairIdx → pairIdx+1）的平滑采样子路径。
      * 每段贡献 SMOOTH_SEGMENTS 个采样且不含端点，末站采样缺失时补上精确站坐标。
+     * r0/r1（0~1）：沿方向站序在该段采样上的比例位置，画「区间内某一段」；
+     * 缺省 0/1 = 整段。分数位置沿线段插值，避免断头错位。
      */
-    private Path smoothSubPath(List<PointF> samples, List<PointF> points, int pairIdx) {
+    private Path smoothSubPath(List<PointF> samples, List<PointF> points, int pairIdx,
+                               float r0, float r1) {
         int from = pairIdx * SMOOTH_SEGMENTS;
         if (from < 0 || from >= samples.size()) return null;
         int to = Math.min((pairIdx + 1) * SMOOTH_SEGMENTS, samples.size() - 1);
-        Path path = new Path();
-        path.moveTo(samples.get(from).x, samples.get(from).y);
+        List<PointF> sub = new ArrayList<>();
+        sub.add(samples.get(from));
         for (int i = from + 1; i <= to; i++) {
-            path.lineTo(samples.get(i).x, samples.get(i).y);
+            sub.add(samples.get(i));
         }
         // 最后一段的终点采样缺失时，补精确站坐标（与主线缺口一致，胶囊能盖住）
         if ((pairIdx + 1) * SMOOTH_SEGMENTS > to && pairIdx + 1 < points.size()) {
-            PointF end = points.get(pairIdx + 1);
-            path.lineTo(end.x, end.y);
+            sub.add(points.get(pairIdx + 1));
         }
+        if (sub.size() < 2) return null;
+
+        r0 = Math.max(0f, Math.min(1f, r0));
+        r1 = Math.max(0f, Math.min(1f, r1));
+        int n = sub.size() - 1;
+        int i0 = (int) Math.ceil(r0 * n), i1 = (int) Math.floor(r1 * n);
+        Path path = new Path();
+        if (r0 <= 0f && r1 >= 1f) {
+            path.moveTo(sub.get(0).x, sub.get(0).y);
+            for (int i = 1; i < sub.size(); i++) path.lineTo(sub.get(i).x, sub.get(i).y);
+            return path;
+        }
+        PointF a = lerpPoint(sub, r0 * n);
+        PointF b = lerpPoint(sub, r1 * n);
+        path.moveTo(a.x, a.y);
+        for (int i = i0; i <= i1 && i < sub.size(); i++) {
+            path.lineTo(sub.get(i).x, sub.get(i).y);
+        }
+        path.lineTo(b.x, b.y);
         return path;
+    }
+
+    /** 沿折线按点数比例取插值点（与 map.js 的 pairPathD 切取口径一致）。 */
+    private static PointF lerpPoint(List<PointF> pts, float idx) {
+        int n = pts.size() - 1;
+        float f = Math.max(0f, Math.min(n, idx));
+        int i0 = (int) f, i1 = Math.min(n, i0 + 1);
+        float t = f - i0;
+        PointF p0 = pts.get(i0), p1 = pts.get(i1);
+        return new PointF(p0.x + (p1.x - p0.x) * t, p0.y + (p1.y - p0.y) * t);
     }
 
     // ==================== 绘制换乘站 ====================
