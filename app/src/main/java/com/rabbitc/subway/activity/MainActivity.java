@@ -500,6 +500,12 @@ public class MainActivity extends AppCompatActivity {
             mainDrawer.closeDrawers();
             startActivity(new Intent(MainActivity.this, MapManageActivity.class));
         });
+        // 多端同步：两台手机互换打卡与行程，走局域网，不起服务器
+        setDrawerAction(findViewById(R.id.syncBtn), v -> {
+            hideKeyboard();
+            mainDrawer.closeDrawers();
+            startActivity(new Intent(MainActivity.this, SyncActivity.class));
+        });
         setDrawerAction(findViewById(R.id.btnEditProfile),
                 v -> startActivity(new Intent(MainActivity.this, EditProfileActivity.class)));
 

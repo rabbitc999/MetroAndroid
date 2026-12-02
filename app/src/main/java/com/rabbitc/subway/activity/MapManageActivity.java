@@ -31,6 +31,7 @@ import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.data.DataLoader;
 import com.rabbitc.subway.data.MapFileInfo;
 import com.rabbitc.subway.network.SyncCallback;
+import com.rabbitc.subway.network.SyncProtocol;
 import com.rabbitc.subway.network.TcpSyncClient;
 import com.rabbitc.subway.network.UdpDiscoveryResponder;
 import com.rabbitc.subway.utils.RouteSession;
@@ -512,6 +513,10 @@ public class MapManageActivity extends AppCompatActivity {
 
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("设备同步");
+
+        // 手机互传有独立页面（本机开监听 / 连到对方 / 看日志），这里只做一跳。
+        builder.setNeutralButton("手机互传", (dialog, which) ->
+                startActivity(new android.content.Intent(this, SyncActivity.class)));
 
         // 根据连接状态显示不同按钮
         if (tcpSyncClient != null && tcpSyncClient.isConnected()) {
