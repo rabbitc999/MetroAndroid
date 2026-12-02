@@ -3,7 +3,7 @@
   "author": "小兔糖糖_OvO",
   "version": "V1.0",
   "create_date": "",
-  "update_date": "2026-12-01",
+  "update_date": "2026-12-02",
   "other_cities": [
     "苏州"
   ],
@@ -5637,6 +5637,153 @@
       "otherNames": [],
       "lines": [],
       "link": []
+    },
+    {
+      "name": "诸光路",
+      "lon": 121.293238,
+      "lat": 31.194334,
+      "city": "上海",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "S13",
+          "start": "诸光路",
+          "end": "丹桂路",
+          "status": "pending"
+        },
+        {
+          "id": "S13",
+          "start": "丹桂路",
+          "end": "诸光路",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "name": "纪翟路",
+      "lon": 121.278196,
+      "lat": 31.22984,
+      "city": "上海",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "S13",
+          "start": "诸光路",
+          "end": "丹桂路",
+          "status": "pending"
+        },
+        {
+          "id": "S13",
+          "start": "丹桂路",
+          "end": "诸光路",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "name": "芳乐路",
+      "lon": 121.265849,
+      "lat": 31.217772,
+      "city": "上海",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "S13",
+          "start": "诸光路",
+          "end": "丹桂路",
+          "status": "pending"
+        },
+        {
+          "id": "S13",
+          "start": "丹桂路",
+          "end": "诸光路",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "name": "季乐路",
+      "lon": 121.277968,
+      "lat": 31.21111,
+      "city": "上海",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "S13",
+          "start": "诸光路",
+          "end": "丹桂路",
+          "status": "pending"
+        },
+        {
+          "id": "S13",
+          "start": "丹桂路",
+          "end": "诸光路",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "name": "运乐路",
+      "lon": 121.283138,
+      "lat": 31.204527,
+      "city": "上海",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "S13",
+          "start": "诸光路",
+          "end": "丹桂路",
+          "status": "pending"
+        },
+        {
+          "id": "S13",
+          "start": "丹桂路",
+          "end": "诸光路",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "name": "高科中路",
+      "lon": 121.634318,
+      "lat": 31.203909,
+      "city": "上海",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "S13",
+          "start": "诸光路",
+          "end": "丹桂路",
+          "status": "pending"
+        },
+        {
+          "id": "S13",
+          "start": "丹桂路",
+          "end": "诸光路",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "name": "丹桂路",
+      "lon": 121.632282,
+      "lat": 31.222713,
+      "city": "上海",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "S13",
+          "start": "诸光路",
+          "end": "丹桂路",
+          "status": "pending"
+        },
+        {
+          "id": "S13",
+          "start": "丹桂路",
+          "end": "诸光路",
+          "status": "pending"
+        }
+      ]
     }
   ],
   "lines": {
@@ -8615,12 +8762,42 @@
       "direction": [
         {
           "id": "S13_0",
-          "start": "金运路",
-          "end": "张江路",
+          "start": "诸光路",
+          "end": "丹桂路",
           "is_loop": false,
           "is_fast": false,
           "direction_type": "",
           "station": [
+            {
+              "name": "诸光路",
+              "next": 1.56,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "运乐路",
+              "next": 0.92,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "季乐路",
+              "next": 1.44,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "芳乐路",
+              "next": 1.87,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "纪翟路",
+              "next": 4.13,
+              "dwell_time": null,
+              "city": "上海"
+            },
             {
               "name": "金运路",
               "next": 1.34,
@@ -8803,6 +8980,18 @@
             },
             {
               "name": "张江路",
+              "next": 1.72,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "高科中路",
+              "next": 2.19,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "丹桂路",
               "next": null,
               "dwell_time": null,
               "city": "上海"
@@ -8817,15 +9006,27 @@
         },
         {
           "id": "S13_1",
-          "start": "张江路",
-          "end": "金运路",
+          "start": "丹桂路",
+          "end": "诸光路",
           "is_loop": false,
           "is_fast": false,
           "direction_type": "",
           "station": [
             {
+              "name": "高科中路",
+              "next": 1.72,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "丹桂路",
+              "next": 2.19,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
               "name": "张江路",
-              "next": 1.53,
+              "next": 1.72,
               "dwell_time": null,
               "city": "上海"
             },
@@ -9005,6 +9206,36 @@
             },
             {
               "name": "金运路",
+              "next": null,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "纪翟路",
+              "next": 4.13,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "芳乐路",
+              "next": 1.87,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "季乐路",
+              "next": 1.44,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "运乐路",
+              "next": 0.92,
+              "dwell_time": null,
+              "city": "上海"
+            },
+            {
+              "name": "诸光路",
               "next": null,
               "dwell_time": null,
               "city": "上海"
@@ -18923,6 +19154,55 @@
         "line": "S18",
         "from": "通南路",
         "to": "康文路"
+      },
+      {
+        "date": "2026-06-30",
+        "op": "station_status",
+        "line": "S13",
+        "station": "诸光路",
+        "status": "deferred"
+      },
+      {
+        "date": "2026-06-30",
+        "op": "station_status",
+        "line": "S13",
+        "station": "纪翟路",
+        "status": "deferred"
+      },
+      {
+        "date": "2026-06-30",
+        "op": "station_status",
+        "line": "S13",
+        "station": "芳乐路",
+        "status": "deferred"
+      },
+      {
+        "date": "2026-06-30",
+        "op": "station_status",
+        "line": "S13",
+        "station": "季乐路",
+        "status": "deferred"
+      },
+      {
+        "date": "2026-06-30",
+        "op": "station_status",
+        "line": "S13",
+        "station": "运乐路",
+        "status": "deferred"
+      },
+      {
+        "date": "2026-06-30",
+        "op": "station_status",
+        "line": "S13",
+        "station": "高科中路",
+        "status": "deferred"
+      },
+      {
+        "date": "2026-06-30",
+        "op": "station_status",
+        "line": "S13",
+        "station": "丹桂路",
+        "status": "deferred"
       }
     ],
     "canon": {
