@@ -86,13 +86,87 @@ def transfer_stations(d):
     return out
 
 
-# 跨市线路的候选城市回退（广州 JSON 含佛山段）
+# 跨市线路的候选城市回退（广州 JSON 含佛山段；北京平谷线/雄安线含河北段）
 CITY_CHAIN = {
-    "北京": ["北京"],
-    "上海": ["上海"],
-    "广州": ["广州", "佛山"],
+    "北京": ["北京", "廊坊", "雄安"],
+    "上海": ["上海", "苏州"],
+    "广州": ["广州", "佛山", "中山"],
     "深圳": ["深圳"],
 }
+
+
+def line_owners(d):
+    """站名 -> JSON 线路号集合（如 {'2号线','8号线'}），口径同 transfer_stations。
+
+    「2号线/8号线贯通」解析出两个线路号；special 线（有轨电车）排除。
+    """
+    import re
+    owners = {}
+    for key, line in d['lines'].items():
+        if line.get('special'):
+            continue
+        nums = set()
+        for m in re.finditer(r'(\d+)号线', line.get('name') or key):
+            nums.add(m.group(1) + '号线')
+        base = re.sub(r'(\d+号线|贯通|.*号线/)', '', line.get('name') or '').strip()
+        if base and ('线' in base):
+            nums.add(base)
+        for dr in line.get('direction', []):
+            for s in dr.get('station', []):
+                owners.setdefault(s['name'], set()).update(nums)
+    return owners
+
+
+def poi_line_names(addr):
+    """解析高德 POI address 的线路集合：「10号线;13号线」「(在建)20号线一期东段;10号线」。
+
+    返回 (lines, has_line_info)：has_line_info=False 表示 addr 是纯道路/地名锚点。
+    """
+    import re
+    s = (addr or '').replace('（', '(').replace('）', ')')
+    segs = [t.strip() for t in re.split(r'[;；、,，]', s) if t.strip()]
+    lines, has_num = set(), False
+    for seg in segs:
+        m = re.search(r'(\d+)号线', seg)
+        if m:
+            lines.add(m.group(1) + '号线')
+            has_num = True
+        elif '线' in seg:   # 非编号线路：市域机场线、浦江线…
+            lines.add(re.sub(r'\(在建\)|在建', '', seg).strip())
+            has_num = has_num or '市域' in seg
+        else:
+            lines.add(seg)
+    return lines, has_num
+
+
+def cand_line_ok(json_lines, addr):
+    """候选 POI 线路归属校验：True 吻合 / False 明确不匹配 / None 无法判定。"""
+    lines, has_info = poi_line_names(addr)
+    if not has_info:
+        return None
+    return bool(lines & json_lines)
+
+
+def kw_variants(name):
+    """站名检索变体：去括号主名、分隔符拆段、去「站」尾。
+
+    注意：括号内名不进变体——多为地名注解（如「区少年宫(萝岗)」的「萝岗」），
+    会误命中同名地铁站。
+    """
+    import re
+    v = [name]
+    s = re.sub(r"[（(].*?[)）]", "", name).strip()
+    if s and s != name and len(s) >= 2:
+        v.append(s)
+    for sep in ("・", "·", "—", "－"):
+        if sep in name:
+            for part in name.split(sep):
+                p = part.strip()
+                if len(p) >= 2 and p not in v:
+                    v.append(p)
+    if name.endswith("站") and len(name) > 3 and name[:-1] not in v:
+        v.append(name[:-1])
+    return v
 
 
 def main():
@@ -104,40 +178,58 @@ def main():
         p = f'app/src/main/assets/map/{c}.json'
         d = json.load(open(p, encoding='utf-8'))
         city = CITY_SHORT[c]
+        owners = line_owners(d)
         tss = transfer_stations(d) if not all_stations else d['stations']
         print(f'== {c}: {len(tss)} 站（{"全部" if all_stations else "换乘站"}）==', flush=True)
         changed = 0
         for s in tss:
             name = s['name']
-            # 多城择优：第一城结果可疑（超远/名称不符）时尝试下一城
-            best = None
+            json_lines = owners.get(name, set())
+            # hint：JSON 现坐标转 GCJ-02，供周边检索兜底
+            hint = wgs2gcj(s['lon'], s['lat'])
+            # 多城择优：线路吻合 > 名称/距离；线路明确不匹配的候选降级为 fallback
+            best = fallback = None
             for cty in CITY_CHAIN[city]:
-                r = geocode_metro(cty, name)
-                if not r:
-                    continue
-                wlon, wlat = gcj2wgs(r[0], r[1])
-                dm = dist_m(s['lon'], s['lat'], wlon, wlat)
-                cand = (dm, wlon, wlat, r[2], r[3], cty)
-                if dm < 1500:
-                    best = cand
+                for kw in kw_variants(name):
+                    r = geocode_metro(cty, kw, hint=hint)
+                    if not r:
+                        continue
+                    wlon, wlat = gcj2wgs(r[0], r[1])
+                    dm = dist_m(s['lon'], s['lat'], wlon, wlat)
+                    cand = (dm, wlon, wlat, r[2], r[3], cty)
+                    lok = cand_line_ok(json_lines, r[3])
+                    if dm < 1500:
+                        if lok is not False:
+                            best = cand
+                            break
+                        if fallback is None or dm < fallback[0]:
+                            fallback = cand
+                        continue
+                    if lok is not False and (best is None or dm < best[0]):
+                        best = cand
+                if best and best[0] < 1500:
                     break
-                if best is None or dm < best[0]:
-                    best = cand
+            if not best and fallback:
+                best = fallback
             if not best:
                 report.append((c, name, '名称不匹配/无结果', None, None, None, None))
                 continue
             dm, wlon, wlat, poi, addr, cty = best
+            lok = cand_line_ok(json_lines, addr)
             if dm > REPORT_M:
                 tag = f'{dm:.0f}m'
                 if dm >= NAME_CAP:
                     tag += '(疑似同名站,不写回)'
+                elif lok is False:
+                    tag += '(线路不匹配,不写回)'
                 report.append((c, name, tag,
                                (s['lon'], s['lat']), (wlon, wlat), poi, addr))
                 # 只写回「高德地铁站 POI」类：POI 即高德瓦片上显示的地铁站位置，
                 # 写回后与瓦片天然重合。道路/小区锚点类 POI 不盲写（另行精修）。
+                # 线路归属不吻合的候选（同名异线/公交站误命中）不写回。
                 # 偏差 <1000m 排除同名站误匹配；>120m 才需要动。
                 is_metro_poi = '地铁站' in (poi or '')
-                if apply and REPORT_M < dm < 1000 and is_metro_poi:
+                if apply and REPORT_M < dm < 1000 and is_metro_poi and lok is not False:
                     s['lon'] = round(wlon, 6)
                     s['lat'] = round(wlat, 6)
                     changed += 1

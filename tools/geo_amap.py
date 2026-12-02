@@ -74,12 +74,32 @@ def _pick_tram(pois):
     return None
 
 
-def _query_pois(city, keyword, types=None, offset=5):
+def _query_pois(city, keyword, types=None, offset=5, national=False):
     params = {
         "key": KEY,
         "keywords": keyword,
-        "city": city,
-        "citylimit": "true",
+        "offset": offset,
+        "page": 1,
+    }
+    if not national and city:
+        params["city"] = city
+        params["citylimit"] = "true"
+    if types:
+        params["types"] = types
+    data = _request(params)
+    if data.get("status") != "1":
+        raise RuntimeError(f"amap error: {data.get('info')} ({keyword})")
+    return data.get("pois") or []
+
+
+def _query_around(keyword, lon, lat, radius=2500, types=None, offset=25):
+    """周边检索：以 (lon, lat)（GCJ-02）为圆心，按距离升序返回候选。"""
+    params = {
+        "key": KEY,
+        "keywords": keyword,
+        "location": f"{lon:.6f},{lat:.6f}",
+        "radius": radius,
+        "sortrule": "distance",
         "offset": offset,
         "page": 1,
     }
@@ -101,16 +121,19 @@ def _name_base(poi_name):
     return s.strip()
 
 
-def name_matches(station_name, poi_name, exact=False):
+def name_matches(station_name, poi_name, exact=False, allow_bus=False):
     """POI 名称校验：拒绝有轨电车/公交兜底与出入口 POI。
 
     exact=True 时仅接受基名与站名完全相等（防止 福田->福田口岸、岗厦->岗厦北、
     湾华->粤泰荔湾华府 这类互含误匹配）；exact=False 允许互含。
+    allow_bus=True 时放行公交站名（在建站周边公交兜底档专用），仍拒有轨电车。
     """
     import re as _re
     if not poi_name:
         return False
-    if "有轨电车" in poi_name or "公交" in poi_name:
+    if "有轨电车" in poi_name:
+        return False
+    if "公交" in poi_name and not allow_bus:
         return False
     if "出口" in poi_name or _re.search(r"[A-Za-z]?\d*号?口$", poi_name):
         return False
@@ -158,38 +181,66 @@ def geocode(city, keyword, use_cache=True):
     return result
 
 
-def geocode_metro(city, keyword, use_cache=True):
+def geocode_metro(city, keyword, use_cache=True, hint=None):
     """地铁站专属检索：只采信名称匹配的 POI（拒绝有轨电车/公交兜底）。
 
-    依次尝试: 地铁类型精确词 -> 地铁类型加「站」-> 全类型名称匹配。
-    返回 (lon, lat, poi_name, address) 或 None。缓存 key 前缀 metro|。
+    检索链（前者优先，逐级放宽）:
+      1. 城市内 地铁类型 站名
+      2. 城市内 地铁类型 站名+「站」
+      3. 周边检索 hint 半径 2.5km 地铁类型（hint 为 JSON 现坐标 GCJ-02）
+      4. 城市内 全类型 名称匹配
+      5. 周边检索 全类型 / 公交站 150400（在建站常已有同名公交站先行）
+      6. 全国 地铁类型（仅精确同名，防异地同名误匹配）
+    返回 (lon, lat, poi_name, address, hit_stage) 或 None。缓存 key 前缀 m3|。
     """
-    ck = f"m2|{city}|{keyword}"
+    ck = f"m3|{city}|{keyword}"
     cache = _cache()
     if use_cache and ck in cache:
         v = cache[ck]
         return tuple(v) if v is not None else None
 
+    def _match(pois, allow_bus=False, exact_only=False):
+        for exact in ((True,) if exact_only else (True, False)):
+            for p in pois:
+                if name_matches(keyword, p.get("name", ""), exact, allow_bus=allow_bus):
+                    r = _pick([p])
+                    if r:
+                        return r
+        return None
+
     result = None
-    for attempt in ("metro", "metro_sfx", "any"):
+    attempts = [
+        ("metro", lambda: _match(_query_pois(city, keyword, types="150500", offset=25))),
+        ("metro_sfx", lambda: _match(_query_pois(city, keyword + "站", types="150500", offset=25))),
+    ]
+    if hint:
+        hlon, hlat = hint
+        # 周边兜底仅精确同名：防止在建站「清湖学校」互含误命中既有站「清湖」
+        attempts += [
+            ("around_metro", lambda: _match(_query_around(keyword, hlon, hlat, types="150500"), exact_only=True)),
+        ]
+    attempts.append(("any", lambda: _match(_query_pois(city, keyword, offset=25))))
+    if hint:
+        hlon, hlat = hint
+        attempts += [
+            ("around_any", lambda: _match(_query_around(keyword, hlon, hlat), exact_only=True)),
+            # 在建地铁站常已有同名公交站先行布设：允许公交名，但仍拒有轨电车
+            ("around_bus", lambda: _match(_query_around(keyword, hlon, hlat, types="150400"), allow_bus=True, exact_only=True)),
+        ]
+    # 全国兜底：仅精确同名地铁站，防止「花桥」命中崇明这类异地同名
+    attempts.append(("national", lambda: _match([
+        p for p in _query_pois(None, keyword, types="150500", offset=25, national=True)
+        if name_matches(keyword, p.get("name", ""), True)
+    ]) or None))
+
+    for stage, fn in attempts:
         try:
-            if attempt == "metro":
-                pois = _query_pois(city, keyword, types="150500", offset=25)
-            elif attempt == "metro_sfx":
-                pois = _query_pois(city, keyword + "站", types="150500", offset=25)
-            else:
-                pois = _query_pois(city, keyword, offset=25)
+            result = fn()
         except RuntimeError as e:
             print(f"  [warn] {ck}: {e}")
             continue
-        for exact in (True, False):   # 精确名优先，互含兜底
-            for p in pois:
-                if name_matches(keyword, p.get("name", ""), exact):
-                    result = _pick([p])
-                    break
-            if result:
-                break
         if result:
+            result = result + (stage,)
             break
     cache[ck] = list(result) if result else None
     _save()
