@@ -1,4 +1,4 @@
-package com.rabbitc.subway.algroithm;
+package com.rabbitc.subway.algorithm;
 
 import android.util.Pair;
 

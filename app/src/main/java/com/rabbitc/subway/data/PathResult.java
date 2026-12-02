@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * 路径规划结果，包含换乘次数和路径节点列表。
  * <p>
- * 由 {@link com.rabbitc.subway.algroithm.MetroGraph} 返回。
+ * 由 {@link com.rabbitc.subway.algorithm.MetroGraph} 返回。
  * </p>
  */
 public class PathResult {

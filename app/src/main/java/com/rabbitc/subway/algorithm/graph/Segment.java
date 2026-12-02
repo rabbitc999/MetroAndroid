@@ -1,4 +1,4 @@
-package com.rabbitc.subway.algroithm.graph;
+package com.rabbitc.subway.algorithm.graph;
 
 import java.util.List;
 

@@ -10,7 +10,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.rabbitc.subway.R;
-import com.rabbitc.subway.algroithm.MetroGraph;
+import com.rabbitc.subway.algorithm.MetroGraph;
 import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.data.json.MetroData;
 import com.rabbitc.subway.view.SubwayMapView;

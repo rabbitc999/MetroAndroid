@@ -4,8 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import com.rabbitc.subway.utils.GraphKeyUtils;
-import com.rabbitc.subway.algroithm.FareCalculator;
-import com.rabbitc.subway.algroithm.MetroGraph;
+import com.rabbitc.subway.algorithm.FareCalculator;
+import com.rabbitc.subway.algorithm.MetroGraph;
 
 import java.util.List;
 
@@ -21,7 +21,7 @@ import java.util.List;
  *   <li>{@link #fromContext(Context)} — 从 SharedPreferences 读取用户自定义权重</li>
  * </ul>
  *
- * @see com.rabbitc.subway.algroithm.MetroGraph
+ * @see com.rabbitc.subway.algorithm.MetroGraph
  */
 public class SearchWeight {
     /** 距离权重（公里数），值越大越偏向短距离路径 */

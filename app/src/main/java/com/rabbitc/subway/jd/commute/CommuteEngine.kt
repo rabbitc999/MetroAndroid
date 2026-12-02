@@ -1,8 +1,8 @@
 package com.rabbitc.subway.jd.commute
 
 import android.content.Context
-import com.rabbitc.subway.algroithm.MetroGraph
-import com.rabbitc.subway.algroithm.TimeCalculator
+import com.rabbitc.subway.algorithm.MetroGraph
+import com.rabbitc.subway.algorithm.TimeCalculator
 import com.rabbitc.subway.data.DataCache
 import com.rabbitc.subway.data.SearchWeight
 

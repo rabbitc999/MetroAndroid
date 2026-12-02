@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * 票价计算中的分段信息，表示路径中一段连续同方向的行驶区间。
  * <p>
- * 用于票价计算器 {@link com.rabbitc.subway.algroithm.FareCalculator}。
+ * 用于票价计算器 {@link com.rabbitc.subway.algorithm.FareCalculator}。
  * </p>
  */
 public class FareSegmentInfo {

@@ -24,7 +24,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.rabbitc.subway.R;
 import com.rabbitc.subway.adapter.FuzzyStationAdapter;
-import com.rabbitc.subway.algroithm.MetroGraph;
+import com.rabbitc.subway.algorithm.MetroGraph;
 import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.data.json.Line;
 import com.rabbitc.subway.data.json.MetroData;

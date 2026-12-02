@@ -1,13 +1,12 @@
-package com.rabbitc.subway.algroithm;
+package com.rabbitc.subway.algorithm;
 
-import android.util.Log;
 import android.util.Pair;
 
 import androidx.annotation.NonNull;
 
-import com.rabbitc.subway.algroithm.graph.Edge;
-import com.rabbitc.subway.algroithm.graph.NodeState;
-import com.rabbitc.subway.algroithm.graph.Segment;
+import com.rabbitc.subway.algorithm.graph.Edge;
+import com.rabbitc.subway.algorithm.graph.NodeState;
+import com.rabbitc.subway.algorithm.graph.Segment;
 import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.data.PathResult;
 import com.rabbitc.subway.data.RouteSegment;

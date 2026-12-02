@@ -14,8 +14,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.rabbitc.subway.R;
-import com.rabbitc.subway.algroithm.MetroGraph;
-import com.rabbitc.subway.algroithm.TimeCalculator;
+import com.rabbitc.subway.algorithm.MetroGraph;
+import com.rabbitc.subway.algorithm.TimeCalculator;
 import com.rabbitc.subway.adapter.RouteSegmentAdapter;
 import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.data.PathResult;
@@ -28,14 +28,6 @@ import com.rabbitc.subway.utils.LocationHelper;
 import com.rabbitc.subway.utils.TripHistoryManager;
 import com.rabbitc.subway.utils.WidgetUtils;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;

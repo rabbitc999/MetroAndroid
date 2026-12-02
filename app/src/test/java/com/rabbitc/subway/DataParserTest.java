@@ -1,6 +1,6 @@
 package com.rabbitc.subway;
 
-import com.rabbitc.subway.algroithm.MetroGraph;
+import com.rabbitc.subway.algorithm.MetroGraph;
 import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.data.DataParser;
 import com.rabbitc.subway.data.PathResult;

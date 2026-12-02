@@ -1,4 +1,4 @@
-package com.rabbitc.subway.algroithm;
+package com.rabbitc.subway.algorithm;
 
 import com.rabbitc.subway.data.parse.CrowdRule;
 import com.rabbitc.subway.data.DataCache;

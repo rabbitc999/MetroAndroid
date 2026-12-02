@@ -12,7 +12,7 @@ import android.webkit.WebView;
 import android.webkit.WebChromeClient;
 import android.webkit.WebViewClient;
 
-import com.rabbitc.subway.algroithm.MetroGraph;
+import com.rabbitc.subway.algorithm.MetroGraph;
 import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.data.DataLoader;
 import com.rabbitc.subway.data.PathResult;

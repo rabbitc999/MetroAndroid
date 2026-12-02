@@ -5,7 +5,7 @@ import java.io.Serializable;
 /**
  * 行程分段信息，用于展示路径中每一段的具体细节。
  * <p>
- * 由 {@link com.rabbitc.subway.algroithm.MetroGraph#getRouteSegments(List)} 构建。
+ * 由 {@link com.rabbitc.subway.algorithm.MetroGraph#getRouteSegments(List)} 构建。
  * </p>
  */
 public class RouteSegment implements Serializable {

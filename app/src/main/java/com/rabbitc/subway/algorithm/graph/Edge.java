@@ -1,4 +1,4 @@
-package com.rabbitc.subway.algroithm.graph;
+package com.rabbitc.subway.algorithm.graph;
 
 /**
  * 图中的边，表示两个节点之间的连接。
