@@ -31,8 +31,25 @@ android {
         }
     }
 
+    // release 用本机的调试签名库签。
+    // 理由：这个应用不上架商店，之前装过的包（含上面那些 release）都是 debug 签名；
+    // 换成一把新 key 会出现「签名冲突装不上，必须卸载重装」，而卸载会连本地数据一起清掉。
+    // 代价是这个 key 绑在机器上：换电脑发布，要把 ~/.android/debug.keystore 一起带走。
+    signingConfigs {
+        create("edition") {
+            val debugStore = File(System.getProperty("user.home"), ".android/debug.keystore")
+            if (debugStore.exists()) {
+                storeFile = debugStore
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("edition")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
