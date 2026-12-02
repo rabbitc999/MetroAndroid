@@ -521,7 +521,7 @@ class JdTemplateActivity : AppCompatActivity() {
             else -> {
                 val text = editor.text.toString()
                 val known = JdTemplates.PLACEHOLDERS.map { it.first }.toSet() + "short"
-                val bad = Regex("""\{\{\s*([a-zA-Z_0-9]+)\s*}}""").findAll(text)
+                val bad = Regex("""\{\{\s*([a-zA-Z_0-9]+)\s*\}\}""").findAll(text)
                     .map { it.groupValues[1] }
                     .filter { it !in known }
                     .distinct()

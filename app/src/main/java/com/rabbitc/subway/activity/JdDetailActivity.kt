@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.text.InputType
+import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -276,6 +277,7 @@ class JdDetailActivity : AppCompatActivity() {
                     }
                 }
                 .onFailure { e ->
+                    Log.e(TAG, "生成招呼语失败", e)
                     JdUi.ui(this) {
                         aiStatus.text = "生成失败：${e.message}"
                         JdUi.toast(this, "生成失败：${e.message}")
@@ -299,9 +301,10 @@ class JdDetailActivity : AppCompatActivity() {
                     }
                 }
                 .onFailure { e ->
+                    Log.e(TAG, "定制简历失败", e)
                     JdUi.ui(this) {
                         aiStatus.text = "定制失败：${e.message}"
-                        JdUi.toast(this, "定制失败：${e.message}（先在设置里填 DeepSeek Key）")
+                        JdUi.toast(this, "定制失败：${e.message}")
                     }
                 }
         }
@@ -341,5 +344,8 @@ class JdDetailActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_ID = "jd_id"
+
+        /** AI 失败时连堆栈一起打出来，否则用户只看到半行 message，没法定位。 */
+        private const val TAG = "JdDetail"
     }
 }

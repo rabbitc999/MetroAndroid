@@ -175,6 +175,28 @@ class JdRulesAndTemplatesTest {
     fun `broken templates json falls back to default`() {
         assertEquals(JdTemplates.DEFAULT, JdTemplates.fromJson("{bad"))
         assertEquals(JdTemplates.DEFAULT, JdTemplates.fromJson(null))
-        assertEquals(JdTemplates.DEFAULT, JdTemplates.fromJson(JdTemplates.toJson(JdTemplates.DEFAULT)))
+        assertEquals(JdTemplates.DEFAULT, JdTemplates.toJson(JdTemplates.DEFAULT).let(JdTemplates::fromJson))
+    }
+
+    /**
+     * 占位符正则里**不允许**出现未转义的 `}`。
+     *
+     * 桌面 JVM 会放过 `\{\{x}}`，Android 的 ICU 正则直接抛 PatternSyntaxException；
+     * 而这段代码在 object 的 <clinit> 里，一抛就把整个类废掉（表现为 NoClassDefFoundError）。
+     * 单测跑在 JVM 上测不出 ICU 差异，所以这里退一步：只断言源码里没有裸 `}}`，
+     * 并且占位符真的能匹配上。
+     */
+    @Test
+    fun `placeholder regex never uses a bare closing brace`() {
+        val src = java.io.File("src/main/java/com/rabbitc/subway/jd/parse/JdTemplateRender.kt")
+            .takeIf { it.exists() }
+            ?: java.io.File("app/src/main/java/com/rabbitc/subway/jd/parse/JdTemplateRender.kt")
+        if (src.exists()) {
+            val text = src.readText()
+            val bad = Regex("""\\s\*}}""").findAll(text).count()
+            assertEquals("JdTemplateRender 里出现了未转义的 }}，Android 上会崩", 0, bad)
+        }
+        // 行为层面：转义后的写法必须能匹配
+        assertEquals("小兔", JdTemplateRender.fill("{{name}}", mapOf("name" to "小兔")))
     }
 }
