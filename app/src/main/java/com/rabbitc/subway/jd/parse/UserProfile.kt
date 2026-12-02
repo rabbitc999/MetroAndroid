@@ -18,6 +18,8 @@ data class UserProfile(
     val degree: String = "本科",
     val graduationYear: Int = 2026,
     val github: String = "rabbitc999",
+    /** 工作经验年数（简历头部 workyears，可自定义，如「应届」「1 年」）。 */
+    val workYears: String = "应届",
     // 求职期望（喂给字段匹配评分 match 口径）
     val expectCity: String? = "深圳",
     val expectSalary: String? = "10-20K",

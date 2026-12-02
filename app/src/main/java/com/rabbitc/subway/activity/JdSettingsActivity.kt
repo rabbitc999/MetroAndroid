@@ -2,6 +2,8 @@ package com.rabbitc.subway.activity
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
 import android.widget.EditText
 import android.widget.TextView
@@ -10,18 +12,20 @@ import com.rabbitc.subway.R
 import com.rabbitc.subway.jd.JdStores
 import com.rabbitc.subway.jd.JdUi
 import com.rabbitc.subway.jd.parse.AiConfig
+import com.rabbitc.subway.jd.parse.ExperienceRules
+import com.rabbitc.subway.jd.parse.ProfileStore
 import com.rabbitc.subway.jd.parse.ScoringConfig
 import com.rabbitc.subway.jd.parse.UserProfile
 
 /**
- * 求职设置：DeepSeek Key / 评分口径 / 个人信息与求职期望 / 简历主稿入口。
+ * 求职设置：DeepSeek Key / 评分比例 / 个人信息与求职期望 / 简历结构与主稿入口。
  *
  * 三份配置分别落 `filesDir/jd/` 下的 ai.json、scoring.json、profile.json；
- * 口径全暴露成输入框，别人用这套代码时不用改代码就能改观感。
+ * 比例与阈值全暴露成输入框，别人用这套代码时不用改代码就能改观感。
  */
 class JdSettingsActivity : AppCompatActivity() {
 
-    private lateinit var store: com.rabbitc.subway.jd.parse.ProfileStore
+    private lateinit var store: ProfileStore
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,6 +35,9 @@ class JdSettingsActivity : AppCompatActivity() {
         findViewById<View>(R.id.jdSetBackBtn).setOnClickListener { finish() }
         findViewById<View>(R.id.jdSetSaveBtn).setOnClickListener { save() }
         findViewById<View>(R.id.btnResetScoring).setOnClickListener { fillScoring(ScoringConfig.DEFAULT) }
+        findViewById<View>(R.id.jdResumeStructRow).setOnClickListener {
+            startActivity(Intent(this, JdResumeEditActivity::class.java))
+        }
         findViewById<View>(R.id.jdResumeMainRow).setOnClickListener {
             startActivity(
                 Intent(this, JdTextActivity::class.java)
@@ -48,7 +55,7 @@ class JdSettingsActivity : AppCompatActivity() {
                 fillAi(ai)
                 fillScoring(cfg)
                 findViewById<TextView>(R.id.tvResumeMainHint).text =
-                    "AI 定制的基线，当前 $resumeLen 行；点开可编辑并导出 PDF"
+                    "AI 定制的基线，当前 $resumeLen 行；点开可编辑、插图并导出 PDF"
             }
         }
     }
@@ -63,12 +70,61 @@ class JdSettingsActivity : AppCompatActivity() {
 
     private fun fillScoring(c: ScoringConfig) {
         ed(R.id.edCommuteFull, num(c.commuteFull))
+        ed(R.id.edBenefitFull, num(c.benefitFull()))
+        ed(R.id.edSalaryMax, num(c.salaryMax))
+        ed(R.id.edExtraFull, num(c.extraFull()))
         ed(R.id.edCommuteZero, num(c.commuteZeroMinutes))
         ed(R.id.edSalaryFullK, num(c.salaryFullK))
         ed(R.id.edTierDirect, num(c.tierDirect))
         ed(R.id.edTierKey, num(c.tierKey))
         ed(R.id.edTierMaybe, num(c.tierMaybe))
         ed(R.id.edTierWatch, num(c.tierWatch))
+        ed(R.id.edExpPenaltyMax, num(c.expPenaltyMax))
+        ed(R.id.edExpGapZero, num(c.expGapZero))
+        ed(R.id.edExpAlpha, num(c.expAlpha))
+        ed(R.id.edExpUnknown, num(c.expUnknownFactor))
+        updateScoreSummary(c)
+        updateExpSummary()
+        // 改任一参数即时刷新曲线示例，不用先保存
+        listOf(R.id.edExpPenaltyMax, R.id.edExpGapZero, R.id.edExpAlpha, R.id.edExpUnknown)
+            .forEach { id -> watch(id) { updateExpSummary() } }
+    }
+
+    /** 轻量 TextWatcher：只关心「改完刷新一下」这种场景。 */
+    private fun watch(id: Int, onChange: () -> Unit) {
+        findViewById<EditText>(id).addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) = onChange()
+        })
+    }
+
+    /** 曲线示例：差 1 / 3 / 5 年各折多少，随输入框实时变。 */
+    private fun updateExpSummary() {
+        val cfg = ScoringConfig.DEFAULT.copy(
+            expPenaltyMax = numOr(R.id.edExpPenaltyMax, ScoringConfig.DEFAULT.expPenaltyMax),
+            expGapZero = numOr(R.id.edExpGapZero, ScoringConfig.DEFAULT.expGapZero),
+            expAlpha = numOr(R.id.edExpAlpha, ScoringConfig.DEFAULT.expAlpha),
+            expUnknownFactor = numOr(R.id.edExpUnknown, ScoringConfig.DEFAULT.expUnknownFactor),
+        )
+        val gaps = listOf(0.0, 1.0, 3.0, 5.0, 8.0)
+        val text = gaps.joinToString(" · ") { gap ->
+            val f = ExperienceRules.factor(gap, 0.0, cfg)
+            if (gap <= 0.0) "满足 ×$f" else "差 ${num(gap)} 年 ×$f"
+        }
+        findViewById<TextView>(R.id.tvExpSummary).text = text
+    }
+
+    /** 显示「合计 90 分 · 通勤 22.2% / 待遇 44.4% / 薪资 22.2% / 附加 11.1%」。 */
+    private fun updateScoreSummary(c: ScoringConfig) {
+        val w = c.weights()
+        findViewById<TextView>(R.id.tvScoreSummary).text = buildString {
+            append("合计 ").append(num(c.totalMax())).append(" 分")
+            append(" · 通勤 ").append(w[0]).append("%")
+            append(" / 待遇 ").append(w[1]).append("%")
+            append(" / 薪资 ").append(w[2]).append("%")
+            append(" / 附加 ").append(w[3]).append("%")
+        }
     }
 
     private fun fillProfile(p: UserProfile) {
@@ -78,6 +134,7 @@ class JdSettingsActivity : AppCompatActivity() {
         ed(R.id.edEmail, p.email)
         ed(R.id.edMajor, p.major)
         ed(R.id.edGradYear, p.graduationYear.toString())
+        ed(R.id.edWorkYears, p.workYears)
         ed(R.id.edExpectCity, p.expectCity.orEmpty())
         ed(R.id.edExpectSalary, p.expectSalary.orEmpty())
         ed(R.id.edExpectExperience, p.expectExperience.orEmpty())
@@ -99,6 +156,7 @@ class JdSettingsActivity : AppCompatActivity() {
                 email = txt(R.id.edEmail),
                 major = txt(R.id.edMajor),
                 graduationYear = txt(R.id.edGradYear).toIntOrNull() ?: oldProfile.graduationYear,
+                workYears = txt(R.id.edWorkYears),
                 expectCity = txt(R.id.edExpectCity).ifBlank { null },
                 expectSalary = txt(R.id.edExpectSalary).ifBlank { null },
                 expectExperience = txt(R.id.edExpectExperience).ifBlank { null },
@@ -118,15 +176,25 @@ class JdSettingsActivity : AppCompatActivity() {
             )
 
             val old = store.loadScoringConfig()
+            // 四项满分 → 比例（待遇内部按原比例缩放，附加由满分反推单项分值）
+            val scaled = old.withScale(
+                commuteFull = numOr(R.id.edCommuteFull, old.commuteFull),
+                benefitFull = numOr(R.id.edBenefitFull, old.benefitFull()),
+                salaryMax = numOr(R.id.edSalaryMax, old.salaryMax),
+                extraFull = numOr(R.id.edExtraFull, old.extraFull()),
+            )
             store.saveScoringConfig(
-                old.copy(
-                    commuteFull = numOr(R.id.edCommuteFull, old.commuteFull),
+                scaled.copy(
                     commuteZeroMinutes = numOr(R.id.edCommuteZero, old.commuteZeroMinutes),
                     salaryFullK = numOr(R.id.edSalaryFullK, old.salaryFullK),
                     tierDirect = numOr(R.id.edTierDirect, old.tierDirect),
                     tierKey = numOr(R.id.edTierKey, old.tierKey),
                     tierMaybe = numOr(R.id.edTierMaybe, old.tierMaybe),
                     tierWatch = numOr(R.id.edTierWatch, old.tierWatch),
+                    expPenaltyMax = numOr(R.id.edExpPenaltyMax, old.expPenaltyMax).coerceIn(0.0, 1.0),
+                    expGapZero = numOr(R.id.edExpGapZero, old.expGapZero).coerceAtLeast(0.5),
+                    expAlpha = numOr(R.id.edExpAlpha, old.expAlpha).coerceAtLeast(0.01),
+                    expUnknownFactor = numOr(R.id.edExpUnknown, old.expUnknownFactor).coerceIn(0.0, 1.0),
                 )
             )
 
@@ -147,7 +215,7 @@ class JdSettingsActivity : AppCompatActivity() {
 
     private fun numOr(id: Int, fallback: Double): Double {
         val v = txt(id).toDoubleOrNull()
-        return if (v == null || v <= 0) fallback else v
+        return if (v == null || v < 0) fallback else v
     }
 
     private fun splitCsv(raw: String): List<String> =
@@ -155,6 +223,14 @@ class JdSettingsActivity : AppCompatActivity() {
             .map { it.trim() }
             .filter { it.isNotEmpty() }
 
-    private fun num(v: Double): String =
-        if (v == v.toLong().toDouble()) v.toLong().toString() else v.toString()
+    /**
+     * 数值回填格式：整数直接显示；一位小数够用就一位；否则保留两位。
+     *
+     * 经验曲线的 0.35 这类参数必须原样回填，否则「保存」会把 0.35 写成 0.4。
+     */
+    private fun num(v: Double): String = when {
+        v == v.toLong().toDouble() -> v.toLong().toString()
+        Math.abs(v * 10 - Math.round(v * 10)) < 1e-9 -> (Math.round(v * 10) / 10.0).toString()
+        else -> (Math.round(v * 100) / 100.0).toString()
+    }
 }

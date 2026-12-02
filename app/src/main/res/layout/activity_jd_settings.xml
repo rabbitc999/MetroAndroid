@@ -146,13 +146,13 @@
                         android:inputType="numberDecimal"
                         android:hint="20" />
 
-                    <TextView style="@style/QqFormLabel" android:text="零分分钟" />
+                    <TextView style="@style/QqFormLabel" android:text="待遇满分" />
 
                     <EditText
-                        android:id="@+id/edCommuteZero"
+                        android:id="@+id/edBenefitFull"
                         style="@style/QqFormInput"
                         android:inputType="numberDecimal"
-                        android:hint="180" />
+                        android:hint="40" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -162,7 +162,46 @@
                     android:orientation="horizontal"
                     android:gravity="center_vertical">
 
-                    <TextView style="@style/QqFormLabel" android:text="薪资满分(K)" />
+                    <TextView style="@style/QqFormLabel" android:text="薪资满分" />
+
+                    <EditText
+                        android:id="@+id/edSalaryMax"
+                        style="@style/QqFormInput"
+                        android:inputType="numberDecimal"
+                        android:hint="20" />
+
+                    <TextView style="@style/QqFormLabel" android:text="附加满分" />
+
+                    <EditText
+                        android:id="@+id/edExtraFull"
+                        style="@style/QqFormInput"
+                        android:inputType="numberDecimal"
+                        android:hint="10" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvScoreSummary"
+                    style="@style/QqMetaRow"
+                    android:text="合计 90 分"
+                    app:drawableStartCompat="@drawable/ic_chart"
+                    app:drawableTint="@color/qq_muted" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_8"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView style="@style/QqFormLabel" android:text="零分分钟" />
+
+                    <EditText
+                        android:id="@+id/edCommuteZero"
+                        style="@style/QqFormInput"
+                        android:inputType="numberDecimal"
+                        android:hint="180" />
+
+                    <TextView style="@style/QqFormLabel" android:text="薪资满分K" />
 
                     <EditText
                         android:id="@+id/edSalaryFullK"
@@ -225,6 +264,78 @@
                     android:layout_width="match_parent"
                     android:layout_marginTop="@dimen/gap_10"
                     android:text="恢复默认口径" />
+            </LinearLayout>
+
+            <!-- 经验折损曲线（与通勤同思路：差值越大折得越狠） -->
+            <LinearLayout
+                style="@style/QqCard"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="经验折损"
+                    app:drawableStartCompat="@drawable/ic_ruler"
+                    app:drawableTint="@color/qq_blue_dark" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView style="@style/QqFormLabel" android:text="最多折" />
+
+                    <EditText
+                        android:id="@+id/edExpPenaltyMax"
+                        style="@style/QqFormInput"
+                        android:inputType="numberDecimal"
+                        android:hint="0.4" />
+
+                    <TextView style="@style/QqFormLabel" android:text="差值吃满" />
+
+                    <EditText
+                        android:id="@+id/edExpGapZero"
+                        style="@style/QqFormInput"
+                        android:inputType="numberDecimal"
+                        android:hint="5" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_8"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView style="@style/QqFormLabel" android:text="曲线陡度" />
+
+                    <EditText
+                        android:id="@+id/edExpAlpha"
+                        style="@style/QqFormInput"
+                        android:inputType="numberDecimal"
+                        android:hint="0.35" />
+
+                    <TextView style="@style/QqFormLabel" android:text="未知要求" />
+
+                    <EditText
+                        android:id="@+id/edExpUnknown"
+                        style="@style/QqFormInput"
+                        android:inputType="numberDecimal"
+                        android:hint="1" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvExpSummary"
+                    style="@style/QqMetaRow"
+                    android:text="差 1 年 ×0.90 · 差 3 年 ×0.70 · 差 5 年 ×0.60"
+                    app:drawableStartCompat="@drawable/ic_ruler"
+                    app:drawableTint="@color/qq_muted" />
+
+                <TextView
+                    style="@style/QqMetaRow"
+                    android:text="系数 = 1 − 最多折 × tanh(陡度×差值) / tanh(陡度×差值吃满)。要求 3-5 年取 4、1 年以下取 1、10 年以上取 10，差值≤0 不折。"
+                    app:drawableStartCompat="@drawable/ic_info"
+                    app:drawableTint="@color/qq_muted" />
             </LinearLayout>
 
             <!-- 个人信息 -->
@@ -320,6 +431,21 @@
                         style="@style/QqFormInput"
                         android:inputType="number"
                         android:hint="2026" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_8"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView style="@style/QqFormLabel" android:text="工作经验" />
+
+                    <EditText
+                        android:id="@+id/edWorkYears"
+                        style="@style/QqFormInput"
+                        android:hint="应届 / 1年 / 3年" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -427,6 +553,52 @@
                     android:text="多个值用逗号分隔；偏好标签命中数会进「附加分」"
                     app:drawableStartCompat="@drawable/ic_info"
                     app:drawableTint="@color/qq_muted" />
+            </LinearLayout>
+
+            <!-- 简历结构：工作/教育/项目自定义，可一键生成主稿 -->
+            <LinearLayout
+                android:id="@+id/jdResumeStructRow"
+                style="@style/QqCard"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:layout_width="@dimen/row_icon_size"
+                    android:layout_height="@dimen/row_icon_size"
+                    android:background="@drawable/bg_drawer_row_icon"
+                    android:padding="5dp"
+                    android:src="@drawable/ic_edit"
+                    app:tint="@color/qq_blue_dark"
+                    android:contentDescription="" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/head_gap"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="简历结构"
+                        android:textColor="@color/qq_text"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="自定义工作经历 / 教育经历 / 项目，可一键生成主稿"
+                        android:textColor="@color/qq_muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_chevron_right"
+                    android:contentDescription="" />
             </LinearLayout>
 
             <!-- 简历主稿 -->

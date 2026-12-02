@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 简历结构：工作经历 / 教育经历 / 项目自定义，并可一键生成简历主稿 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/qq_page_bg"
+    android:fitsSystemWindows="true"
+    tools:ignore="HardcodedText">
+
+    <LinearLayout
+        style="@style/QqHeadBar"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <Button
+            android:id="@+id/resumeEditBackBtn"
+            style="@style/QqBackIconButton"
+            android:text=""
+            android:contentDescription="返回" />
+
+        <TextView
+            style="@style/QqHeadTitle"
+            android:text="简历结构" />
+
+        <TextView
+            android:id="@+id/resumeEditSaveBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/gap_12"
+            android:paddingEnd="@dimen/gap_4"
+            android:paddingTop="@dimen/gap_8"
+            android:paddingBottom="@dimen/gap_8"
+            android:text="保存"
+            android:textColor="@color/qq_blue_dark"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/page_margin"
+            android:paddingEnd="@dimen/page_margin"
+            android:paddingBottom="@dimen/page_padding_bottom">
+
+            <LinearLayout
+                style="@style/QqCard"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="工作经历"
+                    app:drawableStartCompat="@drawable/ic_building"
+                    app:drawableTint="@color/qq_blue_dark" />
+
+                <TextView
+                    style="@style/QqMetaRow"
+                    android:text="点条目编辑，长按删除"
+                    android:layout_marginTop="0dp"
+                    app:drawableStartCompat="@drawable/ic_info"
+                    app:drawableTint="@color/qq_muted" />
+
+                <LinearLayout
+                    android:id="@+id/workList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <Button
+                    android:id="@+id/btnAddWork"
+                    style="@style/QqChipButton"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="@dimen/gap_8"
+                    android:text="+ 添加工作经历" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/QqCard"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="教育经历"
+                    app:drawableStartCompat="@drawable/ic_people"
+                    app:drawableTint="@color/qq_blue_dark" />
+
+                <LinearLayout
+                    android:id="@+id/eduList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <Button
+                    android:id="@+id/btnAddEdu"
+                    style="@style/QqChipButton"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="@dimen/gap_8"
+                    android:text="+ 添加教育经历" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/QqCard"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="项目经历"
+                    app:drawableStartCompat="@drawable/ic_layers"
+                    app:drawableTint="@color/qq_blue_dark" />
+
+                <LinearLayout
+                    android:id="@+id/projList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <Button
+                    android:id="@+id/btnAddProj"
+                    style="@style/QqChipButton"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="@dimen/gap_8"
+                    android:text="+ 添加项目" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/QqCard"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/QqCardTitle"
+                    android:text="生成简历主稿"
+                    app:drawableStartCompat="@drawable/ic_note"
+                    app:drawableTint="@color/qq_blue_dark" />
+
+                <TextView
+                    style="@style/QqMetaRow"
+                    android:text="按上面配置渲染一份 md：头部一行 2~3 个字段，含项目/工作/教育分区；若素材里有 avatar 图会自动带上证件照（右侧一栏，与头部信息等高）"
+                    android:layout_marginTop="0dp"
+                    app:drawableStartCompat="@drawable/ic_info"
+                    app:drawableTint="@color/qq_muted" />
+
+                <Button
+                    android:id="@+id/btnGenMain"
+                    style="@style/QqWideButton"
+                    android:layout_marginTop="@dimen/gap_10"
+                    android:text="生成并替换主稿" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -2,6 +2,7 @@ package com.rabbitc.subway.jd
 
 import com.rabbitc.subway.jd.commute.JdCommute
 import com.rabbitc.subway.jd.parse.DirectionDetector
+import com.rabbitc.subway.jd.parse.ExperienceRules
 import com.rabbitc.subway.jd.parse.JdFields
 import com.rabbitc.subway.jd.parse.JdScore
 import com.rabbitc.subway.jd.parse.JobScorer
@@ -144,6 +145,9 @@ object JdAnalyzer {
             companySize = parseCompanySize(fields.companyScale),
             keywordHits = tagsHit,
             salaryMode = "min",
+            // 「我的经验」取简历配置里的工作经验（应届=0），走差值曲线
+            currentYears = ExperienceRules.currentYears(profile.workYears)
+                ?: ExperienceRules.currentYears(profile.expectExperience),
         )
         // 通勤本身没算出来（城市不符/未配住处）时不能用 0 分钟骗满分，按零分处理
         val score = if (commute.ok) scorer.score(input) else scorer.score(

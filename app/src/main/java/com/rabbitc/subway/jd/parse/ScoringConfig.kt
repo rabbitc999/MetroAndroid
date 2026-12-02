@@ -1,5 +1,6 @@
 package com.rabbitc.subway.jd.parse
 
+import kotlin.math.round
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -39,10 +40,24 @@ data class ScoringConfig(
     val fitThreshold: Double = 0.60,
 
     // ---- 经验缩水系数（乘总分）----
+    /**
+     * 旧口径：直接按 BOSS 标签查表。仅在拿不到「我的经验年限」时兜底
+     * （见 [ExperienceRules] 的新算法：按「要求年限 − 我的年限」的差值曲线折损）。
+     */
     val experienceFactors: Map<String, Double> = mapOf(
         "不限" to 1.0, "应届" to 1.0, "1年以内" to 1.0,
         "1-3年" to 0.90, "3-5年" to 0.8, "5-10年" to 0.6, "10年以上" to 0.0,
     ),
+
+    // ---- 经验折损曲线（与通勤同思路：tanh，差值越大折得越狠） ----
+    /** 最大折损比例：0.4 = 系数最低到 0.6。 */
+    val expPenaltyMax: Double = 0.4,
+    /** 年差达到几年时吃满折损。 */
+    val expGapZero: Double = 5.0,
+    /** 曲线陡度：差值 1 年时的折损 ≈ 该值的一半。 */
+    val expAlpha: Double = 0.35,
+    /** 岗位要求年限无法识别时的兜底系数。 */
+    val expUnknownFactor: Double = 1.0,
 
     // ---- 档位阈值 ----
     val tierDirect: Double = 80.0,
@@ -63,6 +78,50 @@ data class ScoringConfig(
         "初中及以下", "高中", "中专/中技", "大专", "本科", "硕士", "博士",
     ),
 ) {
+    // ==================== 比例换算 ====================
+
+    /** 待遇四项满分合计。 */
+    fun benefitFull(): Double =
+        benefitInsuranceMax + benefitLeaveMax + benefitOvertimeMax + benefitAllowanceMax
+
+    /** 附加项满分合计（5 项 × 单项分值）。 */
+    fun extraFull(): Double = extraEach * 5
+
+    /** 评分上限（通勤 + 待遇 + 薪资 + 附加）。 */
+    fun totalMax(): Double = commuteFull + benefitFull() + salaryMax + extraFull()
+
+    /** 四大项占比（百分比，四舍五入到 1 位）。 */
+    fun weights(): List<Double> {
+        val total = totalMax().takeIf { it > 0 } ?: return listOf(0.0, 0.0, 0.0, 0.0)
+        return listOf(commuteFull, benefitFull(), salaryMax, extraFull())
+            .map { round(it / total * 1000) / 10.0 }
+    }
+
+    /**
+     * 按「四项满分」重建配置 —— 这就是 UI 上的「自定义评分比例」。
+     *
+     * 待遇内部四项按原比例缩放（默认 5 : 15 : 15 : 5），附加分由满分反推单项分值，
+     * 所以只改比例不会改变各维度内部的高低关系。
+     */
+    fun withScale(
+        commuteFull: Double,
+        benefitFull: Double,
+        salaryMax: Double,
+        extraFull: Double,
+    ): ScoringConfig {
+        val oldBenefit = benefitFull().takeIf { it > 0 } ?: 40.0
+        val k = benefitFull / oldBenefit
+        return copy(
+            commuteFull = commuteFull.coerceAtLeast(0.0),
+            benefitInsuranceMax = round(benefitInsuranceMax * k),
+            benefitLeaveMax = round(benefitLeaveMax * k),
+            benefitOvertimeMax = round(benefitOvertimeMax * k),
+            benefitAllowanceMax = round(benefitAllowanceMax * k),
+            salaryMax = salaryMax.coerceAtLeast(0.0),
+            extraEach = round((extraFull.coerceAtLeast(0.0)) / 5),
+        )
+    }
+
     companion object {
         val DEFAULT = ScoringConfig()
 

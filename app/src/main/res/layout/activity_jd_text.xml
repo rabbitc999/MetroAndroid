@@ -72,6 +72,12 @@
             android:text="复制" />
 
         <Button
+            android:id="@+id/jdTextImgBtn"
+            style="@style/QqChipButton"
+            android:layout_marginStart="@dimen/gap_8"
+            android:text="插图" />
+
+        <Button
             android:id="@+id/jdTextRevertBtn"
             style="@style/QqChipButton"
             android:layout_marginStart="@dimen/gap_8"
@@ -81,6 +87,9 @@
             android:id="@+id/jdTextPdfBtn"
             style="@style/QqChipButton"
             android:layout_marginStart="@dimen/gap_8"
-            android:text="导出 PDF" />
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:maxLines="1"
+            android:text="导出PDF" />
     </LinearLayout>
 </LinearLayout>

@@ -1,6 +1,7 @@
 package com.rabbitc.subway.jd.parse
 
 import com.rabbitc.subway.jd.parse.ResumeLayout.Block
+import com.rabbitc.subway.jd.parse.ResumeLayout.MetaField
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -53,6 +54,62 @@ class ResumeLayoutTest {
         val blocks = ResumeLayout.parse(md)
         assertTrue("theme 是内部字段，不应产出 Meta 块",
             blocks.none { it is Block.Meta && it.key == "theme" })
+    }
+
+    // ==================== 头部一行多字段 ====================
+
+    @Test
+    fun `head row packs 2 to 3 fields in one line`() {
+        val line = "phone: 199-6623-6803 | email: rabbitc999@outlook.com | major: 计算机"
+        val blocks = ResumeLayout.parse("# 小兔糖糖_OvO\n$line\n\n## 个人优势")
+        assertEquals(Block.Name("小兔糖糖_OvO"), blocks[0])
+        val row = blocks[1] as Block.MetaRow
+        assertEquals(3, row.fields.size)
+        assertEquals(MetaField("phone", "199-6623-6803"), row.fields[0])
+        assertEquals(MetaField("email", "rabbitc999@outlook.com"), row.fields[1])
+        assertEquals(MetaField("major", "计算机"), row.fields[2])
+        assertTrue(blocks[2] is Block.SectionTitle)
+    }
+
+    @Test
+    fun `head row supports fullwidth bar and drops internal keys`() {
+        // 全角竖线 + theme 混在同一行：theme 不应出现在结果里
+        val blocks = ResumeLayout.parse("city: 深圳｜theme: ink｜workyears: 3-5年")
+        val row = blocks.single() as Block.MetaRow
+        assertEquals(listOf("city", "workyears"), row.fields.map { it.key })
+    }
+
+    @Test
+    fun `single field head row stays Meta`() {
+        val blocks = ResumeLayout.parse("phone: 199-6623-6803")
+        assertEquals(Block.Meta("phone", "199-6623-6803"), blocks.single())
+    }
+
+    @Test
+    fun `prose with colon is not a head row`() {
+        val blocks = ResumeLayout.parse("负责主控：FreeRTOS 任务划分")
+        assertTrue(blocks.single() is Block.Bullet)
+    }
+
+    // ==================== 图片 ====================
+
+    @Test
+    fun `image block defaults to full width`() {
+        val blocks = ResumeLayout.parse("![证件照](avatar.jpg)")
+        assertEquals(Block.Image("avatar.jpg", "证件照", 100), blocks.single())
+    }
+
+    @Test
+    fun `image block parses width percent`() {
+        val blocks = ResumeLayout.parse("![作品截图](shot.png:40%)")
+        assertEquals(Block.Image("shot.png", "作品截图", 40), blocks.single())
+    }
+
+    @Test
+    fun `image without alt keeps null`() {
+        val blocks = ResumeLayout.parse("![](D:/tmp/a.png)")
+        assertEquals("D:/tmp/a.png", (blocks.single() as Block.Image).ref)
+        assertEquals(null, (blocks.single() as Block.Image).alt)
     }
 
     @Test

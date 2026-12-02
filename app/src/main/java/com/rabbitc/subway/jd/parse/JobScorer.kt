@@ -45,6 +45,8 @@ class JobScorer(private val cfg: ScoringConfig = ScoringConfig.DEFAULT) {
         val keywordHits: Int = 0,
         val fit: Double? = null,               // fit.py 匹配度 0~1，给了优先于关键词数
         val salaryMode: String = "min",        // min / mid / max
+        /** 我的经验年限（由「工作经验」配置解析）；给了就走差值曲线，null 退回标签查表。 */
+        val currentYears: Double? = null,
     )
 
     data class Part(val score: Double, val max: Double, val detail: Map<String, String> = emptyMap())
@@ -164,8 +166,24 @@ class JobScorer(private val cfg: ScoringConfig = ScoringConfig.DEFAULT) {
                 "misses" to checks.filterValues { !it }.keys.joinToString("|")))
     }
 
-    /** 经验缩水系数：识别 BOSS 标签；无法识别按 1.0 并注明。 */
-    fun experienceFactor(label: String?): Pair<Double, String> {
+    /**
+     * 经验缩水系数。
+     *
+     * - 给了 [currentYears]：按「要求年限 − 我的年限」的差值曲线折损（[ExperienceRules]），
+     *   要求 3-5 年取中位 4、1 年以下取 1、10 年以上取 10；
+     * - 没给：退回旧的 BOSS 标签查表（兼容历史 scoring.json 与老调用方）。
+     */
+    fun experienceFactor(label: String?, currentYears: Double? = null): Pair<Double, String> {
+        if (currentYears != null) {
+            val required = ExperienceRules.requiredYears(label)
+            val factor = ExperienceRules.factor(required, currentYears, cfg)
+            return factor to ExperienceRules.note(label, required, currentYears, factor)
+        }
+        return legacyExperienceFactor(label)
+    }
+
+    /** 旧口径：识别 BOSS 标签；无法识别按 1.0 并注明。 */
+    private fun legacyExperienceFactor(label: String?): Pair<Double, String> {
         val raw = label?.trim().orEmpty()
         if (raw.isEmpty()) return 1.0 to "未提供"
         val key = when {
@@ -207,7 +225,7 @@ class JobScorer(private val cfg: ScoringConfig = ScoringConfig.DEFAULT) {
         val salary = salaryScore(input.salaryText, input.salaryMode)
         val extra = extraScore(totalMinutes, input)
         val total = commute.score + benefit.score + salary.score + extra.score
-        val (factor, factorNote) = experienceFactor(input.experienceLabel)
+        val (factor, factorNote) = experienceFactor(input.experienceLabel, input.currentYears)
         val adjusted = round1(total * factor)
         return Output(
             commute, benefit, salary, extra,

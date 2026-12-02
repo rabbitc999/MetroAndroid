@@ -8,9 +8,11 @@ import android.os.Bundle
 import android.view.View
 import android.widget.EditText
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import com.rabbitc.subway.R
+import com.rabbitc.subway.jd.JdImages
 import com.rabbitc.subway.jd.JdRecord
 import com.rabbitc.subway.jd.JdStores
 import com.rabbitc.subway.jd.JdUi
@@ -34,6 +36,23 @@ class JdTextActivity : AppCompatActivity() {
     private lateinit var recordId: String
     private lateinit var kind: String
     private var original: String = ""
+    private lateinit var images: JdImages
+
+    /** 选图 → 落到素材目录 → 把 md 图片引用插到光标处。 */
+    private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        JdUi.bg {
+            val name = images.import(uri)
+            JdUi.ui(this) {
+                if (name == null) {
+                    JdUi.toast(this, "图片读取失败")
+                } else {
+                    insertAtCursor("![图片]($name)\n")
+                    JdUi.toast(this, "已插入 $name（导出 PDF 时按证件照尺寸排版）")
+                }
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,6 +63,7 @@ class JdTextActivity : AppCompatActivity() {
 
         content = findViewById(R.id.jdTextContent)
         titleView = findViewById(R.id.jdTextTitle)
+        images = JdImages(this)
 
         titleView.text = when (kind) {
             KIND_GREETING -> "招呼语"
@@ -52,12 +72,15 @@ class JdTextActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.jdTextPdfBtn).visibility =
             if (kind == KIND_GREETING) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.jdTextImgBtn).visibility =
+            if (kind == KIND_GREETING) View.GONE else View.VISIBLE
 
         findViewById<View>(R.id.jdTextBackBtn).setOnClickListener { finish() }
         findViewById<View>(R.id.jdTextSaveBtn).setOnClickListener { save() }
         findViewById<View>(R.id.jdTextCopyBtn).setOnClickListener { copy() }
         findViewById<View>(R.id.jdTextRevertBtn).setOnClickListener { content.setText(original) }
         findViewById<View>(R.id.jdTextPdfBtn).setOnClickListener { exportPdf() }
+        findViewById<View>(R.id.jdTextImgBtn).setOnClickListener { pickImage.launch("image/*") }
 
         load()
     }
@@ -124,7 +147,7 @@ class JdTextActivity : AppCompatActivity() {
             runCatching {
                 val dir = File(filesDir, "jd/exports").apply { mkdirs() }
                 val out = File(dir, "$name-${System.currentTimeMillis()}.pdf")
-                ResumePdfExporter().export(md, out)
+                ResumePdfExporter().export(md, out, images.dir)
             }.onSuccess { result ->
                 JdUi.ui(this) {
                     JdUi.toast(this, "已导出 ${result.pages} 页：${result.file.name}")
@@ -134,6 +157,16 @@ class JdTextActivity : AppCompatActivity() {
                 JdUi.ui(this) { JdUi.toast(this, "导出失败：${e.message}") }
             }
         }
+    }
+
+    /** 在光标处插入文本（没有焦点就追加到末尾）。 */
+    private fun insertAtCursor(text: String) {
+        val start = content.selectionStart.coerceAtLeast(0)
+        val end = content.selectionEnd.coerceAtLeast(0)
+        val sb = StringBuilder(content.text)
+        sb.replace(minOf(start, end), maxOf(start, end), text)
+        content.setText(sb)
+        content.setSelection((minOf(start, end) + text.length).coerceAtMost(sb.length))
     }
 
     private fun openPdf(file: File) {

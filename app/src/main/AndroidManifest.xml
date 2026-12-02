@@ -183,6 +183,11 @@
             android:name=".activity.CommuteHelperActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.JdResumeEditActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- 打卡拍照：临时图片文件共享 -->
         <provider

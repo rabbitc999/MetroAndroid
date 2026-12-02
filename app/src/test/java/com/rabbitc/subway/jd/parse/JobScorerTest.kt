@@ -104,6 +104,52 @@ class JobScorerTest {
         assertEquals("回绝", scorer.tier(30.0))
     }
 
+    // ---------------- 经验差值曲线（新口径） ----------------
+    @Test
+    fun `experience uses gap curve when my years known`() {
+        // 我 0 年（应届）：要求越多年限折得越狠，3-5 年取中位 4
+        val fresh = 0.0
+        val f1 = scorer.experienceFactor("1年以下", fresh).first
+        val f4 = scorer.experienceFactor("3-5年", fresh).first
+        val f10 = scorer.experienceFactor("10年以上", fresh).first
+        assertTrue("1年以下=$f1", f1 > 0.6)
+        assertTrue("f1=$f1 f4=$f4", f1 > f4)
+        assertTrue("f4=$f4 f10=$f10", f4 >= f10)
+        // 1 年以下 → 差 1 年，不应折到「最多折」那么狠
+        assertTrue("f1=$f1", f1 > 1.0 - ScoringConfig.DEFAULT.expPenaltyMax)
+
+        // 我 4 年：3-5 年刚好满足 → 不打折（旧查表口径是 0.8）
+        assertEquals(1.0, scorer.experienceFactor("3-5年", 4.0).first, 1e-9)
+        // 我 4 年对 10 年以上 → 差 6 年，吃满折损
+        assertEquals(
+            1.0 - ScoringConfig.DEFAULT.expPenaltyMax,
+            scorer.experienceFactor("10年以上", 4.0).first,
+            0.01,
+        )
+        // 说明文字带上差值
+        assertTrue(scorer.experienceFactor("3-5年", 1.0).second.contains("差 3 年"))
+    }
+
+    @Test
+    fun `tier no longer shrinks when i already meet the requirement`() {
+        val base = JobScorer.Input(
+            salaryText = "15-30K",
+            experienceLabel = "3-5年",
+            metroMinutes = 18.5,
+            stationKm = 0.8,
+            benefit = JobScorer.BenefitInput(insurance = 5.0, leave = 15.0, overtime = 15.0, allowance = 5.0),
+            doubleWeekend = true,
+            fullInsurance = true,
+            companySize = 1000,
+            keywordHits = 4,
+        )
+        val legacy = scorer.score(base)
+        val met = scorer.score(base.copy(currentYears = 5.0))
+        // 我 5 年满足要求 → 系数 1.0，总分高于旧查表口径（0.8）
+        assertEquals(1.0, met.experienceFactor, 1e-9)
+        assertTrue("legacy=${legacy.total} met=${met.total}", met.total > legacy.total)
+    }
+
     // ---------------- 端到端 ----------------
     @Test
     fun `end to end score`() {
