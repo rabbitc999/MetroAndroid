@@ -97,13 +97,15 @@ CITY_CHAIN = {
 
 def main():
     apply = '--apply' in sys.argv
+    all_stations = '--all' in sys.argv
+    json_report = '--json' in sys.argv
     report = []
     for c in CITIES:
         p = f'app/src/main/assets/map/{c}.json'
         d = json.load(open(p, encoding='utf-8'))
         city = CITY_SHORT[c]
-        tss = transfer_stations(d)
-        print(f'== {c}: {len(tss)} 换乘站 ==')
+        tss = transfer_stations(d) if not all_stations else d['stations']
+        print(f'== {c}: {len(tss)} 站（{"全部" if all_stations else "换乘站"}）==', flush=True)
         changed = 0
         for s in tss:
             name = s['name']
@@ -131,7 +133,11 @@ def main():
                     tag += '(疑似同名站,不写回)'
                 report.append((c, name, tag,
                                (s['lon'], s['lat']), (wlon, wlat), poi, addr))
-                if apply and APPLY_M < dm < NAME_CAP:
+                # 只写回「高德地铁站 POI」类：POI 即高德瓦片上显示的地铁站位置，
+                # 写回后与瓦片天然重合。道路/小区锚点类 POI 不盲写（另行精修）。
+                # 偏差 <1000m 排除同名站误匹配；>120m 才需要动。
+                is_metro_poi = '地铁站' in (poi or '')
+                if apply and REPORT_M < dm < 1000 and is_metro_poi:
                     s['lon'] = round(wlon, 6)
                     s['lat'] = round(wlat, 6)
                     changed += 1
@@ -144,6 +150,16 @@ def main():
             print(f'{c} {name}: 高德无结果')
         else:
             print(f'{c} {name}: 偏差 {dm}  JSON=({old[0]:.4f},{old[1]:.4f})  高德WGS=({new[0]:.4f},{new[1]:.4f})  POI={poi}')
+    if json_report:
+        out = []
+        for c, name, dm, old, new, poi, addr in report:
+            out.append({
+                'city': c, 'name': name, 'delta': dm,
+                'old': old, 'new': new, 'poi': poi, 'addr': addr,
+            })
+        rp = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out', 'coord_report.json')
+        json.dump(out, open(rp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print(f'JSON 报告 -> {rp}')
 
 
 if __name__ == '__main__':
