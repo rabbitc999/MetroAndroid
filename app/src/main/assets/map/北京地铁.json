@@ -3,7 +3,7 @@
   "author": "小兔糖糖_OvO",
   "version": "V1.0",
   "create_date": "",
-  "update_date": "2026-12-01",
+  "update_date": "2026-12-02",
   "other_cities": [
     "河北"
   ],
@@ -972,7 +972,8 @@
         "CP",
         "FS",
         "S1",
-        "YZ"
+        "YZ",
+        "M101"
       ]
     },
     {
@@ -1026,7 +1027,8 @@
       "Description": "负责首都机场线的运营。",
       "LogoBase64": null,
       "Lines": [
-        "SD"
+        "SD",
+        "B28"
       ]
     },
     {
@@ -6198,6 +6200,142 @@
       "otherNames": [],
       "lines": [],
       "link": []
+    },
+    {
+      "name": "光华路",
+      "lon": 116.469555,
+      "lat": 39.913574,
+      "city": "北京",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "景辉街",
+      "lon": 116.469547,
+      "lat": 39.909845,
+      "city": "北京",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "茂兴西路",
+      "lon": 116.482682,
+      "lat": 39.902267,
+      "city": "北京",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "广渠路",
+      "lon": 116.504037,
+      "lat": 39.893106,
+      "city": "北京",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "广渠东路",
+      "lon": 116.508774,
+      "lat": 39.887362,
+      "city": "北京",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "商务园",
+      "lon": 116.650174,
+      "lat": 39.94666,
+      "city": "北京",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "通顺路",
+      "lon": 116.658189,
+      "lat": 39.92874,
+      "city": "北京",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "通州会议中心",
+      "lon": 116.673576,
+      "lat": 39.932126,
+      "city": "北京",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "龙旺庄",
+      "lon": 116.684938,
+      "lat": 39.930288,
+      "city": "北京",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "通胡大街",
+      "lon": 116.69078,
+      "lat": 39.915028,
+      "city": "北京",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "玉带河大街",
+      "lon": 116.69912,
+      "lat": 39.907106,
+      "city": "北京",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "行政办公西区",
+      "lon": 116.715578,
+      "lat": 39.900419,
+      "city": "北京",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "北京大剧院",
+      "lon": 116.719127,
+      "lat": 39.885345,
+      "city": "北京",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "体育中心",
+      "lon": 116.719642,
+      "lat": 39.865152,
+      "city": "北京",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "张家湾西",
+      "lon": 116.721445,
+      "lat": 39.858216,
+      "city": "北京",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "张家湾",
+      "lon": 116.733146,
+      "lat": 39.851659,
+      "city": "北京",
+      "otherNames": [],
+      "lines": []
+    },
+    {
+      "name": "张家湾东",
+      "lon": 116.744021,
+      "lat": 39.851672,
+      "city": "北京",
+      "otherNames": [],
+      "lines": []
     }
   ],
   "lines": {
@@ -16401,6 +16539,380 @@
           "via_directions": []
         }
       ]
+    },
+    "B28": {
+      "name": "28号线",
+      "english_name": null,
+      "city": "",
+      "color": "#536222",
+      "open_year": 2029,
+      "maxspeed": 80,
+      "formation": [
+        "6LB"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": "",
+      "link": [
+        "https://baike.baidu.com/item/%E5%8C%97%E4%BA%AC%E5%9C%B0%E9%93%8128%E5%8F%B7%E7%BA%BF"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "B28_0",
+          "start": "东大桥",
+          "end": "广渠东路",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "东大桥",
+              "next": 1.094246,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "金台夕照",
+              "next": 1.224287,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "光华路",
+              "next": 0.420562,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "景辉街",
+              "next": 0.320784,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "大望路",
+              "next": 1.266728,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "茂兴西路",
+              "next": 1.137375,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "大郊亭",
+              "next": 1.979063,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "广渠路",
+              "next": 0.768103,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "广渠东路",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "B28_1",
+          "start": "广渠东路",
+          "end": "东大桥",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "广渠东路",
+              "next": 0.768103,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "广渠路",
+              "next": 1.979063,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "大郊亭",
+              "next": 1.137375,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "茂兴西路",
+              "next": 1.266728,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "大望路",
+              "next": 0.320784,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "景辉街",
+              "next": 0.420562,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "光华路",
+              "next": 1.224287,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "金台夕照",
+              "next": 1.094246,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "东大桥",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "M101": {
+      "name": "M101线",
+      "english_name": null,
+      "city": "",
+      "color": "#5ED5B8",
+      "open_year": 2027,
+      "maxspeed": 100,
+      "formation": [
+        "3A"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": "",
+      "link": [
+        "https://baike.baidu.com/item/%E5%8C%97%E4%BA%AC%E5%9C%B0%E9%93%81M101%E7%BA%BF"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "M101_0",
+          "start": "商务园",
+          "end": "张家湾东",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "商务园",
+              "next": 2.138113,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "通顺路",
+              "next": 1.39311,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "通州会议中心",
+              "next": 1.010764,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "龙旺庄",
+              "next": 1.794656,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "通胡大街",
+              "next": 1.151466,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "玉带河大街",
+              "next": 0.56513,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "北京通州站",
+              "next": 1.561031,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "行政办公西区",
+              "next": 1.727953,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "北京大剧院",
+              "next": 2.277837,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "体育中心",
+              "next": 0.79788,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "张家湾西",
+              "next": 1.259813,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "张家湾",
+              "next": 0.947978,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "张家湾东",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "M101_1",
+          "start": "张家湾东",
+          "end": "商务园",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "张家湾东",
+              "next": 0.947978,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "张家湾",
+              "next": 1.259813,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "张家湾西",
+              "next": 0.79788,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "体育中心",
+              "next": 2.277837,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "北京大剧院",
+              "next": 1.727953,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "行政办公西区",
+              "next": 1.561031,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "北京通州站",
+              "next": 0.56513,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "玉带河大街",
+              "next": 1.151466,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "通胡大街",
+              "next": 1.794656,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "龙旺庄",
+              "next": 1.010764,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "通州会议中心",
+              "next": 1.39311,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "通顺路",
+              "next": 2.138113,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "商务园",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
     }
   },
   "transfers": [
@@ -20025,7 +20537,9 @@
       "DXJ": "DXJ_1",
       "S1": "S1_2",
       "XJ": "XJ_0",
-      "YT1": "YT1_0"
+      "YT1": "YT1_0",
+      "B28": "B28_0",
+      "M101": "M101_0"
     },
     "ops": [
       {
