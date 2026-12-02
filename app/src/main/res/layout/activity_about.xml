@@ -59,6 +59,46 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- 作者的故事：摘要 + 读全文 -->
+    <LinearLayout
+        style="@style/QqCard"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/QqCardTitle"
+            android:text="作者的故事"
+            app:drawableStartCompat="@drawable/ic_note"
+            app:drawableTint="@color/qq_blue_dark" />
+
+        <TextView
+            android:id="@+id/aboutStoryLead"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_block_text"
+            android:lineSpacingExtra="4dp"
+            android:maxLines="5"
+            android:ellipsize="end"
+            android:padding="@dimen/gap_12"
+            android:text="这个应用不联网，不注册，不弹广告，不推送。"
+            android:textColor="@color/qq_text"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/aboutStoryMeta"
+            style="@style/QqMetaRow"
+            android:layout_marginTop="@dimen/gap_10"
+            android:text="约 4000 字 · 11 节"
+            app:drawableStartCompat="@drawable/ic_info"
+            app:drawableTint="@color/qq_muted" />
+
+        <Button
+            android:id="@+id/aboutStoryBtn"
+            style="@style/QqWideButton"
+            android:text="读全文" />
+    </LinearLayout>
+
     <!-- 相关链接 -->
     <LinearLayout
         style="@style/QqCard"
@@ -87,7 +127,7 @@
                 style="@style/QqFieldValue"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:text="rabbitc999/MetroAndroid"
+                android:text="MetroAndroid"
                 android:textColor="@color/qq_blue" />
         </LinearLayout>
 

@@ -74,6 +74,10 @@
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".activity.AboutStoryActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".activity.MainActivity"
             android:exported="true"
             android:screenOrientation="portrait"
