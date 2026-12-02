@@ -35,6 +35,7 @@ class JdDetailActivity : AppCompatActivity() {
     private lateinit var greetingPreview: TextView
     private lateinit var modeMetroBtn: Button
     private lateinit var modeWalkBtn: Button
+    private lateinit var modeManualBtn: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,11 +53,13 @@ class JdDetailActivity : AppCompatActivity() {
         greetingPreview = findViewById(R.id.dvGreetingPreview)
         modeMetroBtn = findViewById(R.id.btnModeMetro)
         modeWalkBtn = findViewById(R.id.btnModeWalk)
+        modeManualBtn = findViewById(R.id.btnModeManual)
 
         findViewById<View>(R.id.jdDetailBackBtn).setOnClickListener { finish() }
         statusBtn.setOnClickListener { pickStatus() }
         modeMetroBtn.setOnClickListener { switchMode(JobScorer.CommuteMode.METRO) }
         modeWalkBtn.setOnClickListener { switchMode(JobScorer.CommuteMode.WALK) }
+        modeManualBtn.setOnClickListener { switchMode(JobScorer.CommuteMode.MANUAL) }
         findViewById<View>(R.id.btnRecompute).setOnClickListener { recompute(null) }
         findViewById<View>(R.id.btnPickStation).setOnClickListener { askStation() }
         findViewById<View>(R.id.btnGreeting).setOnClickListener { generateGreeting() }
@@ -81,11 +84,8 @@ class JdDetailActivity : AppCompatActivity() {
                     return@ui
                 }
                 record = r
-                mode = if (r.mode == JobScorer.CommuteMode.WALK.name) {
-                    JobScorer.CommuteMode.WALK
-                } else {
-                    JobScorer.CommuteMode.METRO
-                }
+                mode = runCatching { JobScorer.CommuteMode.valueOf(r.mode) }
+                    .getOrDefault(JobScorer.CommuteMode.METRO)
                 bind(r)
             }
         }
@@ -150,28 +150,71 @@ class JdDetailActivity : AppCompatActivity() {
     }
 
     private fun updateModeUi() {
-        val walk = mode == JobScorer.CommuteMode.WALK
-        modeMetroBtn.setBackgroundTintList(getColorStateList(if (walk) R.color.qq_blue_soft else R.color.qq_blue))
-        modeMetroBtn.setTextColor(getColor(if (walk) R.color.qq_blue_dark else R.color.white))
-        modeWalkBtn.setBackgroundTintList(getColorStateList(if (walk) R.color.qq_blue else R.color.qq_blue_soft))
-        modeWalkBtn.setTextColor(getColor(if (walk) R.color.white else R.color.qq_blue_dark))
+        listOf(
+            modeMetroBtn to JobScorer.CommuteMode.METRO,
+            modeWalkBtn to JobScorer.CommuteMode.WALK,
+            modeManualBtn to JobScorer.CommuteMode.MANUAL,
+        ).forEach { (btn, m) ->
+            val on = mode == m
+            btn.setBackgroundTintList(getColorStateList(if (on) R.color.qq_blue else R.color.qq_blue_soft))
+            btn.setTextColor(getColor(if (on) R.color.white else R.color.qq_blue_dark))
+        }
+        // 手填模式下「公司最近站」没有意义，先收起来，免得点了一头雾水
+        findViewById<View>(R.id.btnPickStation).visibility =
+            if (mode == JobScorer.CommuteMode.MANUAL) View.GONE else View.VISIBLE
     }
 
     // ==================== 交互 ====================
 
     private fun switchMode(target: JobScorer.CommuteMode) {
+        // 手填模式要先问分钟数，问完再算，所以不先切 UI
+        if (target == JobScorer.CommuteMode.MANUAL) {
+            askMinutes()
+            return
+        }
         if (target == mode) return
         mode = target
         updateModeUi()
         recompute(null)
     }
 
-    private fun recompute(manualStation: String?) {
+    /**
+     * 手填门到门单程分钟。
+     *
+     * 这是「所在城市没有地铁」的兜底：不查路网、不要求配住处站、也不要求公司能定位，
+     * 填一个时间照样出通勤分。
+     */
+    private fun askMinutes() {
+        val input = EditText(this).apply {
+            hint = "单程分钟，如 45"
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setText(record?.manualMinutes?.takeIf { it > 0 }?.let { JdUi.fmt(it) }.orEmpty())
+            setPadding(40, 30, 40, 30)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("手填通勤分钟")
+            .setMessage("所在城市没有地铁、或不想按路网算时用这个：填从家到公司的单程分钟（含步行与换乘）。")
+            .setView(input)
+            .setPositiveButton("按这个算") { _, _ ->
+                val v = input.text.toString().trim().toDoubleOrNull() ?: 0.0
+                if (v <= 0) {
+                    JdUi.toast(this, "填一个大于 0 的分钟数")
+                    return@setPositiveButton
+                }
+                mode = JobScorer.CommuteMode.MANUAL
+                updateModeUi()
+                recompute(null, v)
+            }
+            .setNegativeButton("取消", null)
+            .show()
+    }
+
+    private fun recompute(manualStation: String?, manualMinutes: Double? = null) {
         val r = record ?: return
         JdUi.toast(this, "重算中…")
         JdUi.bg {
             val updated = runCatching {
-                JdPipeline.analyze(this, r, mode, manualStation)
+                JdPipeline.analyze(this, r, mode, manualStation, manualMinutes)
             }.getOrElse {
                 JdUi.toast(this, "重算失败：${it.message}")
                 r

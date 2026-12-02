@@ -76,8 +76,8 @@ class JdCommuteResolver(private val context: Context) {
             ?: return JdCommute(
                 homeStation = home.station,
                 cityMatched = cityMatched,
-                message = if (cityMatched) "公司位置定位失败（高德无结果/额度用尽）：点「手填公司站」直接指定"
-                else "当前加载的是${loadedCity}地铁数据，JD 城市为${city.orEmpty()}，请先切换城市",
+                message = if (cityMatched) "公司位置定位失败（高德无结果/额度用尽）：点「手填公司站」直接指定，或改用「手填分钟」"
+                else "当前加载的是${loadedCity}地铁数据，JD 城市为${city.orEmpty()}：切城市、手填公司站，或直接用「手填分钟」",
             )
 
         if (!cityMatched) {
@@ -138,7 +138,7 @@ class JdCommuteResolver(private val context: Context) {
             ?: return JdCommute(
                 homeStation = homeStation,
                 companyStation = place.station,
-                message = "地铁数据未就绪，无法计算通勤",
+                message = "本地没有可用的地铁数据（所在城市没地铁？）：用「手填分钟」直接填通勤时间",
             )
 
         val leg = engine.leg(homeStation, place.station)

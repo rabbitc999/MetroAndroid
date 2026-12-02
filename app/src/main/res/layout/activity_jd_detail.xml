@@ -241,6 +241,12 @@
                         style="@style/QqChipButton"
                         android:layout_marginStart="@dimen/gap_8"
                         android:text="纯步行" />
+
+                    <Button
+                        android:id="@+id/btnModeManual"
+                        style="@style/QqChipButton"
+                        android:layout_marginStart="@dimen/gap_8"
+                        android:text="手填分钟" />
                 </LinearLayout>
 
                 <TextView

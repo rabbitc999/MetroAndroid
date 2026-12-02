@@ -119,7 +119,8 @@ object JdAnalyzer {
     /**
      * 综合评估。
      *
-     * @param mode 通勤模式：METRO 用 [JdCommute.metroMinutes]，WALK 用 [JdCommute.homeToCompanyKm]
+     * @param mode 通勤模式：METRO 用 [JdCommute.metroMinutes]，WALK 用 [JdCommute.homeToCompanyKm]，
+     *             MANUAL 直接用 [manualMinutes]（不查地铁数据）
      */
     fun evaluate(
         fields: JdFields,
@@ -127,6 +128,7 @@ object JdAnalyzer {
         profile: UserProfile,
         mode: JobScorer.CommuteMode = JobScorer.CommuteMode.METRO,
         cfg: ScoringConfig = ScoringConfig.DEFAULT,
+        manualMinutes: Double = 0.0,
     ): JdAnalysis {
         val scorer = JobScorer(cfg)
         val corpus = corpus(fields)
@@ -139,6 +141,7 @@ object JdAnalyzer {
             metroMinutes = commute.totalMinutes,
             stationKm = commute.stationKm,
             distanceKm = commute.homeToCompanyKm,
+            manualMinutes = manualMinutes,
             benefit = benefitInput(fields, cfg),
             doubleWeekend = hasWeekend(fields),
             fullInsurance = hasFullInsurance(fields),
@@ -151,7 +154,12 @@ object JdAnalyzer {
         )
         // 通勤本身没算出来（城市不符/未配住处）时不能用 0 分钟骗满分，按零分处理
         val score = if (commute.ok) scorer.score(input) else scorer.score(
-            input.copy(commuteMode = mode, metroMinutes = cfg.commuteZeroMinutes, distanceKm = 999.0)
+            input.copy(
+                commuteMode = mode,
+                metroMinutes = cfg.commuteZeroMinutes,
+                distanceKm = 999.0,
+                manualMinutes = cfg.commuteZeroMinutes,
+            )
         )
 
         return JdAnalysis(

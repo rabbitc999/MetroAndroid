@@ -24,7 +24,7 @@ data class JdRecord(
     /** 来源：shot（截图 OCR）/ text（粘贴文本）/ manual（手填） */
     val source: String = SOURCE_TEXT,
     val rawText: String = "",
-    /** 通勤模式快照：METRO / WALK */
+    /** 通勤模式快照：METRO / WALK / MANUAL */
     val mode: String = "METRO",
     val scoreTotal: Double = 0.0,
     val scoreMax: Double = 90.0,
@@ -42,6 +42,13 @@ data class JdRecord(
     val matchDetail: String = "",
     /** 人工指定的公司最近地铁站（POI 定位失败/要纠偏时用），重算时优先于自动定位。 */
     val manualStation: String = "",
+    /**
+     * 手填的门到门单程分钟（MANUAL 模式用）。
+     *
+     * 这条是为了「所在城市没有地铁」：没有路网、没配住处站、公司也定位不到时，
+     * 直接填一个通勤时间照样能算分，不用被迫留空。
+     */
+    val manualMinutes: Double = 0.0,
     val direction: String = "general",
     val greeting: String? = null,
     val tailoredResumeMd: String? = null,

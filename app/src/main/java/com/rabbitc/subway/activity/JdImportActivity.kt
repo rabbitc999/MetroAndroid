@@ -188,6 +188,10 @@ class JdImportActivity : AppCompatActivity() {
             JdStores.records(this).upsert(analyzed)
             JdUi.ui(this) {
                 JdUi.toast(this, "已保存：${JdUi.fmt(analyzed.scoreTotal)} 分 · ${analyzed.tier}")
+                // 城市没地铁 / 定位不到时通勤是 0，明确告诉用户还有「手填分钟」这条路
+                if (analyzed.commuteMinutes <= 0.0) {
+                    JdUi.toast(this, "通勤没算出来，可在详情页「手填分钟」直接填")
+                }
                 setResult(RESULT_OK, Intent().putExtra(JdDetailActivity.EXTRA_ID, analyzed.id))
                 finish()
             }

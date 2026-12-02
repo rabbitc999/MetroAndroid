@@ -41,12 +41,14 @@ object JdPipeline {
      * 重算通勤与分数，并把快照写进档案（不落库，由调用方决定是否 [JdStores.records] 保存）。
      *
      * @param manualStation 手填的公司最近地铁站；给了就跳过 POI 定位
+     * @param manualMinutes 手填的门到门单程分钟；[mode] 为 MANUAL 时直接用，连地铁数据都不查
      */
     fun analyze(
         context: Context,
         record: JdRecord,
         mode: JobScorer.CommuteMode = JobScorer.CommuteMode.METRO,
         manualStation: String? = null,
+        manualMinutes: Double? = null,
         profile: UserProfile? = null,
         cfg: ScoringConfig? = null,
     ): JdRecord {
@@ -55,14 +57,19 @@ object JdPipeline {
         val p = profile ?: store.loadProfile()
         val c = cfg ?: store.loadScoringConfig()
 
-        val resolver = JdCommuteResolver(context)
+        val minutes = (manualMinutes ?: record.manualMinutes).coerceAtLeast(0.0)
         val station = manualStation?.takeIf { it.isNotBlank() } ?: record.manualStation
-        val commute = if (station.isNotBlank()) {
-            resolver.resolveToStation(station)
-        } else {
-            resolver.resolve(record.fields.city, record.fields.district, record.fields.area)
+        // 手填模式刻意不碰 resolver：所在城市没有地铁数据时，这是唯一还能算分的路径
+        val commute = when {
+            mode == JobScorer.CommuteMode.MANUAL -> if (minutes > 0) {
+                JdCommute(totalMinutes = minutes, ok = true)
+            } else {
+                JdCommute(message = "还没填通勤分钟：点「手填分钟」填一个单程时间")
+            }
+            station.isNotBlank() -> JdCommuteResolver(context).resolveToStation(station)
+            else -> JdCommuteResolver(context).resolve(record.fields.city, record.fields.district, record.fields.area)
         }
-        val analysis = JdAnalyzer.evaluate(record.fields, commute, p, mode, c)
+        val analysis = JdAnalyzer.evaluate(record.fields, commute, p, mode, c, minutes)
         val s = analysis.score
 
         return record.copy(
@@ -85,6 +92,7 @@ object JdPipeline {
                 .joinToString(" · "),
             direction = analysis.direction,
             manualStation = station,
+            manualMinutes = minutes,
         )
     }
 
@@ -103,6 +111,9 @@ object JdPipeline {
         if (!commute.ok) {
             return if (commute.message.isNotBlank()) commute.message
             else "通勤未计算"
+        }
+        if (mode == JobScorer.CommuteMode.MANUAL) {
+            return "手填：单程约 ${commute.totalMinutes.toInt()} 分钟（按你填的时间算，不查地铁数据）"
         }
         val walkMinutes = ((commute.walkToStationMeters + commute.walkFromStationMeters) / 80.0).toInt()
         if (commute.homeStation == commute.companyStation) {

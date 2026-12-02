@@ -11,14 +11,16 @@ import kotlin.math.tanh
  *
  * 全部常量来自 [ScoringConfig]（可动态配置，默认值 = score.py 校准版）。
  *
- * **双通勤模式**（用户 2026-12-03 指定）：
+ * **三种通勤模式**（前两种用户 2026-12-03 指定，第三种为「所在城市没有地铁」兜底）：
  * - [JobScorer.CommuteMode.METRO]：地铁模式——地铁分钟 + (站距km×10 + 20) 步行接驳；
- * - [JobScorer.CommuteMode.WALK]：纯步行模式（不坐地铁）——距离km×12 + 基准10分钟。
- * 两种模式代入同一条 tanh 曲线：score = max·(1 − tanh(α·(x−base)) / tanh(α·(180−base)))。
+ * - [JobScorer.CommuteMode.WALK]：纯步行模式（不坐地铁）——距离km×12 + 基准10分钟；
+ * - [JobScorer.CommuteMode.MANUAL]：手填模式——直接给门到门分钟数，**完全不碰地铁数据**，
+ *   所以城市没有地铁、住处没配站、JD 位置定位不到时都能算分。
+ * 三种模式代入同一条 tanh 曲线：score = max·(1 − tanh(α·(x−base)) / tanh(α·(180−base)))。
  */
 class JobScorer(private val cfg: ScoringConfig = ScoringConfig.DEFAULT) {
 
-    enum class CommuteMode { METRO, WALK }
+    enum class CommuteMode { METRO, WALK, MANUAL }
 
     data class BenefitInput(
         val insurance: Double = 0.0,   // 0~5
@@ -36,6 +38,8 @@ class JobScorer(private val cfg: ScoringConfig = ScoringConfig.DEFAULT) {
         val stationKm: Double = 0.0,
         // WALK 模式输入
         val distanceKm: Double = 0.0,
+        // MANUAL 模式输入：门到门单程分钟数
+        val manualMinutes: Double = 0.0,
         // 待遇
         val benefit: BenefitInput = BenefitInput(),
         // 附加项
@@ -90,6 +94,17 @@ class JobScorer(private val cfg: ScoringConfig = ScoringConfig.DEFAULT) {
                         "mode" to "纯步行",
                         "distance_km" to fmt(input.distanceKm),
                         "walk_minutes" to fmt(total),
+                    ),
+                )
+            }
+            CommuteMode.MANUAL -> {
+                // 手填的就是门到门分钟，没有「接驳基准」可扣，base 取 0
+                Triple(
+                    input.manualMinutes,
+                    0.0,
+                    mapOf(
+                        "mode" to "手填",
+                        "manual_minutes" to fmt(input.manualMinutes),
                     ),
                 )
             }
