@@ -175,36 +175,57 @@ function hermiteSample(A, B, ma, mb, seg) {
 // ============================================================
 //  全局状态
 // ============================================================
+// ============================================================
+//  尺寸体系（DPI + 缩放决定一切屏幕尺寸）
+// ============================================================
+// 坐标系已经把经纬度投影成「初始视角下的屏幕 CSS px」，所以初始适配
+// 的缩放系数 kFit 恒等于 1——它就是缩放基准：relK(k) = k / kFit。
+// 组内 attr 会被 d3.zoom 的 transform 再乘一次 k，因此任何「目标屏幕
+// CSS px 尺寸」都要除回 k；再按 DPR 对齐物理像素取整，避免文字发虚。
 let metroData = null;
-const LABEL_BASE_SIZE = 2;
+const DPR = () => window.devicePixelRatio || 1;
+let kFit = 1;   // 初始适配缩放系数（预投影坐标系下恒为 1，显式命名以固定口径）
 
-/**
- * 站名字号基准（地图坐标单位）。
- *
- * 屏幕上看到的字号 = 本值 × 缩放倍率 k，而标签随线网一起被 d3 缩放，
- * 所以代码里用 LABEL_BASE_SIZE / k 抵消，让字号在屏幕上恒定。
- * 历史模式的倍率是「整张网的点缀」：k 通常在 1~2 之间，抵消后屏幕上只剩 2px，
- * 站名糊成一片（2026 那档 k≈1 时看着正常，1969 那档 k=1.7 就只有一半大小）。
- * 所以历史模式把基准翻倍。
- */
-function labelBaseSize() {
-    // 档位越早期站点越少，字就能放大；线网铺满屏的时候放大只会互相压字
-    return LABEL_BASE_SIZE * historyLabelScale();
+/** 目标屏幕 CSS px -> 组内 attr（含 DPR 物理像素对齐）。 */
+function pxAttr(screenPx, k) {
+    const dpr = DPR();
+    return Math.round(screenPx * dpr) / dpr / (k || 1);
 }
 
-function labelMaxSize() {
-    return LABEL_BASE_SIZE * 2 * historyLabelScale();
+/** 相对初始视角的缩放倍率。 */
+function relK(k) {
+    return Math.max(1e-6, (k || 1) / kFit);
+}
+
+// 站名：总览基准 10 CSS px，随缩放次线性增长（^0.6），限制在 6~16；
+// 历史模式稀疏档位再放大（封顶 18，密集档不放大）。
+const LABEL_BASE_CSS = 10;
+function labelScreenPx(k) {
+    const px = Math.min(16, Math.max(6, LABEL_BASE_CSS * Math.pow(relK(k), 0.6)));
+    return Math.min(18, px * historyLabelScale());
+}
+
+// 站点圆：总览 2.8 px，随缩放平方根增长，限制 1.5~4.5。
+function stationRadiusScreenPx(k) {
+    return Math.min(4.5, Math.max(1.5, 2.8 * Math.sqrt(relK(k))));
+}
+
+// 线路描边：总览 2.2 px，随缩放平方根增长，限制 1.6~4；历史模式加粗。
+function lineStrokeScreenPx(k) {
+    const px = Math.min(4, Math.max(1.6, 2.2 * Math.sqrt(relK(k))));
+    return historyMode ? px * 2.4 : px;
 }
 
 /**
- * 历史模式下把互相压字的站名整条藏掉（换乘站优先保留）。
+ * 站名避让：把互相压字的站名整条藏掉（换乘站优先保留）。
  *
- * 只在历史模式做：正常线网视图的站名密度是渲染调好的，动它会改变既有观感。
- * 比较直接用 getBBox 的局部坐标——所有标签同一个字号、同一个缩放，局部坐标
- * 的重叠关系等价于屏幕上的重叠关系，不用再乘一次 k。
+ * 普通/历史模式都跑：字号改为 DPI+缩放体系后总览可读，密集线网必然叠字。
+ * 用 getBBox 的局部坐标——所有标签同一字号、同一缩放，局部坐标的重叠
+ * 关系等价于屏幕上的重叠关系，不用再乘一次 k。字号随缩放变化后避让
+ * 结果有滞后，但 attr 字号随 k 缩小时只会更松，不会更挤。
  */
-function historyDeclutterLabels() {
-    if (!historyMode || !stationLabels) return;
+function declutterLabels() {
+    if (!stationLabels) return;
     const items = [];
     stationLabels.each(function (d) {
         const box = this.getBBox();
@@ -213,12 +234,11 @@ function historyDeclutterLabels() {
     // 换乘站优先占位；同优先级按横坐标排，保证每次渲染结果一致
     items.sort((a, b) => (a.pri - b.pri) || (a.box.x - b.box.x));
     const kept = [];
-    const pad = 0.35;
+    const pad = Math.max(1, labelScreenPx(currentZoomK) * 0.3 / currentZoomK);
     for (const it of items) {
         const b = it.box;
         let clash = false;
-        for (let i = 0; i < kept.length; i++) {
-            const k = kept[i];
+        for (const k of kept) {
             if (b.x < k.x + k.width + pad && b.x + b.width + pad > k.x &&
                 b.y < k.y + k.height + pad && b.y + b.height + pad > k.y) {
                 clash = true;
@@ -834,13 +854,13 @@ function drawMap(data) {
             basemapSchedule();
 
             // 实时更新位置和大小（这些必须立即变化，否则视觉跳跃）
-            const base = labelBaseSize();
+            const labelPx = pxAttr(labelScreenPx(k), k);
             stationLabels
-                .attr("y", d => d.y - base / k)
-                .attr("font-size", Math.min(labelMaxSize(), Math.max(1, base / k)) + "px");
+                .attr("y", d => d.y - labelPx)
+                .attr("font-size", labelPx + "px");
 
             stationCircles
-                .attr("r", Math.min(0.3, Math.max(5, 2 / k)));
+                .attr("r", pxAttr(stationRadiusScreenPx(k), k));
 
             // 样式更新（透明度、宽度等）延迟合并
             if (!updateScheduled) {
@@ -1493,7 +1513,7 @@ function drawMap(data) {
         .attr("class", "station")
         .attr("cx", d => d.x)
         .attr("cy", d => d.y)
-        .attr("r", 1.5)
+        .attr("r", pxAttr(stationRadiusScreenPx(1), 1))
         .attr("fill", d => {
             if (d.isTransfer) return "#FF45BB";
             if (d.dirKeys.length > 1) return "#FF4500";
@@ -1610,9 +1630,9 @@ function drawMap(data) {
         .append("text")
         .attr("class", "station-label")
         .attr("x", d => d.x)
-        .attr("y", d => d.y - labelBaseSize())
+        .attr("y", d => d.y - pxAttr(labelScreenPx(1), 1))
         .attr("text-anchor", "middle")
-        .attr("font-size", labelBaseSize() + "px")
+        .attr("font-size", pxAttr(labelScreenPx(1), 1) + "px")
         .attr("fill", d => d.status ? "#9AA0A6" : "#222")
         .attr("opacity", 1.0)
         .text(d => d.labelName)
@@ -1620,9 +1640,8 @@ function drawMap(data) {
         .style("user-select", "none")
         .style("font-weight", "500");
 
-    // 历史模式：早期档位站距很近，站名会叠成一团，反而看不出「哪一段断着」。
-    // 这里做一次贪心避让：换乘站先占位，其余站名压到别人的就整条不画。
-    historyDeclutterLabels();
+    // 站名避让：换乘站先占位，其余站名压到别人的就整条不画。
+    declutterLabels();
 
     // --- 18. 绘制平台坐标（虚线空心圆） ---
     const platformCoords = [];
@@ -1762,16 +1781,13 @@ function shouldRespondToEvent(station) {
 }
 
 function updateStyles(k) {
-    // 所有尺寸都按缩放比例反向调整，使线宽、站点和标记在屏幕上保持可读。
-    const baseWidth = 1.8;
-    const baseRadius = 0.1;
+    // 所有尺寸走统一体系：目标屏幕 CSS px -> pxAttr() 换算成组内 attr
+    //（含 DPR 对齐），字号/圆/线宽随 relK 次线性缩放。
     const highlightFactor = 0.5;
     const dimFactor = 0.4;
-    // 历史模式加粗：那一档可能只有一根线，1px 压在底图上基本看不见
-    const histBoost = historyMode ? 2.4 : 1;
 
-    const scaledWidth = Math.min(Math.max(baseWidth / k, 0.8), 1);
-    const scaledRadius = Math.min(Math.max(baseRadius / k, 0.1), 0.0);
+    const scaledWidth = pxAttr(lineStrokeScreenPx(k), k);
+    const scaledRadius = pxAttr(stationRadiusScreenPx(k), k);
 
     const isHighlight = (currentMode === 'highlight');
     const isRoute = (currentMode === 'route');
@@ -1783,11 +1799,11 @@ function updateStyles(k) {
     pathElements
         .attr("stroke-width", d => {
             if (isHighlight && d.groupKey === currentHighlightGroupKey) {
-                return scaledWidth * highlightFactor * histBoost;
+                return scaledWidth * highlightFactor;
             } else if (isHighlight) {
-                return scaledWidth * dimFactor * histBoost;
+                return scaledWidth * dimFactor;
             } else {
-                return scaledWidth * histBoost;
+                return scaledWidth;
             }
         })
         .attr("opacity", d => {
@@ -1842,15 +1858,15 @@ function updateStyles(k) {
     // 平台坐标圆圈随缩放调整大小
     if (platformCircles) {
         platformCircles
-            .attr("r", Math.min(Math.max(0.2 / k, 0.05), 0.3))
-            .attr("stroke-width", Math.min(Math.max(0.06 / k, 0.02), 0.1));
+            .attr("r", pxAttr(3, k))
+            .attr("stroke-width", pxAttr(1, k));
     }
 
     // 快车停靠站标记（空心环）随缩放调整，保持屏幕尺寸稳定
     if (expressStopCircles) {
         expressStopCircles
-            .attr("r", Math.min(Math.max(0.25 / k, 0.05), 0.4))
-            .attr("stroke-width", Math.min(Math.max(0.08 / k, 0.02), 0.15))
+            .attr("r", pxAttr(3.5, k))
+            .attr("stroke-width", pxAttr(1.2, k))
             .attr("opacity", d => {
                 if (currentMode === 'all') return 1;
                 if (isHighlight) {
@@ -1870,8 +1886,8 @@ function updateStyles(k) {
     // 交路站点标记（虚线圆环）随缩放调整，保持屏幕尺寸稳定
     if (routingCircles) {
         routingCircles
-            .attr("r", Math.min(Math.max(0.25 / k, 0.05), 0.4))
-            .attr("stroke-width", Math.min(Math.max(0.06 / k, 0.02), 0.12))
+            .attr("r", pxAttr(3.5, k))
+            .attr("stroke-width", pxAttr(1, k))
             .attr("opacity", d => {
                 if (currentMode === 'all') return 1;
                 if (isHighlight) {
@@ -1890,17 +1906,10 @@ function updateStyles(k) {
 
     // 临时图层
     tempLineGroup.selectAll(".temp-line")
-        .attr("stroke-width", Math.min(Math.max(3 / k, 0.2), 0.03));
+        .attr("stroke-width", pxAttr(3, k));
     tempLineGroup.selectAll(".temp-marker")
-        .attr("r", Math.min(Math.max(0.2 / k, 0.2), 0.1));
+        .attr("r", pxAttr(4, k));
     styleRouteLayer(k);
-
-    g.selectAll(".line-path")
-        .attr("stroke-width", function(d) {
-            let w = 1.8 / currentZoomK;
-            w = Math.min(Math.max(w, 0.2), 0.5);
-            return w;
-        });
 }
 
 function scheduleStyleUpdate(k) {
@@ -1917,15 +1926,11 @@ function scheduleStyleUpdate(k) {
 
 function applyStylesSmoothly(k) {
     // ---- 以下所有计算与 updateStyles 完全一致 ----
-    const baseWidth = 1.8;
-    const baseRadius = 0.1;
     const highlightFactor = 0.5;
     const dimFactor = 0.4;
-    // 历史模式加粗：那一档可能只有一根线，1px 压在底图上基本看不见
-    const histBoost = historyMode ? 2.4 : 1;
 
-    const scaledWidth = Math.min(Math.max(baseWidth / k, 0.8), 1);
-    const scaledRadius = Math.min(Math.max(baseRadius / k, 0.1), 0.0);
+    const scaledWidth = pxAttr(lineStrokeScreenPx(k), k);
+    const scaledRadius = pxAttr(stationRadiusScreenPx(k), k);
 
     const isHighlight = (currentMode === 'highlight');
     const isRoute = (currentMode === 'route');
@@ -1937,11 +1942,11 @@ function applyStylesSmoothly(k) {
     pathElements
         .attr("stroke-width", d => {
             if (isHighlight && d.groupKey === currentHighlightGroupKey) {
-                return scaledWidth * highlightFactor * histBoost;
+                return scaledWidth * highlightFactor;
             } else if (isHighlight) {
-                return scaledWidth * dimFactor * histBoost;
+                return scaledWidth * dimFactor;
             } else {
-                return scaledWidth * histBoost;
+                return scaledWidth;
             }
         })
         .attr("opacity", d => {
@@ -1996,15 +2001,15 @@ function applyStylesSmoothly(k) {
     // 平台坐标圆圈随缩放调整大小
     if (platformCircles) {
         platformCircles
-            .attr("r", Math.min(Math.max(0.2 / k, 0.05), 0.3))
-            .attr("stroke-width", Math.min(Math.max(0.06 / k, 0.02), 0.1));
+            .attr("r", pxAttr(3, k))
+            .attr("stroke-width", pxAttr(1, k));
     }
 
     // 快车停靠站标记（空心环）随缩放调整，保持屏幕尺寸稳定
     if (expressStopCircles) {
         expressStopCircles
-            .attr("r", Math.min(Math.max(0.25 / k, 0.05), 0.4))
-            .attr("stroke-width", Math.min(Math.max(0.08 / k, 0.02), 0.15))
+            .attr("r", pxAttr(3.5, k))
+            .attr("stroke-width", pxAttr(1.2, k))
             .attr("opacity", d => {
                 if (currentMode === 'all') return 1;
                 if (isHighlight) {
@@ -2024,8 +2029,8 @@ function applyStylesSmoothly(k) {
     // 交路站点标记（虚线圆环）随缩放调整，保持屏幕尺寸稳定
     if (routingCircles) {
         routingCircles
-            .attr("r", Math.min(Math.max(0.25 / k, 0.05), 0.4))
-            .attr("stroke-width", Math.min(Math.max(0.06 / k, 0.02), 0.12))
+            .attr("r", pxAttr(3.5, k))
+            .attr("stroke-width", pxAttr(1, k))
             .attr("opacity", d => {
                 if (currentMode === 'all') return 1;
                 if (isHighlight) {
@@ -2044,9 +2049,9 @@ function applyStylesSmoothly(k) {
 
     // 临时图层
     tempLineGroup.selectAll(".temp-line")
-        .attr("stroke-width", Math.min(Math.max(3 / k, 0.2), 0.1));
+        .attr("stroke-width", pxAttr(3, k));
     tempLineGroup.selectAll(".temp-marker")
-        .attr("r", Math.min(Math.max(0.2 / k, 0.2), 0.1));
+        .attr("r", pxAttr(4, k));
     styleRouteLayer(k);
 }
 
