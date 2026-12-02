@@ -16831,8 +16831,14 @@
             },
             {
               "name": "机场北",
-              "next": 6.210285,
+              "next": 2.69,
               "dwell_time": null
+            },
+            {
+              "name": "机场东",
+              "next": 4.19,
+              "dwell_time": null,
+              "city": "深圳"
             },
             {
               "name": "狮子山公园",
@@ -16966,7 +16972,13 @@
             },
             {
               "name": "狮子山公园",
-              "next": 6.210285,
+              "next": 4.19,
+              "dwell_time": null,
+              "city": "深圳"
+            },
+            {
+              "name": "机场东",
+              "next": 2.69,
               "dwell_time": null,
               "city": "深圳"
             },
