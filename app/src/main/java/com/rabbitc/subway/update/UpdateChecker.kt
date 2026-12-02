@@ -88,7 +88,20 @@ object UpdateChecker {
         "1.0"
     }
 
-    private fun isLite(context: Context): Boolean = localVersion(context).endsWith("-lite")
+    /**
+     * 当前包属于哪个 flavor，用来从发行版附件里挑对应的安装包。
+     *
+     * 不能只判断「是不是 lite」：lite 记 false 时 tiny 会被判成 full，
+     * 于是 tiny 用户点「去下载」拿到的是一份 80 MB 的 full 包。
+     */
+    private fun flavorKey(context: Context): String {
+        val version = localVersion(context)
+        return when {
+            version.endsWith("-tiny") -> "tiny"
+            version.endsWith("-lite") -> "lite"
+            else -> "full"
+        }
+    }
 
     // ==================== 请求 ====================
 
@@ -123,14 +136,14 @@ object UpdateChecker {
         val page = root.string("html_url")?.takeIf { it.isNotBlank() } ?: PAGE
         val local = localVersion(context)
         return if (isNewer(tag, local)) {
-            Result.Newer(tag, page, pickApk(root, isLite(context)))
+            Result.Newer(tag, page, pickApk(root, flavorKey(context)))
         } else {
             Result.Latest(local)
         }
     }
 
-    /** 优先挑与本机版本同类的包（full / lite），没有就挑第一个 .apk。 */
-    internal fun pickApk(root: JsonObject, lite: Boolean): String? {
+    /** 优先挑与本机 flavor 同名的包（full / lite / tiny），没有就挑第一个 .apk。 */
+    internal fun pickApk(root: JsonObject, flavor: String): String? {
         val list = root.get("assets")
             ?.takeIf { it.isJsonArray }
             ?.asJsonArray
@@ -143,8 +156,7 @@ object UpdateChecker {
             name to url
         }
         if (apks.isEmpty()) return null
-        val want = if (lite) "lite" else "full"
-        return (apks.firstOrNull { it.first.contains(want) } ?: apks.first()).second
+        return (apks.firstOrNull { it.first.contains(flavor) } ?: apks.first()).second
     }
 
     private fun JsonObject.string(key: String): String? =
