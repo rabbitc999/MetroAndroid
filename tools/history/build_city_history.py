@@ -220,9 +220,27 @@ def parse_article(path):
 
 # ==================== 生成 ====================
 
-def canon_direction(line_info):
-    """规范方向：站最多的那条；并列取带 is_loop 的，再取第一个。"""
-    dirs = line_info.get("direction", [])
+# 历史按「现在时间轴」画：canon 只在非 future 方向里挑（8/18/22 号线的
+# 远期规划段不再混进历史）。例外：12 号线现在是两段独立运营
+# （浔峰岗—广州体育馆 / 二沙岛—大学城南），单方向 canon 只能表达一段，
+# 保留未来贯通方向的大 canon 才能把两段 + 中间暂缓站一起画全。
+FUTURE_CANON_LINES = {("广州", "G12")}
+
+# 线名时间轴：首事件挂旧名牌，后续按日期 rename（跨线转移的表达方案）。
+# 广州 8 号线的晓港—万胜围段 2010-09-25 拆分前挂在「2 号线」名下。
+NAME_TIMELINE = {
+    ("广州", "G8"): [("2002-12-29", "2号线"), ("2010-09-25", "8号线")],
+}
+
+# 同日事件的处理顺序：先换名，再开关区间，最后打暂缓标记
+OP_RANK = {"rename": 0, "create": 1, "open": 1, "station_status": 2}
+
+
+def canon_direction(line_info, allow_future=False):
+    """规范方向：非 future 方向里站最多的那条；并列取带 is_loop 的，再取第一个。
+    整条线都是 future（纯规划线）返回 None，历史里直接跳过。"""
+    dirs = [d for d in line_info.get("direction", [])
+            if allow_future or not d.get("is_future")]
     if not dirs:
         return None, None
     best = max(dirs, key=lambda d: (bool(d.get("is_loop")), len(d.get("station", []))))
@@ -304,14 +322,17 @@ def gen_ops(canon_names, dates, first_date):
                 cur = [i]
         runs.append(cur)
         for run in runs:
-            if not (set(run) & newly):
+            newly_in_run = sorted(set(run) & newly)
+            if not newly_in_run:
                 continue  # 这一段之前就开了，不重复发
+            # 事件区间只框新开通的站：老站早就 open 过了，全范围 open 会把
+            # 「补开一个站」写成「重开半条线」（8 号线的彩虹桥/西村就是这样）
             events.append({
                 "date": d,
                 "op": "create" if di == 0 else "open",
                 "line": None,  # 由调用方填
-                "from": canon_names[run[0]],
-                "to": canon_names[run[-1]],
+                "from": canon_names[newly_in_run[0]],
+                "to": canon_names[newly_in_run[-1]],
             })
     return events
 
@@ -399,7 +420,8 @@ def build_city(city, check_only):
     stats = []
     total_missing = 0
     for key, info in lines.items():
-        best, best_id = canon_direction(info)
+        best, best_id = canon_direction(
+            info, allow_future=(city, key) in FUTURE_CANON_LINES)
         if not best:
             continue
         names = [s["name"] for s in best.get("station", [])]
@@ -472,8 +494,14 @@ def build_city(city, check_only):
             if names[i] in breaks:
                 op["through"] = False
             ops.append(op)
-        # 同日事件里 open 要排在 deferred 前面（后发的暂缓才不被清掉）
-        ops.sort(key=lambda o: (o["date"], 1 if o["op"] == "station_status" else 0))
+        # 线名时间轴：首事件挂旧名牌，后面按日期发 rename
+        tl = NAME_TIMELINE.get((city, key))
+        if tl and ops:
+            ops[0]["name"] = tl[0][1]
+            for rdate, rname in tl[1:]:
+                ops.append({"date": rdate, "op": "rename", "line": key, "name": rname})
+        # 同日事件里 rename 最先、open 在 deferred 前面（后发的暂缓才不被清掉）
+        ops.sort(key=lambda o: (o["date"], OP_RANK[o["op"]]))
 
         # 校验：开通 ∪ 暂缓 == 全量，且两者不相交（完整镜像 JS 终态）
         try:

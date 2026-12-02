@@ -110,9 +110,10 @@ function historySplitSegments(names, idxOf, loop, canon, futureOpen, noThrough) 
             cur = [names[i]];               // 暂缓块领衔后一段（潭州会展—顺德学院站）
             continue;
         }
-        // gap==2 中间必有一个未开通站：将来会开才算「车过不停」
-        const mid = canon[(a + b) / 2];
-        if (gap > 0 && (gap === 1 || (gap === 2 && mid !== undefined && futureOpen.has(mid)))) {
+        // 中间未开通站全部「将来会通」才算车过不停：相邻多个暂缓站也成立
+        //（8 号线 2020-2022 的西村/彩虹桥就是连续两站车过不停）
+        const mids = canon.slice(a + 1, b);
+        if (gap > 0 && (gap === 1 || (mids.length > 0 && mids.every(m => futureOpen.has(m))))) {
             cur.push(names[i]);
         } else {
             segs.push(cur); cur = [names[i]];
@@ -183,11 +184,16 @@ function historyDerive(iso) {
     // 将来（本档之后）会开通的站 —— gap==2 的中间站只有将来会开才算「车过不停」
     const futureOpen = new Set();
     for (const op of historyCfg.ops) {
-        if (op.date <= iso || (op.op !== 'create' && op.op !== 'open')) continue;
-        const nm = historyCanonNames(op.line);
-        const j0 = nm.indexOf(op.from), j1 = nm.indexOf(op.to);
-        if (j0 >= 0 && j1 >= 0)
-            for (let j = Math.min(j0, j1); j <= Math.max(j0, j1); j++) futureOpen.add(nm[j]);
+        if (op.date <= iso) continue;
+        if (op.op === 'create' || op.op === 'open') {
+            const nm = historyCanonNames(op.line);
+            const j0 = nm.indexOf(op.from), j1 = nm.indexOf(op.to);
+            if (j0 >= 0 && j1 >= 0)
+                for (let j = Math.min(j0, j1); j <= Math.max(j0, j1); j++) futureOpen.add(nm[j]);
+        } else if (op.op === 'station_status' && op.through !== false) {
+            // 暂缓/停运站（没标 through:false 的）车过不停：允许跨站桥接
+            futureOpen.add(op.station);
+        }
     }
     for (const [k, st] of state) {
         const canon = historyCanonNames(k);
