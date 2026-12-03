@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<title>地铁线路图 · 电脑版预览</title>
+<!--
+  桌面预览页：用浏览器直接打开本文件，选一个城市 JSON 就能看效果。
+
+  为什么不是直接打开 map.html：
+  - map.html 用 file:///android_asset/ 引脚本，浏览器里不存在这个路径；
+  - 城市 JSON 里 stations 是「数组」，而 map.js 要的是「按站名索引的对象」，
+    Android 侧由 MetroV2.applyTransforms() 转换（本站点另写了一份等价转换）；
+  - map.js 的底图路径是相对 assets/map/ 的 ../netmap/…，浏览器里得重指到 src/tiles/netmap。
+
+  所以这里：复制一份 assets 到内存 → 做同样的转换 → 调 map.js 的 loadDataFromAndroid()。
+  map.js 本身一行没改。
+-->
+<style>
+  :root {
+    --qq-blue: #12B7F5;
+    --qq-blue-dark: #0096D6;
+    --qq-text: #1A1A1A;
+    --qq-muted: #8A8A8A;
+    --qq-line: #ECECEC;
+    --bar-h: 52px;
+  }
+  html, body {
+    margin: 0;
+    height: 100%;
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: var(--qq-text);
+    background: #F5F6F8;
+  }
+  /* 顶栏 */
+  #bar {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--bar-h);
+    display: flex; align-items: center; gap: 10px; padding: 0 14px;
+    background: #EAF5FC; border-bottom: 1px solid var(--qq-line);
+    z-index: 1000; font-size: 14px;
+  }
+  #bar .title { font-weight: 700; font-size: 16px; margin-right: 6px; }
+  #bar select, #bar button, #bar label {
+    font-size: 13px; border-radius: 8px; border: 1px solid #cfe6f5;
+    background: #fff; color: var(--qq-text); padding: 6px 10px; cursor: pointer;
+  }
+  #bar button:hover { border-color: var(--qq-blue); }
+  #bar button.primary { background: var(--qq-blue); border-color: var(--qq-blue); color: #fff; }
+  #bar .sep { width: 1px; height: 22px; background: #d5e8f5; }
+  #bar .hint { color: var(--qq-muted); font-size: 12px; margin-left: auto; }
+  #zoomLabel { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; color: var(--qq-muted); }
+
+  /* 地图容器：让出顶栏高度 */
+  #map { position: fixed; top: var(--bar-h); left: 0; right: 0; bottom: 0; }
+
+  /* map.css 里 #container 是 100vw/100vh，桌面版按 #map 的实际尺寸铺满 */
+  #container { width: 100% !important; height: 100% !important; }
+
+  #drop {
+    position: fixed; inset: var(--bar-h) 0 0 0; display: none;
+    align-items: center; justify-content: center; z-index: 900;
+    background: rgba(18, 183, 245, .12); border: 3px dashed var(--qq-blue);
+    font-size: 18px; color: var(--qq-blue-dark);
+  }
+  #drop.on { display: flex; }
+
+  /* 图例/提示沿用 map.css，这里只补充顶栏遮挡 */
+  #map-controls { top: calc(var(--bar-h) + 8px) !important; }
+</style>
+</head>
+<body>
+
+<div id="bar">
+  <span class="title">地铁线路图 · 电脑版</span>
+
+  <select id="citySelect">
+    <option value="">— 选城市 —</option>
+  </select>
+
+  <button id="btnFile" title="也可以直接把 JSON 拖进窗口">打开 JSON…</button>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden />
+
+  <span class="sep"></span>
+
+  <label><input type="checkbox" id="futureMode" /> 未来模式</label>
+
+  <span class="sep"></span>
+
+  <button id="btnZoomOut" title="缩小（滚轮向下）">−</button>
+  <span id="zoomLabel">100%</span>
+  <button id="btnZoomIn" title="放大（滚轮向上）">＋</button>
+  <button id="btnReset" title="重置视图（Home / 双击空白处）">重置</button>
+
+  <span class="hint">滚轮缩放 · 拖拽平移 · 拖入 JSON 直接预览</span>
+</div>
+
+<div id="map">
+  <div id="container">
+    <div id="loading" role="status" aria-live="polite">请选择城市，或把地铁 JSON 拖进来…</div>
+  </div>
+</div>
+
+<nav id="map-controls" aria-label="底图开关" hidden>
+  <button type="button" id="basemap-toggle" aria-label="显示或隐藏底图" aria-pressed="true" hidden>底图</button>
+</nav>
+
+<div class="tooltip" id="tooltip">
+  <div class="station-name"></div>
+  <div class="line-tag-container"></div>
+  <div class="express-container"></div>
+  <div class="pending-container"></div>
+  <div class="routing-container"></div>
+  <div class="other-names-container"></div>
+</div>
+
+<div class="tooltip" id="zone-tooltip">
+  <div class="zone-title"></div>
+  <div class="zone-meta"></div>
+  <div class="zone-attributes"></div>
+  <div class="zone-stations"></div>
+</div>
+
+<div id="drop">松手即可预览</div>
+
+<script>
+/* 整个脚本包在一个 IIFE 里。
+   map.js 是普通脚本、直接往全局塞了几十个变量（currentZoomK / loadDataFromAndroid …），
+   这里只要有一句顶层 const/let 跟它重名，map.js 就会整份解析失败
+   （Uncaught SyntaxError: Identifier 'xxx' has already been declared）。
+   包起来之后互不干扰，我这边也不往外暴露任何东西。 */
+(function () {
+'use strict';
+
+/* ------------------------------------------------------------------
+ * 1. 资源路径
+ *
+ * assets/map/map.js 这个文件在 app/src/main/assets/map/ 下，
+ * 底图瓦片在 app/src/tiles/netmap/ 下（Android 打包时才合并进 assets/）。
+ * 本文件在 tools/preview/index.html，所以：
+ *   assets/ = ../../app/src/main/assets/
+ *   tiles/  = ../../app/src/tiles/
+ *
+ * 必须用 http 打开（start_preview.ps1 会起一个静态服务器）：
+ * 直接双击是 file://，浏览器同源策略会挡掉 fetch()，城市 JSON 加载失败。
+ * ------------------------------------------------------------------ */
+const ASSETS = new URL('../../app/src/main/assets/', document.baseURI).href;
+const TILES  = new URL('../../app/src/tiles/', document.baseURI).href;
+const MAP_DIR = new URL('map/', ASSETS).href;
+
+const CITY_FILES = [
+  { key: '深圳', file: '深圳地铁.json' },
+  { key: '广州', file: '广州地铁.json' },
+  { key: '上海', file: '上海地铁.json' },
+  { key: '北京', file: '北京地铁.json' },
+  { key: '合肥', file: '合肥地铁.json' },
+];
+
+/* ------------------------------------------------------------------
+ * 2. 载入 map.css / d3 / map.js
+ *
+ * map.js 是普通脚本（不是 module），必须在它之前把 d3 挂到 window 上。
+ * 用动态 <script> 注入，顺序可控；file:// 下也能跑。
+ * ------------------------------------------------------------------ */
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('加载失败：' + src));
+    document.body.appendChild(s);
+  });
+}
+function loadCss(href) {
+  const l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = href;
+  document.head.appendChild(l);
+}
+
+/* ------------------------------------------------------------------
+ * 3. 与 Android 侧等价的 JSON 预处理
+ *    （对应 MetroV2.applyTransforms / normalizeLinkArray）
+ *
+ * 不做这一步 map.js 会直接报错：它按 stations[站名] 取值。
+ * ------------------------------------------------------------------ */
+function normalizeLinkArray(owner) {
+  const links = owner && owner.link;
+  if (!Array.isArray(links)) return;
+  owner.resource_links = links.slice();
+  owner.link = links.join(' / ');
+}
+
+function toAndroidShape(json) {
+  const root = (typeof json === 'string') ? JSON.parse(json) : json;
+
+  if (Array.isArray(root.stations)) {
+    const stations = {};
+    for (const st of root.stations) {
+      if (!st || !st.name) throw new Error('有站点缺少 name');
+      if (stations[st.name]) throw new Error('站名重复：' + st.name);
+      normalizeLinkArray(st);
+      stations[st.name] = st;
+    }
+    root.stations = stations;
+  }
+
+  const lines = root.lines || {};
+  for (const id of Object.keys(lines)) {
+    const line = lines[id];
+    if (line && Array.isArray(line.formation)) {
+      line.formation = line.formation.join(' / ');
+    }
+    normalizeLinkArray(line);
+  }
+  return root;
+}
+
+/* 把 basemap.dir 从 assets/map/../netmap/… 重指到 tiles/netmap/… */
+function retargetBasemap(root) {
+  const bm = root.basemap || (root.layout && root.layout.basemap);
+  if (!bm || !bm.dir) return;
+  const m = String(bm.dir).match(/netmap\/(.+?)\/?$/);
+  if (m) bm.dir = TILES + 'netmap/' + m[1] + '/';
+}
+
+/* ------------------------------------------------------------------
+ * 4. 渲染
+ * ------------------------------------------------------------------ */
+let ready = false;
+let currentZoomK = 1;
+
+async function boot() {
+  loadCss(new URL('map.css', ASSETS).href);
+  await loadScript(new URL('d3.min.js', ASSETS).href);
+  await loadScript(new URL('map.js', ASSETS).href);
+  // history.js 必须在 map.js 之后加载：它要调 map.js 里的 drawMap，
+  // 并补上 historyUpdateEntry() 等函数——map.js 的 loadDataFromAndroid 会直接调用它们。
+  await loadScript(new URL('history.js', ASSETS).href);
+  ready = true;
+  buildCityOptions();
+  // 自动选第一个可用城市，打开就能看到东西
+  const first = CITY_FILES[0];
+  await loadCity(first.file, first.key);
+}
+
+async function loadCity(fileName, label) {
+  if (!ready) return;
+  showLoading('正在加载 ' + (label || fileName) + ' …');
+  try {
+    const res = await fetch(MAP_DIR + encodeURIComponent(fileName));
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    render(text, fileName);
+    selectOption(fileName);
+  } catch (e) {
+    showLoading('加载失败：' + e.message +
+      '<br><span style="font-size:13px;color:#8A8A8A">' +
+      '请用 http 方式打开（见 prompt-desktop.txt），或点「打开 JSON…」手动选文件。</span>');
+    console.error(e);
+  }
+}
+
+function render(jsonText, sourceName) {
+  const root = toAndroidShape(jsonText);
+  retargetBasemap(root);
+  const mode = document.getElementById('futureMode').checked ? 'future' : 'now';
+  document.getElementById('loading')?.remove();
+  lastJson = root;
+  lastSource = sourceName || '';
+  // map.js 的入口：第二个参数决定现在/未来模式
+  loadDataFromAndroid(root, mode, MAP_DIR);
+  // 画完把当前缩放同步到读数
+  attachZoomObserver();
+  requestAnimationFrame(() => syncZoomLabel());
+}
+
+let lastJson = null;
+let lastSource = '';
+
+function showLoading(html) {
+  let el = document.getElementById('loading');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'loading';
+    el.setAttribute('role', 'status');
+    el.style.cssText =
+      'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;' +
+      'font-size:15px;color:#8A8A8A;text-align:center;line-height:1.7;padding:24px;';
+    document.getElementById('container').appendChild(el);
+  }
+  el.innerHTML = html;
+}
+
+/* ------------------------------------------------------------------
+ * 5. 滚轮缩放 / 重置
+ *
+ * 注意：map.js 自己已经给 svg 装了 d3.zoom（带滚轮），这里**不再**拦滚轮事件，
+ * 否则会双倍生效。只做读数和按钮，以及自定义滚轮步长。
+ * ------------------------------------------------------------------ */
+function attachZoomObserver() {
+  const svg = document.querySelector('#container svg');
+  if (!svg || svg.__zoomObserved) return;
+  svg.__zoomObserved = true;
+  // d3 的 zoom 事件里会更新 svg.__zoom，用 rAF 轮询读数足够（不必改 map.js）
+  (function tick() {
+    syncZoomLabel();
+    requestAnimationFrame(tick);
+  })();
+}
+
+function syncZoomLabel() {
+  const svg = document.querySelector('#container svg');
+  const k = (svg && svg.__zoom && svg.__zoom.k) || 1;
+  if (Math.abs(k - currentZoomK) < 1e-6) return;
+  currentZoomK = k;
+  const el = document.getElementById('zoomLabel');
+  if (el) el.textContent = Math.round(k * 100) + '%';
+}
+
+function zoomBy(factor) {
+  // 注意：d3 的 .transition() / .call() 是 **selection** 的方法，
+  // 传 DOM 元素（querySelector 的结果）会直接抛错且静默失效。
+  // 一律用 d3.select() 包一层。
+  const sel = d3.select('#container svg');
+  const zb = window.__zoom;
+  if (sel.empty() || !zb) return;
+  sel.transition().duration(180).call(zb.scaleBy, factor);
+}
+
+function resetView() {
+  const sel = d3.select('#container svg');
+  const zb = window.__zoom;
+  if (sel.empty() || !zb) return;
+  sel.transition().duration(320).call(zb.transform, d3.zoomIdentity);
+}
+
+/* ------------------------------------------------------------------
+ * 6. 控件绑定
+ * ------------------------------------------------------------------ */
+function buildCityOptions() {
+  const sel = document.getElementById('citySelect');
+  for (const c of CITY_FILES) {
+    const o = document.createElement('option');
+    o.value = c.file;
+    o.textContent = c.key;
+    sel.appendChild(o);
+  }
+  sel.addEventListener('change', () => {
+    const f = sel.value;
+    if (!f) return;
+    const city = CITY_FILES.find(c => c.file === f);
+    loadCity(f, city ? city.key : f);
+  });
+}
+
+function selectOption(fileName) {
+  const sel = document.getElementById('citySelect');
+  if (sel) sel.value = fileName;
+}
+
+document.getElementById('btnZoomIn').onclick = () => zoomBy(1.25);
+document.getElementById('btnZoomOut').onclick = () => zoomBy(1 / 1.25);
+document.getElementById('btnReset').onclick = () => resetView();
+
+document.getElementById('futureMode').addEventListener('change', () => {
+  if (lastJson) render(lastJson, lastSource);
+});
+
+document.getElementById('btnFile').onclick = () => document.getElementById('fileInput').click();
+document.getElementById('fileInput').addEventListener('change', (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (f) readFile(f);
+});
+
+function readFile(file) {
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      render(r.result, file.name);
+      selectOption('');
+    } catch (err) {
+      showLoading('这个 JSON 用不了：' + err.message);
+      console.error(err);
+    }
+  };
+  r.readAsText(file, 'utf-8');
+}
+
+// 拖拽 JSON 进来
+const drop = document.getElementById('drop');
+['dragenter', 'dragover'].forEach(ev => window.addEventListener(ev, (e) => {
+  e.preventDefault(); drop.classList.add('on');
+}));
+['dragleave', 'drop'].forEach(ev => window.addEventListener(ev, (e) => {
+  e.preventDefault();
+  if (ev === 'dragleave' && e.relatedTarget) return;
+  drop.classList.remove('on');
+}));
+window.addEventListener('drop', (e) => {
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) readFile(f);
+});
+
+// 键盘：+/- 缩放，Home 重置；双击空白处重置
+window.addEventListener('keydown', (e) => {
+  if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === '+' || e.key === '=') { zoomBy(1.25); e.preventDefault(); }
+  if (e.key === '-' || e.key === '_') { zoomBy(1 / 1.25); e.preventDefault(); }
+  if (e.key === 'Home' || e.key === '0') { resetView(); e.preventDefault(); }
+});
+document.getElementById('container').addEventListener('dblclick', (e) => {
+  if (e.target.tagName === 'svg' || e.target.id === 'container') resetView();
+});
+
+boot().catch(err => {
+  showLoading('初始化失败：' + err.message);
+  console.error(err);
+});
+
+})();
+</script>
+</body>
+</html>
