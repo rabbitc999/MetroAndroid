@@ -223,6 +223,14 @@ class CityData(object):
         self.linear_extension = price.get('linearExtension')
         self.special_rules = raw.get('special_line_rules') or []
 
+        # 计价系统：线路用 lines[].fare_system 引用，缺省 metro（= 根级阶梯表）。
+        # 同系统内是否合并由 systems[].combine 决定，跨系统默认各自收一次起步价。
+        self.fare_systems = {s.get('id'): s for s in (price.get('systems') or []) if s.get('id')}
+        self.merge_across = bool(price.get('mergeAcrossSystems'))
+        metro = self.fare_systems.setdefault(
+            'metro', {'id': 'metro', 'name': '地铁', 'mode': 'ladder'})
+        metro['inherited'] = True   # 根级阶梯就是它，不另算
+
         # ---- 站点索引 + 换乘注入（applyTransfers）----
         self.stations = {}
         types = {t.get('id'): t for t in (raw.get('transfer_types') or [])}
@@ -262,6 +270,7 @@ class CityData(object):
         self.line_power = {}
         self.line_brake = {}
         self.line_special = {}
+        self.line_fare_system = {}
         self.line_city = {}
         self.line_name = {}
         self.has_loop = {}
@@ -289,6 +298,7 @@ class CityData(object):
             if line.get('brake') and line.get('brake') > 0:
                 self.line_brake[line_id] = line.get('brake')
             self.line_special[line_id] = bool(line.get('special'))
+            self.line_fare_system[line_id] = line.get('fare_system') or 'metro'
             self.has_loop[line_id] = False
 
             for d in line.get('direction') or []:
@@ -760,7 +770,7 @@ def fare_details(city, path):
         if cur_st:
             segments.append((cur_dir, cur_st))
 
-        normal = []  # 累积普通段 [dist, line_id, start, end]
+        acc = _SysAcc(city)
         for dir_key, sts in segments:
             line_id = dir_key.split('|')[0]
             dist = 0.0
@@ -770,15 +780,15 @@ def fare_details(city, path):
                     dist += d
             if dist <= 0 and len(sts) < 2:
                 continue
+            seg = (dist, line_id, sts[0], sts[-1])
             rule = find_special_rule(city, line_id)
             complete = rule is not None and (
                 rule.get('defaultFare') is not None or rule.get('default_fare') is not None
                 or rule.get('segments') or rule.get('all') is not None)
             surcharge = rule.get('surcharge') if rule else None
             if rule is not None and complete:
-                if normal:
-                    details.append(_normal_detail(city, *normal))
-                    normal = []
+                # 完整特殊票价会截断当前系统累积，确保两套规则互不污染
+                details.extend(acc.flush())
                 if rule.get('all') is not None:
                     fare = rule['all']
                 else:
@@ -796,27 +806,124 @@ def fare_details(city, path):
                     max_price = max(max_price, s.get('price', 0))
                 if extra == 0:
                     extra = max_price
-                if normal:
-                    normal[0] += dist
-                    normal[3] = sts[-1]
-                else:
-                    normal = [dist, line_id, sts[0], sts[-1]]
+                details.extend(acc.accumulate(seg, _system_of(city, line_id)))
                 details.append((True, dist, 0.0, extra, extra, line_id, sts[0], sts[-1]))
                 continue
-            # 普通段累积
-            if normal:
-                normal[0] += dist
-                normal[3] = sts[-1]
-            else:
-                normal = [dist, line_id, sts[0], sts[-1]]
-        if normal:
-            details.append(_normal_detail(city, *normal))
+            details.extend(acc.accumulate(seg, _system_of(city, line_id)))
+        details.extend(acc.flush())
     return details
 
 
-def _normal_detail(city, dist, line_id, start, end):
-    base = calc_base_fare(city, dist)
-    return (False, dist, base, 0.0, base, line_id, start, end)
+def _system_of(city, line_id):
+    """这一段归哪个计价系统；mergeAcrossSystems 打开时全部并回 metro。"""
+    if city.merge_across:
+        return 'metro'
+    return city.line_fare_system.get(line_id, 'metro')
+
+
+def _round_half_up(value, digits):
+    p = 10 ** digits
+    return math.floor(value * p + 0.5) / p
+
+
+def system_fare(rule, distance):
+    """按计价系统规则算价；未配置（ladder 且无自带阶梯）返回 None 让调用方回落。"""
+    if distance <= 0:
+        return 0.0
+    mode = rule.get('mode') or 'ladder'
+    raw = None
+    if mode == 'flat':
+        raw = rule.get('baseFare')
+        if raw is None:
+            raw = rule.get('defaultFare')
+    elif mode == 'perKm':
+        raw = (rule.get('baseFare') or 0.0) + (rule.get('ratePerKm') or 0.0) * distance
+    else:
+        segs = rule.get('segments') or []
+        if not segs:
+            return None
+        max_fare = 0.0
+        for fs in segs:
+            if distance >= fs.get('rangeStart', 0) and distance < fs.get('rangeEnd', 0):
+                raw = fs.get('fare', 0)
+                break
+            max_fare = max(max_fare, fs.get('fare', 0))
+        if raw is None:
+            le = rule.get('linearExtension')
+            if le and distance >= le.get('threshold', 0):
+                raw = le.get('baseFare', 0) + (distance - le.get('threshold', 0)) * le.get('ratePerKm', 0)
+            else:
+                raw = max_fare
+    if raw is None:
+        return None
+    mn = rule.get('minFare')
+    if mn is not None and raw < mn:
+        raw = mn
+    rt = rule.get('roundTo')
+    if rt is not None:
+        raw = _round_half_up(raw, int(rt))
+    return raw
+
+
+class _SysAcc:
+    """按计价系统累积里程（对齐 FareCalculator.SysAccumulator）。
+
+    系统一切换就结算——否则「地铁 5 km + 城际 100 km」会被同一张阶梯表吃掉，
+    105 km 按地铁算是 16 元，按城际算才是 60 多元。
+    """
+
+    def __init__(self, city):
+        self.city = city
+        self.sys_id = None
+        self.dist = 0.0
+        self.line_id = None
+        self.start = None
+        self.end = None
+
+    def accumulate(self, seg, sys_id):
+        dist, line_id, start, end = seg
+        out = []
+        target = 'metro' if self.city.merge_across else (sys_id or 'metro')
+        if self.sys_id is not None:
+            combine = True
+            if not self.city.merge_across:
+                rule = self.city.fare_systems.get(self.sys_id)
+                if rule is not None:
+                    combine = rule.get('combine', True)
+            if self.sys_id != target or not combine or self.dist == 0:
+                out.extend(self.flush())
+        if self.sys_id is None:
+            self.sys_id = target
+        self.dist += dist
+        if self.line_id is None:
+            self.line_id, self.start = line_id, start
+        self.end = end
+        return out
+
+    def flush(self):
+        if self.line_id is None or self.dist <= 0:
+            self.reset()
+            return []
+        rule = self.city.fare_systems.get(self.sys_id or 'metro')
+        base = None
+        special = False
+        if rule is not None and not rule.get('inherited'):
+            base = system_fare(rule, self.dist)
+            special = base is not None
+        if base is None:
+            base = calc_base_fare(self.city, self.dist)
+            special = False
+        result = [(special, self.dist, base, 0.0, base,
+                   self.line_id, self.start, self.end)]
+        self.reset()
+        return result
+
+    def reset(self):
+        self.sys_id = None
+        self.dist = 0.0
+        self.line_id = None
+        self.start = None
+        self.end = None
 
 
 def _special_config_fare(distance, rule):
@@ -835,19 +942,50 @@ def _special_config_fare(distance, rule):
 
 
 def fare_without_special(city, path):
-    """全部按普通计价（整条路径普通里程累计，一次 calcBaseFare）。"""
+    """忽略 specialLines 的特殊票价，但**仍按计价系统分段**。
+
+    以前这里是「整条路径里程加起来算一次阶梯」，只要行程全在一条
+    非地铁线路上（怀密线 144 km、穗深城际 76 km），就会算出一个
+    漂亮的「地铁价」，跟真实票价差一倍。计价系统上线后，即使不看
+    特殊规则，城际/市郊也得走各自的表。
+    """
     if not path or len(path) < 2:
         return city.default_fare if city.default_fare is not None else DEFAULT_FARE
     total = 0.0
+    acc = _SysAcc(city)
+    cur_dir, cur_st = None, []
+    details = []
+
+    def close_segment():
+        if cur_dir is None or len(cur_st) < 2:
+            return
+        dist = 0.0
+        for i in range(len(cur_st) - 1):
+            d = city.distance_in_direction(cur_dir, cur_st[i], cur_st[i + 1])
+            if d and d > 0:
+                dist += d
+        if dist <= 0:
+            return
+        line_id = cur_dir.split('|')[0]
+        details.extend(acc.accumulate(
+            (dist, line_id, cur_st[0], cur_st[-1]), _system_of(city, line_id)))
+
     for i in range(len(path) - 1):
         d1, s1 = path[i].rsplit('|', 1)
         d2, s2 = path[i + 1].rsplit('|', 1)
-        if s1 == s2 or d1 != d2:
-            continue
-        d = city.distance_in_direction(d1, s1, s2)
-        if d is not None and d > 0:
-            total += d
-    return calc_base_fare(city, total)
+        if s1 != s2 and d1 == d2:
+            if d1 != cur_dir:
+                close_segment()
+                cur_dir, cur_st = d1, [s1]
+            cur_st.append(s2)
+        else:
+            close_segment()
+            cur_dir, cur_st = None, []
+    close_segment()
+    details.extend(acc.flush())
+    for d in details:
+        total += d[4]
+    return total
 
 
 def fare_with_special(city, path):

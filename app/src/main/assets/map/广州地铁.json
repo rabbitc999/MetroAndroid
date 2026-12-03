@@ -108,24 +108,37 @@
    "discount_amount": 0,
    "time_limit_minutes": 0
   },
-  "specialLines": [
+  "specialLines": [],
+  "fare_cap": 0,
+  "systems": [
    {
-    "line": "THZ1",
-    "all": true,
-    "fare": 2
+    "id": "metro",
+    "name": "地铁",
+    "mode": "ladder",
+    "combine": true,
+    "note": "城市轨道，按里程阶梯，全网合并计费"
    },
    {
-    "line": "THP1",
-    "all": true,
-    "fare": 2
+    "id": "intercity",
+    "name": "城际铁路",
+    "mode": "perKm",
+    "baseFare": 0,
+    "ratePerKm": 0.66,
+    "minFare": 5,
+    "roundTo": 0,
+    "combine": true,
+    "note": "广东城际公布票价 0.66 元/公里，不足 9 公里按 5 元起步；同系统内连续乘车合并，跨系统分开计费"
    },
    {
-    "line": "THP2",
-    "all": true,
-    "fare": 2
+    "id": "tram",
+    "name": "有轨电车",
+    "mode": "flat",
+    "baseFare": 2,
+    "combine": false,
+    "note": "有轨电车/云巴一票制 2 元，跨系统不合并"
    }
   ],
-  "fare_cap": 0
+  "mergeAcrossSystems": false
  },
  "transfer_types": [
   {
@@ -7685,7 +7698,8 @@
       }
      ]
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "F3": {
    "name": "3号线",
@@ -8196,7 +8210,8 @@
       }
      ]
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "F4": {
    "name": "4号线",
@@ -8623,7 +8638,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "F11": {
    "name": "11号线",
@@ -8894,7 +8910,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "G1": {
    "name": "1号线",
@@ -9155,7 +9172,8 @@
       }
      ]
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "G2": {
    "name": "2号线",
@@ -9498,7 +9516,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "G10": {
    "name": "10号线",
@@ -9945,7 +9964,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "G3": {
    "name": "3号线",
@@ -10620,7 +10640,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "G4": {
    "name": "4号线",
@@ -11057,7 +11078,8 @@
       }
      ]
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "G5": {
    "name": "5号线",
@@ -11486,7 +11508,8 @@
       }
      ]
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "G6": {
    "name": "6号线",
@@ -11949,7 +11972,8 @@
       }
      ]
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "G7": {
    "name": "7号线",
@@ -12340,7 +12364,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "G8": {
    "name": "8号线",
@@ -13243,7 +13268,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "G9": {
    "name": "9号线",
@@ -13430,7 +13456,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "G11": {
    "name": "11号线",
@@ -13857,7 +13884,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "G12": {
    "name": "12号线",
@@ -14492,7 +14520,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "G13": {
    "name": "13号线",
@@ -15167,7 +15196,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "G14": {
    "name": "14号线",
@@ -15626,7 +15656,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "G18": {
    "name": "18号线",
@@ -16157,7 +16188,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "G21": {
    "name": "21号线",
@@ -16476,7 +16508,8 @@
       }
      ]
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "G22": {
    "name": "22号线",
@@ -16875,7 +16908,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "G24": {
    "name": "24号线",
@@ -17146,7 +17180,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "GF": {
    "name": "广佛线",
@@ -17501,7 +17536,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "APM": {
    "name": "APM线",
@@ -17664,7 +17700,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "THZ1": {
    "name": "海珠有轨电车1号线",
@@ -17933,7 +17970,8 @@
       }
      ]
     }
-   ]
+   ],
+   "fare_system": "tram"
   },
   "THP1": {
    "name": "黄埔有轨电车1号线",
@@ -18400,7 +18438,8 @@
       }
      ]
     }
-   ]
+   ],
+   "fare_system": "tram"
   },
   "THP2": {
    "name": "黄埔有轨电车2号线",
@@ -18625,7 +18664,8 @@
       }
      ]
     }
-   ]
+   ],
+   "fare_system": "tram"
   },
   "G26": {
    "name": "26号线",
@@ -19064,7 +19104,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "DH": {
    "name": "广州东环城际",
@@ -19561,7 +19602,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "intercity"
   },
   "SSGZ": {
    "name": "穗深城际",
@@ -19862,7 +19904,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "intercity"
   },
   "GQ": {
    "name": "广清城际",
@@ -20058,7 +20101,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "intercity"
   },
   "GFZ": {
    "name": "广佛肇城际",
@@ -20257,7 +20301,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "intercity"
   },
   "FD": {
    "name": "佛莞城际",
@@ -20396,7 +20441,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "intercity"
   },
   "GH": {
    "name": "广花城际",
@@ -20547,7 +20593,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "intercity"
   },
   "FB": {
    "name": "芳白城际",
@@ -20734,7 +20781,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "intercity"
   },
   "GFXH": {
    "name": "广佛西环城际",
@@ -20897,7 +20945,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "intercity"
   },
   "G28": {
    "id": "G28",
@@ -21132,7 +21181,8 @@
      ]
     }
    ],
-   "special": true
+   "special": true,
+   "fare_system": "metro"
   }
  },
  "transfers": [

@@ -130,45 +130,46 @@ public class FareCalculator {
         DataCache cache = DataCache.getInstance();
         Map<String, String> lineNameMap = cache.getLineNameMap();
 
-        // 普通段累积器
-        NormalAccumulator normal = new NormalAccumulator();
+        // 分系统累积器：同一计价系统的相邻段合并；跨系统立刻结算、各自收起步价。
+        SysAccumulator acc = new SysAccumulator();
         List<FareSegmentDetail> details = new ArrayList<>();
+        boolean merge = cache.isMergeAcrossSystems();
 
-        // 逐段处理，normal 累积器负责合并相邻普通段，减少碎片化明细。
         for (FareSegmentInfo seg : segments) {
             if (excludeSpecial) {
-                // 全部按普通段累加
-                normal.accumulate(seg);
+                // 忽略 specialLines 的特殊票价，但**仍按计价系统分段**：
+                // 一条 144 km 的市郊线不能因为「不算特殊线路」就被套上地铁阶梯。
+                details.addAll(acc.accumulate(seg, systemOf(seg, merge), merge, lineNameMap));
                 continue;
             }
 
             SpecialLineRule rule = findSpecialRule(seg.lineId);
             if (rule != null) {
-                // 存在特殊规则，判断类型
-                // 完整特殊票价会截断普通段累加，确保同一路径中的两种计价规则互不污染。
+                // 完整特殊票价会截断当前系统累积，确保两套规则互不污染。
                 if (hasCompleteFareConfig(rule)) {
-                    // 完整票价配置或统一票价 → 结算普通段，单独处理特殊段
-                    details.addAll(normal.flush(lineNameMap));
+                    details.addAll(acc.flush(lineNameMap));
                     details.add(createSpecialDetail(seg, getSpecialFare(seg, rule), 0, lineNameMap));
                     continue;
                 }
-
-                // 只有附加费的线路仍按普通里程计价，再额外生成一条附加费明细。
+                // 只有附加费的线路仍按本系统里程计价，附加费单独成行。
                 if (rule.surcharge != null && !rule.surcharge.isEmpty()) {
-                    // 区间附加费 → 普通段继续累加，但单独记录特殊段的附加费
-                    normal.accumulate(seg);
+                    details.addAll(acc.accumulate(seg, systemOf(seg, merge), merge, lineNameMap));
                     details.add(createSpecialDetail(seg, 0, calcSurchargeForSegment(seg, rule), lineNameMap));
                     continue;
                 }
             }
 
-            // 无特殊规则或未匹配：继续合并到当前普通段。
-            normal.accumulate(seg);
+            details.addAll(acc.accumulate(seg, systemOf(seg, merge), merge, lineNameMap));
         }
 
-        // 结算最后剩余的普通段
-        details.addAll(normal.flush(lineNameMap));
+        details.addAll(acc.flush(lineNameMap));
         return details;
+    }
+
+    /** 这一段归属哪个计价系统；mergeAcrossSystems 打开时全部并回 metro（旧行为）。 */
+    private static String systemOf(FareSegmentInfo seg, boolean merge) {
+        if (merge) return "metro";
+        return DataCache.getInstance().getFareSystemId(seg.lineId);
     }
 
     // ---------- 辅助方法（原已存在，此处仅示意） ----------
@@ -188,51 +189,88 @@ public class FareCalculator {
         return 0.0; // 不会走到这里
     }
 
-    // ---------- 辅助内部类：普通段累积器 ----------
-    private static class NormalAccumulator {
+    // ---------- 辅助内部类：分系统累积器 ----------
+    /**
+     * 按计价系统累积里程。系统一切换就结算，避免「地铁里程 + 城际里程」
+     * 被同一张阶梯表吃掉——那正是把 111 km 城际算成 17 元的原因。
+     */
+    private static class SysAccumulator {
+        private String systemId = null;
         private double totalDist = 0.0;
         private double totalSurcharge = 0.0;
         private String lineId = null;
         private String start = null;
         private String end = null;
 
-        /** 累积一个普通段 */
-        void accumulate(FareSegmentInfo seg) {
+        /** 累积一段；若系统变化，先返回上一系统的结算结果。 */
+        List<FareSegmentDetail> accumulate(FareSegmentInfo seg, String sysId,
+                                           boolean merge, Map<String, String> lineNameMap) {
+            List<FareSegmentDetail> flushed = new ArrayList<>();
+            String target = merge ? "metro" : (sysId == null ? "metro" : sysId);
+            if (systemId != null) {
+                boolean combine = true;
+                if (!merge) {
+                    com.rabbitc.subway.data.parse.FareSystemRule r =
+                            DataCache.getInstance().getFareSystem(systemId);
+                    if (r != null) combine = r.combine;
+                }
+                if (!systemId.equals(target) || !combine || totalDist == 0) {
+                    flushed.addAll(flush(lineNameMap));
+                }
+            }
+            if (systemId == null) systemId = target;
             totalDist += seg.distance;
             if (lineId == null) {
                 lineId = seg.lineId;
                 start = seg.stations.get(0);
-                end = seg.stations.get(seg.stations.size() - 1);
-            } else {
-                end = seg.stations.get(seg.stations.size() - 1);
             }
+            end = seg.stations.get(seg.stations.size() - 1);
+            return flushed;
         }
 
-        /** 结算当前累积的普通段，清空状态 */
+        /** 结算当前累积，清空状态。 */
         List<FareSegmentDetail> flush(Map<String, String> lineNameMap) {
-            if (lineId == null) {  // 无累积
+            if (lineId == null || totalDist <= 0) {
+                reset();
                 return Collections.emptyList();
             }
-            List<FareSegmentDetail> result = finishNormalSegment(
-                    lineId, start, end, totalDist, totalSurcharge, lineNameMap);
-            // 重置
+            List<FareSegmentDetail> result = finishSegment(
+                    systemId, lineId, start, end, totalDist, totalSurcharge, lineNameMap);
+            reset();
+            return result;
+        }
+
+        private void reset() {
+            systemId = null;
             totalDist = 0.0;
             totalSurcharge = 0.0;
             lineId = null;
             start = null;
             end = null;
-            return result;
         }
     }
 
-    // ---------- 辅助方法：结算普通段 ----------
-    private static List<FareSegmentDetail> finishNormalSegment(String lineId, String start, String end,
-                                                               double dist, double surcharge,
-                                                               Map<String, String> lineNameMap) {
+    // ---------- 辅助方法：结算一个系统内的累计段 ----------
+    private static List<FareSegmentDetail> finishSegment(String systemId, String lineId,
+                                                         String start, String end,
+                                                         double dist, double surcharge,
+                                                         Map<String, String> lineNameMap) {
         List<FareSegmentDetail> list = new ArrayList<>();
         if (dist <= 0 || lineId == null) return list;
 
-        double baseFare = calcBaseFare(dist);
+        DataCache cache = DataCache.getInstance();
+        com.rabbitc.subway.data.parse.FareSystemRule rule = cache.getFareSystem(systemId);
+        double baseFare;
+        boolean special = false;
+        String sysName = "";
+        if (rule != null && !rule.inherited) {
+            Double f = rule.fareFor(dist);
+            baseFare = f != null ? f : calcBaseFare(dist);
+            special = true;
+            sysName = rule.name != null ? rule.name : rule.id;
+        } else {
+            baseFare = calcBaseFare(dist);
+        }
         double total = baseFare + surcharge;
         String displayName = lineNameMap.getOrDefault(lineId, lineId);
 
@@ -243,10 +281,12 @@ public class FareCalculator {
         detail.endStation = end;
         detail.stations = null;   // 普通段不保留中间站
         detail.distance = dist;
-        detail.isSpecial = false;
+        detail.isSpecial = special;
         detail.baseFare = baseFare;
         detail.surcharge = surcharge;
         detail.totalFare = total;
+        detail.fareSystem = systemId != null ? systemId : "metro";
+        detail.fareSystemName = sysName;
         list.add(detail);
         return list;
     }
@@ -266,6 +306,10 @@ public class FareCalculator {
         detail.baseFare = fare;
         detail.surcharge = surcharge;
         detail.totalFare = fare + surcharge;
+        detail.fareSystem = DataCache.getInstance().getFareSystemId(seg.lineId);
+        com.rabbitc.subway.data.parse.FareSystemRule sys =
+                DataCache.getInstance().getFareSystem(detail.fareSystem);
+        detail.fareSystemName = (sys != null && sys.name != null) ? sys.name : "";
         return detail;
     }
 

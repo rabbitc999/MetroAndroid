@@ -53,6 +53,14 @@ public class Line {
     /** 是否为特殊线路（如机场线、磁浮线等有独立计费规则的线路） */
     public boolean special;
 
+    /**
+     * 所属计价系统 id（JSON: "fare_system"）。
+     * 缺省为 "metro"（走根级 price.segments 阶梯）；城际 / 市域 / 有轨电车
+     * 各自一套，跨系统不会合并计价。
+     */
+    @SerializedName("fare_system")
+    public String fareSystem;
+
     /** 线路运行方向列表，每个方向包含该方向的站点序列和属性 */
     public List<Direction> direction;
 }

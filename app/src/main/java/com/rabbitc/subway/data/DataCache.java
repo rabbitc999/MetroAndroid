@@ -8,6 +8,7 @@ import com.rabbitc.subway.data.parse.HeadwayRule;
 import com.rabbitc.subway.data.parse.LinearExtension;
 import com.rabbitc.subway.data.parse.OpenTimeRule;
 import com.rabbitc.subway.data.parse.SpecialLineRule;
+import com.rabbitc.subway.data.parse.FareSystemRule;
 import com.rabbitc.subway.data.parse.SpeedLimit;
 import com.rabbitc.subway.data.parse.VirtualTransfer;
 
@@ -74,6 +75,12 @@ public final class DataCache {
     private List<FareSegment> fareSegments;
     private LinearExtension linearExtension;
     private List<SpecialLineRule> specialLineRules;
+    /** 计价系统：systemId -> 规则。默认只有 metro（继承根级 price.segments） */
+    private Map<String, FareSystemRule> fareSystems;
+    /** lineId -> systemId，缺省 "metro" */
+    private Map<String, String> lineFareSystemMap;
+    /** 是否允许跨系统合并计价，默认 false（各系统隔离，各自收起步价） */
+    private boolean mergeAcrossSystems = false;
     private Double defaultFare;
     private String version;
     private String updateDate;
@@ -117,6 +124,9 @@ public final class DataCache {
         fareSegments = null;
         linearExtension = null;
         specialLineRules = null;
+        fareSystems = null;
+        lineFareSystemMap = null;
+        mergeAcrossSystems = false;
         defaultFare = null;
         cachedBatchData = null;
         cachedStartStation = null;
@@ -299,6 +309,28 @@ public final class DataCache {
      *
      * @return 特殊线路的附加费或独立计价规则
      */
+    public synchronized Map<String, FareSystemRule> getFareSystems() { return fareSystems; }
+    public synchronized void setFareSystems(Map<String, FareSystemRule> v) { this.fareSystems = v; }
+
+    public synchronized Map<String, String> getLineFareSystemMap() { return lineFareSystemMap; }
+    public synchronized void setLineFareSystemMap(Map<String, String> v) { this.lineFareSystemMap = v; }
+
+    /** 某条线所属的计价系统 id，缺省 metro */
+    public synchronized String getFareSystemId(String lineId) {
+        if (lineFareSystemMap == null || lineId == null) return "metro";
+        String v = lineFareSystemMap.get(lineId);
+        return (v == null || v.isEmpty()) ? "metro" : v;
+    }
+
+    /** 取某系统的规则；metro 或未配置时返回 null（调用方走根级阶梯） */
+    public synchronized FareSystemRule getFareSystem(String systemId) {
+        if (fareSystems == null || systemId == null) return null;
+        return fareSystems.get(systemId);
+    }
+
+    public synchronized boolean isMergeAcrossSystems() { return mergeAcrossSystems; }
+    public synchronized void setMergeAcrossSystems(boolean v) { this.mergeAcrossSystems = v; }
+
     public synchronized List<SpecialLineRule> getSpecialLineRules() { return specialLineRules; }
     public synchronized void setSpecialLineRules(List<SpecialLineRule> specialLineRules) { this.specialLineRules = specialLineRules; }
     /**

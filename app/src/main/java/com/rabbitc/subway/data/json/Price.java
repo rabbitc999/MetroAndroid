@@ -39,4 +39,15 @@ public class Price {
     /** 特殊线路票价规则列表，用于机场线等有独立计价规则的线路（JSON: "specialLines"） */
     @SerializedName("specialLines")
     public List<SpecialLineRule> specialLines;
+
+    /** 计价系统列表；线路用 {@code lines[].fare_system} 引用（JSON: "systems"） */
+    public List<FareSystem> systems;
+
+    /**
+     * 是否允许跨系统合并计价（JSON: "mergeAcrossSystems"）。
+     * 默认 false —— 不同体系各自收起步价，互不污染。
+     */
+    @SerializedName("mergeAcrossSystems")
+    public Boolean mergeAcrossSystems;
+
 }
