@@ -250,22 +250,27 @@
                             android:text="无" />
                     </LinearLayout>
 
-                    <!-- 无障碍设施 field-line -->
+                    <!-- 无障碍设施：多行列表，标题在上、内容独占一行 -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
+                        android:orientation="vertical"
                         android:paddingBottom="8dp">
 
                         <TextView
                             style="@style/QqFieldLabel"
-                            android:layout_weight="1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
                             android:text="无障碍设施" />
 
                         <TextView
                             android:id="@+id/tvFacilities"
                             style="@style/QqFieldValue"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textAlignment="viewStart"
+                            android:lineSpacingExtra="3dp"
                             android:text="无" />
                     </LinearLayout>
 

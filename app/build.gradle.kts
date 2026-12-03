@@ -13,8 +13,8 @@ android {
         applicationId = "com.rabbitc.subway"
         minSdk = 31
         targetSdk = 35
-        versionCode = 239
-        versionName = "1.0.8"
+        versionCode = 240
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -36,6 +36,12 @@ android {
             dimension = "edition"
             versionNameSuffix = "-tiny"
         }
+        // ocr：要 OCR 不要底图瓦片。给「只想拍 JD 截图解析、不在乎离线地图」的人用，
+        // 比 full 少 30 MB 瓦片；数据（五城 JSON）仍然完整，地图退化成空白底。
+        create("ocr") {
+            dimension = "edition"
+            versionNameSuffix = "-ocr"
+        }
     }
 
     sourceSets {
@@ -48,6 +54,11 @@ android {
         getByName("tiny") {
             java.srcDirs("src/tiny/java", "src/lite/java")
             res.srcDirs("src/tiny/res", "src/lite/res")
+        }
+        // ocr 直接复用 full 的 JdOcrProvider（那里面才是 ML Kit 调用），
+        // 但**不**引入 src/tiles，所以底图瓦片不会被塞进包里
+        getByName("ocr") {
+            java.srcDirs("src/full/java")
         }
     }
 
@@ -116,6 +127,8 @@ dependencies {
     implementation(libs.okhttp)
     // ML Kit 中文 OCR 模型 ~20MB，仅 full 版打包；lite 版走 createJdOcr() 返回 null 降级为文本粘贴
     "fullImplementation"(libs.mlkit.text.chinese)
+    // ocr 版同样需要 OCR 模型，只是不带地图瓦片
+    "ocrImplementation"(libs.mlkit.text.chinese)
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)

@@ -25,9 +25,9 @@ import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.data.DataLoader;
 import com.rabbitc.subway.data.CheckInRecord;
 import com.rabbitc.subway.data.FavoriteRoute;
-import com.rabbitc.subway.data.json.ElevatorInfo;
 import com.rabbitc.subway.data.json.Station;
 import com.rabbitc.subway.data.json.StationFacilities;
+import com.rabbitc.subway.data.json.StationFacilityItem;
 import com.rabbitc.subway.data.parse.VirtualTransfer;
 import com.rabbitc.subway.data.json.Line;
 import com.rabbitc.subway.data.json.MetroData;
@@ -384,69 +384,42 @@ public class StationInfoActivity extends BaseActivity {
         }
 
         // ========== 无障碍设施 ==========
-        // 普通卫生间默认存在（根据需求）
-        StringBuilder facBuilder = new StringBuilder();
+        // 按「类别 · 区域 · 线路/位置」逐条列出。以前这里每个站都硬凑一句
+        // 「卫生间」——因为那时候压根没有设施数据；现在有就照实列，没有就说没有。
         StationFacilities fac = (stationIndex != null && stationIndex.containsKey(station))
                 ? stationIndex.get(station).accessibility : null;
-        if (fac != null) {
+        if (fac == null || fac.isEmpty()) {
+            tvFacilities.setText("暂无收录\n"
+                    + "该站设施位置未收录，可询问车站客服中心或查看站内导向标识");
+        } else {
+            StringBuilder sb = new StringBuilder();
+            appendFacilityGroup(sb, "卫生间", fac.toilets, "normal");
+            appendFacilityGroup(sb, "无障碍卫生间", fac.toilets, "accessible");
+            appendFacilityGroup(sb, "第三卫生间", fac.toilets, "third");
+            appendFacilityGroup(sb, "母婴室", fac.nursing, null);
+            appendFacilityGroup(sb, "无障碍电梯", fac.elevators, null);
+            appendFacilityGroup(sb, "坡道", fac.ramps, null);
+            appendFacilityGroup(sb, "招援/求助", fac.helpPoints, null);
+            appendFacilityGroup(sb, "其他设施", fac.extras, null);
 
-            // 检查 toilet 是否存在且 accessible == false
-            boolean hasToilet = fac.toilet != null;
-            boolean toiletAccessible = true;
-            if (hasToilet) {
-                toiletAccessible = fac.toilet.accessible;
+            if ("available".equals(fac.tactilePaving)) {
+                sb.append("盲道｜全站公共区域铺设\n");
+            } else if ("partial".equals(fac.tactilePaving)) {
+                sb.append("盲道｜仅部分区域铺设\n");
             }
 
-            if (hasToilet && !toiletAccessible) {
-                // 卫生间在站外，只显示卫生间（站外），不显示其他设施
-                facBuilder.append("卫生间（站外）");
+            if (fac.source != null && !fac.source.isEmpty()) {
+                sb.append("— 数据来源：").append(fac.source);
+                if (fac.updated != null && !fac.updated.isEmpty()) {
+                    sb.append("（").append(fac.updated).append("）");
+                }
             } else {
-                // 普通卫生间
-                if (hasToilet) {
-                    facBuilder.append("卫生间（普通）");
-                } else {
-                    facBuilder.append("卫生间");
-                }
-                // 无障碍卫生间
-                if (fac.accessibleToilet != null) {
-                    facBuilder.append("、无障碍卫生间");
-                }
-                // 电梯：根据 accessible 判断
-                if (fac.elevators != null && !fac.elevators.isEmpty()) {
-                    boolean hasAccessibleElevator = false;
-                    for (ElevatorInfo elevator : fac.elevators) {
-                        if (elevator.accessible) {
-                            hasAccessibleElevator = true;
-                            break;
-                        }
-                    }
-                    if (hasAccessibleElevator) {
-                        facBuilder.append("、无障碍电梯");
-                    } else {
-                        facBuilder.append("、电梯");
-                    }
-                }
-                // 宽闸机
-                if (fac.wideGate != null) {
-                    facBuilder.append("、宽闸机");
-                }
-                // 扶梯
-                if (fac.escalators != null && !fac.escalators.isEmpty()) {
-                    facBuilder.append("、扶梯");
-                }
-                // 盲道
-                if (fac.tactilePaving != null) {
-                    facBuilder.append("、盲道");
+                int last = sb.length() - 1;
+                if (last >= 0 && sb.charAt(last) == '\n') {
+                    sb.setLength(last);
                 }
             }
-        } else {
-            // 无设施数据，仅显示默认卫生间
-            facBuilder.append("卫生间");
-        }
-        if (facBuilder.length() > 0) {
-            tvFacilities.setText("" + facBuilder.toString());
-        } else {
-            tvFacilities.setText("无");
+            tvFacilities.setText(sb.toString());
         }
 
         // ========== 收藏信息 ==========
@@ -707,5 +680,116 @@ public class StationInfoActivity extends BaseActivity {
         stationMode.setVisibility(View.GONE);
         emptyHint.setVisibility(View.VISIBLE);
         infoContainer.setVisibility(View.VISIBLE);
+    }
+
+    // ========== 无障碍设施渲染辅助 ==========
+
+    /**
+     * 输出一类设施，一条一行：{@code 类别｜区域｜线路 位置}。
+     *
+     * @param kindFilter 非空时只输出 {@code kind} 匹配的条目（卫生间分普通/无障碍/第三）
+     */
+    private void appendFacilityGroup(StringBuilder sb, String label,
+                                     List<StationFacilityItem> items, String kindFilter) {
+        if (items == null || items.isEmpty()) {
+            return;
+        }
+        boolean printedHeader = false;
+        for (StationFacilityItem item : items) {
+            if (kindFilter != null && !kindFilter.equals(item.kind)) {
+                continue;
+            }
+            if (!printedHeader) {
+                sb.append(label);
+                printedHeader = true;
+            }
+            sb.append('\n').append("　· ");
+            String area = areaLabel(item.area);
+            if (area != null) {
+                sb.append(area).append("　");
+            }
+            String where = buildWhere(item);
+            sb.append(where);
+            if (item.note != null && !item.note.isEmpty()) {
+                sb.append("（").append(item.note).append("）");
+            }
+        }
+        if (printedHeader) {
+            sb.append('\n');
+        }
+    }
+
+    /** 把「线路 + 位置」拼成一句；电梯补上「起点↔终点」。 */
+    private String buildWhere(StationFacilityItem item) {
+        StringBuilder sb = new StringBuilder();
+        if (item.line != null && !item.line.isEmpty()) {
+            sb.append(item.line).append(' ');
+        }
+        if (item.name != null && !item.name.isEmpty()) {
+            sb.append(item.name).append(' ');
+        }
+        if (item.where != null) {
+            sb.append(item.where);
+        }
+        // 官网原文里已经写了「（自助）」「站厅-站台」的，别再补一遍
+        String raw = item.where == null ? "" : item.where;
+        boolean rawHasDirection = raw.contains("↔") || raw.contains("-") || raw.contains("—")
+                || raw.contains("至") || raw.contains("到");
+        String from = scopeLabel(item.from);
+        String to = scopeLabel(item.to);
+        if (!rawHasDirection && from != null && to != null) {
+            sb.append("（").append(from).append("↔").append(to).append("）");
+        } else if (!rawHasDirection && item.scope != null) {
+            sb.append("（").append(scopeLabelOf(item.scope)).append("）");
+        }
+        if (!raw.contains("自助")) {
+            if (Boolean.TRUE.equals(item.selfService)) {
+                sb.append(" 自助");
+            } else if (Boolean.FALSE.equals(item.selfService)) {
+                sb.append(" 需联系站务");
+            }
+        }
+        return sb.toString().trim();
+    }
+
+    private String areaLabel(String area) {
+        if (area == null) {
+            return null;
+        }
+        switch (area) {
+            case "paid":
+                return "付费区内";
+            case "unpaid":
+                return "付费区外";
+            case "outside":
+                return "车站外";
+            case "mixed":
+                return "付费区内外";
+            default:
+                return null;
+        }
+    }
+
+    private String scopeLabel(String scope) {
+        if (scope == null) {
+            return null;
+        }
+        switch (scope) {
+            case "street":
+                return "地面";
+            case "concourse":
+                return "站厅";
+            case "platform":
+                return "站台";
+            case "entrance":
+                return "出入口";
+            default:
+                return null;
+        }
+    }
+
+    private String scopeLabelOf(String scope) {
+        String label = scopeLabel(scope);
+        return label != null ? label : scope;
     }
 }

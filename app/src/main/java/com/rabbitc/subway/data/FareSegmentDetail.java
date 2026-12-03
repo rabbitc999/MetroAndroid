@@ -30,6 +30,10 @@ public class FareSegmentDetail {
     public double surcharge;
     /** 本段总票价 = baseFare + surcharge */
     public double totalFare;
+    /** 计价系统 id（metro / intercity / suburban / tram …） */
+    public String fareSystem = "metro";
+    /** 计价系统展示名，用于在详情里标注「城际铁路」这类体系差异 */
+    public String fareSystemName = "";
 
     @SuppressLint("DefaultLocale")
     @NonNull

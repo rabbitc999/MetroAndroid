@@ -82,6 +82,7 @@ public final class DataParser {
         Map<String, Boolean> hasLoopMap = new HashMap<>();
         Map<String, Double> lineTotalLengthMap = new HashMap<>();
         Map<String, Boolean> lineSpecialMap = new HashMap<>();
+        Map<String, String> lineFareSystemMap = new HashMap<>();
         Map<String, Boolean> lineHasFastMap = new HashMap<>();
         Map<String, Integer> lineMaxSpeedMap = new HashMap<>();
         Map<String, String> dirDirectionTypeMap = new HashMap<>();
@@ -100,7 +101,8 @@ public final class DataParser {
                     lineCityMap, hasLoopMap, lineTotalLengthMap, lineSpecialMap,
                     lineHasFastMap, lineMaxSpeedMap, dirDirectionTypeMap,
                     dirFutureMap, lineBrakeMap, stationStopTimeMap, lineFormationMap, linePowerKwMap,
-                    lineTotalLengthWithoutFutureMap, hasFutureMap, lineAllFutureMap, dirLoopMap);
+                    lineTotalLengthWithoutFutureMap, hasFutureMap, lineAllFutureMap, dirLoopMap,
+                    lineFareSystemMap);
         }
 
         // 5. 限速规则：把 JSON DTO 转成运行时模型，避免算法层依赖 Gson 映射类。
@@ -127,6 +129,7 @@ public final class DataParser {
         cache.setHasLoopMap(hasLoopMap);
         cache.setLineTotalLengthMap(lineTotalLengthMap);
         cache.setLineSpecialMap(lineSpecialMap);
+        cache.setLineFareSystemMap(lineFareSystemMap);
         cache.setLineHasFastMap(lineHasFastMap);
         cache.setLineMaxSpeedMap(lineMaxSpeedMap);
         cache.setLineBrakeMap(lineBrakeMap);
@@ -391,7 +394,8 @@ public final class DataParser {
                                    Map<String, Double> lineTotalLengthWithoutFutureMap,
                                    Map<String, Boolean> hasFutureMap,
                                    Map<String, Boolean> lineAllFutureMap,
-                                   Map<String, Boolean> dirLoopMap) {
+                                   Map<String, Boolean> dirLoopMap,
+                                   Map<String, String> lineFareSystemMap) {
         for (Map.Entry<String, Line> lineEntry : lines.entrySet()) {
             String lineId = lineEntry.getKey();
             Line line = lineEntry.getValue();
@@ -417,6 +421,9 @@ public final class DataParser {
             lineCityMap.put(lineId, city);
 
             lineSpecialMap.put(lineId, line.special);
+            // 计价系统：缺省 metro（根级阶梯），城际/市域/有轨电车各自一套，互不合并
+            lineFareSystemMap.put(lineId,
+                    (line.fareSystem == null || line.fareSystem.isEmpty()) ? "metro" : line.fareSystem);
             if (line.formation != null && !line.formation.isEmpty()) {
                 lineFormationMap.put(lineId, line.formation);
             }
@@ -655,6 +662,52 @@ public final class DataParser {
 
         cache.setFareCap(price.fareCap);
         cache.setDefaultFare(price.defaultFare);
+
+        // ---- 计价系统 ----
+        // metro 永远存在，直接继承根级 price.segments / linearExtension；
+        // 其余系统来自 price.systems。跨系统默认不合并（各自收起步价）。
+        Map<String, com.rabbitc.subway.data.parse.FareSystemRule> systems = new HashMap<>();
+        com.rabbitc.subway.data.parse.FareSystemRule metro =
+                new com.rabbitc.subway.data.parse.FareSystemRule();
+        metro.id = "metro";
+        metro.name = "城市轨道交通";
+        metro.mode = "ladder";
+        metro.inherited = true;
+        metro.combine = true;
+        metro.defaultFare = price.defaultFare;
+        systems.put("metro", metro);
+        if (price.systems != null) {
+            for (com.rabbitc.subway.data.json.FareSystem fs : price.systems) {
+                if (fs == null || fs.id == null || fs.id.isEmpty()) continue;
+                if ("metro".equals(fs.id)) continue;   // metro 以根级为准
+                com.rabbitc.subway.data.parse.FareSystemRule rule =
+                        new com.rabbitc.subway.data.parse.FareSystemRule();
+                rule.id = fs.id;
+                rule.name = fs.name != null ? fs.name : fs.id;
+                rule.mode = fs.mode != null ? fs.mode : "ladder";
+                rule.baseFare = fs.baseFare;
+                rule.ratePerKm = fs.ratePerKm;
+                rule.minFare = fs.minFare;
+                rule.roundTo = fs.roundTo;
+                rule.combine = fs.combine == null || fs.combine;
+                rule.defaultFare = fs.defaultFare;
+                if (fs.segments != null) {
+                    List<com.rabbitc.subway.data.parse.FareSegment> segs = new ArrayList<>();
+                    for (FareSegment fseg : fs.segments) {
+                        com.rabbitc.subway.data.parse.FareSegment cf =
+                                new com.rabbitc.subway.data.parse.FareSegment();
+                        cf.rangeStart = fseg.rangeStart;
+                        cf.rangeEnd = fseg.rangeEnd;
+                        cf.fare = fseg.fare;
+                        segs.add(cf);
+                    }
+                    rule.segments = segs;
+                }
+                systems.put(rule.id, rule);
+            }
+        }
+        cache.setFareSystems(systems);
+        cache.setMergeAcrossSystems(Boolean.TRUE.equals(price.mergeAcrossSystems));
     }
 
     /**

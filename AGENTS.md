@@ -4,7 +4,7 @@
 >
 > - **想「改对东西」→ 读本文件**；想「搞懂系统怎么运转」→ 读 `doc/`（`doc/00-索引.md` 是入口，共 10 篇：6 篇知识库 + 3 篇方案）。
 > - 本文只写**判断依据和踩过的坑**，不重复 `doc/` 里的架构叙述。变更细节看 git 历史，本文末尾只留压缩表。
-> - 当前版本 **1.0.8**（`versionCode 239`），远端 `master` 与本地一致。
+> - 当前版本 **1.1.0**（`versionCode 240`），远端 `master` 与本地一致。
 
 ---
 
@@ -25,7 +25,7 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 ## 1. 项目是什么
 
 - 包名 `com.rabbitc.subway`，Android 地铁浏览与路径规划 App，是 Metro Editor 的**纯消费端**：只读地图数据，不做编辑。
-- `minSdk 31 / target 35 / AGP 8.8.0 / Java 11 + 少量 Kotlin`，单模块 `:app`，三个 flavor：`full`（五城数据 + 离线底图 + OCR，约 80 MB）/ `lite`（去 OCR，约 37 MB）/ `tiny`（再去底图，约 13 MB）。底图瓦片放 `src/tiles`，只有 full/lite 当资源目录，tiny 天然不带。
+- `minSdk 31 / target 35 / AGP 8.8.0 / Java 11 + 少量 Kotlin`，单模块 `:app`，四个 flavor：`full`（五城数据 + 离线底图 + OCR，约 91 MB）/ `lite`（去 OCR，约 37 MB）/ `tiny`（再去底图，约 13 MB）/ `ocr`（1.1.0 新增：要 OCR、不要底图瓦片，约 60 MB，复用 `src/full/java` 的 `JdOcrProvider` 但不挂 `src/tiles`）。底图瓦片放 `src/tiles`，只有 full/lite 当资源目录，tiny/ocr 天然不带。
 - 内置**五城**：北京 / 上海 / 广州 / 深圳 / 合肥（`assets/map/*.json`）。README 里「四城」是加合肥之前的旧说法，别被带偏。
 - 但 1.0.7 起**一个 JSON 里可能装多个城市**（都靠 `stations[].city` / `lines[].city` 区分，根级 `other_cities` 登记客场城市）：
   | 文件 | 装了什么 | key_city |
@@ -89,8 +89,24 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 - **运行 / 换乘时间校准**：`run_time_seconds` 与换乘 `time` 都是「基准 × 系数现算」（`base_*` + `*_calibration_factor`），用 `tools/calibrate_city.py` 维护，**禁止手改最终值**；实测段系数恒 1.0 不得覆盖。详见 `doc/03 §5`。
 - **拥挤度**：规则按方向键 `线路|起点|终点` 匹配，JSON 里写方向 `id`（如 `B1_0`），由 `buildDirectionIdMap` 映射；星期统一 3 字母小写，比较走 `DayOfWeekUtils`（兼容 `Monday`）。缺规则方向按同线对向继承；低客流专线（机场/磁浮/浦江/22/24 号线）不编造系数。
 
-### 4.5 票价
-数据统一写 `price.specialLines`；解析层对根级 `special_line_rules` 保留回退（`applyRootSpecialLineRules`）。
+### 4.5 票价：先分「计价系统」，再看 `specialLines`
+
+一条线网里其实并存好几套互不相通的票价体系，**不能都用地铁阶梯算**：
+
+| 系统 id | 用在哪 | 规则 | combine |
+|:--|:--|:--|:--|
+| `metro` | 城市轨道（含机场线之外的规划线） | 根级 `price.segments` 阶梯 + `linearExtension` | true |
+| `intercity` | 广东城际 8 条、深大/深惠/深广中轴 | 公布票价 **0.66 元/km**，不足 9 km 收 5 元 | true |
+| `suburban` | 北京市郊 4 条 / 金山铁路 | 北京：6 km 内 3 元→32 km 6 元，之后每 1 元 20 km，**各线单独计价**；上海：3 元起 + 0.125 元/km | 北京 false / 上海 true |
+| `tram` | 8 条有轨电车 + 云巴 | 2 元一票制；北京西郊线/亦庄T1 是 3 元起、6 km 以上 4 元 | false |
+| `rail` | 怀兴城际、京雄城际 R1 | 国铁动车组 ≈ 0.45 元/km | true |
+
+- 线路用 `lines[].fare_system` 挂系统，缺省 `metro`。`price.systems[]` 定参数，`price.mergeAcrossSystems`（默认 false）控制跨系统是否合并——**默认各自收一次起步价**。
+- 这是必须的：深圳福田→长安 43.1 km，合并算地铁 8 元，分开算才是「地铁 7 元 + 城际 9 元 = 16 元」。
+- `combine:false` 表示同系统内**每段单独结算**（北京「各线单独计价」就是这个）。
+- `specialLines` 仍然保留，但只管**区间固定价**（大兴机场线 35/25/15、市域机场线 26/20/17…、磁浮 50、浦江线 3）。有轨电车和金山铁路原来的一票制硬编码已删，改由 `tram`/`suburban` 系统表达，别写回去。
+- 改完数据必须同步 `tools/apply_fare_systems.py` 与 `tools/route_planner.py`，App 与 CLI 的票价口径要一致。
+- `fare_for` 里 ladder 模式若系统自带 `segments` 就用自带表，否则回落根级阶梯；`FareCalculator` 的 `excludeSpecial` 分支也**仍按系统分段**（以前硬写 metro，144 km 怀密线会算出 11 元的「地铁价」）。
 
 ### 4.6 换乘三件套，别混用
 - **同名站出站换乘** → `transfers[]` 的 `type:"OUT"`（上海火车站 1↔3/4、木樨地 1↔16、湖贝 2↔5、深圳福田口岸 4↔10）。
@@ -186,6 +202,29 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 
 ---
 
+### 4.14 无障碍设施：从官网逐站抓，不许编
+
+`stations[].accessibility`（`tools/fetch_accessibility.py`）：
+
+```json
+"accessibility": {
+  "source": "上海地铁官网", "updated": "2026-12-03",
+  "toilets":  [{"kind":"normal|accessible|third","line":"3号线","where":"站厅中间近6号口","area":"paid|unpaid|outside|mixed"}],
+  "nursing":  [...], "elevators": [{"scope":"entrance|concourse|platform","where":"…","from":"street","to":"concourse","selfService":true}],
+  "ramps": [...], "helpPoints": [...], "extras": [{"name":"升降平台","where":"…"}], "tactilePaving": "available"
+}
+```
+
+1. **别再用「卫生间」兜底**。以前每个站都显示「卫生间」，是因为没有数据、代码 `else` 里硬凑的。现在没有数据就显示「暂无收录」。
+2. 覆盖：北京 402/515、上海 416/546、深圳 319/541。**广州、合肥官网没有逐站设施数据**（广州只有一篇《无障碍乘车指引》），这两个城市保持无字段。
+3. 数据源（都是运营方官网）：
+   - 北京 `bjsubway.com/api/guanwang/v2/lineStations` + `getStationDetail?accLocation=`：卫生间 / 无障碍卫生间 / 母婴室 / 出入口直梯 / 站内直梯 / 扶梯 / 升降平台 / 爬楼车 / 招援设备，按线路分行；
+   - 上海 `m.shmetro.com/interface/metromap/metromap.aspx?func=stationInfo&stat_id=`：`toilet_position` 里逐线条目，`icon1`/`icon2` 编码「费区内/外/车站外/无无障碍」，另有 `elevator`（含自助、临时停用日期）；
+   - 深圳 `szmc.net/.../wuzhangaichengchezhinan/<slug>/`：逐线表格（无障碍卫生间/第三卫生间/盲道/无障碍电梯位置）。**slug 毫无规律**（`line6wzass`/`Line8`/`Line6Z`/`line10wzass`），从 1 号线页面左侧导航现抓，别硬编码。
+4. `area` 只在官网明说时才填（上海靠图标、深圳/北京按「站台→付费区、站厅/出入口→非付费区」推断，其余留 null）。**宁可不说，也别让乘客按错方向出站再进站。**
+5. 抓取缓存放 `tools/out/acc_raw/`，重跑默认走缓存；`--refresh` 才重抓。
+6. 站名对不上是常态（尾部空格、`·`/`・`、带不带「站」），统一走 `norm()`；广州/规划站/国铁站整批对不上属正常。
+
 ## 5. SOP：给一条线补延伸段 / 新规划线
 
 这是本仓库最高频的数据活，照下面走。
@@ -204,6 +243,8 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 | **跨城地铁注入 + 脱网判定** | `tools/inject_dg_metro.py` | 1.0.7 新增。按 `(city, name)` 建索引、跨城重名加 `站名 (城市)`、末尾 `check_disconnected()` 真建图验两个连通分量 |
 | **城际铁路批量注入** | `tools/inject_sz_intercity.py` / `inject_gz_intercity.py` / `inject_bj_rail.py` | 1.0.7 新增。五件套（lines/方向/open_times/headway/history.canon）+ 同城同名自动合并成换乘；`future` 与 `status`（运营/在建/规划）分开写 |
 | **整条规划线注入（广州 26 号线）** | `tools/inject_gz26.py` | 换乘站直接复用既有站坐标（表里写 `None`）、其余按走廊插值、里程按直线距离缩放到官方全长 |
+| **改票价体系** | `tools/apply_fare_systems.py` | 只改 `CITY_SYSTEMS` / `LINE_SYSTEMS` 两个字典，幂等；改完同步跑 `route_planner.py` 对账 |
+| **补无障碍设施** | `tools/fetch_accessibility.py` | 三城官网逐站抓，缓存在 `tools/out/acc_raw/`；`--city 北京 --dry` 先看命中率 |
 | **OSM 坐标采集（免费、无 key）** | `tools/overpass.py` + `tools/osm_fetch.py` + `tools/osm_geom.py` | `overpass.py` 三件套：GET + `User-Agent` + `Accept`，POST 会被 406；大 bbox 自动分块。`osm_fetch.py` 走官方 `/api/0.6/map`（单块 5 万节点上限） |
 | **城际站表核实 / 重建** | `tools/rebuild_intercity.py` | 1.0.8 新增。官方站表 + 官方里程表（广佛肇 12 站 111 km、28 号线 17 站 69.852 km）写进 `SPEC`，一键重建站序/里程/方向；缺坐标的站直接在表里给值 |
 | **城际坐标对账** | `tools/check_intercity_geom.py` | 1.0.8 新增。站坐标 vs OSM 铁路站逐站比偏差（>1 km 标红），`--fix` 直接纠正；同名站必须带 8 km 距离上限，否则「聚龙」「凤岗」会匹到几百公里外的同名站 |
@@ -311,9 +352,10 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 ```bash
 export JAVA_HOME="/c/Program Files/Java/jdk-22"      # 指根目录，不是 bin
 ./gradlew assembleFullDebug  --console=plain         # 日常验证
-./gradlew assembleFullRelease assembleLiteRelease assembleTinyRelease
+./gradlew assembleFullRelease assembleLiteRelease assembleTinyRelease assembleOcrRelease
 ```
-- **不要再用 `assembleLiteDebug` 做日常验证**（lite 已于 2026-12-02 停止出包）。lite 的 flavor 代码**保留不删**——`AppDrawer`/`MainActivity` 仍引用 `R.bool.show_editor_entries`，删了会编译失败。但 **release 三包仍然都要发**（1.0.5/1.0.6 都是 full+lite+tiny）。
+- **不要再用 `assembleLiteDebug` 做日常验证**（lite 已于 2026-12-02 停止出包）。lite 的 flavor 代码**保留不删**——`AppDrawer`/`MainActivity` 仍引用 `R.bool.show_editor_entries`，删了会编译失败。但 **release 四包都要发**（1.1.0 起 full+lite+tiny+ocr）。
+- OCR 版要点：`ocrImplementation(libs.mlkit.text.chinese)` 必须单独加，`getByName("ocr").java.srcDirs("src/full/java")` 复用实现；**不能**给它 `assets.srcDir("src/tiles")`，否则就退化成 full 了。
 - 纯口径改动建议把**两种模式都过一遍**；截图/dump 落 `tools/out/`（已 gitignore），`uiautomator dump` + 正则取 `bounds` 定位控件。
 - 站点资料链接由 `tools/add_station_links.py` 维护（百度百科走卡片接口、维基走 MediaWiki API 并校验城市）：`--check` 校验失效、`--cached-only` 离线复用缓存。百度词条页直连返回 403，不要用 HTTP 状态码判活。
 
@@ -375,3 +417,4 @@ python tools/release.py --tag v1.0.7 --name "v1.0.7 一句话" --notes-file tool
 | 12-03 | AJ | 深圳 13 号线南延修正（开通到深圳湾口岸 27 站 / 未来 30 站，西丽高铁站过站不停）；**10 号线东延 + 11 号线北延 + 6 支线北延**三条延伸段坐标与未来方向（坐标改用 OSM 免费源，`fix_sz_ext_future.py`）；出 **v1.0.6**；清理 `assets/map/*.bak`；新增 `tools/release.py` |
 | 12-03 | AK | **东莞地铁 1/2 号线并入深圳文件**（脱网口径、跨城同名消歧 `市民中心 (东莞)`）；**深圳 6 条城际**（穗深/机前/深大/大亚湾/深惠/深广中轴）；**广州 26 号线**（规划，32 站 70.8km）+ **8 条城际**；**北京市郊铁路 4 条 + 怀兴城际 + 京雄 R1**；新增 `overpass.py`（免费 OSM 坐标）、`inject_dg_metro.py`/`inject_sz_intercity.py`/`inject_gz26.py`/`inject_gz_intercity.py`/`inject_bj_rail.py`；修 `fetch_tiles.py` 双扩展名 bug；出 **v1.0.7** |
 | 12-03 | AL | **上海金山铁路**（56.4km/9 站，独立特线票价 3~10 元）；**广州 28 号线**（佛穗莞城际，鹭洲—新塘 17 站 69.852km，全 `is_future`）；**城际全量核实**：穗深城际补「东莞港/深圳机场北」、深大补「坪山」正名、大亚湾段补「响水河」、穗深广州段改回新白广 9 站、广佛肇补足 12 站（官方里程表）、广佛西环补两端枢纽、佛莞城际整条重建（7 站 36.681km）、东环「大石→大石东」独立建站；**修城际形状**：117 站坐标按 OSM 校正 + `waypoints` 接入真实线位（穗深 13 段/东环 12 段/穗深穗段 8 段/广清 3 段/金山 6 段/北京 S2·通密 5 段）；底图扩广州西界、上海南北界；新增 `fetch_rail_stations.py`/`fetch_rail_routes.py`/`dump_route.py`/`check_intercity_geom.py`/`inject_waypoints.py`/`rebuild_intercity.py`/`rescale_next.py`/`fix_gz_fd.py`；发现只有 `overpass.openstreetmap.fr` 有中国数据；出 **v1.0.8** |
+| 12-03 | AM | **票价分系统计费**：`price.systems[]` + `lines[].fare_system`（metro / intercity / suburban / tram / rail），跨系统默认分开结算、同系统由 `combine` 控制合并；`FareCalculator` 改用 `SysAccumulator`，`excludeSpecial` 分支也按系统分段；`tools/apply_fare_systems.py` 落数据，`route_planner.py` 同步；**无障碍设施重做**：删掉「每站都显示卫生间」的兜底，改 `accessibility` 为 toilets/nursing/elevators/ramps/helpPoints/extras 列表（区分付费区内外、按线路给具体位置），`tools/fetch_accessibility.py` 从北京/上海/深圳官网逐站抓（402/416/319 站），广州合肥无官网数据保持「暂无收录」；**新增 `ocr` flavor**（带 OCR 不带瓦片，60 MB）；出 **v1.1.0** |

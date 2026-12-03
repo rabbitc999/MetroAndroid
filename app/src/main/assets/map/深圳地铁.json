@@ -91,14 +91,37 @@
    "discount_amount": 0,
    "time_limit_minutes": 0
   },
-  "specialLines": [
+  "specialLines": [],
+  "fare_cap": 14,
+  "systems": [
    {
-    "line": "LH",
-    "all": true,
-    "fare": 2
+    "id": "metro",
+    "name": "地铁",
+    "mode": "ladder",
+    "combine": true,
+    "note": "城市轨道，按里程阶梯，全网合并计费"
+   },
+   {
+    "id": "intercity",
+    "name": "城际铁路",
+    "mode": "perKm",
+    "baseFare": 0,
+    "ratePerKm": 0.66,
+    "minFare": 5,
+    "roundTo": 0,
+    "combine": true,
+    "note": "广东城际公布票价 0.66 元/公里，不足 9 公里按 5 元起步；同系统内连续乘车合并，跨系统分开计费"
+   },
+   {
+    "id": "tram",
+    "name": "有轨电车",
+    "mode": "flat",
+    "baseFare": 2,
+    "combine": false,
+    "note": "有轨电车/云巴一票制 2 元，跨系统不合并"
    }
   ],
-  "fare_cap": 14
+  "mergeAcrossSystems": false
  },
  "transfer_types": [
   {
@@ -239,7 +262,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%88%B1%E8%81%94%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "安良",
@@ -261,7 +299,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%AE%89%E8%89%AF%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "安托山",
@@ -293,7 +346,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%AE%89%E6%89%98%E5%B1%B1%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区到7号线深大丽湖方向站台和2号线站台1部、站厅中部付费区到7号线太安方向站台1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "坳背",
@@ -315,7 +383,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9D%B3%E8%83%8C%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区往沙田方向1部、站厅中部付费区往岗厦北方向1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "八卦岭",
@@ -347,7 +430,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%85%AB%E5%8D%A6%E5%B2%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：7号线D出入口、6号线E出入口、6号线G1出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：7号线站厅中部付费区、6号线站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "白石龙",
@@ -391,7 +489,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%99%BD%E7%9F%B3%E5%A1%98%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区内1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "白石洲",
@@ -413,7 +526,18 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%99%BD%E7%9F%B3%E6%B4%B2%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区内1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "百鸽笼",
@@ -435,7 +559,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%99%BE%E9%B8%BD%E7%AC%BC%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区往赤湾方向1部、站厅中部付费区往大剧院方向1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "百旺",
@@ -479,7 +618,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9D%82%E7%94%B0%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区往赤湾方向1部、站厅中部付费区往大剧院方向1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "坂田北",
@@ -501,7 +655,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9D%82%E7%94%B0%E5%8C%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "宝安",
@@ -533,7 +702,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%AE%9D%E5%AE%89%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D出入口1部、B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "宝安客运站",
@@ -555,7 +739,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%AE%9D%E5%AE%89%E5%AE%A2%E8%BF%90%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "宝安中心",
@@ -587,7 +786,26 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%AE%9D%E5%AE%89%E4%B8%AD%E5%BF%83%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：1号线站厅中部1部、5号线站厅黄贝岭方向1部、5号线站厅赤湾方向1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：1号线站厅中部1台、5号线站厅黄贝岭方向1台、5号线站厅赤湾方向1台"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "宝华",
@@ -609,7 +827,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%AE%9D%E5%8D%8E%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "宝龙",
@@ -631,7 +864,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%AE%9D%E9%BE%99%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "宝龙同乐",
@@ -653,7 +901,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%AE%9D%E9%BE%99%E5%90%8C%E4%B9%90%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "宝体",
@@ -675,7 +938,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%AE%9D%E4%BD%93%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部，D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "宝田一路",
@@ -697,7 +975,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%AE%9D%E7%94%B0%E4%B8%80%E8%B7%AF%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "北大",
@@ -719,7 +1012,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%8C%97%E5%A4%A7%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "贝尔路",
@@ -741,7 +1049,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%B4%9D%E5%B0%94%E8%B7%AF%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "碧海湾",
@@ -763,7 +1086,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%A2%A7%E6%B5%B7%E6%B9%BE%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "碧头",
@@ -797,7 +1135,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%A2%A7%E5%A4%B4%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "碧眼",
@@ -819,7 +1172,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%A2%A7%E7%9C%BC%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "布吉",
@@ -861,7 +1229,30 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%B8%83%E5%90%89%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口2部、E1出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：3号线站厅中部付费区1部、5号线站厅中部付费区1部、14号线站厅中部付费区2部"
+     },
+     {
+      "scope": "entrance",
+      "where": "站站厅到站外：14号线C出入口2部、E1出入口1部"
+     },
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：14号线C出入口2部、E1出入口1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "布心",
@@ -883,7 +1274,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%B8%83%E5%BF%83%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "步涌",
@@ -905,7 +1311,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%AD%A5%E6%B6%8C%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "草埔",
@@ -927,7 +1348,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%8D%89%E5%9F%94%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、D2出入口1部、D3出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "茶光",
@@ -949,7 +1385,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%8C%B6%E5%85%89%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A 出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "车公庙",
@@ -1001,7 +1452,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%BD%A6%E5%85%AC%E5%BA%99%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、D1出入口1部、J1出入口1部、J2口出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：1号线站厅中部付费区1部、7/9号线站厅中部付费区2部、11号线站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "潮汐公园",
@@ -1057,7 +1523,26 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%B5%A4%E6%B9%BE%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：2号线C出入口1部、5号线B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：2号线站厅付费区内中间1部、5号线站厅付费区内中间1部"
+     },
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：5号线B出入口1部、2号线C出入口1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "赤尾",
@@ -1079,7 +1564,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%B5%A4%E5%B0%BE%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口、D出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "翠竹",
@@ -1101,7 +1601,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%BF%A0%E7%AB%B9%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区内1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "大安",
@@ -1123,7 +1638,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%A4%A7%E5%AE%89%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "concourse",
+      "where": "站厅-站外：A出入口1部、B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅至站台：站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "大芬",
@@ -1145,7 +1675,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%A4%A7%E8%8A%AC%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A1出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "大剧院",
@@ -1187,7 +1732,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%A4%A7%E5%89%A7%E9%99%A2%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：F出入口1部、G出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：1号线站厅中部付费区1部、2号线站厅中部付费区1部、5号线站厅中部付费区2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "大康",
@@ -1209,7 +1769,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%A4%A7%E5%BA%B7%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "大梅沙",
@@ -1231,7 +1806,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%A4%A7%E6%A2%85%E6%B2%99%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "大新",
@@ -1253,7 +1843,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%A4%A7%E6%96%B0%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区内中1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "大学城",
@@ -1275,7 +1880,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%A4%A7%E5%AD%A6%E5%9F%8E%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区中部到黄贝岭站台1部、站厅付费区中部到赤湾站台1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "大运",
@@ -1327,7 +1947,26 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%A4%A7%E8%BF%90%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：2、3、5、10A、11、13号出入口各一部、14号出入口2部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：3号线站厅付费区中部2部、14/16站厅付费区中部2部"
+     },
+     {
+      "scope": "concourse",
+      "where": "换乘通道：14/16站厅到3号线站厅4部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "大运中心",
@@ -1349,7 +1988,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%A4%A7%E8%BF%90%E4%B8%AD%E5%BF%83%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A2出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "德雅路",
@@ -1393,7 +2047,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%B8%B9%E7%AB%B9%E5%A4%B4%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "登良",
@@ -1415,7 +2084,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%99%BB%E8%89%AF%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区内中部1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "低碳城",
@@ -1437,7 +2121,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%BD%8E%E7%A2%B3%E5%9F%8E%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "东角头",
@@ -1471,7 +2170,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%B8%9C%E8%A7%92%E5%A4%B4%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "东门",
@@ -1493,7 +2207,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%B8%9C%E9%97%A8%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：L出入口1部、M2出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "东纵纪念馆",
@@ -1515,7 +2244,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%B8%9C%E7%BA%B5%E7%BA%AA%E5%BF%B5%E9%A6%86%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "冬瓜岭",
@@ -1537,7 +2281,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%86%AC%E7%93%9C%E5%B2%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部、E出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "翻身",
@@ -1559,7 +2318,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%BF%BB%E8%BA%AB%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "凤凰城",
@@ -1591,7 +2365,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%87%A4%E5%87%B0%E5%9F%8E%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "福保",
@@ -1613,7 +2402,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%A6%8F%E4%BF%9D%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、E4出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "福海西",
@@ -1645,7 +2449,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%A6%8F%E6%B5%B7%E8%A5%BF%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "福坑",
@@ -1667,7 +2486,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%A6%8F%E5%9D%91%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "福民",
@@ -1709,7 +2543,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%A6%8F%E6%B0%91%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：10号线H出入口、10号线K出入口、7号线E出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：10号线站厅中部付费区、7号线站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "福田",
@@ -1751,7 +2600,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%A6%8F%E7%94%B0%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：2A出入口1部、3出入口1部、4出入口1部、15出入口1部、30B出入口1部、31出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：11号线站厅中部付费区内2部、2号线站厅中部付费区内1部、3号线站厅付费区内2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "福田口岸",
@@ -1783,7 +2647,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%A6%8F%E7%94%B0%E5%8F%A3%E5%B2%B8%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D1出入口1部、E出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "福围",
@@ -1805,7 +2684,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%A6%8F%E5%9B%B4%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "福星",
@@ -1827,7 +2721,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%A6%8F%E6%98%9F%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "福永",
@@ -1859,7 +2768,26 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%A6%8F%E6%B0%B8%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：11号线B出入口1部、11号线C出入口1部、12号线E出入口1部、12号线F出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：11号线站厅中部付费区1部、12号线站厅中部付费区1部。3.无障碍生间：11号线站厅（C出入口通道内）、12号线站台（往松岗方向头端）"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：11号线站厅中部付费区1部、12号线站厅中部付费区1部。"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "富坪",
@@ -1881,7 +2809,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%AF%8C%E5%9D%AA%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "甘坑",
@@ -1903,7 +2846,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%94%98%E5%9D%91%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "岗厦",
@@ -1935,7 +2893,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%B2%97%E5%8E%A6%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：10号线D出入口1部、10号线E出入口1部、1号线G出入口1部、1号线C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：1号线站厅中部付费区1部、10号线站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "岗厦北",
@@ -1997,7 +2970,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%B2%97%E5%8E%A6%E5%8C%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：1出入口1部、7出入口1部、12出入口1部、16出入口1部、19出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：11/14号线站厅中部付费区4部、2号线站厅站厅中部付费区1部、14号线换乘通道至站厅1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "岗头",
@@ -2019,7 +3007,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%B2%97%E5%A4%B4%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、E出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "高新北",
@@ -2063,7 +3066,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%AB%98%E6%96%B0%E5%8D%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "高新园",
@@ -2085,7 +3103,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%AB%98%E6%96%B0%E5%9B%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "高新中",
@@ -2160,7 +3193,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%85%AC%E6%98%8E%E5%B9%BF%E5%9C%BA%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "1.盲道：车站公共区域。2.无障碍电梯：站厅到站外：A出入口1部、B出入口1部、C出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：往科学馆方向站台至换乘通道在付费区中部1部、往松岗方向站台至换乘通道在付费区中部1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "购物公园",
@@ -2192,7 +3240,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%B4%AD%E7%89%A9%E5%85%AC%E5%9B%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：E出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1号线1部、站厅中部付费区3号线1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "固戍",
@@ -2214,7 +3277,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9B%BA%E6%88%8D%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：E出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区往机场东方向站台1部、站厅中部付费区往罗湖方向站台1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "观澜",
@@ -2280,7 +3358,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%AE%98%E7%94%B0%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部客服中心后方1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "光明",
@@ -2312,7 +3405,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%85%89%E6%98%8E%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：6号线付费区内中部1部、6号线支线付费区内中部1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "光明城",
@@ -2344,7 +3452,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%85%89%E6%98%8E%E5%9F%8E%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "光明大街",
@@ -2366,7 +3489,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%85%89%E6%98%8E%E5%A4%A7%E8%A1%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "光雅园",
@@ -2388,7 +3526,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%85%89%E9%9B%85%E5%9B%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "桂湾",
@@ -2410,7 +3563,18 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%A1%82%E6%B9%BE%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "国贸",
@@ -2432,7 +3596,18 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9B%BD%E8%B4%B8%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "国展",
@@ -2464,7 +3639,26 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9B%BD%E5%B1%95%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C1出入口1部、C2出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：12号线站厅中部付费区1部、20号线站厅中部付费区1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区12号线1部、站厅中部付费区20号线1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "国展北",
@@ -2496,7 +3690,26 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9B%BD%E5%B1%95%E5%8C%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C1出入口1部、C2出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：12号线站厅中部付费区1部、20号线站厅中部付费区1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区12号线1部、站厅中部付费区20号线1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "国展南",
@@ -2518,7 +3731,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9B%BD%E5%B1%95%E5%8D%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部、D出入口1部（临时关闭）、E出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "海山",
@@ -2540,7 +3768,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B5%B7%E5%B1%B1%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A1出入口2部、A2出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "海上世界",
@@ -2572,7 +3815,26 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B5%B7%E4%B8%8A%E4%B8%96%E7%95%8C%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：2号线C出入口1部、12号线H出入口1部、12号线F出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：2号线站厅中部付费区1部、12号线站厅中部付费区1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "换乘通道：2号线12号线站厅换乘1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "海上田园东",
@@ -2594,7 +3856,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B5%B7%E4%B8%8A%E7%94%B0%E5%9B%AD%E4%B8%9C%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "海上田园南",
@@ -2616,7 +3893,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B5%B7%E4%B8%8A%E7%94%B0%E5%9B%AD%E5%8D%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "海月",
@@ -2638,7 +3930,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B5%B7%E6%9C%88%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "翰岭",
@@ -2660,7 +3967,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%BF%B0%E5%B2%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "蚝乡",
@@ -2682,7 +4004,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%9A%9D%E4%B9%A1%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "禾花",
@@ -2704,7 +4041,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%A6%BE%E8%8A%B1%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "合水口",
@@ -2726,7 +4078,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%90%88%E6%B0%B4%E5%8F%A3%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口一部、A出入口一部、D出入口一部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区内中部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "荷坳",
@@ -2748,7 +4115,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%8D%B7%E5%9D%B3%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "横岗",
@@ -2770,7 +4152,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%A8%AA%E5%B2%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "红坳公园",
@@ -2814,7 +4211,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%BA%A2%E8%8A%B1%E5%B1%B1%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D出入口1部、A2出入口一部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区内中部1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "红岭",
@@ -2846,7 +4258,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%BA%A2%E5%B2%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：9号线B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：3号线站厅中部付费区1部、9号线站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "红岭北",
@@ -2878,7 +4305,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%BA%A2%E5%B2%AD%E5%8C%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区内中部2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "红岭南",
@@ -2910,7 +4352,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%BA%A2%E5%B2%AD%E5%8D%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：9号线D出入口1部、11号线G出入口1部、11号线E出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：9号线站厅中部付费区1部、11号线站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "红山",
@@ -2942,7 +4399,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%BA%A2%E5%B1%B1%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "红树湾",
@@ -2964,7 +4436,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%BA%A2%E6%A0%91%E6%B9%BE%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区内中部1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "红树湾南",
@@ -2996,7 +4483,26 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%BA%A2%E6%A0%91%E6%B9%BE%E5%8D%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：9/11号线B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区往9号线文锦方向11号线红岭南方向1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅中部付费区往9号线前湾方向11号线碧头方向1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "洪湖",
@@ -3018,7 +4524,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B4%AA%E6%B9%96%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C1出入口、C2出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "洪浪北",
@@ -3040,7 +4561,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B4%AA%E6%B5%AA%E5%8C%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "虹桥公园",
@@ -3062,7 +4598,18 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%99%B9%E6%A1%A5%E5%85%AC%E5%9B%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "concourse",
+      "where": "站厅到站外：B出入口1部、D出入口1部、站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "鸿安围",
@@ -3084,7 +4631,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%B8%BF%E5%AE%89%E5%9B%B4%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A1出入口1部、A2出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "后海",
@@ -3126,7 +4688,26 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%90%8E%E6%B5%B7%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：2号线E出入口1部、11号线H出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：2号线站厅中部付费区1部、11号线站厅中部付费区1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "换乘垂梯：2号线站厅到11号线、13号线换乘通道1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "后瑞",
@@ -3148,7 +4729,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%90%8E%E7%91%9E%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部，C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "后亭",
@@ -3170,7 +4766,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%90%8E%E4%BA%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、B出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "湖贝",
@@ -3202,7 +4813,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B9%96%E8%B4%9D%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、F出入口1部、G出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：2号线站厅中部付费区1部、5号线站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "花果山",
@@ -3224,7 +4850,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%8A%B1%E6%9E%9C%E5%B1%B1%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "华南城",
@@ -3246,7 +4887,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%8D%8E%E5%8D%97%E5%9F%8E%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D出入口1部、市政通道1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "华强北",
@@ -3278,7 +4934,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%8D%8E%E5%BC%BA%E5%8C%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、D2出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：2号线站厅中部付费区1部、7号线站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "华强路",
@@ -3300,7 +4971,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%8D%8E%E5%BC%BA%E8%B7%AF%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口通道1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区内中部1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "华强南",
@@ -3332,7 +5018,26 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%8D%8E%E5%BC%BA%E5%8D%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：7号线C出入口、11号线E出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：7号线站厅中部付费区、11号线站厅中部付费区。3.无障碍卫生间：7号线站厅（近C出入口）"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：7号线站厅中部付费区、11号线站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "华侨城",
@@ -3354,7 +5059,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%8D%8E%E4%BE%A8%E5%9F%8E%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     },
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "华为",
@@ -3376,7 +5096,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%8D%8E%E4%B8%BA%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、E出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "华新",
@@ -3408,7 +5143,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%8D%8E%E6%96%B0%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：3号线B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "怀德",
@@ -3430,7 +5180,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%80%80%E5%BE%B7%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "皇岗村",
@@ -3452,7 +5217,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%9A%87%E5%B2%97%E6%9D%91%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "皇岗口岸",
@@ -3484,7 +5264,30 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%9A%87%E5%B2%97%E5%8F%A3%E5%B2%B8%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：E出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区"
+     },
+     {
+      "scope": "entrance",
+      "where": "站厅到站外和皇岗口岸B2层：A出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到皇岗口岸B2层：B出入口"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "黄贝岭",
@@ -3516,7 +5319,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%BB%84%E8%B4%9D%E5%B2%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "黄阁坑",
@@ -3550,7 +5368,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%BB%84%E9%98%81%E5%9D%91%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部、B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "双方向换乘区域：站厅付费区2部、站厅非付费区4部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "黄木岗",
@@ -3582,7 +5415,26 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%BB%84%E6%9C%A8%E5%B2%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：1号出入口、2号出入口、3号出入口、4号出入口、5号出入口、6A出入口、8A出入口、8B出入口、9A出入口、9B出入口、10号出入口、11号出入口、12B出入口、13号出入口、14号出入口、15号出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "负三层站台往负二层站台：负三层站台中部、负三层站台两端"
+     },
+     {
+      "scope": "concourse",
+      "where": "负二层站台往站厅：负二层站台两端非付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "黄田",
@@ -3604,7 +5456,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%BB%84%E7%94%B0%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区往松岗方向1部、站厅中部付费区往左炮台东方向1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "回龙埔",
@@ -3626,7 +5493,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9B%9E%E9%BE%99%E5%9F%94%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "会展城",
@@ -3648,7 +5530,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%BC%9A%E5%B1%95%E5%9F%8E%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部（临时关闭）、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "会展中心",
@@ -3680,7 +5577,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%BC%9A%E5%B1%95%E4%B8%AD%E5%BF%83%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：站厅到C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1号线1部、站厅付费区往福田口岸方向站台2部、站厅付费区往牛湖方向站台1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "机场",
@@ -3722,7 +5634,26 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%9C%BA%E5%9C%BA%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "concourse",
+      "where": "站厅到GTC地面交通中心：B出入口2部、C出入口2部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到航站楼：1#换乘口2部、2#换乘口2部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "机场北",
@@ -3754,7 +5685,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%9C%BA%E5%9C%BA%E5%8C%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：11号线B出入口1部（临时关闭）、20号线D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：11号线站厅中部付费区1部、20号线站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "机场东",
@@ -3796,7 +5742,26 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%9C%BA%E5%9C%BA%E4%B8%9C%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "concourse",
+      "where": "1号线1层站厅到2层站厅1部、近A出入口"
+     },
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：12号线站厅D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：1号线2层站厅中部付费区往机场东方向站台1部、1号线2层站厅中部付费区往罗湖方向站台1部、12号线站厅中部付费区2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "吉溪",
@@ -3818,7 +5783,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%90%89%E6%BA%AA%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "吉祥",
@@ -3840,7 +5820,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%90%89%E7%A5%A5%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "技术大学",
@@ -3862,7 +5857,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%8A%80%E6%9C%AF%E5%A4%A7%E5%AD%A6%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "将围",
@@ -3906,7 +5916,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%87%91%E6%BA%90%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "锦龙",
@@ -3928,7 +5953,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%94%A6%E9%BE%99%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C2出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区内中部1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "景田",
@@ -3960,7 +6000,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%99%AF%E7%94%B0%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区到8号线溪涌方向站台和9号线站台1部、站厅付费区到2号线赤湾方向站台和9号线站台1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "科学公园",
@@ -3982,7 +6037,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%A7%91%E5%AD%A6%E5%85%AC%E5%9B%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区内中部1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "科学馆",
@@ -4014,7 +6084,26 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%A7%91%E5%AD%A6%E9%A6%86%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：1号线A出入口1部、6号线F出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：1号线站厅中部付费区1部、6号线站厅中部付费区1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "换乘通道：6号线换乘通道1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "科苑",
@@ -4046,7 +6135,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%A7%91%E8%8B%91%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：2号线B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：2号线站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "坑梓",
@@ -4068,7 +6172,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9D%91%E6%A2%93%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "朗下",
@@ -4090,7 +6209,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%9C%97%E4%B8%8B%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C3出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "老街",
@@ -4122,7 +6256,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%80%81%E8%A1%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：E出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "梨园",
@@ -4144,7 +6293,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%A2%A8%E5%9B%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "李松蓢",
@@ -4198,7 +6362,18 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%B2%A4%E9%B1%BC%E9%97%A8%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "荔林",
@@ -4220,7 +6395,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%8D%94%E6%9E%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B1出入口1部、C出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "荔湾",
@@ -4242,7 +6432,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%8D%94%E6%B9%BE%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "莲花北",
@@ -4296,7 +6501,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%8E%B2%E8%8A%B1%E6%9D%91%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：3号线A1出入口1部、10号线C2出入口1部、10号线E出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：3号线站厅中部付费区1部、10号线站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "莲花西",
@@ -4318,7 +6538,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%8E%B2%E8%8A%B1%E8%A5%BF%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "莲塘",
@@ -4340,7 +6575,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%8E%B2%E5%A1%98%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "莲塘口岸",
@@ -4362,7 +6612,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%8E%B2%E5%A1%98%E5%8F%A3%E5%B2%B8%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A1出入口2部、A2出入口1部、C出入口4部、D出入口3部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "凉帽山",
@@ -4384,7 +6649,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%87%89%E5%B8%BD%E5%B1%B1%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "临海",
@@ -4406,7 +6686,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%B8%B4%E6%B5%B7%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B1出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "灵芝",
@@ -4438,7 +6733,30 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%81%B5%E8%8A%9D%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A1出入口1部、C1出入口1部、F出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：5号线站厅中部付费区1部、12号线站厅中部付费区往松岗方向1部、12号线站厅中部付费区往左炮台东方向1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅至站外：A1出入口1部、C1出入口1部、F出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅至站台：5号线站厅中部付费区1部、12号线站厅中部付费区往松岗方向1部、12号线站厅中部付费区往左炮台东方向1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "流塘",
@@ -4460,7 +6778,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B5%81%E5%A1%98%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "留仙洞",
@@ -4492,7 +6825,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%95%99%E4%BB%99%E6%B4%9E%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部、E出入口1部、F出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：5号线站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "六和",
@@ -4514,7 +6862,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%85%AD%E5%92%8C%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A3出入口1部、B2出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "六约",
@@ -4536,7 +6899,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%85%AD%E7%BA%A6%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A\\B出入口连廊中部1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "六约北",
@@ -4558,7 +6936,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%85%AD%E7%BA%A6%E5%8C%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "龙城公园",
@@ -4580,7 +6973,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%BE%99%E5%9F%8E%E5%85%AC%E5%9B%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "龙城广场",
@@ -4612,7 +7020,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%BE%99%E5%9F%8E%E5%B9%BF%E5%9C%BA%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "龙东",
@@ -4634,7 +7057,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%BE%99%E4%B8%9C%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A1出入口1部、A3出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "龙华",
@@ -4678,7 +7116,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%BE%99%E4%BA%95%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B 出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "龙胜",
@@ -4732,7 +7185,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%BE%99%E5%9B%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区近D出入口1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "楼村",
@@ -4754,7 +7222,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%A5%BC%E6%9D%91%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区内中部1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "鹿丹村",
@@ -4776,7 +7259,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%B9%BF%E4%B8%B9%E6%9D%91%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "concourse",
+      "where": "站外到站厅：D出入口1部、A2出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "罗湖",
@@ -4798,7 +7296,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%BD%97%E6%B9%96%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区3部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "罗湖北",
@@ -4820,7 +7333,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%BD%97%E6%B9%96%E5%8C%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：G口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站台(往沙田方向头端)2部、站台(往岗厦北方向尾端)2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "罗租",
@@ -4864,7 +7392,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%A6%88%E6%B9%BE%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "孖岭",
@@ -4896,7 +7439,30 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%AD%96%E5%B2%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：10号线A1出入口3部、10号线A2出入口1部、9号线C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到物业夹层：10号线E通道1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：9号线站厅付费区中部1部、10号线站厅付费区中部1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "付费区至换乘通道：换乘通道2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "马安山",
@@ -4918,7 +7484,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%A9%AC%E5%AE%89%E5%B1%B1%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "梅村",
@@ -4940,7 +7521,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%A2%85%E6%9D%91%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：E出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "梅景",
@@ -4962,7 +7558,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%A2%85%E6%99%AF%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A1出入口1部、A2出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "梅林关",
@@ -4984,7 +7595,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%A2%85%E6%9E%97%E5%85%B3%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：站厅（近B出入口）1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "梦海",
@@ -5006,7 +7632,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%A2%A6%E6%B5%B7%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "民乐",
@@ -5060,7 +7701,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B0%91%E6%B2%BB%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "木古",
@@ -5082,7 +7738,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%9C%A8%E5%8F%A4%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "木棉湾",
@@ -5104,7 +7775,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%9C%A8%E6%A3%89%E6%B9%BE%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B2出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "南光",
@@ -5126,7 +7812,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%8D%97%E5%85%89%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "南坑",
@@ -5148,7 +7849,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%8D%97%E5%9D%91%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "南联",
@@ -5170,7 +7886,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%8D%97%E8%81%94%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "南山",
@@ -5202,7 +7933,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%8D%97%E5%B1%B1%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：11号线D出入口1部、11号线H出入口1部、12号线B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：11号线站厅中部付费区2部、12号线站厅往左炮台东方向付费区头端1部、12号线站厅往左炮台东方向尾端1部、12号线站厅往松岗方向头端1部、12号线站厅往松岗方向尾端1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "南山书城",
@@ -5224,7 +7970,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%8D%97%E5%B1%B1%E4%B9%A6%E5%9F%8E%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "南头古城",
@@ -5246,7 +8007,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%8D%97%E5%A4%B4%E5%8F%A4%E5%9F%8E%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部、D出入口1部、E3出入口1部、E4出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "南油",
@@ -5278,7 +8054,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%8D%97%E6%B2%B9%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、F1出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "南油西",
@@ -5300,7 +8091,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%8D%97%E6%B2%B9%E8%A5%BF%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "南约",
@@ -5322,7 +8128,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%8D%97%E7%BA%A6%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "泥岗",
@@ -5344,7 +8165,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B3%A5%E5%B2%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "牛湖",
@@ -5388,7 +8224,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%86%9C%E6%9E%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "平湖",
@@ -5420,7 +8271,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%B9%B3%E6%B9%96%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "平峦山",
@@ -5442,7 +8308,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%B9%B3%E5%B3%A6%E5%B1%B1%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "坪地六联",
@@ -5464,7 +8345,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9D%AA%E5%9C%B0%E5%85%AD%E8%81%94%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "坪环",
@@ -5486,7 +8382,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9D%AA%E7%8E%AF%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A1出入口1部、A2出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "坪山",
@@ -5518,7 +8429,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9D%AA%E5%B1%B1%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "坪山广场",
@@ -5540,7 +8466,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9D%AA%E5%B1%B1%E5%B9%BF%E5%9C%BA%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C2出入口1部、D2出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "坪山围",
@@ -5572,7 +8513,26 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9D%AA%E5%B1%B1%E5%9B%B4%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：14号线A出入口1部、14号线B出入口1部、14/16号线C出入口1部(城服管理）、14/16号线D出入口1部(城服管理）、16号线E出入口1部、16号线F出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：14号线站厅中部付费区1部、16号线站厅中部付费区1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "换乘：14号线站厅中部付费区到16号线换乘通道1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "坪山中心",
@@ -5594,7 +8554,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9D%AA%E5%B1%B1%E4%B8%AD%E5%BF%83%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "concourse",
+      "where": "A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "坪西",
@@ -5616,7 +8591,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9D%AA%E8%A5%BF%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "坪洲",
@@ -5638,7 +8628,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9D%AA%E6%B4%B2%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "前海湾",
@@ -5690,7 +8695,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%89%8D%E6%B5%B7%E6%B9%BE%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：1号线站厅中部付费区1部、5号线站厅中部付费区1部、11号线站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "前湾",
@@ -5722,7 +8742,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%89%8D%E6%B9%BE%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：5号线站厅中部付费区1部、9号线站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "前湾公园",
@@ -5744,7 +8779,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%89%8D%E6%B9%BE%E5%85%AC%E5%9B%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "茜坑",
@@ -5788,7 +8838,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%BE%A8%E5%9F%8E%E5%8C%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区内中部1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "侨城东",
@@ -5810,7 +8875,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%BE%A8%E5%9F%8E%E4%B8%9C%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     },
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "侨香",
@@ -5832,7 +8912,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%BE%A8%E9%A6%99%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "桥头",
@@ -5854,7 +8949,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%A1%A5%E5%A4%B4%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "桥头西",
@@ -5876,7 +8986,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%A1%A5%E5%A4%B4%E8%A5%BF%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "清湖",
@@ -5974,7 +9099,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%BA%BA%E6%B0%91%E5%8D%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "沙蚝",
@@ -5996,7 +9136,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B2%99%E8%9A%9D%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "沙井",
@@ -6018,7 +9173,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B2%99%E4%BA%95%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "沙井古墟",
@@ -6040,7 +9210,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B2%99%E4%BA%95%E5%8F%A4%E5%A2%9F%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "沙田",
@@ -6062,7 +9247,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B2%99%E7%94%B0%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "沙头角",
@@ -6084,7 +9284,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B2%99%E5%A4%B4%E8%A7%92%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "沙尾",
@@ -6106,7 +9321,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B2%99%E5%B0%BE%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "沙壆",
@@ -6128,7 +9358,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B2%99%E5%A3%86%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "晒布",
@@ -6150,7 +9395,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%99%92%E5%B8%83%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区内中部1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "上村",
@@ -6194,7 +9454,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%B8%8A%E5%B7%9D%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B2出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "上芬",
@@ -6216,7 +9491,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%B8%8A%E8%8A%AC%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "上李朗",
@@ -6238,7 +9528,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%B8%8A%E6%9D%8E%E6%9C%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "上梅林",
@@ -6270,7 +9575,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%B8%8A%E6%A2%85%E6%9E%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：近J2出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区往9号线前湾方向头端1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "上沙",
@@ -6292,7 +9612,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%B8%8A%E6%B2%99%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "上水径",
@@ -6314,7 +9649,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%B8%8A%E6%B0%B4%E5%BE%84%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "上塘",
@@ -6368,7 +9718,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%B8%8A%E5%B1%8B%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "尚景",
@@ -6390,7 +9755,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%B0%9A%E6%99%AF%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "少年宫",
@@ -6422,7 +9802,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%B0%91%E5%B9%B4%E5%AE%AB%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：E出入口1部、F1出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区内中部1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "蛇口港",
@@ -6444,7 +9839,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%9B%87%E5%8F%A3%E6%B8%AF%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D1出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "深大",
@@ -6476,7 +9886,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B7%B1%E5%A4%A7%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "深大丽湖",
@@ -6498,7 +9923,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B7%B1%E5%A4%A7%E4%B8%BD%E6%B9%96%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口、D 出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "深大南",
@@ -6520,7 +9960,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B7%B1%E5%A4%A7%E5%8D%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "深康",
@@ -6542,7 +9997,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B7%B1%E5%BA%B7%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "深理工",
@@ -6576,7 +10046,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B7%B1%E7%90%86%E5%B7%A5%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A2出入口1部、C1出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "深外高中",
@@ -6598,7 +10083,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B7%B1%E5%A4%96%E9%AB%98%E4%B8%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B1出入口2部、B2出入口1部、C出入口3部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "深湾",
@@ -6620,7 +10120,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B7%B1%E6%B9%BE%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "深云",
@@ -6642,7 +10157,26 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B7%B1%E4%BA%91%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "concourse",
+      "where": "站外：天桥南侧"
+     },
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "深圳北站",
@@ -6694,7 +10228,34 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B7%B1%E5%9C%B3%E5%8C%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "concourse",
+      "where": "站厅二层到站厅一层：站厅北端付费区1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅一层到站台：站厅一层中部付费区往大剧院方向1部、站厅一层中部付费区往赤湾方向1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站台换乘4/6号线：往大剧院方向尾端换乘通道2部、往赤湾方向头端换乘通道2部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅一层到站台：站厅一层中部付费区往黄贝岭方向1部、站厅一层中部付费区往赤湾方向1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站台换乘4/6号线：往黄贝岭方向尾端换乘通道2部、往赤湾方向头端换乘通道2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "深圳湾公园",
@@ -6716,7 +10277,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B7%B1%E5%9C%B3%E6%B9%BE%E5%85%AC%E5%9B%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、D1出入口1部、D2出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "深圳湾口岸",
@@ -6760,7 +10336,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%9B%9B%E5%B9%B3%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "石鼓",
@@ -6804,7 +10395,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%9F%B3%E4%BA%95%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "石厦",
@@ -6836,7 +10442,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%9F%B3%E5%8E%A6%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口、G出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：3号线站厅中部付费区、7号线站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "石芽岭",
@@ -6858,7 +10479,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%9F%B3%E8%8A%BD%E5%B2%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、K出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "石岩",
@@ -6912,7 +10548,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%B8%96%E7%95%8C%E4%B9%8B%E7%AA%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、I出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅到2号线赤湾方向站台1部、站厅到8号线溪涌方向站台1部、站厅到1号线站台1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "市民中心",
@@ -6944,7 +10595,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%B8%82%E6%B0%91%E4%B8%AD%E5%BF%83%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：F出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "薯田埔",
@@ -6966,7 +10632,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%96%AF%E7%94%B0%E5%9F%94%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区内中部1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "双龙",
@@ -6998,7 +10679,34 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%8F%8C%E9%BE%99%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部、B出入口外1部、H出入口1部（暂未启用）"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：3号线站厅中部付费区1部、16号线站厅中部付费区1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "换乘通道：16号线站厅一层到3号线站厅二层1部"
+     },
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部，B出入口外1部，H出入口1部（暂未启用）"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：3号线站厅付费区内中部1部，16号线站厅付费区中部1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "双拥街",
@@ -7032,7 +10740,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%8F%8C%E6%8B%A5%E8%A1%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "水贝",
@@ -7054,7 +10777,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B0%B4%E8%B4%9D%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "水湾",
@@ -7076,7 +10814,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B0%B4%E6%B9%BE%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "四海",
@@ -7098,7 +10851,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9B%9B%E6%B5%B7%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D出入口1部、J出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "四联",
@@ -7120,7 +10888,18 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9B%9B%E8%81%94%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "concourse",
+      "where": "站厅到站外：A出入口1部、B出入口1部、E1出入口1部：站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "松岗",
@@ -7162,7 +10941,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%9D%BE%E5%B2%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：6、11号线C出入口1部、6、11号线G出入口1部、12号线H出入口1部、12号线K出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区11号线1部、站厅中部付费区6号线2部、12号线站厅中部付费区3部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "松岗公园",
@@ -7184,7 +10978,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%9D%BE%E5%B2%97%E5%85%AC%E5%9B%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区内中部1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "松元厦",
@@ -7228,7 +11037,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%AC%8B%E5%B2%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "太安",
@@ -7260,7 +11084,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%A4%AA%E5%AE%89%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "太子湾",
@@ -7282,7 +11121,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%A4%AA%E5%AD%90%E6%B9%BE%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "塘坑",
@@ -7304,7 +11158,18 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%A1%98%E5%9D%91%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "塘朗",
@@ -7326,7 +11191,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%A1%98%E6%9C%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "塘尾",
@@ -7348,7 +11228,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%A1%98%E5%B0%BE%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "桃园",
@@ -7380,7 +11275,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%A1%83%E5%9B%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：1号线C出入口1部、12号线E出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：1号线站厅中部付费区1部、12号线站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "桃源村",
@@ -7402,7 +11312,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%A1%83%E6%BA%90%E6%9D%91%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口、D 出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "体育中心",
@@ -7424,7 +11349,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%BD%93%E8%82%B2%E4%B8%AD%E5%BF%83%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、A1出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：付费区中部1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "田贝",
@@ -7456,7 +11396,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%94%B0%E8%B4%9D%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "田心",
@@ -7478,7 +11433,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%94%B0%E5%BF%83%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "铁路公园",
@@ -7500,7 +11470,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%93%81%E8%B7%AF%E5%85%AC%E5%9B%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "通新岭",
@@ -7532,7 +11517,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%80%9A%E6%96%B0%E5%B2%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A2出入口1部、C出入口1部、E2出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：3号线付费区站厅中部1部、6号线付费区站厅中部1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "同乐南",
@@ -7554,7 +11554,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%90%8C%E4%B9%90%E5%8D%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅往左炮台东方向付费区头端1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "湾厦",
@@ -7576,7 +11591,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B9%BE%E5%8E%A6%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区内中间2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "文锦",
@@ -7598,7 +11628,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%96%87%E9%94%A6%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "梧桐山南",
@@ -7620,7 +11665,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%A2%A7%E6%A1%90%E5%B1%B1%E5%8D%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A2出入口1部、C1出入口1部、C2出入口1部、D出入口2部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "五和",
@@ -7682,7 +11742,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%BA%94%E5%92%8C%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、D1出入口1部、H出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：5号线站厅中部付费区1部、10号线站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "西丽",
@@ -7724,7 +11799,30 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%A5%BF%E4%B8%BD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：7号线D出入口1部、5号线F出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：5号线站厅中部付费区往黄贝岭方向1部、5号线站厅中部付费区往赤湾方向1部、7号线站厅中部付费区往7号线站台、赤湾站台尾部2部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：5号线站厅中部付费区往黄贝岭方向1部、5号线站厅中部付费区往赤湾方向1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "7号线站厅中部付费区往7号线站台、赤湾站台尾部2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "西丽湖",
@@ -7746,7 +11844,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%A5%BF%E4%B8%BD%E6%B9%96%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D 出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "西丽高铁站",
@@ -7799,7 +11912,18 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%A5%BF%E4%B9%A1%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区往机场东方向站台1部、站厅中部付费区往罗湖方向站台1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "西乡桃源",
@@ -7821,7 +11945,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E8%A5%BF%E4%B9%A1%E6%A1%83%E6%BA%90%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "溪头",
@@ -7843,7 +11982,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%BA%AA%E5%A4%B4%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区内中部1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "溪涌",
@@ -7865,7 +12019,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%BA%AA%E6%B6%8C%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区内靠近C出入口1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "下村",
@@ -7909,7 +12078,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%B8%8B%E6%A2%85%E6%9E%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "下沙",
@@ -7931,7 +12115,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%B8%8B%E6%B2%99%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "下水径",
@@ -7953,7 +12152,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%B8%8B%E6%B0%B4%E5%BE%84%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "仙湖路",
@@ -7975,7 +12189,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%BB%99%E6%B9%96%E8%B7%AF%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C2出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "香梅",
@@ -7997,7 +12226,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%A6%99%E6%A2%85%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "香梅北",
@@ -8019,7 +12263,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%A6%99%E6%A2%85%E5%8C%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B1出入口1部、B3出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "香蜜",
@@ -8041,7 +12300,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%A6%99%E8%9C%9C%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "香蜜湖",
@@ -8063,7 +12337,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%A6%99%E8%9C%9C%E6%B9%96%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "向西村",
@@ -8085,7 +12374,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%90%91%E8%A5%BF%E6%9D%91%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "小梅沙",
@@ -8107,7 +12411,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%B0%8F%E6%A2%85%E6%B2%99%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "新安",
@@ -8129,7 +12448,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%96%B0%E5%AE%89%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "新安公园",
@@ -8151,7 +12485,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%96%B0%E5%AE%89%E5%85%AC%E5%9B%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "新和",
@@ -8173,7 +12522,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%96%B0%E5%92%8C%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "新生",
@@ -8195,7 +12559,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%96%B0%E7%94%9F%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、E出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅到福保站台1部、站厅到坪地六联站台1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "新塘围",
@@ -8217,7 +12596,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%96%B0%E5%A1%98%E5%9B%B4%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "新秀",
@@ -8239,7 +12633,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%96%B0%E7%A7%80%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "新庄",
@@ -8283,7 +12692,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%85%B4%E4%B8%9C%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "兴围",
@@ -8305,7 +12729,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%85%B4%E5%9B%B4%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "雪象",
@@ -8327,7 +12766,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%9B%AA%E8%B1%A1%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "雅宝",
@@ -8349,7 +12803,26 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%9B%85%E5%AE%9D%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：E1出入口1部、E2出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到夹层：站厅非付费区A端1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "盐田港西",
@@ -8371,7 +12844,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%9B%90%E7%94%B0%E6%B8%AF%E8%A5%BF%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "盐田路",
@@ -8393,7 +12881,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%9B%90%E7%94%B0%E8%B7%AF%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、H出入口站1部、E1出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "盐田墟",
@@ -8415,7 +12918,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%9B%90%E7%94%B0%E5%A2%9F%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "燕南",
@@ -8437,7 +12955,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%87%95%E5%8D%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "燕子湖",
@@ -8459,7 +12992,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%87%95%E5%AD%90%E6%B9%96%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "阳台山东",
@@ -8481,7 +13029,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%98%B3%E5%8F%B0%E5%B1%B1%E4%B8%9C%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "杨美",
@@ -8503,7 +13066,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%9D%A8%E7%BE%8E%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "怡海",
@@ -8535,7 +13113,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%80%A1%E6%B5%B7%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "怡景",
@@ -8557,7 +13150,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%80%A1%E6%99%AF%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "益田",
@@ -8579,7 +13187,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%9B%8A%E7%94%B0%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "银湖",
@@ -8611,7 +13234,26 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%93%B6%E6%B9%96%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：近B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区（负一层）、（负二层）9号线付费区站台文锦方向头端、（负三层）6号线付费区站台科学馆方向车头方向共用1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅付费区（负一层）、（负二层）9号线付费区站台文锦方向车头方向、（负三层）6号线付费区站台科学馆方向车头方向共用1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "应人石",
@@ -8655,7 +13297,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%B0%B8%E6%B9%96%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "愉园",
@@ -8677,7 +13334,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E6%84%89%E5%9B%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "元芬",
@@ -8699,7 +13371,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%85%83%E8%8A%AC%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "园岭",
@@ -8721,7 +13408,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9B%AD%E5%B2%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "园山",
@@ -8743,7 +13445,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9B%AD%E5%B1%B1%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "园山西坑",
@@ -8765,7 +13482,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9B%AD%E5%B1%B1%E8%A5%BF%E5%9D%91%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "粤海门",
@@ -8797,7 +13529,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%B2%A4%E6%B5%B7%E9%97%A8%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "月亮路",
@@ -8863,7 +13610,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%95%BF%E5%B2%AD%E9%99%82%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A1出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区2部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "长龙",
@@ -8885,7 +13647,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%95%BF%E9%BE%99%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "嶂背",
@@ -8907,7 +13684,18 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%B6%82%E8%83%8C%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：往沙田方向付费区1部、往岗厦北方向付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "圳美",
@@ -8929,7 +13717,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%9C%B3%E7%BE%8E%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A1出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "中大",
@@ -8951,7 +13754,26 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%B8%AD%E5%A4%A7%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到出入口：C出入口站厅到夹层1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "中山公园",
@@ -8973,7 +13795,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E4%B8%AD%E5%B1%B1%E5%85%AC%E5%9B%AD%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "钟屋南",
@@ -8995,7 +13832,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%92%9F%E5%B1%8B%E5%8D%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、E2出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "珠光",
@@ -9017,7 +13869,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%8F%A0%E5%85%89%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：D 出入口"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "竹村",
@@ -9061,7 +13928,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E7%AB%B9%E5%AD%90%E6%9E%97%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B1出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区往机场东方向站台1部、站厅中部付费区往罗湖方向站台1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "左炮台东",
@@ -9083,7 +13965,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E5%B7%A6%E7%82%AE%E5%8F%B0%E4%B8%9C%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：B出入口1部（暂未启用）、C出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：站厅中部付费区1部"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "长圳",
@@ -9105,7 +14002,22 @@
    ],
    "link": [
     "https://baike.baidu.com/item/%E9%95%BF%E5%9C%B3%E7%AB%99"
-   ]
+   ],
+   "accessibility": {
+    "elevators": [
+     {
+      "scope": "entrance",
+      "where": "站厅到站外：A出入口1部、D出入口1部"
+     },
+     {
+      "scope": "concourse",
+      "where": "站厅到站台：往科学馆方向到三层换乘通道无障碍电梯1部在付费区头端、往松岗方向到三层换乘通道无障碍电梯1部在付费区尾端"
+     }
+    ],
+    "tactilePaving": "available",
+    "source": "深圳地铁官网",
+    "updated": "2026-12-03"
+   }
   },
   {
    "name": "清龙",
@@ -12404,7 +17316,8 @@
       }
      ]
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ3": {
    "name": "3号线",
@@ -13356,7 +18269,8 @@
       }
      ]
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ4": {
    "name": "4号线",
@@ -13911,7 +18825,8 @@
       }
      ]
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ2_8": {
    "name": "2号线/8号线",
@@ -14733,7 +19648,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ5": {
    "name": "5号线",
@@ -15461,7 +20377,8 @@
       }
      ]
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ11": {
    "name": "11号线",
@@ -16548,7 +21465,8 @@
       }
      ]
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ7": {
    "name": "7号线",
@@ -17117,7 +22035,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ9": {
    "name": "9号线",
@@ -17740,7 +22659,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ6": {
    "name": "6号线",
@@ -18422,7 +23342,8 @@
       }
      ]
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ6_Z": {
    "name": "6号线支线",
@@ -18761,7 +23682,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ10": {
    "name": "10号线",
@@ -19782,7 +24704,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ20": {
    "name": "20号线",
@@ -20165,7 +25088,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ14": {
    "name": "14号线",
@@ -20582,7 +25506,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ12": {
    "name": "12号线",
@@ -21331,7 +26256,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ16": {
    "name": "16号线",
@@ -21954,7 +26880,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ13": {
    "name": "13号线",
@@ -23059,7 +27986,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "LH": {
    "name": "龙华有轨电车",
@@ -23398,7 +28326,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "tram"
   },
   "SZ15": {
    "name": "15号线",
@@ -23741,7 +28670,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ22": {
    "name": "22号线",
@@ -24048,7 +28978,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ17": {
    "name": "17号线",
@@ -24317,7 +29248,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ19": {
    "name": "19号线",
@@ -24514,7 +29446,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ25": {
    "name": "25号线",
@@ -24735,7 +29668,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ27": {
    "name": "27号线",
@@ -25052,7 +29986,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ29": {
    "name": "29号线",
@@ -25213,7 +30148,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZ32": {
    "name": "32号线",
@@ -25326,7 +30262,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SZYB1": {
    "name": "坪山云巴1号线",
@@ -25617,7 +30554,8 @@
       }
      ]
     }
-   ]
+   ],
+   "fare_system": "tram"
   },
   "DG1": {
    "name": "东莞1号线",
@@ -25920,7 +30858,8 @@
       }
      ]
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "DG2": {
    "name": "东莞2号线",
@@ -26123,7 +31062,8 @@
       }
      ]
     }
-   ]
+   ],
+   "fare_system": "metro"
   },
   "SS": {
    "name": "穗深城际",
@@ -26569,7 +31509,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "intercity"
   },
   "SSJQ": {
    "name": "穗深城际机前段",
@@ -26672,7 +31613,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "intercity"
   },
   "SD": {
    "name": "深大城际",
@@ -26859,7 +31801,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "intercity"
   },
   "SD2": {
    "name": "深大城际大亚湾段",
@@ -26962,7 +31905,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "intercity"
   },
   "SH": {
    "name": "深惠城际",
@@ -27149,7 +32093,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "intercity"
   },
   "ZZ": {
    "name": "深广中轴城际",
@@ -27324,7 +32269,8 @@
      "connect_station": null,
      "via_directions": []
     }
-   ]
+   ],
+   "fare_system": "intercity"
   }
  },
  "transfers": [
