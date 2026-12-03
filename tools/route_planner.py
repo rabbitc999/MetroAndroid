@@ -272,7 +272,12 @@ class CityData(object):
             city = line.get('city') or self.key_city
             self.line_city[line_id] = city
             base = clean_line_name(line.get('name')) or line_id
-            self.line_name[line_id] = base if city == self.key_city else city + base
+            # 非主场城市的线路加城市前缀便于区分；但数据里的 name 若已自带城市名
+            # （如「东莞1号线」）就不再重复拼，否则会出现「东莞东莞1号线」。
+            if city == self.key_city or base.startswith(city):
+                self.line_name[line_id] = base
+            else:
+                self.line_name[line_id] = city + base
             self.line_max_speed[line_id] = line.get('maxspeed') or 80
             formation = line.get('formation')
             if isinstance(formation, list):
@@ -1059,7 +1064,8 @@ def format_result(city, result, weekday, minutes, weight):
     print('总时间  %.1f 分钟' % (total_time / 60.0))
     print('距离    %.1f 千米' % distance)
     print('换乘    %d 次' % result['transfers'])
-    print('票价    %g 元' % fare)
+    # 城际里程远超地铁阶梯，走线性扩展后会算出 18.5587 这种小数，显示到 0.1 元即可
+    print('票价    %g 元' % round(fare, 1))
     print('-' * 56)
 
     segs = route_segments(city, path)

@@ -183,7 +183,9 @@ def strip_metro(outdir, sat=0.30, vmax=0.95, keep=0.0, lighten=0.06, quality=0):
             rgb2 = rgb2 + (1.0 - rgb2) * lighten
         out = np.clip(rgb2 * 255.0, 0, 255).astype(np.uint8)
         if quality:
-            dst = (p[:-4] if p.lower().endswith(".png") else p) + ".webp"
+            # 只有 PNG 需要改名成 .webp；已经是 .webp 的必须**就地覆盖**，
+            # 否则会生成 "xxx.webp.webp" 这种垃圾（2026-12 踩过，244 个文件）。
+            dst = p[:-4] + ".webp" if p.lower().endswith(".png") else p
             Image.fromarray(out, "RGB").save(dst, "WEBP", quality=quality, method=4)
             if dst != p:
                 os.remove(p)
