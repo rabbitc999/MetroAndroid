@@ -1224,7 +1224,9 @@ function drawMap(data) {
             tangents: directionTangents(entries, isLoop),
             isLoop,
             coordinates,
-            stationNames
+            stationNames,
+            // 折线模式要带到采样缓存里，否则 segCache 拿不到这个标记，又画回平滑曲线
+            geometry: dir.geometry || ''
         });
     }
 
