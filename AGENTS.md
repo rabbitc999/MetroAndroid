@@ -269,6 +269,13 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 - `ic_note` 是非零填充路径，小尺寸会渲染成实心方块，要用 `ic_clipboard` 这类轮廓图标。
 - 换图标后启动器仍显示旧图：`am force-stop` 不够，需 `pm clear com.google.android.apps.nexuslauncher` 清缓存；真正生效的是 `mipmap-anydpi-v26/ic_launcher.xml` + `@mipmap/ic_launcher_foreground`，不是 `drawable/ic_launcher_foreground.xml`（模板残留）。
 - 应用内地图副本 `files/maps/` **优先于** `assets/map/`，改数据后要同步推送设备副本才看得到新字段。
+- **测试专用模拟器** `metro-test-api35`（Pixel 6 / API 35 / 端口 5556），2026-12 新建，别再用 `ai-companion-api35`（那台装了别的 App，频繁抢前台，截图会拍到别人的界面）：
+  ```bash
+  emulator -avd metro-test-api35 -port 5556 -no-boot-anim -no-snapshot-save -gpu swiftshader_indirect -no-audio
+  adb -s emulator-5556 install -r app/build/outputs/apk/full/debug/app-full-debug.apk
+  ```
+  新建时 `avdmanager` 要求 `JAVA_HOME` **不带** `in`，否则报 invalid directory。
+- 坐标换算：这台是 1080×2400，截图按 486 宽看的话点按坐标 ×2.222；`全屏` 按钮在 (920,400)。
 - adb（Git Bash）所有命令加 `MSYS_NO_PATHCONV=1`，否则 `/sdcard/x.png` 会被转成 Windows 路径；临时文件放 `tools/out/` 再 push（`/tmp` 不是真实路径）。
 - 模拟器 1080×2400，按 480 宽的截图坐标点按要 ×2.25；时区是 GMT，验证拥挤度/发车间隔要 `adb shell date 11301820` 之类调时间。
 - **`.gitignore` 里有 `*.bak`，但 `.bak` 照样会被打进 APK**（`assets/` 全目录打包）。2026-12-03 已删掉 `assets/map/` 下三个 `.json.bak`（1.3 MB），以后备份放 `tools/out/`。
