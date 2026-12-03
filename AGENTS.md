@@ -4,7 +4,7 @@
 >
 > - **想「改对东西」→ 读本文件**；想「搞懂系统怎么运转」→ 读 `doc/`（`doc/00-索引.md` 是入口，共 10 篇：6 篇知识库 + 3 篇方案）。
 > - 本文只写**判断依据和踩过的坑**，不重复 `doc/` 里的架构叙述。变更细节看 git 历史，本文末尾只留压缩表。
-> - **已发布版本 1.1.2**（`versionCode 242`，GitHub tag `v1.1.2`）。`master` 比 tag 多一个**尚未发版的批次**（见 §0.5），发下一版就是 **1.1.3 / versionCode 243**。
+> - **已发布版本 1.1.3**（`versionCode 243`，GitHub tag `v1.1.3`）。`master` 与 tag 一致，**没有待发批次**；发下一版就是 **1.1.4 / versionCode 244**。
 
 ---
 
@@ -26,23 +26,24 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 
 ## 0.5 当前状态与待办（交接时先看这段）
 
-**已发布**：v1.1.2（`versionCode 242`），四包齐全（full / lite / tiny / ocr）。
+**已发布**：v1.1.3（`versionCode 243`，GitHub tag `v1.1.3`），四包齐全（full 80.3 / lite 37.1 / tiny 12.9 / ocr 56.1 MB）。
 
-**`master` 上多出来、还没发版的一个批次**（提交 `946ea5d` + 一次行距/断行微调）：
+**当前状态**：`master` 与 tag `v1.1.3` 一致，**没有待发批次**。AQ 批次已随 1.1.3 发出：
 
 | 内容 | 状态 | 说明 |
 |:--|:--|:--|
-| 北京底图瓦片删除 | ✅ 已做 | 删掉 `app/src/tiles/netmap/beijing/`（907 文件 / 8.7 MB）并从 `北京地铁.json` 移除 `basemap` 字段；map.js 不再发瓦片请求，也不再提示「底图瓦片缺失」 |
-| 城市详情页补全计价规则 | ✅ 已做 | 新增「计价系统」区块，把 `price.systems[]` 逐套摊开（详见 §4.15） |
-| 站点信息页排版修复 | ✅ 已做 | 「收藏信息」标签被值挤成竖排单字 → 标签去掉 `weight`、值列 `0dp+weight=1`；顺带删掉从未使用过的 `stationFavoriteList` |
+| 北京底图瓦片删除 | ✅ 已发 | 删掉 `app/src/tiles/netmap/beijing/`（907 文件 / 8.7 MB）并从 `北京地铁.json` 移除 `basemap` 字段；map.js 不再发瓦片请求，也不再提示「底图瓦片缺失」 |
+| 城市详情页补全计价规则 | ✅ 已发 | 新增「计价系统」区块，把 `price.systems[]` 逐套摊开（详见 §4.15） |
+| 站点信息页排版修复 | ✅ 已发 | 「收藏信息」标签被值挤成竖排单字 → 标签去掉 `weight`、值列 `0dp+weight=1`；顺带删掉从未使用过的 `stationFavoriteList` |
 
-**下一位要做的事（按顺序）**：
+**发 1.1.3 时做过的验证**（下次发版可照抄这套检查）：
 
-1. 升版本号：`app/build.gradle.kts` 的 `defaultConfig` → `versionCode = 243`、`versionName = "1.1.3"`；AGENTS.md 头部与 §11 同步。
-2. 出四包：`./gradlew assembleFullRelease assembleLiteRelease assembleTinyRelease assembleOcrRelease`。
-   当前体积（删北京瓦片后）：full **80.3 MB**、lite **37.1 MB**、tiny **12.9 MB**、ocr **56.1 MB**（删瓦片前 full 87.1 / lite 44.0）。
-3. 写 `tools/out/notes.md`（发版说明要写「改了什么口径」，不是「改了哪个文件」），然后 `python tools/release.py --tag v1.1.3 --name "…" --notes-file tools/out/notes.md --dry-run` 再去掉 `--dry-run` 实发。
-4. tag 用 `v1.1.3`；发完把 §11 变更表补一行、头部版本号改成 1.1.3。
+1. `python tools/route_planner.py 深圳 福田口岸 双拥街` → 23 站 / 27.8 km / 58.9 分，一字不差；
+2. 打包装到模拟器上看**城市详情页**截图：北京「计价系统」四套（城市轨道交通 / 市郊铁路 / 有轨电车 / 国铁城际）逐项显示正常，长值（阶梯串、说明、适用线路）右对齐换行、标签列没被压窄，「跨系统」结论在末尾；
+3. 用 `System.IO.Compression` 解 APK 核对条目：`assets/netmap/` 下只有 `guangzhou 1439 / shanghai 827 / shenzhen 589`，**beijing 为 0**；
+4. `aapt2 dump badging` 确认 `versionCode=243 / versionName=1.1.3-full`。
+
+**下一位要做的事**：`master` 是干净的，有活直接开工；发下一版前按 §9 把版本号升到 **1.1.4 / versionCode 244**。
 
 **别踩的坑（本次新增）**：北京瓦片删掉后，`files/maps/` 里可能还留着旧的北京 JSON 副本——`DataLoader` 会比较长度，不一致就丢旧副本重新拷，所以升级后自动生效，不用手动清。
 
@@ -445,23 +446,25 @@ python tools/release.py --tag v1.0.7 --name "v1.0.7 一句话" --notes-file tool
 ```
 `--dry-run` 会校验凭据、APK 是否齐、versionName 与 tag 是否对得上，不创建任何东西。正文写清楚「改了什么口径」而不是「改了哪个文件」。release 用的是本机 debug keystore（换电脑发版要把 `~/.android/debug.keystore` 带走）。
 
-**下一版（1.1.3）的具体步骤**：
+**发下一版（1.1.4）的步骤**（照抄，只改版本号与 tag）：
 
 ```bash
-# 1) 升版本号：app/build.gradle.kts → versionCode = 243 / versionName = "1.1.3"
+# 1) 升版本号：app/build.gradle.kts → versionCode = 244 / versionName = "1.1.4"
 # 2) 四包
 export JAVA_HOME="/c/Program Files/Java/jdk-22"
 ./gradlew assembleFullRelease assembleLiteRelease assembleTinyRelease assembleOcrRelease
-# 3) 发版说明写到 tools/out/notes.md
-python tools/release.py --tag v1.1.3 --name "v1.1.3 计价规则补全 + 北京底图瘦身" \
+# 3) 发版说明写到 tools/out/notes.md（每次都整个覆写，别在旧版本内容上追加）
+python tools/release.py --tag v1.1.4 --name "v1.1.4 一句话" \
         --notes-file tools/out/notes.md --dry-run
-python tools/release.py --tag v1.1.3 --name "v1.1.3 计价规则补全 + 北京底图瘦身" \
+python tools/release.py --tag v1.1.4 --name "v1.1.4 一句话" \
         --notes-file tools/out/notes.md
-# 4) 打完 tag 再改 AGENTS.md 头部版本号与 §11 变更表
+# 4) 打完 tag 再改 AGENTS.md 头部、§0.5 状态、§11 变更表
+git tag v1.1.4 <发版提交> && git push origin v1.1.4
 ```
 
-- **发版前先把 AQ 这批提交推上去**（`git push origin master`），tag 指到发版提交。
-- 版本号**只在这一处**改：`app/build.gradle.kts` 的 `defaultConfig`；AGENTS.md 头部、§11 变更表同步改，别漏。
+- **发版前先 `git push origin master`**，tag 指到发版提交。
+- `release.py` 上传四个包约 186 MB，**耗时 10 分钟以上**，前台跑会被超时打断——用后台任务跑，别中途 kill，脚本只在四个包全传完后才算完成。
+- 版本号**只在这一处**改：`app/build.gradle.kts` 的 `defaultConfig`；AGENTS.md 头部、§0.5、§11 变更表同步改，别漏。
 
 ---
 
@@ -515,4 +518,4 @@ python tools/release.py --tag v1.1.3 --name "v1.1.3 计价规则补全 + 北京�
 | 12-03 | AN | **高架区间连续化 + 叠加层宽度归一**：高架/地面胶囊从「一跳一画」改成按连续 run 拼一条 `d`（`map.js` 的 `segD.replace(/^M/,"L")`、`LineMapView` 的 `smoothRunPath(from,to)`），长高架不再是一串圆头链条；叠加层宽度由写死的用户单位改成「主线宽 × 倍数」并随缩放/高亮实时重算（`refreshOverlayWidths`），修掉放大后胶囊 10px、主线 4px 的糊团；**独立计费/高架的内芯改成「本线色浅调」**（`tintOf/tintColor(color, 0.5)`），中间那条线不再是纯白；出 **v1.1.1** |
 | 12-03 | AP | **地图渲染提速**：`attrIfChanged` 让站名/站圆/线宽/叠加层宽度「值变了才写 DOM」（缩放时每帧四千多次 `setAttribute` 是卡顿主因）；`stationByName` 索引替掉 `getCoord` 里的 `stationData.find`（建图 O(n²)）；路线模式改用 `routeStationSet.has`；叠加层选择集缓存 |
 | 12-03 | AO | **折线绘图模式 + 站圆半径封顶**：新增线路级 `geometry: "polyline"`（广州东环城际、北京 S2/怀密/通密），折线拐角用 ROUND join 抹圆，修掉 Hermite 在长站距上把线甩出去的问题（怀密线外甩 229% 弦长）；站圆半径按「最近邻站距 × 0.4」封顶，中心城区放大后不再连成色带；**狮山北**坐标改为佛山 4 号线相邻站插值并写进 `check_intercity_geom.py` 的 `MANUAL_COORDS` 白名单；出 **v1.1.2** |
-| 12-03 | AQ（**未发版**） | **北京底图瓦片删除**（907 文件 / 8.7 MB，`北京地铁.json` 的 `basemap` 一并删除，map.js 不再发瓦片请求，也不再报「底图瓦片缺失」）；**城市详情页补全计价规则**：新增「计价系统」区块，按 `price.systems[]` 逐套展示计价方式/起步价/每公里/阶梯/阶梯延伸/取整/是否合并/适用线路/说明，并给出跨系统结算口径；票价表由 `TableLayout` 换成 `LinearLayout` 行（值列 `0dp+weight=1`），长值右对齐换行、标签不再被压缩；**站点信息页排版修复**：「收藏信息」标签被值挤成竖排单字的问题（去掉标签的 `weight`、值列 `0dp+weight=1`），并删掉从未使用过的 `stationFavoriteList` |
+| 12-03 | AQ | **北京底图瓦片删除**（907 文件 / 8.7 MB，`北京地铁.json` 的 `basemap` 一并删除，map.js 不再发瓦片请求，也不再报「底图瓦片缺失」）；**城市详情页补全计价规则**：新增「计价系统」区块，按 `price.systems[]` 逐套展示计价方式/起步价/每公里/阶梯/阶梯延伸/取整/是否合并/适用线路/说明，并给出跨系统结算口径；票价表由 `TableLayout` 换成 `LinearLayout` 行（值列 `0dp+weight=1`），长值右对齐换行、标签不再被压缩；**站点信息页排版修复**：「收藏信息」标签被值挤成竖排单字的问题（去掉标签的 `weight`、值列 `0dp+weight=1`），并删掉从未使用过的 `stationFavoriteList` |
