@@ -768,6 +768,18 @@
           "id": "SZ11",
           "start": "红岭南",
           "end": "碧头"
+        },
+        {
+          "id": "SZ11",
+          "start": "长安汽车站",
+          "end": "红岭南",
+          "status": "pending"
+        },
+        {
+          "id": "SZ11",
+          "start": "红岭南",
+          "end": "长安汽车站",
+          "status": "pending"
         }
       ],
       "link": [
@@ -3469,6 +3481,18 @@
           "id": "SZ16",
           "start": "园山西坑",
           "end": "田心"
+        },
+        {
+          "id": "SZ10",
+          "start": "福田口岸",
+          "end": "黄阁坑",
+          "status": "pending"
+        },
+        {
+          "id": "SZ10",
+          "start": "黄阁坑",
+          "end": "福田口岸",
+          "status": "pending"
         }
       ],
       "link": [
@@ -6383,6 +6407,18 @@
           "id": "SZ6_Z",
           "start": "深理工",
           "end": "光明城"
+        },
+        {
+          "id": "SZ6_Z",
+          "start": "光明城",
+          "end": "梅塘",
+          "status": "pending"
+        },
+        {
+          "id": "SZ6_Z",
+          "start": "梅塘",
+          "end": "光明城",
+          "status": "pending"
         }
       ],
       "link": [
@@ -6817,6 +6853,18 @@
           "id": "SZ10",
           "start": "双拥街",
           "end": "福田口岸"
+        },
+        {
+          "id": "SZ10",
+          "start": "福田口岸",
+          "end": "黄阁坑",
+          "status": "pending"
+        },
+        {
+          "id": "SZ10",
+          "start": "黄阁坑",
+          "end": "福田口岸",
+          "status": "pending"
         }
       ],
       "link": [
@@ -10017,6 +10065,161 @@
       "city": "深圳",
       "otherNames": [],
       "lines": []
+    },
+    {
+      "name": "龙平西路",
+      "lon": 114.144968,
+      "lat": 22.71532,
+      "city": "东莞",
+      "otherNames": [
+        "宏盈"
+      ],
+      "lines": [
+        {
+          "id": "SZ10",
+          "start": "福田口岸",
+          "end": "黄阁坑",
+          "status": "pending"
+        },
+        {
+          "id": "SZ10",
+          "start": "黄阁坑",
+          "end": "福田口岸",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "name": "龙平东路",
+      "lon": 114.161434,
+      "lat": 22.717531,
+      "city": "东莞",
+      "otherNames": [
+        "沙岭"
+      ],
+      "lines": [
+        {
+          "id": "SZ10",
+          "start": "福田口岸",
+          "end": "黄阁坑",
+          "status": "pending"
+        },
+        {
+          "id": "SZ10",
+          "start": "黄阁坑",
+          "end": "福田口岸",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "name": "油柑埔",
+      "lon": 114.17462,
+      "lat": 22.719688,
+      "city": "东莞",
+      "otherNames": [
+        "油甘埔"
+      ],
+      "lines": [
+        {
+          "id": "SZ10",
+          "start": "福田口岸",
+          "end": "黄阁坑",
+          "status": "pending"
+        },
+        {
+          "id": "SZ10",
+          "start": "黄阁坑",
+          "end": "福田口岸",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "name": "官井头",
+      "lon": 114.18708,
+      "lat": 22.724211,
+      "city": "东莞",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "SZ10",
+          "start": "福田口岸",
+          "end": "黄阁坑",
+          "status": "pending"
+        },
+        {
+          "id": "SZ10",
+          "start": "黄阁坑",
+          "end": "福田口岸",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "name": "大运城邦",
+      "lon": 114.19904,
+      "lat": 22.725317,
+      "city": "东莞",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "SZ10",
+          "start": "福田口岸",
+          "end": "黄阁坑",
+          "status": "pending"
+        },
+        {
+          "id": "SZ10",
+          "start": "黄阁坑",
+          "end": "福田口岸",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "name": "长安汽车站",
+      "lon": 113.817323,
+      "lat": 22.803783,
+      "city": "东莞",
+      "otherNames": [
+        "长安汽车总站"
+      ],
+      "lines": [
+        {
+          "id": "SZ11",
+          "start": "长安汽车站",
+          "end": "红岭南",
+          "status": "pending"
+        },
+        {
+          "id": "SZ11",
+          "start": "红岭南",
+          "end": "长安汽车站",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "name": "梅塘",
+      "lon": 113.980172,
+      "lat": 22.845149,
+      "city": "东莞",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "SZ6_Z",
+          "start": "光明城",
+          "end": "梅塘",
+          "status": "pending"
+        },
+        {
+          "id": "SZ6_Z",
+          "start": "梅塘",
+          "end": "光明城",
+          "status": "pending"
+        }
+      ]
     }
   ],
   "lines": {
@@ -14233,6 +14436,545 @@
               "type": "elevated"
             }
           ]
+        },
+        {
+          "id": "SZ11_2",
+          "start": "长安汽车站",
+          "end": "红岭南",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "长安汽车站",
+              "next": 1.96,
+              "dwell_time": null,
+              "run_time_seconds": 110.505,
+              "run_time_source": "model"
+            },
+            {
+              "name": "碧头",
+              "next": 1.58,
+              "dwell_time": null,
+              "run_time_seconds": 123.311,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 123.311,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "松岗",
+              "next": 2.2,
+              "dwell_time": null,
+              "run_time_seconds": 142.963,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 142.963,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "后亭",
+              "next": 2.45,
+              "dwell_time": null,
+              "run_time_seconds": 155.476,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 155.476,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "沙井",
+              "next": 1.71,
+              "dwell_time": null,
+              "run_time_seconds": 123.176,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 123.176,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "马安山",
+              "next": 1.66,
+              "dwell_time": null,
+              "run_time_seconds": 122.684,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 122.684,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "塘尾",
+              "next": 1.7,
+              "dwell_time": null,
+              "run_time_seconds": 120.214,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 120.214,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "桥头",
+              "next": 1.73,
+              "dwell_time": null,
+              "run_time_seconds": 107.453,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 107.453,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "福永",
+              "next": 2.59,
+              "dwell_time": null,
+              "run_time_seconds": 171.961,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 171.961,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "机场北",
+              "next": 3.49,
+              "dwell_time": null,
+              "run_time_seconds": 169.898,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 169.898,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "机场",
+              "next": 6.78,
+              "dwell_time": null,
+              "run_time_seconds": 369.27,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 369.27,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "碧海湾",
+              "next": 3.49,
+              "dwell_time": null,
+              "run_time_seconds": 184.227,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 184.227,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "宝安",
+              "next": 2.62,
+              "dwell_time": null,
+              "run_time_seconds": 162.56,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 162.56,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "前海湾",
+              "next": 3.06,
+              "dwell_time": null,
+              "run_time_seconds": 173.873,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.2116,
+              "base_run_time_seconds": 143.506933
+            },
+            {
+              "name": "南山",
+              "next": 2.11,
+              "dwell_time": null,
+              "run_time_seconds": 139.342,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.2116,
+              "base_run_time_seconds": 115.006603
+            },
+            {
+              "name": "后海",
+              "next": 2.95,
+              "dwell_time": null,
+              "run_time_seconds": 169.875,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.2116,
+              "base_run_time_seconds": 140.207164
+            },
+            {
+              "name": "红树湾南",
+              "next": 5.81,
+              "dwell_time": null,
+              "run_time_seconds": 273.832,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.2116,
+              "base_run_time_seconds": 226.008584
+            },
+            {
+              "name": "车公庙",
+              "next": 2.8,
+              "dwell_time": null,
+              "run_time_seconds": 164.423,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.2116,
+              "base_run_time_seconds": 135.707329
+            },
+            {
+              "name": "福田",
+              "next": 1.5,
+              "dwell_time": null,
+              "run_time_seconds": 110.322,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.2116,
+              "base_run_time_seconds": 91.054804
+            },
+            {
+              "name": "岗厦北",
+              "next": 1.41,
+              "dwell_time": null,
+              "run_time_seconds": 106.148,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.2116,
+              "base_run_time_seconds": 87.609772
+            },
+            {
+              "name": "福星",
+              "next": 0.69,
+              "dwell_time": null,
+              "run_time_seconds": 68.535,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.2116,
+              "base_run_time_seconds": 56.565698
+            },
+            {
+              "name": "华强南",
+              "next": 1.84,
+              "dwell_time": null,
+              "run_time_seconds": 129.528,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.2116,
+              "base_run_time_seconds": 106.90657
+            },
+            {
+              "name": "红岭南",
+              "next": null,
+              "dwell_time": null
+            }
+          ],
+          "routings": [
+            {
+              "name": "11号线原线",
+              "stations": [
+                "碧头",
+                "松岗",
+                "后亭",
+                "沙井",
+                "马安山",
+                "塘尾",
+                "桥头",
+                "福永",
+                "机场北",
+                "机场",
+                "碧海湾",
+                "宝安",
+                "前海湾",
+                "南山",
+                "后海",
+                "红树湾南",
+                "车公庙",
+                "福田",
+                "岗厦北"
+              ]
+            }
+          ],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "机场",
+              "to": "碧海湾",
+              "type": "elevated"
+            },
+            {
+              "from": "沙井",
+              "to": "马安山",
+              "type": "elevated"
+            },
+            {
+              "from": "马安山",
+              "to": "塘尾",
+              "type": "elevated"
+            },
+            {
+              "from": "塘尾",
+              "to": "桥头",
+              "type": "elevated"
+            },
+            {
+              "from": "桥头",
+              "to": "福永",
+              "type": "elevated"
+            }
+          ]
+        },
+        {
+          "id": "SZ11_3",
+          "start": "红岭南",
+          "end": "长安汽车站",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "红岭南",
+              "next": 1.84,
+              "dwell_time": null,
+              "run_time_seconds": 129.528,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.2116,
+              "base_run_time_seconds": 106.90657
+            },
+            {
+              "name": "华强南",
+              "next": 0.69,
+              "dwell_time": null,
+              "run_time_seconds": 68.535,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.2116,
+              "base_run_time_seconds": 56.565698
+            },
+            {
+              "name": "福星",
+              "next": 1.41,
+              "dwell_time": null,
+              "run_time_seconds": 106.148,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.2116,
+              "base_run_time_seconds": 87.609772
+            },
+            {
+              "name": "岗厦北",
+              "next": 1.5,
+              "dwell_time": null,
+              "run_time_seconds": 110.322,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.2116,
+              "base_run_time_seconds": 91.054804
+            },
+            {
+              "name": "福田",
+              "next": 2.8,
+              "dwell_time": null,
+              "run_time_seconds": 164.423,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.2116,
+              "base_run_time_seconds": 135.707329
+            },
+            {
+              "name": "车公庙",
+              "next": 5.81,
+              "dwell_time": null,
+              "run_time_seconds": 273.832,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.2116,
+              "base_run_time_seconds": 226.008584
+            },
+            {
+              "name": "红树湾南",
+              "next": 2.95,
+              "dwell_time": null,
+              "run_time_seconds": 169.875,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.2116,
+              "base_run_time_seconds": 140.207164
+            },
+            {
+              "name": "后海",
+              "next": 2.11,
+              "dwell_time": null,
+              "run_time_seconds": 139.342,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.2116,
+              "base_run_time_seconds": 115.006603
+            },
+            {
+              "name": "南山",
+              "next": 3.06,
+              "dwell_time": null,
+              "run_time_seconds": 173.873,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.2116,
+              "base_run_time_seconds": 143.506933
+            },
+            {
+              "name": "前海湾",
+              "next": 2.62,
+              "dwell_time": null,
+              "run_time_seconds": 162.56,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 162.56,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "宝安",
+              "next": 3.49,
+              "dwell_time": null,
+              "run_time_seconds": 184.227,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 184.227,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "碧海湾",
+              "next": 6.78,
+              "dwell_time": null,
+              "run_time_seconds": 369.27,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 369.27,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "机场",
+              "next": 3.49,
+              "dwell_time": null,
+              "run_time_seconds": 169.898,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 169.898,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "机场北",
+              "next": 2.59,
+              "dwell_time": null,
+              "run_time_seconds": 171.961,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 171.961,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "福永",
+              "next": 1.73,
+              "dwell_time": null,
+              "run_time_seconds": 107.453,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 107.453,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "桥头",
+              "next": 1.7,
+              "dwell_time": null,
+              "run_time_seconds": 120.214,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 120.214,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "塘尾",
+              "next": 1.66,
+              "dwell_time": null,
+              "run_time_seconds": 122.684,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 122.684,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "马安山",
+              "next": 1.71,
+              "dwell_time": null,
+              "run_time_seconds": 123.176,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 123.176,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "沙井",
+              "next": 2.45,
+              "dwell_time": null,
+              "run_time_seconds": 155.476,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 155.476,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "后亭",
+              "next": 2.2,
+              "dwell_time": null,
+              "run_time_seconds": 142.963,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 142.963,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "松岗",
+              "next": 1.58,
+              "dwell_time": null,
+              "run_time_seconds": 172.147,
+              "run_time_source": "measured",
+              "run_time_anomaly": true,
+              "base_run_time_seconds": 172.147,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "碧头",
+              "next": 1.96,
+              "dwell_time": null,
+              "run_time_seconds": 110.505,
+              "run_time_source": "model"
+            },
+            {
+              "name": "长安汽车站",
+              "next": null,
+              "dwell_time": null
+            }
+          ],
+          "routings": [
+            {
+              "name": "11号线原线",
+              "stations": [
+                "岗厦北",
+                "福田",
+                "车公庙",
+                "红树湾南",
+                "后海",
+                "南山",
+                "前海湾",
+                "宝安",
+                "碧海湾",
+                "机场",
+                "机场北",
+                "福永",
+                "桥头",
+                "塘尾",
+                "马安山",
+                "沙井",
+                "后亭",
+                "松岗",
+                "碧头"
+              ]
+            }
+          ],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": [],
+          "segment_types": [
+            {
+              "from": "碧海湾",
+              "to": "机场",
+              "type": "elevated"
+            },
+            {
+              "from": "福永",
+              "to": "桥头",
+              "type": "elevated"
+            },
+            {
+              "from": "桥头",
+              "to": "塘尾",
+              "type": "elevated"
+            },
+            {
+              "from": "塘尾",
+              "to": "马安山",
+              "type": "elevated"
+            },
+            {
+              "from": "马安山",
+              "to": "沙井",
+              "type": "elevated"
+            }
+          ]
         }
       ]
     },
@@ -16281,6 +17023,171 @@
           "is_future_removed": false,
           "connect_station": null,
           "via_directions": []
+        },
+        {
+          "id": "SZ6_Z_2",
+          "start": "光明城",
+          "end": "梅塘",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "光明城",
+              "next": 1.97,
+              "dwell_time": null,
+              "run_time_seconds": 136.791,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 136.791,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "虹桥公园",
+              "next": 0.95,
+              "dwell_time": null,
+              "run_time_seconds": 71.476,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 71.476,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "碧眼",
+              "next": 1.58,
+              "dwell_time": null,
+              "run_time_seconds": 120.796,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 120.796,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "光明",
+              "next": 1.87,
+              "dwell_time": null,
+              "run_time_seconds": 116.517,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 116.517,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "圳美",
+              "next": 0.99,
+              "dwell_time": null,
+              "run_time_seconds": 96.841,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 96.841,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "中大",
+              "next": 2,
+              "dwell_time": null,
+              "run_time_seconds": 135.645,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 135.645,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "深理工",
+              "next": 4.24,
+              "dwell_time": null,
+              "run_time_seconds": 169.703,
+              "run_time_source": "model"
+            },
+            {
+              "name": "梅塘",
+              "next": null,
+              "dwell_time": null
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "SZ6_Z_3",
+          "start": "梅塘",
+          "end": "光明城",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "梅塘",
+              "next": 4.24,
+              "dwell_time": null,
+              "run_time_seconds": 169.703,
+              "run_time_source": "model"
+            },
+            {
+              "name": "深理工",
+              "next": 2,
+              "dwell_time": null,
+              "run_time_seconds": 109.668,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 109.668,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "中大",
+              "next": 0.99,
+              "dwell_time": null,
+              "run_time_seconds": 100.063,
+              "run_time_source": "measured",
+              "run_time_anomaly": true,
+              "base_run_time_seconds": 100.063,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "圳美",
+              "next": 1.87,
+              "dwell_time": null,
+              "run_time_seconds": 119.92,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 119.92,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "光明",
+              "next": 1.58,
+              "dwell_time": null,
+              "run_time_seconds": 120.796,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 120.796,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "碧眼",
+              "next": 0.95,
+              "dwell_time": null,
+              "run_time_seconds": 71.476,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 71.476,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "虹桥公园",
+              "next": 1.97,
+              "dwell_time": null,
+              "run_time_seconds": 136.791,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 136.791,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "光明城",
+              "next": null,
+              "dwell_time": null
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
         }
       ]
     },
@@ -16758,6 +17665,547 @@
           "routings": [],
           "express_stops": [],
           "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "SZ10_2",
+          "start": "福田口岸",
+          "end": "黄阁坑",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "福田口岸",
+              "next": 1.11,
+              "dwell_time": null,
+              "run_time_seconds": 89.653,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 75.899932
+            },
+            {
+              "name": "福民",
+              "next": 1.06,
+              "dwell_time": null,
+              "run_time_seconds": 86.995,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 73.649678
+            },
+            {
+              "name": "岗厦",
+              "next": 0.56,
+              "dwell_time": null,
+              "run_time_seconds": 58.944,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 49.901795
+            },
+            {
+              "name": "岗厦北",
+              "next": 1,
+              "dwell_time": null,
+              "run_time_seconds": 84.325,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 84.325,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "莲花村",
+              "next": 1.35,
+              "dwell_time": null,
+              "run_time_seconds": 101.776,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 101.776,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "冬瓜岭",
+              "next": 0.73,
+              "dwell_time": null,
+              "run_time_seconds": 73.205,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 73.205,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "孖岭",
+              "next": 4.08,
+              "dwell_time": null,
+              "run_time_seconds": 241.799,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 241.799,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "雅宝",
+              "next": 0.86,
+              "dwell_time": null,
+              "run_time_seconds": 77.749,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 77.749,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "南坑",
+              "next": 0.57,
+              "dwell_time": null,
+              "run_time_seconds": 79.369,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 79.369,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "光雅园",
+              "next": 1.09,
+              "dwell_time": null,
+              "run_time_seconds": 86.072,
+              "run_time_source": "reverse_measured",
+              "base_run_time_seconds": 86.072,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "五和",
+              "next": 0.99,
+              "dwell_time": null,
+              "run_time_seconds": 83.274,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 70.499492
+            },
+            {
+              "name": "坂田北",
+              "next": 0.81,
+              "dwell_time": null,
+              "run_time_seconds": 73.622,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 62.328141
+            },
+            {
+              "name": "贝尔路",
+              "next": 0.98,
+              "dwell_time": null,
+              "run_time_seconds": 82.743,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 70.049949
+            },
+            {
+              "name": "华为",
+              "next": 0.85,
+              "dwell_time": null,
+              "run_time_seconds": 75.81,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 64.180494
+            },
+            {
+              "name": "岗头",
+              "next": 0.71,
+              "dwell_time": null,
+              "run_time_seconds": 67.979,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 57.550796
+            },
+            {
+              "name": "雪象",
+              "next": 2.99,
+              "dwell_time": null,
+              "run_time_seconds": 189.586,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 160.502878
+            },
+            {
+              "name": "甘坑",
+              "next": 1.31,
+              "dwell_time": null,
+              "run_time_seconds": 100.284,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 84.900102
+            },
+            {
+              "name": "凉帽山",
+              "next": 1.21,
+              "dwell_time": null,
+              "run_time_seconds": 94.969,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 80.40044
+            },
+            {
+              "name": "上李朗",
+              "next": 1.83,
+              "dwell_time": null,
+              "run_time_seconds": 127.925,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 108.30088
+            },
+            {
+              "name": "木古",
+              "next": 0.66,
+              "dwell_time": null,
+              "run_time_seconds": 65.051,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 55.071961
+            },
+            {
+              "name": "华南城",
+              "next": 1.18,
+              "dwell_time": null,
+              "run_time_seconds": 93.374,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 79.050119
+            },
+            {
+              "name": "禾花",
+              "next": 0.96,
+              "dwell_time": null,
+              "run_time_seconds": 81.68,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 69.150017
+            },
+            {
+              "name": "平湖",
+              "next": 0.87,
+              "dwell_time": null,
+              "run_time_seconds": 76.89,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 65.094819
+            },
+            {
+              "name": "双拥街",
+              "next": 2.36,
+              "dwell_time": null,
+              "run_time_seconds": 132.147,
+              "run_time_source": "model"
+            },
+            {
+              "name": "龙平西路",
+              "next": 1.71,
+              "dwell_time": null,
+              "run_time_seconds": 102.897,
+              "run_time_source": "model"
+            },
+            {
+              "name": "龙平东路",
+              "next": 1.37,
+              "dwell_time": null,
+              "run_time_seconds": 87.597,
+              "run_time_source": "model"
+            },
+            {
+              "name": "油柑埔",
+              "next": 1.37,
+              "dwell_time": null,
+              "run_time_seconds": 87.597,
+              "run_time_source": "model"
+            },
+            {
+              "name": "官井头",
+              "next": 1.23,
+              "dwell_time": null,
+              "run_time_seconds": 81.297,
+              "run_time_source": "model"
+            },
+            {
+              "name": "大运城邦",
+              "next": 1.51,
+              "dwell_time": null,
+              "run_time_seconds": 93.897,
+              "run_time_source": "model"
+            },
+            {
+              "name": "黄阁坑",
+              "next": null,
+              "dwell_time": null
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "SZ10_3",
+          "start": "黄阁坑",
+          "end": "福田口岸",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "黄阁坑",
+              "next": 1.51,
+              "dwell_time": null,
+              "run_time_seconds": 93.897,
+              "run_time_source": "model"
+            },
+            {
+              "name": "大运城邦",
+              "next": 1.23,
+              "dwell_time": null,
+              "run_time_seconds": 81.297,
+              "run_time_source": "model"
+            },
+            {
+              "name": "官井头",
+              "next": 1.37,
+              "dwell_time": null,
+              "run_time_seconds": 87.597,
+              "run_time_source": "model"
+            },
+            {
+              "name": "油柑埔",
+              "next": 1.37,
+              "dwell_time": null,
+              "run_time_seconds": 87.597,
+              "run_time_source": "model"
+            },
+            {
+              "name": "龙平东路",
+              "next": 1.71,
+              "dwell_time": null,
+              "run_time_seconds": 102.897,
+              "run_time_source": "model"
+            },
+            {
+              "name": "龙平西路",
+              "next": 2.36,
+              "dwell_time": null,
+              "run_time_seconds": 132.147,
+              "run_time_source": "model"
+            },
+            {
+              "name": "双拥街",
+              "next": 0.87,
+              "dwell_time": null,
+              "run_time_seconds": 76.89,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 65.094819
+            },
+            {
+              "name": "平湖",
+              "next": 0.96,
+              "dwell_time": null,
+              "run_time_seconds": 81.68,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 69.150017
+            },
+            {
+              "name": "禾花",
+              "next": 1.18,
+              "dwell_time": null,
+              "run_time_seconds": 93.374,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 79.050119
+            },
+            {
+              "name": "华南城",
+              "next": 0.66,
+              "dwell_time": null,
+              "run_time_seconds": 65.051,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 55.071961
+            },
+            {
+              "name": "木古",
+              "next": 1.83,
+              "dwell_time": null,
+              "run_time_seconds": 127.925,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 108.30088
+            },
+            {
+              "name": "上李朗",
+              "next": 1.21,
+              "dwell_time": null,
+              "run_time_seconds": 94.969,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 80.40044
+            },
+            {
+              "name": "凉帽山",
+              "next": 1.31,
+              "dwell_time": null,
+              "run_time_seconds": 100.284,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 84.900102
+            },
+            {
+              "name": "甘坑",
+              "next": 2.99,
+              "dwell_time": null,
+              "run_time_seconds": 189.586,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 160.502878
+            },
+            {
+              "name": "雪象",
+              "next": 0.71,
+              "dwell_time": null,
+              "run_time_seconds": 67.979,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 57.550796
+            },
+            {
+              "name": "岗头",
+              "next": 0.85,
+              "dwell_time": null,
+              "run_time_seconds": 75.81,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 64.180494
+            },
+            {
+              "name": "华为",
+              "next": 0.98,
+              "dwell_time": null,
+              "run_time_seconds": 82.743,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 70.049949
+            },
+            {
+              "name": "贝尔路",
+              "next": 0.81,
+              "dwell_time": null,
+              "run_time_seconds": 73.622,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 62.328141
+            },
+            {
+              "name": "坂田北",
+              "next": 0.99,
+              "dwell_time": null,
+              "run_time_seconds": 83.274,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 70.499492
+            },
+            {
+              "name": "五和",
+              "next": 1.09,
+              "dwell_time": null,
+              "run_time_seconds": 86.072,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 86.072,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "光雅园",
+              "next": 0.57,
+              "dwell_time": null,
+              "run_time_seconds": 79.369,
+              "run_time_source": "measured",
+              "run_time_anomaly": true,
+              "base_run_time_seconds": 79.369,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "南坑",
+              "next": 0.86,
+              "dwell_time": null,
+              "run_time_seconds": 77.749,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 77.749,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "雅宝",
+              "next": 4.08,
+              "dwell_time": null,
+              "run_time_seconds": 241.799,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 241.799,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "孖岭",
+              "next": 0.73,
+              "dwell_time": null,
+              "run_time_seconds": 73.205,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 73.205,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "冬瓜岭",
+              "next": 1.35,
+              "dwell_time": null,
+              "run_time_seconds": 101.776,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 101.776,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "莲花村",
+              "next": 1,
+              "dwell_time": null,
+              "run_time_seconds": 84.325,
+              "run_time_source": "measured",
+              "base_run_time_seconds": 84.325,
+              "run_time_calibration_factor": 1.0
+            },
+            {
+              "name": "岗厦北",
+              "next": 0.56,
+              "dwell_time": null,
+              "run_time_seconds": 58.944,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 49.901795
+            },
+            {
+              "name": "岗厦",
+              "next": 1.06,
+              "dwell_time": null,
+              "run_time_seconds": 86.995,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 73.649678
+            },
+            {
+              "name": "福民",
+              "next": 1.11,
+              "dwell_time": null,
+              "run_time_seconds": 89.653,
+              "run_time_source": "calibrated_model",
+              "run_time_calibration_factor": 1.1812,
+              "base_run_time_seconds": 75.899932
+            },
+            {
+              "name": "福田口岸",
+              "next": null,
+              "dwell_time": null
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
           "is_future_removed": false,
           "connect_station": null,
           "via_directions": []
@@ -24658,6 +26106,26 @@
       "to": "LH",
       "type": "OUT",
       "time": 300
+    },
+    {
+      "station": "黄阁坑",
+      "from": "SZ10",
+      "to": "SZ16",
+      "type": "PENDING",
+      "time": 180,
+      "base_transfer_time_seconds": 180,
+      "transfer_calibration_factor": 1.0,
+      "transfer_time_source": "type_default"
+    },
+    {
+      "station": "黄阁坑",
+      "from": "SZ16",
+      "to": "SZ10",
+      "type": "PENDING",
+      "time": 180,
+      "base_transfer_time_seconds": 180,
+      "transfer_calibration_factor": 1.0,
+      "transfer_time_source": "type_default"
     }
   ],
   "open_times": [
