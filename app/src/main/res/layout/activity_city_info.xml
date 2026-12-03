@@ -191,11 +191,11 @@
                     android:layout_marginBottom="10dp"
                     android:text="计价规则" />
 
-                <TableLayout
+                <LinearLayout
                     android:id="@+id/cityPriceTable"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:stretchColumns="1"
+                    android:orientation="vertical"
                     android:padding="8dp" />
             </LinearLayout>
         </LinearLayout>

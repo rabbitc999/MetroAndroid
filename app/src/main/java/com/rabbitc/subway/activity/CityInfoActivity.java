@@ -7,9 +7,8 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.LinearLayout;
 import android.widget.ListView;
-import android.widget.TableLayout;
-import android.widget.TableRow;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -21,6 +20,7 @@ import com.rabbitc.subway.adapter.LineLegendAdapter;
 import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.data.NetworkMileage;
 import com.rabbitc.subway.data.LineLegendItem;
+import com.rabbitc.subway.data.parse.FareSystemRule;
 import com.rabbitc.subway.data.parse.SpecialLineRule;
 import com.rabbitc.subway.data.parse.Surcharge;
 import com.rabbitc.subway.data.parse.FareSegment;
@@ -35,6 +35,8 @@ import com.rabbitc.subway.widget.LegendListView;
 import com.rabbitc.subway.widget.DragTipView;
 import com.rabbitc.subway.widget.StartEndBar;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -61,7 +63,7 @@ public class CityInfoActivity extends BaseActivity {
     // ---------- 视图 ----------
     private TextView tvCityName, tvVersion, tvUpdateDate, tvTotalMileage, tvFutureMileage, tvOperators;
     private View cityFutureRow;
-    private TableLayout priceTable;
+    private LinearLayout priceTable;
     private LegendListView lineListView;
 
     // ---------- 数据 ----------
@@ -221,39 +223,22 @@ public class CityInfoActivity extends BaseActivity {
     }
 
     // ---------- 显示票价表 ----------
-    @SuppressLint("DefaultLocale")
+    /**
+     * 渲染票价表。
+     *
+     * <p>行用 {@link LinearLayout} 而不是 {@code TableLayout}：表里既有「里程区间 → 票价」
+     * 这种短值，也有「0~6 km 3 元 · 6~12 km 4 元 …」这种整句长值。TableLayout 的
+     * {@code stretchColumns} 遇到长文本不会收缩，会把值列顶出卡片外；换成横向 LinearLayout、
+     * 值列 weight=1 后，长值只在右列内换行，标签列永远保持自然宽度。</p>
+     */
     private void displayPriceTable() {
         if (priceTable == null) return;
         priceTable.removeAllViews();
 
         DataCache cache = DataCache.getInstance();
 
-        TableRow titleNormalRow = new TableRow(this);
-        TextView titleNormal = new TextView(this);
-        titleNormal.setText("分段计价");
-        titleNormal.setTextSize(16);
-        titleNormal.setTextColor(ContextCompat.getColor(this, R.color.qq_text));
-        titleNormal.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        titleNormal.setPadding(0, 16, 0, 8);
-        titleNormalRow.addView(titleNormal);
-
-        // ========== 表头 ==========
-        TableRow headerRow = new TableRow(this);
-        headerRow.setBackgroundColor(ContextCompat.getColor(this, R.color.qq_blue_soft));
-        headerRow.setPadding(0, 0, 0, 0);
-
-        TextView tv1 = createTableTextView("里程区间(km)", ContextCompat.getColor(this, R.color.qq_blue_dark));
-        tv1.setPadding(16, 10, 8, 10);
-        tv1.setGravity(Gravity.START);
-        headerRow.addView(tv1);
-
-        TextView tv2 = createTableTextView("票价(元)", ContextCompat.getColor(this, R.color.qq_blue_dark));
-        tv2.setPadding(8, 10, 16, 10);
-        tv2.setGravity(Gravity.END);
-        headerRow.addView(tv2);
-
-        priceTable.addView(titleNormalRow);
-        priceTable.addView(headerRow);
+        addSectionTitle("分段计价");
+        addHeaderRow("里程区间(km)", "票价(元)");
 
         // ========== 分段规则 ==========
         List<FareSegment> segments = cache.getFareSegments();
@@ -262,9 +247,9 @@ public class CityInfoActivity extends BaseActivity {
 
         if (segments != null && !segments.isEmpty()) {
             for (FareSegment fs : segments) {
-                String range = String.format("%.0f ~ %.0f", fs.rangeStart, fs.rangeEnd);
-                String fare = String.format("%.1f 元", fs.fare);
-                addStyledRow(range, fare, rowIndex++ % 2 == 0);
+                String range = String.format(Locale.US, "%.0f ~ %.0f", fs.rangeStart, fs.rangeEnd);
+                String fare = String.format(Locale.US, "%.1f 元", fs.fare);
+                addRuleRow(range, fare, rowIndex++ % 2 == 0);
                 hasData = true;
             }
         }
@@ -272,47 +257,22 @@ public class CityInfoActivity extends BaseActivity {
         // ========== 线性扩展 ==========
         LinearExtension le = cache.getLinearExtension();
         if (le != null && le.threshold > 0) {
-            String range = "> " + (int) le.threshold + " km";
-            String fare = String.format("附加部分每公里 %.2f 元", le.ratePerKm);
-            addStyledRow(range, fare, rowIndex++ % 2 == 0);
+            addRuleRow("> " + (int) le.threshold + " km",
+                    String.format(Locale.US, "附加部分每公里 %.2f 元", le.ratePerKm),
+                    rowIndex++ % 2 == 0);
             hasData = true;
         }
 
         if (!hasData) {
-            addStyledRow("暂无分段规则", "—", true);
+            addRuleRow("暂无分段规则", "\u2014", true);
         }
 
         // ========== 特殊线路 ==========
         List<SpecialLineRule> specials = cache.getSpecialLineRules();
         if (specials != null && !specials.isEmpty()) {
 
-            // 特殊线路标题（占两列）
-            TableRow titleRow = new TableRow(this);
-            TextView titleTv = new TextView(this);
-            titleTv.setText("特殊线路");
-            titleTv.setTextSize(16);
-            titleTv.setTextColor(ContextCompat.getColor(this, R.color.qq_text));
-            titleTv.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-            titleTv.setPadding(0, 16, 0, 8);
-            titleRow.addView(titleTv);
-            priceTable.addView(titleRow);
-
-            // 特殊线路表头
-            TableRow specialHeader = new TableRow(this);
-            specialHeader.setBackgroundColor(ContextCompat.getColor(this, R.color.qq_blue_soft));
-            specialHeader.setPadding(0, 0, 0, 0);
-
-            TextView sh1 = createTableTextView("线路名称", ContextCompat.getColor(this, R.color.qq_blue_dark));
-            sh1.setPadding(16, 10, 8, 10);
-            sh1.setGravity(Gravity.START);
-            specialHeader.addView(sh1);
-
-            TextView sh2 = createTableTextView("计价规则", ContextCompat.getColor(this, R.color.qq_blue_dark));
-            sh2.setPadding(8, 10, 16, 10);
-            sh2.setGravity(Gravity.END);
-            specialHeader.addView(sh2);
-
-            priceTable.addView(specialHeader);
+            addSectionTitle("特殊线路");
+            addHeaderRow("线路名称", "计价规则");
 
             Map<String, String> lineNameMap = cache.getLineNameMap();
             // 同一条线路可能有多条规则（分段加价、双向各一条），表格里按线路合并成一行，
@@ -325,51 +285,219 @@ public class CityInfoActivity extends BaseActivity {
             for (Map.Entry<String, List<SpecialLineRule>> entry : byLine.entrySet()) {
                 String displayName = lineNameMap != null ? lineNameMap.get(entry.getKey()) : entry.getKey();
                 if (TextUtils.isEmpty(displayName)) displayName = entry.getKey();
-                String fareInfo = getFareInfo(entry.getValue());
-                addStyledRow(displayName, fareInfo, specialIndex++ % 2 == 0);
+                addRuleRow(displayName, getFareInfo(entry.getValue()), specialIndex++ % 2 == 0);
             }
         }
+
+        // ========== 计价系统 ==========
+        appendFareSystems(cache);
     }
 
-    // ========== 新增辅助方法 ==========
-    private void addStyledRow(String col1, String col2, boolean isEven) {
-        TableRow row = new TableRow(this);
-        int bgColor = isEven ? ContextCompat.getColor(this, R.color.qq_field) : getResources().getColor(R.color.white);
+    /**
+     * 追加「计价系统」区块。
+     *
+     * <p>1.1.0 起一个城市里可以并存多套互不相通的票价体系：城市轨道按里程阶梯、
+     * 市郊铁路用另一张低价表、城际按「起步价 + 每公里」、有轨电车一票制。
+     * 上面那张表只讲根级 {@code price.segments}（地铁那套），这里把
+     * {@code price.systems[]} 逐套摊开：计价方式、参数、阶梯、取整、是否合并，
+     * 以及哪些线路归它管（{@code lines[].fare_system} 反查）。</p>
+     */
+    private void appendFareSystems(DataCache cache) {
+        Map<String, FareSystemRule> systems = cache.getFareSystems();
+        if (systems == null || systems.isEmpty()) return;
+
+        List<FareSystemRule> others = new ArrayList<>();
+        for (FareSystemRule s : systems.values()) {
+            if (s != null && !"metro".equals(s.id)) others.add(s);
+        }
+        // 只有地铁一套阶梯时，上面的分段计价表已经说完了，不用再开一节
+        if (others.isEmpty()) return;
+
+        Map<String, String> lineNameMap = cache.getLineNameMap();
+        Map<String, String> sysByLine = cache.getLineFareSystemMap();
+
+        // 反查「系统 → 线路名」，顺带统计没写 fare_system 的线路（它们都算地铁）
+        Map<String, List<String>> linesBySystem = new LinkedHashMap<>();
+        int assigned = 0;
+        if (sysByLine != null) {
+            for (Map.Entry<String, String> e : sysByLine.entrySet()) {
+                String sid = TextUtils.isEmpty(e.getValue()) ? "metro" : e.getValue();
+                if (!systems.containsKey(sid)) sid = "metro";   // 引用了不存在的系统，按地铁兜底
+                String nm = lineNameMap != null ? lineNameMap.get(e.getKey()) : null;
+                if (TextUtils.isEmpty(nm)) nm = e.getKey();
+                linesBySystem.computeIfAbsent(sid, k -> new ArrayList<>()).add(nm);
+                assigned++;
+            }
+        }
+        int totalLines = lineNameMap != null ? lineNameMap.size() : assigned;
+        int metroExtra = Math.max(0, totalLines - assigned);
+
+        addSectionTitle("计价系统");
+        addHeaderRow("项目", "规则");
+
+        // 地铁那套就是上面的分段计价表，这里只说明它管哪些线路
+        FareSystemRule metro = systems.get("metro");
+        addSubTitleRow(metro != null && !TextUtils.isEmpty(metro.name) ? metro.name : "城市轨道交通");
+        int i = 0;
+        addRuleRow("计价方式", "里程阶梯（见上方分段计价）", i++ % 2 == 0);
+        addRuleRow("合并计价", "全网合并计费", i++ % 2 == 0);
+        List<String> metroLines = linesBySystem.get("metro");
+        int metroCount = (metroLines != null ? metroLines.size() : 0) + metroExtra;
+        addRuleRow("适用线路", "其余 " + metroCount + " 条线路", i++ % 2 == 0);
+
+        for (FareSystemRule s : others) {
+            addSubTitleRow(TextUtils.isEmpty(s.name) ? s.id : s.name);
+            i = 0;
+            String mode = s.mode == null ? "ladder" : s.mode;
+            if ("perKm".equals(mode)) {
+                addRuleRow("计价方式", "起步价 + 每公里单价", i++ % 2 == 0);
+                addRuleRow("起步价", s.baseFare != null && s.baseFare > 0
+                        ? numStr(s.baseFare) + " 元" : "无", i++ % 2 == 0);
+                addRuleRow("每公里", numStr(s.ratePerKm) + " 元", i++ % 2 == 0);
+                if (s.minFare != null) {
+                    addRuleRow("最低票价", numStr(s.minFare) + " 元", i++ % 2 == 0);
+                }
+            } else if ("flat".equals(mode)) {
+                addRuleRow("计价方式", "一票制（不分里程）", i++ % 2 == 0);
+                addRuleRow("单程票价", numStr(s.baseFare) + " 元", i++ % 2 == 0);
+            } else {
+                addRuleRow("计价方式", "里程阶梯", i++ % 2 == 0);
+                String seg = segmentSummary(s.segments);
+                addRuleRow("里程阶梯", seg != null ? seg : "沿用城市轨道的分段计价表", i++ % 2 == 0);
+                if (s.linearExtension != null && s.linearExtension.threshold > 0) {
+                    addRuleRow("阶梯延伸", numStr(s.linearExtension.threshold) + " km 以上每公里 "
+                            + numStr(s.linearExtension.ratePerKm) + " 元", i++ % 2 == 0);
+                }
+                if (s.minFare != null) {
+                    addRuleRow("最低票价", numStr(s.minFare) + " 元", i++ % 2 == 0);
+                }
+            }
+            if (s.roundTo != null) {
+                addRuleRow("取整", s.roundTo == 0 ? "按元取整" : "保留 " + s.roundTo + " 位小数",
+                        i++ % 2 == 0);
+            }
+            addRuleRow("合并计价", s.combine ? "同系统内连续乘车合并" : "按线路单独计费",
+                    i++ % 2 == 0);
+            List<String> names = linesBySystem.get(s.id);
+            addRuleRow("适用线路",
+                    (names == null || names.isEmpty()) ? "暂无线路使用" : TextUtils.join("、", names),
+                    i++ % 2 == 0);
+            if (!TextUtils.isEmpty(s.note)) {
+                addRuleRow("说明", s.note, i++ % 2 == 0);
+            }
+        }
+
+        addRuleRow("跨系统", cache.isMergeAcrossSystems()
+                ? "合并计费，跨系统里程连续累计"
+                : "不合并，每换一套系统重新收一次起步价", true);
+    }
+
+    // ========== 表格行构造 ==========
+
+    /** 区块标题：16sp 加粗 */
+    private void addSectionTitle(String text) {
+        TextView tv = new TextView(this);
+        tv.setText(text);
+        tv.setTextSize(16);
+        tv.setTextColor(ContextCompat.getColor(this, R.color.qq_text));
+        tv.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        tv.setPadding(0, dp(16), 0, dp(8));
+        priceTable.addView(tv);
+    }
+
+    /** 二级标题：某个计价系统的名字 */
+    private void addSubTitleRow(String text) {
+        TextView tv = new TextView(this);
+        tv.setText(text);
+        tv.setTextSize(15);
+        tv.setTextColor(ContextCompat.getColor(this, R.color.qq_blue_dark));
+        tv.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        tv.setPadding(0, dp(14), 0, dp(4));
+        priceTable.addView(tv);
+    }
+
+    /** 表头行：蓝底，左标签右数值 */
+    private void addHeaderRow(String col1, String col2) {
+        addTwoColRow(col1, col2, ContextCompat.getColor(this, R.color.qq_blue_soft), true);
+    }
+
+    /** 数据行：斑马纹，短的价格值加粗 */
+    private void addRuleRow(String label, String value, boolean isEven) {
+        int bg = isEven ? ContextCompat.getColor(this, R.color.qq_field)
+                : ContextCompat.getColor(this, R.color.white);
+        addTwoColRow(label, value, bg, false);
+    }
+
+    /**
+     * 两列行：标签左对齐、值右对齐。
+     *
+     * <p>值列 {@code weight=1}（宽度 0dp）吃掉剩余宽度，因此长值只在右列内换行，
+     * 标签列始终是自然宽度，不会被压成一列单字。</p>
+     */
+    private void addTwoColRow(String label, String value, int bgColor, boolean header) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         row.setBackgroundColor(bgColor);
-        row.setPadding(0, 0, 0, 0);
 
         TextView tv1 = new TextView(this);
-        tv1.setText(col1);
-        tv1.setTextColor(ContextCompat.getColor(this, R.color.qq_text));
+        tv1.setText(label);
         tv1.setTextSize(14);
-        tv1.setPadding(16, 10, 8, 10);
+        tv1.setTextColor(ContextCompat.getColor(this,
+                header ? R.color.qq_blue_dark : R.color.qq_muted));
+        tv1.setPadding(dp(16), dp(10), dp(8), dp(10));
         tv1.setGravity(Gravity.START);
         row.addView(tv1);
 
         TextView tv2 = new TextView(this);
-        tv2.setText(col2);
-        tv2.setTextColor(ContextCompat.getColor(this, R.color.qq_blue_dark));
+        tv2.setText(value);
         tv2.setTextSize(14);
-        tv2.setPadding(8, 10, 16, 10);
+        tv2.setTextColor(ContextCompat.getColor(this,
+                header ? R.color.qq_blue_dark : R.color.qq_text));
+        tv2.setPadding(dp(8), dp(10), dp(16), dp(10));
         tv2.setGravity(Gravity.END);
-        // 价格加粗
-        if (col2.contains("元") || col2.contains("+")) {
+        tv2.setLineSpacing(dp(3), 1f);
+        // 只给短的价格值加粗，长句（阶梯串、说明）加粗会糊成一片
+        if (!header && value != null && value.length() <= 10
+                && (value.contains("元") || value.contains("+"))) {
             tv2.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-            tv2.setTextColor(ContextCompat.getColor(this, R.color.qq_blue_dark));
         }
-        row.addView(tv2);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        row.addView(tv2, lp);
 
         priceTable.addView(row);
     }
 
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    /** 票价数字去掉无意义的小数位：3.0 → 3，0.66 → 0.66 */
     @NonNull
-    private TextView createTableTextView(String text, int textColor) {
-        TextView tv = new TextView(this);
-        tv.setText(text);
-        tv.setPadding(8, 8, 8, 8);
-        tv.setGravity(Gravity.CENTER);
-        tv.setTextColor(textColor);
-        return tv;
+    private static String numStr(Double v) {
+        if (v == null) return "\u2014";
+        return BigDecimal.valueOf(v).setScale(2, RoundingMode.HALF_UP)
+                .stripTrailingZeros().toPlainString();
+    }
+
+    /** 把一套阶梯压成一行：「0~6 km 3 元 · 6~12 km 4 元」，尾端 999 视为「以上」 */
+    @NonNull
+    private static String segmentSummary(List<FareSegment> segs) {
+        if (segs == null || segs.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder();
+        for (FareSegment s : segs) {
+            if (sb.length() > 0) sb.append(" · ");
+            if (s.rangeEnd >= 900) {
+                sb.append(numStr(s.rangeStart)).append(" km 以上 ")
+                        .append(numStr(s.fare)).append(" 元");
+            } else {
+                sb.append(numStr(s.rangeStart)).append("~").append(numStr(s.rangeEnd))
+                        .append(" km ").append(numStr(s.fare)).append(" 元");
+            }
+        }
+        return sb.toString();
     }
 
     @NonNull

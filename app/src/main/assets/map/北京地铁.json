@@ -48405,25 +48405,6 @@
  "labels": [],
  "zones": [],
  "run_time_calibration": null,
- "basemap": {
-  "dir": "../netmap/beijing/basemap",
-  "zmin": 10,
-  "zmax": 13,
-  "ext": "webp",
-  "source": "amap",
-  "attribution": "© 高德地图",
-  "bbox": [
-   115.95751,
-   39.472909,
-   117.099061,
-   40.253228
-  ],
-  "tile_size": 256,
-  "offset": [
-   0,
-   0
-  ]
- },
  "history": {
   "axis": "service",
   "canon": {

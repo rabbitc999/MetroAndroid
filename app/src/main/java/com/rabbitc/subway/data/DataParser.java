@@ -666,7 +666,7 @@ public final class DataParser {
         // ---- 计价系统 ----
         // metro 永远存在，直接继承根级 price.segments / linearExtension；
         // 其余系统来自 price.systems。跨系统默认不合并（各自收起步价）。
-        Map<String, com.rabbitc.subway.data.parse.FareSystemRule> systems = new HashMap<>();
+        Map<String, com.rabbitc.subway.data.parse.FareSystemRule> systems = new LinkedHashMap<>();
         com.rabbitc.subway.data.parse.FareSystemRule metro =
                 new com.rabbitc.subway.data.parse.FareSystemRule();
         metro.id = "metro";
@@ -675,6 +675,7 @@ public final class DataParser {
         metro.inherited = true;
         metro.combine = true;
         metro.defaultFare = price.defaultFare;
+        metro.note = "按里程阶梯计价，全网合并计费";
         systems.put("metro", metro);
         if (price.systems != null) {
             for (com.rabbitc.subway.data.json.FareSystem fs : price.systems) {
@@ -691,6 +692,7 @@ public final class DataParser {
                 rule.roundTo = fs.roundTo;
                 rule.combine = fs.combine == null || fs.combine;
                 rule.defaultFare = fs.defaultFare;
+                rule.note = fs.note;
                 if (fs.segments != null) {
                     List<com.rabbitc.subway.data.parse.FareSegment> segs = new ArrayList<>();
                     for (FareSegment fseg : fs.segments) {
@@ -702,6 +704,16 @@ public final class DataParser {
                         segs.add(cf);
                     }
                     rule.segments = segs;
+                }
+                // 阶梯尾端之后的线性延伸：北京市郊铁路「32 公里以上每公里 0.05 元」。
+                // 漏拷会导致超过 32 公里后票价被截在尾部阶梯（6 元）不再增长。
+                if (fs.linearExtension != null) {
+                    com.rabbitc.subway.data.parse.LinearExtension le =
+                            new com.rabbitc.subway.data.parse.LinearExtension();
+                    le.threshold = fs.linearExtension.threshold;
+                    le.baseFare = fs.linearExtension.baseFare;
+                    le.ratePerKm = fs.linearExtension.ratePerKm;
+                    rule.linearExtension = le;
                 }
                 systems.put(rule.id, rule);
             }

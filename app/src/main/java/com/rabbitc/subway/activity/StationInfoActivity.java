@@ -14,7 +14,6 @@ import android.widget.AutoCompleteTextView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageView;
-import android.widget.ListView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -69,7 +68,6 @@ public class StationInfoActivity extends BaseActivity {
     private TextView tvVirtualTransfer, tvFacilities, tvFavoriteInfo, tvCheckInTitle;
     private LinearLayout stationCheckInContainer;
     private LinearLayout stationLinkCard, stationLinkContainer;
-    private ListView stationFavoriteList;
     private ViewGroup stationLinesContainer, stationTransfersContainer;
     private LinearLayout infoContainer;
 
@@ -145,7 +143,6 @@ public class StationInfoActivity extends BaseActivity {
         stationCheckInContainer = findViewById(R.id.stationCheckInContainer);
         stationLinkCard = findViewById(R.id.stationLinkCard);
         stationLinkContainer = findViewById(R.id.stationLinkContainer);
-        stationFavoriteList = findViewById(R.id.stationFavoriteList);
     }
 
     private void setupListeners() {

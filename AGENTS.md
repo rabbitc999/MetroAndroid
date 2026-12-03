@@ -107,6 +107,7 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 - `specialLines` 仍然保留，但只管**区间固定价**（大兴机场线 35/25/15、市域机场线 26/20/17…、磁浮 50、浦江线 3）。有轨电车和金山铁路原来的一票制硬编码已删，改由 `tram`/`suburban` 系统表达，别写回去。
 - 改完数据必须同步 `tools/apply_fare_systems.py` 与 `tools/route_planner.py`，App 与 CLI 的票价口径要一致。
 - `fare_for` 里 ladder 模式若系统自带 `segments` 就用自带表，否则回落根级阶梯；`FareCalculator` 的 `excludeSpecial` 分支也**仍按系统分段**（以前硬写 metro，144 km 怀密线会算出 11 元的「地铁价」）。
+- `price.systems[]` 的 `note` 和 `linearExtension` **必须拷进** `FareSystemRule`（`FareSystem` 也要有 `note` 字段，Gson 不认识就会被丢掉）：北京 `suburban` 的「32 km 以上每公里 0.05 元」只写在系统的 `linearExtension` 里，漏拷会让 32 km 以上票价被截在尾端阶梯 6 元；城市详情页的「说明」也直接来自 `note`。
 
 ### 4.6 换乘三件套，别混用
 - **同名站出站换乘** → `transfers[]` 的 `type:"OUT"`（上海火车站 1↔3/4、木樨地 1↔16、湖贝 2↔5、深圳福田口岸 4↔10）。
@@ -311,6 +312,8 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 
 ## 7. 已知坑位（都踩过）
 
+- **`TableLayout` + `stretchColumns` 装不下长文本**：城市详情页票价表原来是两列 `TableLayout`（`stretchColumns="1"`），一旦塞进「0~6 km 3 元 · 6~12 km 4 元…」这种整句，值列被量成比屏还宽、又不参与 shrink，整列被顶到卡片外——表现为「所有值突然全不见了」。现在票价表改成横向 `LinearLayout` 行 + 值列 `0dp/weight=1`。别试 `setColumnShrinkable(0,false)`：列宽会被算成 0，更糟。
+- **横向 field-line 里的长值会把标签压成一列单字**：`QqFieldLabel`（`weight=1`）+ `QqFieldValue`（`wrap_content`）是默认写法，值一长就把标签挤到 0 宽（站点信息页「收藏信息」原来就是这样）。正确写法：标签不给 weight，值 `0dp + weight=1 + gravity=end`，长文本在右侧换行。
 - **负 margin 被忽略**：通栏标题栏靠「父容器 padding=0 + 子元素 12dp margin」，不要写 `layout_marginStart="-12dp"`。
 - `QqTile` / `QqSummaryTile` 自带 `0dp + weight=1`，只能放在水平行容器；`QqTileWide` 必须 `match_parent` 且不带 weight。
 - `QqChipButton` 默认也是 `0dp + weight=1`，塞进「输入框 + 按钮」行要显式覆盖成 `wrap_content` / `weight=0`。
@@ -390,7 +393,7 @@ python tools/release.py --tag v1.0.7 --name "v1.0.7 一句话" --notes-file tool
 | 深圳 | `113.53, 22.44, 114.57, 23.12` | 589 | 1.0.7 从 `113.75,22.46,114.42,22.82` 扩出来，覆盖东莞全境 + 惠州大亚湾 |
 | 广州 | `112.42, 22.49, 113.84, 23.71` | 1439 | 1.0.8 西界 112.85→112.42，覆盖广佛肇城际的肇庆/端州/鼎湖（+531 片 / 3.1 MB） |
 | 上海 | `120.94, 30.66, 121.94, 31.55` | 827 | 1.0.8 南界 30.90→30.66（金山铁路金山卫 30.73）、北界 31.42→31.55（+476 片 / 3.2 MB） |
-| 北京 | `115.96, 39.47, 117.10, 40.25` | 906 | **未扩**。市郊铁路超出更多了（S2 沙城 40.69 / 京雄 R1 雄安 39.04 / 怀密线古北口），要覆盖得放到 `115.50~117.20, 39.00~40.70`，+2000 片 / +36 MB，暂不做 |
+| 北京 | 无底图 | — | **1.1.3 起删除**（曾经 906 片 / 8.7 MB，`basemap` 字段一并删除，map.js 不再发瓦片请求）。市郊铁路超出很多（S2 沙城 40.69 / 京雄 R1 雄安 39.04 / 怀密线古北口），要覆盖得放到 `115.50~117.20, 39.00~40.70`，+2000 片 / +36 MB，不做 |
 | 合肥 | 无底图 | — | — |
 
 超界站**不是画不出来**，是画在空白背景上（线路、站点、里程、时间都正常），跟 1.0.6 的梅塘同一种表现。
@@ -432,3 +435,4 @@ python tools/release.py --tag v1.0.7 --name "v1.0.7 一句话" --notes-file tool
 | 12-03 | AN | **高架区间连续化 + 叠加层宽度归一**：高架/地面胶囊从「一跳一画」改成按连续 run 拼一条 `d`（`map.js` 的 `segD.replace(/^M/,"L")`、`LineMapView` 的 `smoothRunPath(from,to)`），长高架不再是一串圆头链条；叠加层宽度由写死的用户单位改成「主线宽 × 倍数」并随缩放/高亮实时重算（`refreshOverlayWidths`），修掉放大后胶囊 10px、主线 4px 的糊团；**独立计费/高架的内芯改成「本线色浅调」**（`tintOf/tintColor(color, 0.5)`），中间那条线不再是纯白；出 **v1.1.1** |
 | 12-03 | AP | **地图渲染提速**：`attrIfChanged` 让站名/站圆/线宽/叠加层宽度「值变了才写 DOM」（缩放时每帧四千多次 `setAttribute` 是卡顿主因）；`stationByName` 索引替掉 `getCoord` 里的 `stationData.find`（建图 O(n²)）；路线模式改用 `routeStationSet.has`；叠加层选择集缓存 |
 | 12-03 | AO | **折线绘图模式 + 站圆半径封顶**：新增线路级 `geometry: "polyline"`（广州东环城际、北京 S2/怀密/通密），折线拐角用 ROUND join 抹圆，修掉 Hermite 在长站距上把线甩出去的问题（怀密线外甩 229% 弦长）；站圆半径按「最近邻站距 × 0.4」封顶，中心城区放大后不再连成色带；**狮山北**坐标改为佛山 4 号线相邻站插值并写进 `check_intercity_geom.py` 的 `MANUAL_COORDS` 白名单；出 **v1.1.2** |
+| 12-03 | AQ | **北京底图瓦片删除**（907 文件 / 8.7 MB，`北京地铁.json` 的 `basemap` 一并删除，map.js 不再发瓦片请求，也不再报「底图瓦片缺失」）；**城市详情页补全计价规则**：新增「计价系统」区块，按 `price.systems[]` 逐套展示计价方式/起步价/每公里/阶梯/阶梯延伸/取整/是否合并/适用线路/说明，并给出跨系统结算口径；票价表由 `TableLayout` 换成 `LinearLayout` 行（值列 `0dp+weight=1`），长值右对齐换行、标签不再被压缩；**站点信息页排版修复**：「收藏信息」标签被值挤成竖排单字的问题（去掉标签的 `weight`、值列 `0dp+weight=1`），并删掉从未使用过的 `stationFavoriteList` |

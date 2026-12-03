@@ -274,7 +274,9 @@
                             android:text="无" />
                     </LinearLayout>
 
-                    <!-- 收藏信息 field-line -->
+                    <!-- 收藏信息 field-line：值与其它行一样右对齐。
+                         值可能很长（多条收藏线路），所以标签列取自然宽度、值列 width=0dp + weight=1
+                         吃满剩余宽度，长文本只在值列内换行，不会把「收藏信息」挤成一列单字。 -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -284,22 +286,18 @@
 
                         <TextView
                             style="@style/QqFieldLabel"
-                            android:layout_weight="1"
                             android:text="收藏信息" />
 
                         <TextView
                             android:id="@+id/tvFavoriteInfo"
                             style="@style/QqFieldValue"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:gravity="end"
+                            android:textAlignment="viewEnd"
+                            android:lineSpacingExtra="3dp"
                             android:text="无" />
                     </LinearLayout>
-
-                    <ListView
-                        android:id="@+id/stationFavoriteList"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:divider="@null"
-                        android:dividerHeight="0dp" />
 
                     <!-- 打卡信息 field-line -->
                     <LinearLayout

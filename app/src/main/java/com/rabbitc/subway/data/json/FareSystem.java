@@ -62,4 +62,7 @@ public class FareSystem {
     /** 默认票价（mode 未给出或数据缺失时兜底）（JSON: "defaultFare"） */
     @SerializedName("defaultFare")
     public Double defaultFare;
+
+    /** 人工撰写的规则说明，直接展示给用户（JSON: "note"） */
+    public String note;
 }

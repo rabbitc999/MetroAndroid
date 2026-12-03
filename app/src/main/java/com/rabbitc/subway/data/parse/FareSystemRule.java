@@ -40,6 +40,9 @@ public class FareSystemRule {
     /** 兜底票价 */
     public Double defaultFare;
 
+    /** 数据里人工写的规则说明，城市信息页原样展示 */
+    public String note;
+
     /** true 表示这套系统就是根级 price 那套（metro），直接走 calcBaseFare */
     public boolean inherited;
 
