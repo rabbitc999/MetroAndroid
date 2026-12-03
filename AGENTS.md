@@ -4,7 +4,7 @@
 >
 > - **想「改对东西」→ 读本文件**；想「搞懂系统怎么运转」→ 读 `doc/`（`doc/00-索引.md` 是入口，共 10 篇：6 篇知识库 + 3 篇方案）。
 > - 本文只写**判断依据和踩过的坑**，不重复 `doc/` 里的架构叙述。变更细节看 git 历史，本文末尾只留压缩表。
-> - 当前版本 **1.1.2**（`versionCode 242`），远端 `master` 与本地一致。
+> - **已发布版本 1.1.2**（`versionCode 242`，GitHub tag `v1.1.2`）。`master` 比 tag 多一个**尚未发版的批次**（见 §0.5），发下一版就是 **1.1.3 / versionCode 243**。
 
 ---
 
@@ -19,13 +19,39 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 1. 装机后点开主界面，右上角右滑出抽屉 → 「设置」→ 打开**未来模式**，回地图看一遍。这个 App 有一条贯穿全代码的双时间轴，不打开未来模式等于只看了一半。
 2. 改数据前先跑一次 `python tools/route_planner.py 深圳 福田口岸 双拥街`，确认你手上有基线（应输出 23 站 / 27.8 km / 58.9 分）。
 3. 改完数据**必须**重新构建：`assets/` 里的 JSON 是打进 APK 的，改文件不重建看不出变化（`doc/05` 第一条）。
+4. **看界面用截图，别靠猜**：`adb shell screencap -p //sdcard/shot.png` + `adb pull` 取图；`adb exec-out screencap -p` 在这台模拟器上会返回**上一帧**（看起来像没生效，其实已经生效了）。点按坐标按 1080×2400 算，截图缩到 486 宽看就 ×2.222。
+5. 改完 UI 一定要在**真机或模拟器上跑一遍再看截图**：本次两处排版 bug（标签被压成竖排单字、值列被顶出卡片）都是代码里看不出、只有截图才暴露的。
+
+---
+
+## 0.5 当前状态与待办（交接时先看这段）
+
+**已发布**：v1.1.2（`versionCode 242`），四包齐全（full / lite / tiny / ocr）。
+
+**`master` 上多出来、还没发版的一个批次**（提交 `946ea5d` + 一次行距/断行微调）：
+
+| 内容 | 状态 | 说明 |
+|:--|:--|:--|
+| 北京底图瓦片删除 | ✅ 已做 | 删掉 `app/src/tiles/netmap/beijing/`（907 文件 / 8.7 MB）并从 `北京地铁.json` 移除 `basemap` 字段；map.js 不再发瓦片请求，也不再提示「底图瓦片缺失」 |
+| 城市详情页补全计价规则 | ✅ 已做 | 新增「计价系统」区块，把 `price.systems[]` 逐套摊开（详见 §4.15） |
+| 站点信息页排版修复 | ✅ 已做 | 「收藏信息」标签被值挤成竖排单字 → 标签去掉 `weight`、值列 `0dp+weight=1`；顺带删掉从未使用过的 `stationFavoriteList` |
+
+**下一位要做的事（按顺序）**：
+
+1. 升版本号：`app/build.gradle.kts` 的 `defaultConfig` → `versionCode = 243`、`versionName = "1.1.3"`；AGENTS.md 头部与 §11 同步。
+2. 出四包：`./gradlew assembleFullRelease assembleLiteRelease assembleTinyRelease assembleOcrRelease`。
+   当前体积（删北京瓦片后）：full **80.3 MB**、lite **37.1 MB**、tiny **12.9 MB**、ocr **56.1 MB**（删瓦片前 full 87.1 / lite 44.0）。
+3. 写 `tools/out/notes.md`（发版说明要写「改了什么口径」，不是「改了哪个文件」），然后 `python tools/release.py --tag v1.1.3 --name "…" --notes-file tools/out/notes.md --dry-run` 再去掉 `--dry-run` 实发。
+4. tag 用 `v1.1.3`；发完把 §11 变更表补一行、头部版本号改成 1.1.3。
+
+**别踩的坑（本次新增）**：北京瓦片删掉后，`files/maps/` 里可能还留着旧的北京 JSON 副本——`DataLoader` 会比较长度，不一致就丢旧副本重新拷，所以升级后自动生效，不用手动清。
 
 ---
 
 ## 1. 项目是什么
 
 - 包名 `com.rabbitc.subway`，Android 地铁浏览与路径规划 App，是 Metro Editor 的**纯消费端**：只读地图数据，不做编辑。
-- `minSdk 31 / target 35 / AGP 8.8.0 / Java 11 + 少量 Kotlin`，单模块 `:app`，四个 flavor：`full`（五城数据 + 离线底图 + OCR，约 91 MB）/ `lite`（去 OCR，约 37 MB）/ `tiny`（再去底图，约 13 MB）/ `ocr`（1.1.0 新增：要 OCR、不要底图瓦片，约 60 MB，复用 `src/full/java` 的 `JdOcrProvider` 但不挂 `src/tiles`）。底图瓦片放 `src/tiles`，只有 full/lite 当资源目录，tiny/ocr 天然不带。
+- `minSdk 31 / target 35 / AGP 8.8.0 / Java 11 + 少量 Kotlin`，单模块 `:app`，四个 flavor：`full`（五城数据 + 离线底图 + OCR，约 80 MB）/ `lite`（去 OCR，约 37 MB）/ `tiny`（再去底图，约 13 MB）/ `ocr`（1.1.0 新增：要 OCR、不要底图瓦片，约 56 MB，复用 `src/full/java` 的 `JdOcrProvider` 但不挂 `src/tiles`）。底图瓦片放 `src/tiles`，只有 full/lite 当资源目录，tiny/ocr 天然不带。**北京已无底图**（§10.1），只剩深圳/广州/上海三城瓦片。
 - 内置**五城**：北京 / 上海 / 广州 / 深圳 / 合肥（`assets/map/*.json`）。README 里「四城」是加合肥之前的旧说法，别被带偏。
 - 但 1.0.7 起**一个 JSON 里可能装多个城市**（都靠 `stations[].city` / `lines[].city` 区分，根级 `other_cities` 登记客场城市）：
   | 文件 | 装了什么 | key_city |
@@ -63,6 +89,13 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 **结构**：底部三栏（查询 / 地图 / 城市详情，66dp，仅顶层显示）；抽屉从右侧滑出，顶部资料卡（头像+名称+编辑）→ 功能列表（城市详情、站点信息、选择地图、站点打卡、通勤距离、收藏管理、站点探测器、覆盖与打卡预览、地图编辑与实测、历史行程）→ 底部（设置、关于）；标题栏为纯色浅蓝块、无渐变，二级页左返回箭头 + 居中标题。
 
 **组件**：`QqCard / QqCardTitle / QqSectionTitle / QqChipButton(.Primary/.Secondary) / QqFieldLabel / QqFieldValue / QqTileRow / QqTile / QqSummaryTile(Label|Value) / QqMiniTag / QqRowTitle`；共享 drawable `bg_rounded_card / bg_search_bar / bg_summary_tile / bg_tag_pill / bg_tip_bubble / bg_card_gray`。
+
+**两列表格 / 字段行（用户明确要求：样式统一、值一律右对齐）**：
+
+- 「标签 | 值」的两列一律用**横向 `LinearLayout` 行**：标签 `wrap_content` 且**不给 weight**，值 `0dp + weight=1 + gravity=end`，值自带 `lineSpacingExtra` 与 `BREAK_STRATEGY_BALANCED`（避免右对齐长句被拆出「价」这种一两个字的末行）。
+- **不要用 `TableLayout` 承载长文本**（详见 §7）。城市详情页的票价表已从 `TableLayout` 改成 `LinearLayout` 行。
+- 同一屏里所有「标签 | 值」的行要**同一种版式**（标签左、值右、同一字号与内边距），不要一张表左对齐、另一张表内联标签。
+- 标签本身绝不能被值挤成竖排单字：见 §7 的 field-line 坑。
 
 ---
 
@@ -237,6 +270,31 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 5. 抓取缓存放 `tools/out/acc_raw/`，重跑默认走缓存；`--refresh` 才重抓。
 6. 站名对不上是常态（尾部空格、`·`/`・`、带不带「站」），统一走 `norm()`；广州/规划站/国铁站整批对不上属正常。
 
+### 4.15 计价规则在界面上怎么展示（城市详情页）
+
+数据到界面的链路，别断在中间：
+
+```
+assets/map/<城市>.json  price.systems[] + price.mergeAcrossSystems + lines[].fare_system
+        │  Gson（com.rabbitc.subway.data.json.FareSystem）
+        ▼
+DataParser.parsePrice()  →  FareSystemRule（id/name/mode/baseFare/ratePerKm/minFare/
+                                       roundTo/combine/segments/linearExtension/
+                                       defaultFare/note/inherited）
+        │  DataCache.getFareSystems() / getLineFareSystemMap() / getFareSystemId()
+        ▼
+CityInfoActivity.displayPriceTable() → appendFareSystems() → 「计价系统」区块
+```
+
+- **三段都要有**：地铁那套（根级 `price.segments` + `linearExtension`）渲染成「分段计价」表；`price.systems[]` 里**除 metro 以外**的每套系统各起一个小节，逐项列出：计价方式（ladder / perKm / flat）、起步价、每公里单价、最低票价、里程阶梯、阶梯延伸、取整、是否合并计价、**适用线路**（按 `lines[].fare_system` 反查线路名）、**说明**（系统自带的 `note`）。
+- 末尾补一行「跨系统」：`price.mergeAcrossSystems` 为 false 时写「不合并，每换一套系统重新收一次起步价」。
+- `metro` 那套在「计价系统」里只说明「里程阶梯（见上方分段计价）+ 全网合并计费 + 适用线路条数」，不重复抄一遍阶梯表。
+- **系统 id 顺序**：`DataParser` 用 `LinkedHashMap` 存 `fareSystems`，保证「metro 在前、其余按 JSON 顺序」；别改回 `HashMap`，界面顺序会乱。
+- 数值格式：`numStr()` 去掉无意义小数位（3.0 → 3，0.66 → 0.66）；阶梯尾端 `rangeEnd >= 900` 视为「X km 以上」（北京有轨 6~999 就是这个约定）。
+- **解析层两个漏项已修，别再漏**：`FareSystem` 要有 `note` 字段（Gson 不认识就丢），`DataParser` 要把 `note` 和 `linearExtension` 一起拷进 `FareSystemRule`（北京 `suburban` 的「32 km 以上每公里 0.05 元」就只写在系统自己的 `linearExtension` 里）。
+
+---
+
 ## 5. SOP：给一条线补延伸段 / 新规划线
 
 这是本仓库最高频的数据活，照下面走。
@@ -335,6 +393,10 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 - 模拟器 1080×2400，按 480 宽的截图坐标点按要 ×2.25；时区是 GMT，验证拥挤度/发车间隔要 `adb shell date 11301820` 之类调时间。
 - **`.gitignore` 里有 `*.bak`，但 `.bak` 照样会被打进 APK**（`assets/` 全目录打包）。2026-12-03 已删掉 `assets/map/` 下三个 `.json.bak`（1.3 MB），以后备份放 `tools/out/`。
 - 站点 `lines[]` 里的 `id` 是**线 id**（`SZ16`），方向记录里是**方向 id**（`SZ16_0`）。用前者去匹配方向表会得到 936 条假阳性。
+- **`adb exec-out screencap -p` 会返回上一帧**：在这台模拟器上用过一次，截图看起来完全没变化，误判成「代码没生效」。改用 `adb shell screencap -p //sdcard/shot.png` + `adb pull //sdcard/shot.png tools/out/x.png`。
+- **模拟器有两个，别搞混**：`emulator-5554`（Pixel 6 / API 35 / 1080×2400，本轮一直在用）和 `metro-test-api35`（按 §7 的命令起在 **5556** 端口）。真机是 `998f7aff`（1280×2772），插上后 `adb devices` 才能看到；离线时 `adb -s 998f7aff` 会报 device not found。
+- **模拟器负载高时会出现主线程 ANR**：`ActivityManager: ANR in ... MainActivity, Reason: Input dispatching timed out`，logcat 里 CPU 占用 100%+。这种是环境慢（WebView 冷启动 + 891 KB JSON 解析）不是代码回归，别急着改逻辑；重启应用再看。
+- **模拟器上「点了没反应」多半是 app 还没初始化完**：先 `adb shell dumpsys window | grep mCurrentFocus` 确认当前 Activity 是谁，再决定要不要重试点按。
 
 ---
 
@@ -383,11 +445,29 @@ python tools/release.py --tag v1.0.7 --name "v1.0.7 一句话" --notes-file tool
 ```
 `--dry-run` 会校验凭据、APK 是否齐、versionName 与 tag 是否对得上，不创建任何东西。正文写清楚「改了什么口径」而不是「改了哪个文件」。release 用的是本机 debug keystore（换电脑发版要把 `~/.android/debug.keystore` 带走）。
 
+**下一版（1.1.3）的具体步骤**：
+
+```bash
+# 1) 升版本号：app/build.gradle.kts → versionCode = 243 / versionName = "1.1.3"
+# 2) 四包
+export JAVA_HOME="/c/Program Files/Java/jdk-22"
+./gradlew assembleFullRelease assembleLiteRelease assembleTinyRelease assembleOcrRelease
+# 3) 发版说明写到 tools/out/notes.md
+python tools/release.py --tag v1.1.3 --name "v1.1.3 计价规则补全 + 北京底图瘦身" \
+        --notes-file tools/out/notes.md --dry-run
+python tools/release.py --tag v1.1.3 --name "v1.1.3 计价规则补全 + 北京底图瘦身" \
+        --notes-file tools/out/notes.md
+# 4) 打完 tag 再改 AGENTS.md 头部版本号与 §11 变更表
+```
+
+- **发版前先把 AQ 这批提交推上去**（`git push origin master`），tag 指到发版提交。
+- 版本号**只在这一处**改：`app/build.gradle.kts` 的 `defaultConfig`；AGENTS.md 头部、§11 变更表同步改，别漏。
+
 ---
 
 ## 10. 待清理与已知遗留
 
-### 10.1 底图覆盖（1.0.8 已扩三城，北京未扩）
+### 10.1 底图覆盖（深圳/广州/上海三城；北京已无底图）
 | 城市 | `basemap.bbox` | 瓦片数 | 说明 |
 |:--|:--|--:|:--|
 | 深圳 | `113.53, 22.44, 114.57, 23.12` | 589 | 1.0.7 从 `113.75,22.46,114.42,22.82` 扩出来，覆盖东莞全境 + 惠州大亚湾 |
@@ -435,4 +515,4 @@ python tools/release.py --tag v1.0.7 --name "v1.0.7 一句话" --notes-file tool
 | 12-03 | AN | **高架区间连续化 + 叠加层宽度归一**：高架/地面胶囊从「一跳一画」改成按连续 run 拼一条 `d`（`map.js` 的 `segD.replace(/^M/,"L")`、`LineMapView` 的 `smoothRunPath(from,to)`），长高架不再是一串圆头链条；叠加层宽度由写死的用户单位改成「主线宽 × 倍数」并随缩放/高亮实时重算（`refreshOverlayWidths`），修掉放大后胶囊 10px、主线 4px 的糊团；**独立计费/高架的内芯改成「本线色浅调」**（`tintOf/tintColor(color, 0.5)`），中间那条线不再是纯白；出 **v1.1.1** |
 | 12-03 | AP | **地图渲染提速**：`attrIfChanged` 让站名/站圆/线宽/叠加层宽度「值变了才写 DOM」（缩放时每帧四千多次 `setAttribute` 是卡顿主因）；`stationByName` 索引替掉 `getCoord` 里的 `stationData.find`（建图 O(n²)）；路线模式改用 `routeStationSet.has`；叠加层选择集缓存 |
 | 12-03 | AO | **折线绘图模式 + 站圆半径封顶**：新增线路级 `geometry: "polyline"`（广州东环城际、北京 S2/怀密/通密），折线拐角用 ROUND join 抹圆，修掉 Hermite 在长站距上把线甩出去的问题（怀密线外甩 229% 弦长）；站圆半径按「最近邻站距 × 0.4」封顶，中心城区放大后不再连成色带；**狮山北**坐标改为佛山 4 号线相邻站插值并写进 `check_intercity_geom.py` 的 `MANUAL_COORDS` 白名单；出 **v1.1.2** |
-| 12-03 | AQ | **北京底图瓦片删除**（907 文件 / 8.7 MB，`北京地铁.json` 的 `basemap` 一并删除，map.js 不再发瓦片请求，也不再报「底图瓦片缺失」）；**城市详情页补全计价规则**：新增「计价系统」区块，按 `price.systems[]` 逐套展示计价方式/起步价/每公里/阶梯/阶梯延伸/取整/是否合并/适用线路/说明，并给出跨系统结算口径；票价表由 `TableLayout` 换成 `LinearLayout` 行（值列 `0dp+weight=1`），长值右对齐换行、标签不再被压缩；**站点信息页排版修复**：「收藏信息」标签被值挤成竖排单字的问题（去掉标签的 `weight`、值列 `0dp+weight=1`），并删掉从未使用过的 `stationFavoriteList` |
+| 12-03 | AQ（**未发版**） | **北京底图瓦片删除**（907 文件 / 8.7 MB，`北京地铁.json` 的 `basemap` 一并删除，map.js 不再发瓦片请求，也不再报「底图瓦片缺失」）；**城市详情页补全计价规则**：新增「计价系统」区块，按 `price.systems[]` 逐套展示计价方式/起步价/每公里/阶梯/阶梯延伸/取整/是否合并/适用线路/说明，并给出跨系统结算口径；票价表由 `TableLayout` 换成 `LinearLayout` 行（值列 `0dp+weight=1`），长值右对齐换行、标签不再被压缩；**站点信息页排版修复**：「收藏信息」标签被值挤成竖排单字的问题（去掉标签的 `weight`、值列 `0dp+weight=1`），并删掉从未使用过的 `stationFavoriteList` |

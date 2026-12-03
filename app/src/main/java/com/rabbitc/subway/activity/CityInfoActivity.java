@@ -458,6 +458,8 @@ public class CityInfoActivity extends BaseActivity {
         tv2.setPadding(dp(8), dp(10), dp(16), dp(10));
         tv2.setGravity(Gravity.END);
         tv2.setLineSpacing(dp(3), 1f);
+        // 均衡断行：右对齐的长句不会被拆出「价」这种一两个字的末行
+        tv2.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_BALANCED);
         // 只给短的价格值加粗，长句（阶梯串、说明）加粗会糊成一片
         if (!header && value != null && value.length() <= 10
                 && (value.contains("元") || value.contains("+"))) {
