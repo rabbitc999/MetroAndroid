@@ -28,6 +28,14 @@ NEW_LINES = {
     "北京": ["S2", "FZX", "HMX", "TMX", "HXX", "R1"],
     "上海": ["JSR"],
 }
+# 人工定死的坐标：--fix 一律跳过，报告里也标出来。
+# 狮山北 = 佛山 4 号线与广佛肇城际共用一个站名，但两条线在这里并不是同一个点：
+# 城际站偏北（23.156），4 号线从博爱路到大江社村一路向南，按城际坐标画会先往北
+# 再折回来，多出 2.5 km 的假绕行。4 号线要的是「两站中间」的位置，所以按相邻站
+# 插值写死，别再让 OSM 把城际站坐标盖回来。改动请连注释一起改。
+MANUAL_COORDS = {
+    ("广州", "狮山北"): "佛山4号线相邻站插值（112.979745, 23.128895），勿按 OSM 城际站覆盖",
+}
 # 站点在 OSM 里可能用的名字（地铁名 -> OSM 候选名）
 ALIASES = {
     "机场": ["深圳宝安国际机场", "深圳机场", "宝安机场"],
@@ -128,7 +136,10 @@ def analyze(city, fix=False, verbose=True):
             key = (round(m["lat"], 5), round(m["lon"], 5))
             used.add(key)
             d = hav(near, (m["lat"], m["lon"]))
-            rows.append((nm, near, (m["lat"], m["lon"]), "%.2fkm %s" % (d, m["name"])))
+            note = "%.2fkm %s" % (d, m["name"])
+            if (city, nm) in MANUAL_COORDS:
+                note += "  [人工白名单]"
+            rows.append((nm, near, (m["lat"], m["lon"]), note))
         report.append((lid, line.get("name"), rows))
 
     if verbose:
@@ -150,6 +161,8 @@ def analyze(city, fix=False, verbose=True):
         for lid, name, rows in report:
             for nm, cur, osmc, note in rows:
                 if osmc is None:
+                    continue
+                if (city, nm) in MANUAL_COORDS:
                     continue
                 st = stations[nm]
                 if round(st["lat"], 5) == round(osmc[0], 5) and \

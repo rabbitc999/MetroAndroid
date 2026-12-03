@@ -5646,8 +5646,8 @@
   },
   {
    "name": "狮山北",
-   "lon": 112.96603,
-   "lat": 23.15636,
+   "lon": 112.979745,
+   "lat": 23.128895,
    "city": "佛山",
    "otherNames": [],
    "lines": [
@@ -19603,7 +19603,8 @@
      "via_directions": []
     }
    ],
-   "fare_system": "intercity"
+   "fare_system": "intercity",
+   "geometry": "polyline"
   },
   "SSGZ": {
    "name": "穗深城际",

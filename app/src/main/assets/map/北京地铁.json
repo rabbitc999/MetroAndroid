@@ -43940,7 +43940,8 @@
      "via_directions": []
     }
    ],
-   "fare_system": "suburban"
+   "fare_system": "suburban",
+   "geometry": "polyline"
   },
   "FZX": {
    "name": "城市副中心线",
@@ -44244,7 +44245,8 @@
      "via_directions": []
     }
    ],
-   "fare_system": "suburban"
+   "fare_system": "suburban",
+   "geometry": "polyline"
   },
   "TMX": {
    "name": "通密线",
@@ -44453,7 +44455,8 @@
      "via_directions": []
     }
    ],
-   "fare_system": "suburban"
+   "fare_system": "suburban",
+   "geometry": "polyline"
   },
   "HXX": {
    "name": "怀兴城际",

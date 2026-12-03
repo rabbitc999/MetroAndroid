@@ -30,6 +30,15 @@ public class LineDirection {
     /** 路段敷设类型叠加（高架/地面段声明），可为 null */
     public List<SegmentType> segmentTypes;
 
+    /**
+     * 绘图模式：空/默认走 Catmull-Rom 平滑曲线；{@code "polyline"} 走折线。
+     * <p>
+     * 折线给形状点稀疏、站间距几十公里的线路（城际、市郊铁路）用：Catmull-Rom
+     * 的切向量取前后站连线的半向量，跨度一大曲线就被甩出去，画出离谱的绕行。
+     * </p>
+     */
+    public String geometry;
+
     /** 创建一个线路方向模型。 */
     public LineDirection(String lineID, String start, String end, List<String> stations,
                          boolean isFuture) {

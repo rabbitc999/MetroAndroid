@@ -1110,8 +1110,10 @@ public class DirectionInfoActivity extends BaseActivity {
                 String name = ds.name;
                 if (name != null) stations.add(name);
             }
-            dirs.add(new LineDirection(selectedLineId, start, end, stations, isFuture,
-                    dir.segmentTypes));
+            LineDirection ld = new LineDirection(selectedLineId, start, end, stations, isFuture,
+                    dir.segmentTypes);
+            ld.geometry = lineInfo.geometry;
+            dirs.add(ld);
         }
 
         lineMapView = new LineMapView(this, dirs, stationCoords, lineColor);

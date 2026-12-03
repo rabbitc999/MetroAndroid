@@ -45,6 +45,47 @@ public class GraphicsViewUtils {
     }
 
     /**
+     * 折线版路径：逐点直线连接，拐角靠 Paint 的 ROUND join 抹圆。
+     *
+     * @param points 控制点列表
+     * @param closed 是否闭合
+     * @return 折线 Path
+     */
+    public static Path createPolylinePath(List<PointF> points, boolean closed) {
+        Path path = new Path();
+        if (points == null || points.size() < 2) return path;
+        path.moveTo(points.get(0).x, points.get(0).y);
+        for (int i = 1; i < points.size(); i++) {
+            path.lineTo(points.get(i).x, points.get(i).y);
+        }
+        if (closed) path.close();
+        return path;
+    }
+
+    /**
+     * 折线采样点：与 {@link #createSmoothPoints(List, boolean, int)} 严格同样的索引口径
+     * （站点 i 落在第 i * segmentsPerSegment 个采样上、末站不含），只是相邻点之间
+     * 线性插值。这样高架/计费叠加层按「第几段第几个采样」取点的逻辑不用改。
+     */
+    public static List<PointF> createPolylinePoints(List<PointF> points, boolean closed,
+                                                    int segmentsPerSegment) {
+        List<PointF> samples = new ArrayList<>();
+        if (points == null || points.size() < 2) return samples;
+        int seg = Math.max(1, segmentsPerSegment);
+        int n = points.size();
+        int last = closed ? n : n - 1;   // 闭合时多一段（末点 → 首点）
+        for (int i = 0; i < last; i++) {
+            PointF a = points.get(i);
+            PointF b = points.get((i + 1) % n);
+            for (int j = 0; j < seg; j++) {
+                float t = (float) j / seg;
+                samples.add(new PointF(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t));
+            }
+        }
+        return samples;
+    }
+
+    /**
      * 与 {@link #createSmoothPath(List, boolean, int)} 完全同源的采样点版本：
      * 返回平滑折线的采样点列表（站点 i 恰好落在第 i * segmentsPerSegment 个采样上，
      * 末站不含在内——与既有路径行为一致）。供需要在平滑路径上截取子段

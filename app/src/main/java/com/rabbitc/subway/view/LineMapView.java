@@ -125,10 +125,14 @@ public class LineMapView extends View {
         mainLinePaint.setColor(lineColor);
         mainLinePaint.setStrokeWidth(LINE_STROKE_WIDTH);
         mainLinePaint.setStyle(Paint.Style.STROKE);
+        // 折线模式的拐角靠圆角连接抹平，默认 MITER 会在尖角处甩出长刺
+        mainLinePaint.setStrokeJoin(Paint.Join.ROUND);
+        mainLinePaint.setStrokeCap(Paint.Cap.ROUND);
 
         // 区域内其他线路画笔（半透明，颜色按各自线路取；透明度在绘制时按色值拼）
         contextLinePaint.setStrokeWidth(CONTEXT_STROKE_WIDTH);
         contextLinePaint.setStyle(Paint.Style.STROKE);
+        contextLinePaint.setStrokeJoin(Paint.Join.ROUND);
 
         // 换乘站黄点：白圈打底，压在彩色线路上仍然醒目
         transferDotPaint.setColor(TRANSFER_DOT_COLOR);
@@ -413,7 +417,9 @@ public class LineMapView extends View {
 
             boolean isLoop = Boolean.TRUE.equals(DataCache.getInstance().getDirLoopMap().get(
                     GraphKeyUtils.makeDirKey(dir.lineID, dir.start, dir.end)));
-            Path path = GraphicsViewUtils.createSmoothPath(points, isLoop, SMOOTH_SEGMENTS);
+            Path path = isPolyline(dir)
+                    ? GraphicsViewUtils.createPolylinePath(points, isLoop)
+                    : GraphicsViewUtils.createSmoothPath(points, isLoop, SMOOTH_SEGMENTS);
 
             // 绘制线路（粗线）
             // 只在「未来模式」下才拿得到未来方向，所以这里不再叠灰色区分——
@@ -442,7 +448,9 @@ public class LineMapView extends View {
         if (n < 2) return;
 
         // 与主线同一套采样（站点 i = 第 i * SMOOTH_SEGMENTS 个采样）
-        List<PointF> samples = GraphicsViewUtils.createSmoothPoints(points, isLoop, SMOOTH_SEGMENTS);
+        List<PointF> samples = isPolyline(dir)
+                ? GraphicsViewUtils.createPolylinePoints(points, isLoop, SMOOTH_SEGMENTS)
+                : GraphicsViewUtils.createSmoothPoints(points, isLoop, SMOOTH_SEGMENTS);
         if (samples.isEmpty()) return;
 
         // 1) segment_types：只处理相邻站（与 map.js 同口径）。
@@ -563,6 +571,13 @@ public class LineMapView extends View {
                 canvas.drawPath(sub, fareCorePaint);
             }
         }
+    }
+
+    /**
+     * 该方向是否走折线绘制（线路 JSON 里声明 {@code geometry: "polyline"}）。
+     */
+    private static boolean isPolyline(LineDirection dir) {
+        return dir != null && "polyline".equals(dir.geometry);
     }
 
     /**

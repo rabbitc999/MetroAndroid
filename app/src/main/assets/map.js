@@ -210,6 +210,16 @@ function stationRadiusScreenPx(k) {
     return Math.min(4.5, Math.max(1.5, 2.8 * Math.sqrt(relK(k))));
 }
 
+/**
+ * 单个站的实际半径：再压一道「最近邻站距的 40%」。
+ * 中心城区站距小，圆会连成色带；郊区站距大，一律走原值。
+ */
+function stationRadiusOf(d, k) {
+    const base = stationRadiusScreenPx(k);
+    if (!d || !d.nn || !isFinite(d.nn)) return base;
+    return Math.max(1.1, Math.min(base, d.nn * k * 0.4));
+}
+
 // 线路描边：总览 2.2 px，随缩放平方根增长，限制 1.6~4；历史模式加粗。
 function lineStrokeScreenPx(k) {
     const px = Math.min(4, Math.max(1.6, 2.2 * Math.sqrt(relK(k))));
@@ -787,6 +797,10 @@ function drawMap(data) {
                 // 画成轨道样式；不带上这个字段，1.1.0 把「独立计费」从
                 // specialLines 迁到 fare_system 之后，这些线路就丢了轨道标记。
                 fareSystem: lineInfo.fare_system || 'metro',
+                // 绘图模式：'' 默认 Hermite 平滑曲线；'polyline' 走折线。
+                // 折线给形状点稀疏、跨度大的线路（城际/市郊）用：Hermite 的切向量
+                // 取前后站连线的半向量，跨几十公里时曲线会被甩出去，画出离谱的绕行。
+                geometry: dir.geometry || lineInfo.geometry || '',
                 segmentTypes: dir.segment_types || [],
                 // 中间轨道形状点（通用机制）：[{after: "站名", points: [[lon,lat],...]}]
                 // 用于机场线分岔等真实线位整形；对向方向由 map.js 自动镜像。
@@ -1086,6 +1100,26 @@ function drawMap(data) {
     // - dirKeys 为空：站点表里有坐标、但没有任何方向引用它（西郊线、京雄城际等不在本图里的线路），
     //   这类站会渲染成一个孤零零的灰点 + 灰字，看着像"空站点"，直接不画。
 
+    // 每个站到「最近的另一个站」的基准距离（初始视角屏幕 px）。
+    // 放大后站圆半径封顶 4.5 px，而中心城区的站距可能只有 8~10 px，
+    // 半径不收就会连成一条半透明色带（北京 2 号线环内最明显）——「中心区域」不用手画，
+    // 用最近邻站距自动识别：密的地方自然被压小，郊区稀疏处不受影响。
+    (function computeNearestNeighbor() {
+        const n = stationData.length;
+        for (let i = 0; i < n; i++) {
+            const a = stationData[i];
+            let best = Infinity;
+            for (let j = 0; j < n; j++) {
+                if (i === j) continue;
+                const b = stationData[j];
+                const dx = a.x - b.x, dy = a.y - b.y;
+                const dd = dx * dx + dy * dy;
+                if (dd < best) best = dd;
+            }
+            a.nn = Math.sqrt(best);
+        }
+    })();
+
     // --- 12. 路径数据（按当前显示模式过滤方向） ---
     // 两遍构建，让「同一段轨道」永远重合：
     //   第一遍收集每个可见方向的投影站序（含 waypoints 中间形状点）与切向量；
@@ -1212,9 +1246,11 @@ function drawMap(data) {
             const key = A.name < B.name ? A.name + "|" + B.name : B.name + "|" + A.name;
             let e = segCache.get(key);
             if (!e) {
-                e = { count: 0, maS: [0, 0], mbS: [0, 0], A: null, B: null, samples: null };
+                e = { count: 0, maS: [0, 0], mbS: [0, 0], A: null, B: null, samples: null,
+                      polyline: false };
                 segCache.set(key, e);
             }
+            if (g.geometry === 'polyline') e.polyline = true;
             // 统一成「字典序较小站为 A」的朝向再累加切向量。
             // 注意切向量是「行进方向」向量：反转遍历方向时切向量要取负，
             // 否则同一线路的对向方向在同一点切向量正好相反，平均后归零，
@@ -1233,6 +1269,19 @@ function drawMap(data) {
         });
     });
     segCache.forEach(e => {
+        if (e.polyline) {
+            // 折线：两点之间线性插值。点数与平滑曲线保持一致，
+            // 这样所有「按第几段第几个采样取点」的逻辑都不用改。
+            e.samples = [];
+            for (let j = 0; j <= SEG_SAMPLES; j++) {
+                const t = j / SEG_SAMPLES;
+                e.samples.push([
+                    e.A.x + (e.B.x - e.A.x) * t,
+                    e.A.y + (e.B.y - e.A.y) * t
+                ]);
+            }
+            return;
+        }
         e.samples = hermiteSample(
             e.A, e.B,
             { x: e.maS[0] / e.count, y: e.maS[1] / e.count },
@@ -1313,6 +1362,7 @@ function drawMap(data) {
             opacity: 1.0,
             segmentTypes: dir.segmentTypes || [],
             fareSystem: dir.fareSystem || 'metro',
+            geometry: dir.geometry || '',
             effectiveStationNames: g.stationNames,
             smoothPoints: flat,
             pts: entries,
@@ -1972,7 +2022,6 @@ function updateStyles(k) {
     const dimFactor = 0.4;
 
     const scaledWidth = pxAttr(lineStrokeScreenPx(k), k);
-    const scaledRadius = pxAttr(stationRadiusScreenPx(k), k);
 
     const isHighlight = (currentMode === 'highlight');
     const isRoute = (currentMode === 'route');
@@ -2006,7 +2055,7 @@ function updateStyles(k) {
         });
 
     // 站点圆
-    stationCircles.attr("r", scaledRadius);
+    stationCircles.attr("r", d => pxAttr(stationRadiusOf(d, k), k));
     stationCircles.attr("opacity", d => {
         if (currentMode === 'all') {
             return d.isTransfer ? 1 : 0.5;
@@ -2117,7 +2166,6 @@ function applyStylesSmoothly(k) {
     const dimFactor = 0.4;
 
     const scaledWidth = pxAttr(lineStrokeScreenPx(k), k);
-    const scaledRadius = pxAttr(stationRadiusScreenPx(k), k);
 
     const isHighlight = (currentMode === 'highlight');
     const isRoute = (currentMode === 'route');
@@ -2151,7 +2199,7 @@ function applyStylesSmoothly(k) {
         });
 
     // 站点圆
-    stationCircles.attr("r", scaledRadius);
+    stationCircles.attr("r", d => pxAttr(stationRadiusOf(d, k), k));
     stationCircles.attr("opacity", d => {
         if (currentMode === 'all') {
             return d.isTransfer ? 1 : 0.5;
