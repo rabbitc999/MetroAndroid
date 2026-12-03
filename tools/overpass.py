@@ -27,9 +27,11 @@ import urllib.request
 
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "osm_json")
 ENDPOINTS = [
+    # 2026-12 实测：osmf.fr 是唯一有中国数据的稳定实例（osm.ch 只有瑞士，
+    # de/kumi/private.coffee 限流或超时，lz4/z/osm.jp/osm.ru 返回空）。
+    "https://overpass.openstreetmap.fr/api/interpreter",
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
-    "https://overpass.private.coffee/api/interpreter",
 ]
 UA = "MetroAndroid-data-tool/1.0 (offline metro map project)"
 
