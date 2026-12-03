@@ -4,7 +4,8 @@
 >
 > - **想「改对东西」→ 读本文件**；想「搞懂系统怎么运转」→ 读 `doc/`（`doc/00-索引.md` 是入口，共 10 篇：6 篇知识库 + 3 篇方案）。
 > - 本文只写**判断依据和踩过的坑**，不重复 `doc/` 里的架构叙述。变更细节看 git 历史，本文末尾只留压缩表。
-> - **已发布版本 1.1.3**（`versionCode 243`，GitHub tag `v1.1.3`）。`master` 与 tag 一致，**没有待发批次**；发下一版就是 **1.1.4 / versionCode 244**。
+> - **已发布版本 1.1.4**（`versionCode 244`，GitHub tag `v1.1.4`）。发下一版就是 **1.1.5 / versionCode 245**。
+> - **本仓库不止地铁**：还有一整套「求职助手」（`jd/` 包，Kotlin），改简历/JD/评分前先看 §11。
 
 ---
 
@@ -26,24 +27,25 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 
 ## 0.5 当前状态与待办（交接时先看这段）
 
-**已发布**：v1.1.3（`versionCode 243`，GitHub tag `v1.1.3`），四包齐全（full 80.3 / lite 37.1 / tiny 12.9 / ocr 56.1 MB）。
+**已发布**：v1.1.4（`versionCode 244`，GitHub tag `v1.1.4`），四包齐全（full 80.3 / lite 37.1 / tiny 12.9 / ocr 56.1 MB）。
 
-**当前状态**：`master` 与 tag `v1.1.3` 一致，**没有待发批次**。AQ 批次已随 1.1.3 发出：
+**当前状态**：`master` 与 tag `v1.1.4` 一致，没有待发批次。1.1.4 的改动：
 
-| 内容 | 状态 | 说明 |
-|:--|:--|:--|
-| 北京底图瓦片删除 | ✅ 已发 | 删掉 `app/src/tiles/netmap/beijing/`（907 文件 / 8.7 MB）并从 `北京地铁.json` 移除 `basemap` 字段；map.js 不再发瓦片请求，也不再提示「底图瓦片缺失」 |
-| 城市详情页补全计价规则 | ✅ 已发 | 新增「计价系统」区块，把 `price.systems[]` 逐套摊开（详见 §4.15） |
-| 站点信息页排版修复 | ✅ 已发 | 「收藏信息」标签被值挤成竖排单字 → 标签去掉 `weight`、值列 `0dp+weight=1`；顺带删掉从未使用过的 `stationFavoriteList` |
+| 内容 | 说明 |
+|:--|:--|
+| 简历定制发 JD 原文 | 见 §11.2，改动在 `ResumeTailor` / `JdPipeline.tailoredResume` |
+| 项目最多 4 个 | 提示词默认值从「1~3 个」改「最多 4 个」，见 §11.3 |
+| 老用户提示词迁移 | 见 §11.3 的「templates.json 钉死旧默认」坑 |
+| 东莞线名去前缀 | `DG1/DG2` 的 `name` 由「东莞1号线」改「1号线」，`city` 不动 |
 
-**发 1.1.3 时做过的验证**（下次发版可照抄这套检查）：
+**发 1.1.3 / 1.1.4 时做过的验证**（下次发版照抄）：
 
-1. `python tools/route_planner.py 深圳 福田口岸 双拥街` → 23 站 / 27.8 km / 58.9 分，一字不差；
-2. 打包装到模拟器上看**城市详情页**截图：北京「计价系统」四套（城市轨道交通 / 市郊铁路 / 有轨电车 / 国铁城际）逐项显示正常，长值（阶梯串、说明、适用线路）右对齐换行、标签列没被压窄，「跨系统」结论在末尾；
-3. 用 `System.IO.Compression` 解 APK 核对条目：`assets/netmap/` 下只有 `guangzhou 1439 / shanghai 827 / shenzhen 589`，**beijing 为 0**；
-4. `aapt2 dump badging` 确认 `versionCode=243 / versionName=1.1.3-full`。
+1. `python tools/route_planner.py 深圳 福田口岸 双拥街` → 23 站 / 27.8 km / 58.9 分；
+2. 装机看**城市详情页**（计价系统区块）与**模板与规则 → 简历提示词**（新提示词文本）截图；
+3. `./gradlew :app:testFullDebugUnitTest` → 100 项全过（其中 2 项要 `DEEPSEEK_API_KEY`，没 key 时 skip）；
+4. 解 APK 核对：`assets/netmap/` 只有 guangzhou 1439 / shanghai 827 / shenzhen 589；`aapt2 dump badging` 版本号对得上。
 
-**下一位要做的事**：`master` 是干净的，有活直接开工；发下一版前按 §9 把版本号升到 **1.1.4 / versionCode 244**。
+**下一位要做的事**：`master` 是干净的，有活直接开工；发下一版前按 §9 升到 **1.1.5 / versionCode 245**。
 
 **别踩的坑（本次新增）**：北京瓦片删掉后，`files/maps/` 里可能还留着旧的北京 JSON 副本——`DataLoader` 会比较长度，不一致就丢旧副本重新拷，所以升级后自动生效，不用手动清。
 
@@ -458,13 +460,13 @@ python tools/release.py --tag v1.1.4 --name "v1.1.4 一句话" \
         --notes-file tools/out/notes.md --dry-run
 python tools/release.py --tag v1.1.4 --name "v1.1.4 一句话" \
         --notes-file tools/out/notes.md
-# 4) 打完 tag 再改 AGENTS.md 头部、§0.5 状态、§11 变更表
+# 4) 打完 tag 再改 AGENTS.md 头部、§0.5 状态、§12 变更表
 git tag v1.1.4 <发版提交> && git push origin v1.1.4
 ```
 
 - **发版前先 `git push origin master`**，tag 指到发版提交。
 - `release.py` 上传四个包约 186 MB，**耗时 10 分钟以上**，前台跑会被超时打断——用后台任务跑，别中途 kill，脚本只在四个包全传完后才算完成。
-- 版本号**只在这一处**改：`app/build.gradle.kts` 的 `defaultConfig`；AGENTS.md 头部、§0.5、§11 变更表同步改，别漏。
+- 版本号**只在这一处**改：`app/build.gradle.kts` 的 `defaultConfig`；AGENTS.md 头部、§0.5、§12 变更表同步改，别漏。
 
 ---
 
@@ -496,7 +498,51 @@ git tag v1.1.4 <发版提交> && git push origin v1.1.4
 
 ---
 
-## 11. 变更记录（压缩，完整叙述见 git 历史）
+## 11. 求职助手（`jd/` 包，Kotlin）
+
+仓库里除了地铁，还有一整套本地「求职助手」：导入 JD（粘贴 / 截图 OCR）→ 规则解析 + 评分 → AI 写招呼语 / 定制简历 → 通勤计算 → 导出 PDF。**它有自己的数据目录、自己的 AI 端点配置，和地铁功能基本不共享代码**（只共用「住处位置 + 步行参数 + 高德 Key」）。
+
+### 11.1 目录与链路
+
+| 包/文件 | 职责 |
+|:--|:--|
+| `jd/JdStore.kt` | `JdRecord`（一条 JD 档案）+ `JdRecordStore`（`filesDir/jd/records.jsonl`）+ `JdStores` 单例入口 |
+| `jd/JdPipeline.kt` | 编排：导入 → 解析 → 评分 → AI 两件套（`greeting` / `tailoredResume`） |
+| `jd/parse/JdParser.kt` | 规则解析（词表在 `JdRules`，可由 `jd_rules.json` 覆盖） |
+| `jd/parse/JobScorer.kt` + `ScoringConfig.kt` | 评分口径（通勤/薪资/待遇/附加四项，设置页可改） |
+| `jd/parse/JdTemplates.kt` | **招呼语模板 + 两条 AI system 提示词**（存 `templates.json`，设置页「模板与规则」可改） |
+| `jd/parse/JdTemplateRender.kt` | `{{占位符}}` 替换 |
+| `jd/ai/AiClient.kt` | OpenAI 兼容客户端（非流式），`complete()` 为 `open` 仅为测试可覆写 |
+| `jd/ai/GreetingGenerator.kt` / `ResumeTailor.kt` | 招呼语 / 定制简历，AI 不可用时招呼语降级模板 |
+| `jd/pdf/ResumePdfExporter.kt` | md → PDF（两页 A4） |
+
+### 11.2 定制简历发什么（`ResumeTailor.tailor`）
+
+**必须发 JD 原文整段**，不能只发解析出的 `jdText`：
+
+- 解析器为了评分会把正文滤掉噪声行（薪资行、公司卡、"立即沟通"…），于是「加分项」「团队介绍」这类只在原文里的内容 AI 就看不到；
+- 原文用 `===== 原文开始 ===== … ===== 原文结束 =====` 包起来，**并声明这是 OCR 识别文本**（可能有错字/漏字/断行错乱/串行，按语义理解、别因错别字误判要求）；
+- `rawJdText` 为空时回落 `jd.jdText`——手填了字段但没粘正文也不会发不出去。
+
+招呼语（`GreetingGenerator`）目前仍只发结构化字段 + JD 正文，要同样改的话照 `ResumeTailor` 的写法。
+
+### 11.3 提示词的口径与迁移（最容易翻车）
+
+- 两条提示词是**用户可改的**（模板与规则 → 「招呼语提示词」/「简历提示词」），默认值在 `JdTemplates.kt` 的 `TPL_*` 常量里。
+- 简历提示词的关键口径：**项目最多 4 个**（从主稿「项目经历」里已有的项目按相关度取前 4，禁止新增）、只能改措辞不能改数字、总量 ≤90 行 md。
+- ⚠️ **保存时四项提示词是整份写进 `templates.json` 的**。所以老用户即使从没改过，文件里也钉着一份旧默认——改默认值对他们是**无效**的。
+  1.1.4 加了 `JdTemplates.migrated()`：只在「文件内容 == 旧默认」时替换成新默认，用户改过一个字符就不动。
+  - `LEGACY_RESUME_SYSTEM_V1` 是旧默认的**逐字快照**，`ResumeTailorPromptTest` 有断言；**下次再改简历提示词时，要把当前默认拷一份成新的 legacy 快照并加进迁移**，否则这次修复同样到不了老用户手里。
+
+### 11.4 验证方式
+
+- **离线**：`ResumeTailorPromptTest`（7 项）用 `CaptureClient` 覆写 `AiClient.complete()` 截获请求体，断言原文/Marker/OCR 说明/回落/迁移/自定义提示词是否真的进了消息。改这块务必先跑它。
+- **联网**：`AiGenerateTest` 需要 `DEEPSEEK_API_KEY` 环境变量，没设就 skip；输出落 `tools/out/ai_*.txt`。
+- 设置页的「模板与规则 → 校验」按钮会检查占位符拼写，改提示词后跑一下。
+
+---
+
+## 12. 变更记录（压缩，完整叙述见 git 历史）
 
 | 日期 | 批次 | 内容 |
 |:---|:---|:---|
@@ -519,3 +565,4 @@ git tag v1.1.4 <发版提交> && git push origin v1.1.4
 | 12-03 | AP | **地图渲染提速**：`attrIfChanged` 让站名/站圆/线宽/叠加层宽度「值变了才写 DOM」（缩放时每帧四千多次 `setAttribute` 是卡顿主因）；`stationByName` 索引替掉 `getCoord` 里的 `stationData.find`（建图 O(n²)）；路线模式改用 `routeStationSet.has`；叠加层选择集缓存 |
 | 12-03 | AO | **折线绘图模式 + 站圆半径封顶**：新增线路级 `geometry: "polyline"`（广州东环城际、北京 S2/怀密/通密），折线拐角用 ROUND join 抹圆，修掉 Hermite 在长站距上把线甩出去的问题（怀密线外甩 229% 弦长）；站圆半径按「最近邻站距 × 0.4」封顶，中心城区放大后不再连成色带；**狮山北**坐标改为佛山 4 号线相邻站插值并写进 `check_intercity_geom.py` 的 `MANUAL_COORDS` 白名单；出 **v1.1.2** |
 | 12-03 | AQ | **北京底图瓦片删除**（907 文件 / 8.7 MB，`北京地铁.json` 的 `basemap` 一并删除，map.js 不再发瓦片请求，也不再报「底图瓦片缺失」）；**城市详情页补全计价规则**：新增「计价系统」区块，按 `price.systems[]` 逐套展示计价方式/起步价/每公里/阶梯/阶梯延伸/取整/是否合并/适用线路/说明，并给出跨系统结算口径；票价表由 `TableLayout` 换成 `LinearLayout` 行（值列 `0dp+weight=1`），长值右对齐换行、标签不再被压缩；**站点信息页排版修复**：「收藏信息」标签被值挤成竖排单字的问题（去掉标签的 `weight`、值列 `0dp+weight=1`），并删掉从未使用过的 `stationFavoriteList` |
+| 12-03 | AR | **简历定制发 JD 原文 + 最多 4 个项目**（§11.2 / §11.3）：`ResumeTailor.tailor` 新增 `rawJdText`，原文整段用 `===== 原文开始/结束 =====` 包起来发过去，并声明「这是 OCR 识别文本、可能有错字漏字断行错乱」；项目挑选默认口径由「1~3 个」改「最多 4 个」且明确只能从主稿已有项目里挑；新增 `JdTemplates.migrated()` 一次性迁移「用户没改过的旧默认提示词」（`LEGACY_RESUME_SYSTEM_V1` 必须与旧默认逐字一致，改提示词时要同步这份快照）；`AiClient` 改 `open` 以便测试截获请求体，新增 `ResumeTailorPromptTest`（7 项离线断言）；东莞 `DG1/DG2` 线名去城市前缀；步行建议去掉 30 分钟上限 |
