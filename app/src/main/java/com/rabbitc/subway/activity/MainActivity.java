@@ -959,6 +959,7 @@ public class MainActivity extends AppCompatActivity {
             routeSegmentContainer.setVisibility(View.VISIBLE);
         } else {
             routeSegmentContainer.setVisibility(View.GONE);
+
             // 起终点正好是虚拟换乘的两头：全程只有出站步行，没有乘车段可列，
             // 这里明确写出来，而不是留一张空卡片。
             int walkSeconds = StationUtils.getVirtualTransferSeconds(data.start, data.end);
@@ -1156,7 +1157,7 @@ public class MainActivity extends AppCompatActivity {
         double walkTimeMin = walkDistance * 1.2 / 1.35 / 60.0;
         double metroTimeMin = time;
 
-        if (walkTimeMin < metroTimeMin && walkTimeMin < 30) {
+        if (walkTimeMin < metroTimeMin) {
             String suggestion = String.format(Locale.CHINA, "温馨建议：步行约%.0f分钟(约%.0f米)，比地铁快约%.0f分钟",
                     walkTimeMin, walkDistance, metroTimeMin - walkTimeMin);
             summarySuggestion.setVisibility(View.VISIBLE);

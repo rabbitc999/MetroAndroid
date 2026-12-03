@@ -23,7 +23,7 @@ typealias Endpoint = AiConfig
  * DeepSeek：baseUrl=https://api.deepseek.com/v1, model=deepseek-chat。
  * API Key 仅在请求头中使用，不写日志。
  */
-class AiClient(
+open class AiClient(
     private val http: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(180, TimeUnit.SECONDS)
@@ -37,8 +37,12 @@ class AiClient(
 
     class AiException(message: String, val statusCode: Int = -1) : Exception(message)
 
-    /** 非流式补全。返回 assistant 文本。 */
-    fun complete(endpoint: Endpoint, messages: List<Message>): String {
+    /**
+     * 非流式补全。返回 assistant 文本。
+     *
+     * `open` 只为单元测试能覆写它截获「真正发出去的 messages」，运行时没有子类。
+     */
+    open fun complete(endpoint: Endpoint, messages: List<Message>): String {
         val body = buildJsonObject {
             put("model", endpoint.model)
             put("temperature", endpoint.temperature)

@@ -197,7 +197,15 @@ object JdPipeline {
             cfg.copy(apiKey = resolveKey(context, cfg.apiKey)),
             store.loadTemplates(),
         )
-        return tailor.tailor(record.fields.withRawFallback(record.rawText), p, store.loadResumeMd(), intent)
+        // 原文整段发给 AI（并注明是 OCR 文本），结构化字段只是解析结果，不能替代原文
+        val fields = record.fields.withRawFallback(record.rawText)
+        return tailor.tailor(
+            jd = fields,
+            profile = p,
+            resumeMainMd = store.loadResumeMd(),
+            intent = intent,
+            rawJdText = record.rawText.ifBlank { fields.jdText },
+        )
     }
 
     /**

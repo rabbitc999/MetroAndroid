@@ -30558,7 +30558,7 @@
    "fare_system": "tram"
   },
   "DG1": {
-   "name": "东莞1号线",
+   "name": "1号线",
    "english_name": null,
    "city": "东莞",
    "color": "#0B4EA2",
@@ -30862,7 +30862,7 @@
    "fare_system": "metro"
   },
   "DG2": {
-   "name": "东莞2号线",
+   "name": "2号线",
    "english_name": null,
    "city": "东莞",
    "color": "#D7000F",
