@@ -3,7 +3,7 @@
   "author": "小兔糖糖_OvO",
   "version": "V1.0",
   "create_date": "",
-  "update_date": "2026-12-02",
+  "update_date": "2026-12-03",
   "other_cities": [
     "河北"
   ],
@@ -1390,7 +1390,18 @@
       "lat": 39.893536,
       "city": "北京",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "FZX",
+          "start": "良乡",
+          "end": "乔庄东"
+        },
+        {
+          "id": "FZX",
+          "start": "乔庄东",
+          "end": "良乡"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E5%8C%97%E4%BA%AC%E8%A5%BF%E7%AB%99"
       ]
@@ -1401,7 +1412,18 @@
       "lat": 39.903643,
       "city": "北京",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "FZX",
+          "start": "良乡",
+          "end": "乔庄东"
+        },
+        {
+          "id": "FZX",
+          "start": "乔庄东",
+          "end": "良乡"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E5%8C%97%E4%BA%AC%E7%AB%99"
       ]
@@ -1937,7 +1959,28 @@
       "lat": 39.512498,
       "city": "北京",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "HXX",
+          "start": "怀柔南",
+          "end": "大兴机场"
+        },
+        {
+          "id": "HXX",
+          "start": "大兴机场",
+          "end": "怀柔南"
+        },
+        {
+          "id": "R1",
+          "start": "大兴机场",
+          "end": "雄安"
+        },
+        {
+          "id": "R1",
+          "start": "雄安",
+          "end": "大兴机场"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E5%A4%A7%E5%85%B4%E6%9C%BA%E5%9C%BA%E7%AB%99"
       ]
@@ -2885,7 +2928,18 @@
       "lat": 39.826961,
       "city": "北京",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "FZX",
+          "start": "良乡",
+          "end": "乔庄东"
+        },
+        {
+          "id": "FZX",
+          "start": "乔庄东",
+          "end": "良乡"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E5%90%8E%E5%90%95%E6%9D%91%E7%AB%99"
       ]
@@ -4180,7 +4234,18 @@
       "lat": 40.039765,
       "city": "北京",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "HMX",
+          "start": "北京北",
+          "end": "古北口"
+        },
+        {
+          "id": "HMX",
+          "start": "古北口",
+          "end": "北京北"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E6%B8%85%E6%B2%B3%E7%AB%99"
       ]
@@ -4573,7 +4638,18 @@
       "lat": 40.128736,
       "city": "北京",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "TMX",
+          "start": "通州西",
+          "end": "密云北"
+        },
+        {
+          "id": "TMX",
+          "start": "密云北",
+          "end": "通州西"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E9%A1%BA%E4%B9%89%E7%AB%99"
       ]
@@ -6336,6 +6412,586 @@
       "city": "北京",
       "otherNames": [],
       "lines": []
+    },
+    {
+      "name": "南口",
+      "lon": 116.13,
+      "lat": 40.22,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "S2",
+          "start": "南口",
+          "end": "沙城"
+        },
+        {
+          "id": "S2",
+          "start": "沙城",
+          "end": "南口"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "八达岭",
+      "lon": 116.005,
+      "lat": 40.355,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "S2",
+          "start": "南口",
+          "end": "沙城"
+        },
+        {
+          "id": "S2",
+          "start": "沙城",
+          "end": "南口"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "延庆",
+      "lon": 115.975,
+      "lat": 40.455,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "S2",
+          "start": "南口",
+          "end": "沙城"
+        },
+        {
+          "id": "S2",
+          "start": "沙城",
+          "end": "南口"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "康庄",
+      "lon": 115.9,
+      "lat": 40.425,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "S2",
+          "start": "南口",
+          "end": "沙城"
+        },
+        {
+          "id": "S2",
+          "start": "沙城",
+          "end": "南口"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "沙城",
+      "lon": 115.52,
+      "lat": 40.44,
+      "city": "河北",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "S2",
+          "start": "南口",
+          "end": "沙城"
+        },
+        {
+          "id": "S2",
+          "start": "沙城",
+          "end": "南口"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "良乡",
+      "lon": 116.133,
+      "lat": 39.725,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "FZX",
+          "start": "良乡",
+          "end": "乔庄东"
+        },
+        {
+          "id": "FZX",
+          "start": "乔庄东",
+          "end": "良乡"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "房山东",
+      "lon": 116.19,
+      "lat": 39.73,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "FZX",
+          "start": "良乡",
+          "end": "乔庄东"
+        },
+        {
+          "id": "FZX",
+          "start": "乔庄东",
+          "end": "良乡"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "衙门口东",
+      "lon": 116.235,
+      "lat": 39.885,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "FZX",
+          "start": "良乡",
+          "end": "乔庄东"
+        },
+        {
+          "id": "FZX",
+          "start": "乔庄东",
+          "end": "良乡"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "北京东",
+      "lon": 116.477,
+      "lat": 39.906,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "FZX",
+          "start": "良乡",
+          "end": "乔庄东"
+        },
+        {
+          "id": "FZX",
+          "start": "乔庄东",
+          "end": "良乡"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "中仓",
+      "lon": 116.63,
+      "lat": 39.9,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "FZX",
+          "start": "良乡",
+          "end": "乔庄东"
+        },
+        {
+          "id": "FZX",
+          "start": "乔庄东",
+          "end": "良乡"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "乔庄东",
+      "lon": 116.69,
+      "lat": 39.895,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "FZX",
+          "start": "良乡",
+          "end": "乔庄东"
+        },
+        {
+          "id": "FZX",
+          "start": "乔庄东",
+          "end": "良乡"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "北京北",
+      "lon": 116.348,
+      "lat": 39.945,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "HMX",
+          "start": "北京北",
+          "end": "古北口"
+        },
+        {
+          "id": "HMX",
+          "start": "古北口",
+          "end": "北京北"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "昌平北",
+      "lon": 116.22,
+      "lat": 40.22,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "HMX",
+          "start": "北京北",
+          "end": "古北口"
+        },
+        {
+          "id": "HMX",
+          "start": "古北口",
+          "end": "北京北"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "雁栖湖",
+      "lon": 116.66,
+      "lat": 40.4,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "HMX",
+          "start": "北京北",
+          "end": "古北口"
+        },
+        {
+          "id": "HMX",
+          "start": "古北口",
+          "end": "北京北"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "怀柔北",
+      "lon": 116.63,
+      "lat": 40.42,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "HMX",
+          "start": "北京北",
+          "end": "古北口"
+        },
+        {
+          "id": "HMX",
+          "start": "古北口",
+          "end": "北京北"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "黑山寺",
+      "lon": 116.75,
+      "lat": 40.52,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "HMX",
+          "start": "北京北",
+          "end": "古北口"
+        },
+        {
+          "id": "HMX",
+          "start": "古北口",
+          "end": "北京北"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "古北口",
+      "lon": 117.15,
+      "lat": 40.69,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "HMX",
+          "start": "北京北",
+          "end": "古北口"
+        },
+        {
+          "id": "HMX",
+          "start": "古北口",
+          "end": "北京北"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "通州西",
+      "lon": 116.66,
+      "lat": 39.89,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "TMX",
+          "start": "通州西",
+          "end": "密云北"
+        },
+        {
+          "id": "TMX",
+          "start": "密云北",
+          "end": "通州西"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "牛栏山",
+      "lon": 116.63,
+      "lat": 40.19,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "TMX",
+          "start": "通州西",
+          "end": "密云北"
+        },
+        {
+          "id": "TMX",
+          "start": "密云北",
+          "end": "通州西"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "怀柔",
+      "lon": 116.63,
+      "lat": 40.31,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "TMX",
+          "start": "通州西",
+          "end": "密云北"
+        },
+        {
+          "id": "TMX",
+          "start": "密云北",
+          "end": "通州西"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "密云北",
+      "lon": 116.85,
+      "lat": 40.38,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "TMX",
+          "start": "通州西",
+          "end": "密云北"
+        },
+        {
+          "id": "TMX",
+          "start": "密云北",
+          "end": "通州西"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "怀柔南",
+      "lon": 116.68,
+      "lat": 40.31,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "HXX",
+          "start": "怀柔南",
+          "end": "大兴机场"
+        },
+        {
+          "id": "HXX",
+          "start": "大兴机场",
+          "end": "怀柔南"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "怀柔科学城",
+      "lon": 116.67,
+      "lat": 40.36,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "HXX",
+          "start": "怀柔南",
+          "end": "大兴机场"
+        },
+        {
+          "id": "HXX",
+          "start": "大兴机场",
+          "end": "怀柔南"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "顺义西",
+      "lon": 116.61,
+      "lat": 40.14,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "HXX",
+          "start": "怀柔南",
+          "end": "大兴机场"
+        },
+        {
+          "id": "HXX",
+          "start": "大兴机场",
+          "end": "怀柔南"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "城市副中心",
+      "lon": 116.68,
+      "lat": 39.91,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "HXX",
+          "start": "怀柔南",
+          "end": "大兴机场"
+        },
+        {
+          "id": "HXX",
+          "start": "大兴机场",
+          "end": "怀柔南"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "亦庄东",
+      "lon": 116.55,
+      "lat": 39.79,
+      "city": "北京",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "HXX",
+          "start": "怀柔南",
+          "end": "大兴机场"
+        },
+        {
+          "id": "HXX",
+          "start": "大兴机场",
+          "end": "怀柔南"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "永清",
+      "lon": 116.5,
+      "lat": 39.32,
+      "city": "河北",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "R1",
+          "start": "大兴机场",
+          "end": "雄安"
+        },
+        {
+          "id": "R1",
+          "start": "雄安",
+          "end": "大兴机场"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "霸州",
+      "lon": 116.4,
+      "lat": 39.12,
+      "city": "河北",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "R1",
+          "start": "大兴机场",
+          "end": "雄安"
+        },
+        {
+          "id": "R1",
+          "start": "雄安",
+          "end": "大兴机场"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "雄安",
+      "lon": 115.98,
+      "lat": 39.04,
+      "city": "河北",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "R1",
+          "start": "大兴机场",
+          "end": "雄安"
+        },
+        {
+          "id": "R1",
+          "start": "雄安",
+          "end": "大兴机场"
+        }
+      ],
+      "link": []
     }
   ],
   "lines": {
@@ -18219,6 +18875,768 @@
           "via_directions": []
         }
       ]
+    },
+    "S2": {
+      "name": "S2线",
+      "english_name": null,
+      "city": "",
+      "color": "#6A8E3A",
+      "open_year": 2008,
+      "maxspeed": 120,
+      "formation": [
+        "8NDJ3"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": "",
+      "link": [
+        "https://jtw.beijing.gov.cn/sjtl/"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "S2_0",
+          "start": "南口",
+          "end": "沙城",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "南口",
+              "next": 20.76,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "八达岭",
+              "next": 12.86,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "延庆",
+              "next": 8.13,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "康庄",
+              "next": 36.55,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "沙城",
+              "next": null,
+              "dwell_time": null,
+              "city": "河北"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "S2_1",
+          "start": "沙城",
+          "end": "南口",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "沙城",
+              "next": 36.55,
+              "dwell_time": null,
+              "city": "河北"
+            },
+            {
+              "name": "康庄",
+              "next": 8.13,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "延庆",
+              "next": 12.86,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "八达岭",
+              "next": 20.76,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "南口",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "FZX": {
+      "name": "城市副中心线",
+      "english_name": null,
+      "city": "",
+      "color": "#C8102E",
+      "open_year": 2017,
+      "maxspeed": 160,
+      "formation": [
+        "8CRH6"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": "",
+      "link": [
+        "https://jtw.beijing.gov.cn/sjtl/"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "FZX_0",
+          "start": "良乡",
+          "end": "乔庄东",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "良乡",
+              "next": 4.97,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "房山东",
+              "next": 8.49,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "后吕村",
+              "next": 10.71,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "衙门口东",
+              "next": 7.01,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "北京西站",
+              "next": 9.2,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "北京站",
+              "next": 4.85,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "北京东",
+              "next": 13.24,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "中仓",
+              "next": 5.23,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "乔庄东",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "FZX_1",
+          "start": "乔庄东",
+          "end": "良乡",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "乔庄东",
+              "next": 5.23,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "中仓",
+              "next": 13.24,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "北京东",
+              "next": 4.85,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "北京站",
+              "next": 9.2,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "北京西站",
+              "next": 7.01,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "衙门口东",
+              "next": 10.71,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "后吕村",
+              "next": 8.49,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "房山东",
+              "next": 4.97,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "良乡",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "HMX": {
+      "name": "怀柔—密云线",
+      "english_name": null,
+      "city": "",
+      "color": "#1F7A5C",
+      "open_year": 2017,
+      "maxspeed": 160,
+      "formation": [
+        "8CRH6"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": "",
+      "link": [
+        "https://jtw.beijing.gov.cn/sjtl/"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "HMX_0",
+          "start": "北京北",
+          "end": "古北口",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "北京北",
+              "next": 12.08,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "清河站",
+              "next": 23.4,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "昌平北",
+              "next": 46.47,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "雁栖湖",
+              "next": 3.7,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "怀柔北",
+              "next": 16.49,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "黑山寺",
+              "next": 42.46,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "古北口",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "HMX_1",
+          "start": "古北口",
+          "end": "北京北",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "古北口",
+              "next": 42.46,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "黑山寺",
+              "next": 16.49,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "怀柔北",
+              "next": 3.7,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "雁栖湖",
+              "next": 46.47,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "昌平北",
+              "next": 23.4,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "清河站",
+              "next": 12.08,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "北京北",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "TMX": {
+      "name": "通密线",
+      "english_name": null,
+      "city": "",
+      "color": "#2C6E9B",
+      "open_year": 2020,
+      "maxspeed": 120,
+      "formation": [
+        "8CRH6"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": "",
+      "link": [
+        "https://jtw.beijing.gov.cn/sjtl/"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "TMX_0",
+          "start": "通州西",
+          "end": "密云北",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "通州西",
+              "next": 32.92,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "顺义",
+              "next": 8.74,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "牛栏山",
+              "next": 16.54,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "怀柔",
+              "next": 25.2,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "密云北",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "TMX_1",
+          "start": "密云北",
+          "end": "通州西",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "密云北",
+              "next": 25.2,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "怀柔",
+              "next": 16.54,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "牛栏山",
+              "next": 8.74,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "顺义",
+              "next": 32.92,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "通州西",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "HXX": {
+      "name": "怀兴城际",
+      "english_name": null,
+      "city": "",
+      "color": "#8E44AD",
+      "open_year": 2028,
+      "maxspeed": 200,
+      "formation": [
+        "8CRH6"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": "",
+      "link": [
+        "https://jtw.beijing.gov.cn/sjtl/"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "HXX_0",
+          "start": "怀柔南",
+          "end": "大兴机场",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "怀柔南",
+              "next": 5.03,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "怀柔科学城",
+              "next": 22.34,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "顺义西",
+              "next": 23.48,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "城市副中心",
+              "next": 15.56,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "亦庄东",
+              "next": 29.59,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "大兴机场",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "HXX_1",
+          "start": "大兴机场",
+          "end": "怀柔南",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "大兴机场",
+              "next": 29.59,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "亦庄东",
+              "next": 15.56,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "城市副中心",
+              "next": 23.48,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "顺义西",
+              "next": 22.34,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "怀柔科学城",
+              "next": 5.03,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "怀柔南",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "R1": {
+      "name": "京雄城际R1",
+      "english_name": null,
+      "city": "",
+      "color": "#B03A2E",
+      "open_year": 2027,
+      "maxspeed": 200,
+      "formation": [
+        "8CRH6"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": "",
+      "link": [
+        "https://jtw.beijing.gov.cn/sjtl/"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "R1_0",
+          "start": "大兴机场",
+          "end": "雄安",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "大兴机场",
+              "next": 23.19,
+              "dwell_time": null,
+              "city": "北京"
+            },
+            {
+              "name": "永清",
+              "next": 24.33,
+              "dwell_time": null,
+              "city": "河北"
+            },
+            {
+              "name": "霸州",
+              "next": 38.28,
+              "dwell_time": null,
+              "city": "河北"
+            },
+            {
+              "name": "雄安",
+              "next": null,
+              "dwell_time": null,
+              "city": "河北"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "R1_1",
+          "start": "雄安",
+          "end": "大兴机场",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "雄安",
+              "next": 38.28,
+              "dwell_time": null,
+              "city": "河北"
+            },
+            {
+              "name": "霸州",
+              "next": 24.33,
+              "dwell_time": null,
+              "city": "河北"
+            },
+            {
+              "name": "永清",
+              "next": 23.19,
+              "dwell_time": null,
+              "city": "河北"
+            },
+            {
+              "name": "大兴机场",
+              "next": null,
+              "dwell_time": null,
+              "city": "北京"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
     }
   },
   "transfers": [
@@ -18753,6 +20171,26 @@
       "line_id": null,
       "start_time": "05:00",
       "end_time": "23:30"
+    },
+    {
+      "line_id": "S2",
+      "start_time": "06:00",
+      "end_time": "22:00"
+    },
+    {
+      "line_id": "FZX",
+      "start_time": "06:00",
+      "end_time": "22:30"
+    },
+    {
+      "line_id": "HMX",
+      "start_time": "06:00",
+      "end_time": "21:30"
+    },
+    {
+      "line_id": "TMX",
+      "start_time": "06:00",
+      "end_time": "21:00"
     }
   ],
   "headway_rules": [
@@ -20004,6 +21442,110 @@
             "wed",
             "thu",
             "fri"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "periods": [
+        {
+          "from": "06:00",
+          "to": "22:00",
+          "seconds": 7200,
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri"
+          ]
+        },
+        {
+          "from": "06:00",
+          "to": "22:00",
+          "seconds": 7200,
+          "days": [
+            "sat",
+            "sun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FZX",
+      "periods": [
+        {
+          "from": "06:00",
+          "to": "22:30",
+          "seconds": 5400,
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri"
+          ]
+        },
+        {
+          "from": "06:00",
+          "to": "22:30",
+          "seconds": 5400,
+          "days": [
+            "sat",
+            "sun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HMX",
+      "periods": [
+        {
+          "from": "06:00",
+          "to": "21:30",
+          "seconds": 5400,
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri"
+          ]
+        },
+        {
+          "from": "06:00",
+          "to": "21:30",
+          "seconds": 5400,
+          "days": [
+            "sat",
+            "sun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TMX",
+      "periods": [
+        {
+          "from": "06:00",
+          "to": "21:00",
+          "seconds": 10800,
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri"
+          ]
+        },
+        {
+          "from": "06:00",
+          "to": "21:00",
+          "seconds": 10800,
+          "days": [
+            "sat",
+            "sun"
           ]
         }
       ]
@@ -21863,7 +23405,13 @@
       "XJ": "XJ_0",
       "YT1": "YT1_0",
       "B28": "B28_0",
-      "M101": "M101_0"
+      "M101": "M101_0",
+      "S2": "S2_0",
+      "FZX": "FZX_0",
+      "HMX": "HMX_0",
+      "TMX": "TMX_0",
+      "HXX": "HXX_0",
+      "R1": "R1_0"
     },
     "ops": [
       {
@@ -23332,6 +24880,34 @@
         "from": "北京通州站",
         "to": "北京通州站",
         "src": "manual:通运门站更名北京通州站，2026-06-30 补开（wiki 旧名未匹配）"
+      },
+      {
+        "date": "2008-08-06",
+        "op": "open",
+        "line": "S2",
+        "from": "南口",
+        "to": "沙城"
+      },
+      {
+        "date": "2017-12-31",
+        "op": "open",
+        "line": "FZX",
+        "from": "良乡",
+        "to": "乔庄东"
+      },
+      {
+        "date": "2017-12-31",
+        "op": "open",
+        "line": "HMX",
+        "from": "北京北",
+        "to": "古北口"
+      },
+      {
+        "date": "2020-06-30",
+        "op": "open",
+        "line": "TMX",
+        "from": "通州西",
+        "to": "密云北"
       }
     ],
     "lines": {

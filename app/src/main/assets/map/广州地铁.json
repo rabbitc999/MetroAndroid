@@ -3,10 +3,12 @@
   "author": "小兔糖糖_OvO",
   "version": "V1.0",
   "create_date": "",
-  "update_date": "2026-12-02",
+  "update_date": "2026-12-03",
   "other_cities": [
     "佛山",
-    "中山"
+    "中山",
+    "清远",
+    "东莞"
   ],
   "operation_params": {
     "inner_transfer_time": 300,
@@ -293,7 +295,18 @@
       "lat": 23.253753,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "GH",
+          "start": "广州东站",
+          "end": "花城街"
+        },
+        {
+          "id": "GH",
+          "start": "花城街",
+          "end": "广州东站"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E7%99%BD%E4%BA%91%E4%B8%9C%E5%B9%B3%E7%AB%99"
       ]
@@ -433,7 +446,18 @@
       "lat": 23.137597,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "FB",
+          "start": "芳村",
+          "end": "机场北(T2)"
+        },
+        {
+          "id": "FB",
+          "start": "机场北(T2)",
+          "end": "芳村"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E5%BD%A9%E8%99%B9%E6%A1%A5%E7%AB%99"
       ]
@@ -488,7 +512,18 @@
       "lat": 22.970781,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "FD",
+          "start": "广州南站",
+          "end": "东莞西站"
+        },
+        {
+          "id": "FD",
+          "start": "东莞西站",
+          "end": "广州南站"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E9%99%88%E6%9D%91%E7%AB%99"
       ]
@@ -683,7 +718,18 @@
       "lat": 23.020481,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "DH",
+          "start": "广州北站",
+          "end": "广州南站"
+        },
+        {
+          "id": "DH",
+          "start": "广州南站",
+          "end": "广州北站"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E5%A4%A7%E7%9F%B3%E7%AB%99"
       ]
@@ -947,7 +993,18 @@
       "lat": 23.101219,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "FB",
+          "start": "芳村",
+          "end": "机场北(T2)"
+        },
+        {
+          "id": "FB",
+          "start": "机场北(T2)",
+          "end": "芳村"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E8%8A%B3%E6%9D%91%E7%AB%99"
       ]
@@ -1156,7 +1213,18 @@
       "lat": 23.195102,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "FB",
+          "start": "芳村",
+          "end": "机场北(T2)"
+        },
+        {
+          "id": "FB",
+          "start": "机场北(T2)",
+          "end": "芳村"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E5%B9%BF%E5%B7%9E%E7%99%BD%E4%BA%91%E7%AB%99"
       ]
@@ -1167,7 +1235,28 @@
       "lat": 23.37889,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "DH",
+          "start": "广州北站",
+          "end": "广州南站"
+        },
+        {
+          "id": "DH",
+          "start": "广州南站",
+          "end": "广州北站"
+        },
+        {
+          "id": "GQ",
+          "start": "广州北站",
+          "end": "清远"
+        },
+        {
+          "id": "GQ",
+          "start": "清远",
+          "end": "广州北站"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E5%B9%BF%E5%B7%9E%E5%8C%97%E7%AB%99"
       ]
@@ -1178,7 +1267,28 @@
       "lat": 23.153786,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "SSGZ",
+          "start": "广州东站",
+          "end": "新塘南"
+        },
+        {
+          "id": "SSGZ",
+          "start": "新塘南",
+          "end": "广州东站"
+        },
+        {
+          "id": "GH",
+          "start": "广州东站",
+          "end": "花城街"
+        },
+        {
+          "id": "GH",
+          "start": "花城街",
+          "end": "广州东站"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E5%B9%BF%E5%B7%9E%E4%B8%9C%E7%AB%99"
       ]
@@ -1193,6 +1303,26 @@
         {
           "id": "G11",
           "status": "pending"
+        },
+        {
+          "id": "GFZ",
+          "start": "广州火车站",
+          "end": "三水北"
+        },
+        {
+          "id": "GFZ",
+          "start": "三水北",
+          "end": "广州火车站"
+        },
+        {
+          "id": "FB",
+          "start": "芳村",
+          "end": "机场北(T2)"
+        },
+        {
+          "id": "FB",
+          "start": "机场北(T2)",
+          "end": "芳村"
         }
       ]
     },
@@ -1202,7 +1332,28 @@
       "lat": 22.991778,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "DH",
+          "start": "广州北站",
+          "end": "广州南站"
+        },
+        {
+          "id": "DH",
+          "start": "广州南站",
+          "end": "广州北站"
+        },
+        {
+          "id": "FD",
+          "start": "广州南站",
+          "end": "东莞西站"
+        },
+        {
+          "id": "FD",
+          "start": "东莞西站",
+          "end": "广州南站"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E5%B9%BF%E5%B7%9E%E5%8D%97%E7%AB%99"
       ]
@@ -1609,7 +1760,28 @@
       "lat": 23.397975,
       "city": "广州",
       "otherNames": [],
-      "lines": []
+      "lines": [
+        {
+          "id": "DH",
+          "start": "广州北站",
+          "end": "广州南站"
+        },
+        {
+          "id": "DH",
+          "start": "广州南站",
+          "end": "广州北站"
+        },
+        {
+          "id": "FB",
+          "start": "芳村",
+          "end": "机场北(T2)"
+        },
+        {
+          "id": "FB",
+          "start": "机场北(T2)",
+          "end": "芳村"
+        }
+      ]
     },
     {
       "name": "姬堂",
@@ -1892,7 +2064,18 @@
       "lat": 23.121478,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "DH",
+          "start": "广州北站",
+          "end": "广州南站"
+        },
+        {
+          "id": "DH",
+          "start": "广州南站",
+          "end": "广州北站"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E7%A7%91%E9%9F%B5%E8%B7%AF%E7%AB%99"
       ]
@@ -2079,7 +2262,18 @@
       "lat": 23.193479,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "DH",
+          "start": "广州北站",
+          "end": "广州南站"
+        },
+        {
+          "id": "DH",
+          "start": "广州南站",
+          "end": "广州北站"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E9%BE%99%E6%B4%9E%E7%AB%99"
       ]
@@ -2156,7 +2350,18 @@
       "lat": 22.882947,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "FD",
+          "start": "广州南站",
+          "end": "东莞西站"
+        },
+        {
+          "id": "FD",
+          "start": "东莞西站",
+          "end": "广州南站"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E4%BC%A6%E6%95%99%E7%AB%99"
       ]
@@ -2200,7 +2405,18 @@
       "lat": 23.401851,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "GH",
+          "start": "广州东站",
+          "end": "花城街"
+        },
+        {
+          "id": "GH",
+          "start": "花城街",
+          "end": "广州东站"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E9%A9%AC%E9%9E%8D%E5%B1%B1%E5%85%AC%E5%9B%AD%E7%AB%99"
       ]
@@ -2442,7 +2658,18 @@
       "lat": 23.101017,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "DH",
+          "start": "广州北站",
+          "end": "广州南站"
+        },
+        {
+          "id": "DH",
+          "start": "广州南站",
+          "end": "广州北站"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E7%90%B6%E6%B4%B2%E7%AB%99"
       ]
@@ -2530,7 +2757,18 @@
       "lat": 23.338151,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "FB",
+          "start": "芳村",
+          "end": "机场北(T2)"
+        },
+        {
+          "id": "FB",
+          "start": "机场北(T2)",
+          "end": "芳村"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E4%BA%BA%E5%92%8C%E7%AB%99"
       ]
@@ -4121,7 +4359,18 @@
       "lat": 23.351219,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "DH",
+          "start": "广州北站",
+          "end": "广州南站"
+        },
+        {
+          "id": "DH",
+          "start": "广州南站",
+          "end": "广州北站"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E7%AB%B9%E6%96%99%E7%AB%99"
       ]
@@ -4242,7 +4491,18 @@
       "lat": 23.179606,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "GH",
+          "start": "广州东站",
+          "end": "花城街"
+        },
+        {
+          "id": "GH",
+          "start": "花城街",
+          "end": "广州东站"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E4%BA%AC%E6%BA%AA%E8%B7%AF%E7%AB%99"
       ]
@@ -4253,7 +4513,28 @@
       "lat": 23.263135,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "GH",
+          "start": "广州东站",
+          "end": "花城街"
+        },
+        {
+          "id": "GH",
+          "start": "花城街",
+          "end": "广州东站"
+        },
+        {
+          "id": "FB",
+          "start": "芳村",
+          "end": "机场北(T2)"
+        },
+        {
+          "id": "FB",
+          "start": "机场北(T2)",
+          "end": "芳村"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E7%99%BD%E4%BA%91%E5%9F%8E%E5%B8%82%E4%B8%AD%E5%BF%83%E7%AB%99"
       ]
@@ -4264,7 +4545,28 @@
       "lat": 23.321748,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "GH",
+          "start": "广州东站",
+          "end": "花城街"
+        },
+        {
+          "id": "GH",
+          "start": "花城街",
+          "end": "广州东站"
+        },
+        {
+          "id": "FB",
+          "start": "芳村",
+          "end": "机场北(T2)"
+        },
+        {
+          "id": "FB",
+          "start": "机场北(T2)",
+          "end": "芳村"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E6%96%B9%E7%9F%B3%E7%AB%99"
       ]
@@ -4275,7 +4577,18 @@
       "lat": 23.363159,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "GH",
+          "start": "广州东站",
+          "end": "花城街"
+        },
+        {
+          "id": "GH",
+          "start": "花城街",
+          "end": "广州东站"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E5%87%A4%E5%87%B0%E5%8D%97%E8%B7%AF%E7%AB%99"
       ]
@@ -4286,7 +4599,28 @@
       "lat": 23.42816,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "DH",
+          "start": "广州北站",
+          "end": "广州南站"
+        },
+        {
+          "id": "DH",
+          "start": "广州南站",
+          "end": "广州北站"
+        },
+        {
+          "id": "GH",
+          "start": "广州东站",
+          "end": "花城街"
+        },
+        {
+          "id": "GH",
+          "start": "花城街",
+          "end": "广州东站"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E8%8A%B1%E5%9F%8E%E8%A1%97%E7%AB%99"
       ]
@@ -4423,7 +4757,28 @@
       "lat": 23.386778,
       "city": "广州",
       "otherNames": [],
-      "lines": []
+      "lines": [
+        {
+          "id": "DH",
+          "start": "广州北站",
+          "end": "广州南站"
+        },
+        {
+          "id": "DH",
+          "start": "广州南站",
+          "end": "广州北站"
+        },
+        {
+          "id": "FB",
+          "start": "芳村",
+          "end": "机场北(T2)"
+        },
+        {
+          "id": "FB",
+          "start": "机场北(T2)",
+          "end": "芳村"
+        }
+      ]
     },
     {
       "name": "机场东(T3)",
@@ -4431,7 +4786,28 @@
       "lat": 23.366117,
       "city": "广州",
       "otherNames": [],
-      "lines": []
+      "lines": [
+        {
+          "id": "DH",
+          "start": "广州北站",
+          "end": "广州南站"
+        },
+        {
+          "id": "DH",
+          "start": "广州南站",
+          "end": "广州北站"
+        },
+        {
+          "id": "FB",
+          "start": "芳村",
+          "end": "机场北(T2)"
+        },
+        {
+          "id": "FB",
+          "start": "机场北(T2)",
+          "end": "芳村"
+        }
+      ]
     },
     {
       "name": "夏茅",
@@ -4439,7 +4815,18 @@
       "lat": 23.229697,
       "city": "广州",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "FB",
+          "start": "芳村",
+          "end": "机场北(T2)"
+        },
+        {
+          "id": "FB",
+          "start": "机场北(T2)",
+          "end": "芳村"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E5%A4%8F%E8%8C%85%E7%AB%99"
       ]
@@ -5100,7 +5487,18 @@
       "lat": 23.1306,
       "city": "佛山",
       "otherNames": [],
-      "lines": [],
+      "lines": [
+        {
+          "id": "GFZ",
+          "start": "广州火车站",
+          "end": "三水北"
+        },
+        {
+          "id": "GFZ",
+          "start": "三水北",
+          "end": "广州火车站"
+        }
+      ],
       "link": [
         "https://baike.baidu.com/item/%E7%8B%AE%E5%B1%B1%E5%8C%97%E7%AB%99"
       ]
@@ -5620,6 +6018,706 @@
       "city": "广州",
       "otherNames": [],
       "lines": [],
+      "link": []
+    },
+    {
+      "name": "太和南",
+      "lon": 113.3395,
+      "lat": 23.2885,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "上南村",
+      "lon": 113.336,
+      "lat": 23.272,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "大源",
+      "lon": 113.333,
+      "lat": 23.25,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "DH",
+          "start": "广州北站",
+          "end": "广州南站"
+        },
+        {
+          "id": "DH",
+          "start": "广州南站",
+          "end": "广州北站"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "南湖",
+      "lon": 113.33,
+      "lat": 23.223,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "沙太南路",
+      "lon": 113.314,
+      "lat": 23.164,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "广州大桥北",
+      "lon": 113.3135,
+      "lat": 23.1095,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "广州大桥南",
+      "lon": 113.316,
+      "lat": 23.1025,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "海珠区政府",
+      "lon": 113.3155,
+      "lat": 23.08,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "振海路",
+      "lon": 113.313,
+      "lat": 23.064,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "环岛路",
+      "lon": 113.305,
+      "lat": 23.043,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "如意路",
+      "lon": 113.298,
+      "lat": 23.021,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "上漖",
+      "lon": 113.291,
+      "lat": 23.006,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "北联",
+      "lon": 113.298,
+      "lat": 22.996,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "群贤路",
+      "lon": 113.303,
+      "lat": 22.985,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "野生动物世界",
+      "lon": 113.3195,
+      "lat": 22.9925,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "福龙路",
+      "lon": 113.33,
+      "lat": 22.956,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "沙湾镇",
+      "lon": 113.33,
+      "lat": 22.913,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "榄核",
+      "lon": 113.312,
+      "lat": 22.84,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "顺德学院",
+      "lon": 113.282,
+      "lat": 22.818,
+      "city": "佛山",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "德胜新城",
+      "lon": 113.262,
+      "lat": 22.8,
+      "city": "佛山",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "马岗",
+      "lon": 113.254,
+      "lat": 22.775,
+      "city": "佛山",
+      "otherNames": [],
+      "lines": [],
+      "link": []
+    },
+    {
+      "name": "花山镇",
+      "lon": 113.28,
+      "lat": 23.44,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "DH",
+          "start": "广州北站",
+          "end": "广州南站"
+        },
+        {
+          "id": "DH",
+          "start": "广州南站",
+          "end": "广州北站"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "帽峰山",
+      "lon": 113.42,
+      "lat": 23.32,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "DH",
+          "start": "广州北站",
+          "end": "广州南站"
+        },
+        {
+          "id": "DH",
+          "start": "广州南站",
+          "end": "广州北站"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "岑村",
+      "lon": 113.375,
+      "lat": 23.155,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "DH",
+          "start": "广州北站",
+          "end": "广州南站"
+        },
+        {
+          "id": "DH",
+          "start": "广州南站",
+          "end": "广州北站"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "广州大学城",
+      "lon": 113.395,
+      "lat": 23.048,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "DH",
+          "start": "广州北站",
+          "end": "广州南站"
+        },
+        {
+          "id": "DH",
+          "start": "广州南站",
+          "end": "广州北站"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "石牌",
+      "lon": 113.335,
+      "lat": 23.135,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "SSGZ",
+          "start": "广州东站",
+          "end": "新塘南"
+        },
+        {
+          "id": "SSGZ",
+          "start": "新塘南",
+          "end": "广州东站"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "天河东",
+      "lon": 113.39,
+      "lat": 23.15,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "SSGZ",
+          "start": "广州东站",
+          "end": "新塘南"
+        },
+        {
+          "id": "SSGZ",
+          "start": "新塘南",
+          "end": "广州东站"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "奥体中心",
+      "lon": 113.405,
+      "lat": 23.14,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "SSGZ",
+          "start": "广州东站",
+          "end": "新塘南"
+        },
+        {
+          "id": "SSGZ",
+          "start": "新塘南",
+          "end": "广州东站"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "新塘南",
+      "lon": 113.6,
+      "lat": 23.13,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "SSGZ",
+          "start": "广州东站",
+          "end": "新塘南"
+        },
+        {
+          "id": "SSGZ",
+          "start": "新塘南",
+          "end": "广州东站"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "乐同",
+      "lon": 113.22,
+      "lat": 23.42,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "GQ",
+          "start": "广州北站",
+          "end": "清远"
+        },
+        {
+          "id": "GQ",
+          "start": "清远",
+          "end": "广州北站"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "狮岭",
+      "lon": 113.15,
+      "lat": 23.48,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "GQ",
+          "start": "广州北站",
+          "end": "清远"
+        },
+        {
+          "id": "GQ",
+          "start": "清远",
+          "end": "广州北站"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "银盏",
+      "lon": 113.1,
+      "lat": 23.55,
+      "city": "清远",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "GQ",
+          "start": "广州北站",
+          "end": "清远"
+        },
+        {
+          "id": "GQ",
+          "start": "清远",
+          "end": "广州北站"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "龙塘",
+      "lon": 113.07,
+      "lat": 23.6,
+      "city": "清远",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "GQ",
+          "start": "广州北站",
+          "end": "清远"
+        },
+        {
+          "id": "GQ",
+          "start": "清远",
+          "end": "广州北站"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "清远",
+      "lon": 113.05,
+      "lat": 23.68,
+      "city": "清远",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "GQ",
+          "start": "广州北站",
+          "end": "清远"
+        },
+        {
+          "id": "GQ",
+          "start": "清远",
+          "end": "广州北站"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "佛山西站 (佛山)",
+      "lon": 113.02,
+      "lat": 23.08,
+      "city": "佛山",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "GFZ",
+          "start": "广州火车站",
+          "end": "三水北"
+        },
+        {
+          "id": "GFZ",
+          "start": "三水北",
+          "end": "广州火车站"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "三水北",
+      "lon": 112.9,
+      "lat": 23.2,
+      "city": "佛山",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "GFZ",
+          "start": "广州火车站",
+          "end": "三水北"
+        },
+        {
+          "id": "GFZ",
+          "start": "三水北",
+          "end": "广州火车站"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "北滘",
+      "lon": 113.22,
+      "lat": 22.93,
+      "city": "佛山",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "FD",
+          "start": "广州南站",
+          "end": "东莞西站"
+        },
+        {
+          "id": "FD",
+          "start": "东莞西站",
+          "end": "广州南站"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "龙江",
+      "lon": 113.09,
+      "lat": 22.87,
+      "city": "佛山",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "FD",
+          "start": "广州南站",
+          "end": "东莞西站"
+        },
+        {
+          "id": "FD",
+          "start": "东莞西站",
+          "end": "广州南站"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "东莞西站",
+      "lon": 113.622502,
+      "lat": 23.012457,
+      "city": "东莞",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "FD",
+          "start": "广州南站",
+          "end": "东莞西站"
+        },
+        {
+          "id": "FD",
+          "start": "东莞西站",
+          "end": "广州南站"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "狮山东",
+      "lon": 113.0,
+      "lat": 23.13,
+      "city": "佛山",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "GFXH",
+          "start": "狮山东",
+          "end": "神山北"
+        },
+        {
+          "id": "GFXH",
+          "start": "神山北",
+          "end": "狮山东"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "大榄",
+      "lon": 113.02,
+      "lat": 23.35,
+      "city": "佛山",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "GFXH",
+          "start": "狮山东",
+          "end": "神山北"
+        },
+        {
+          "id": "GFXH",
+          "start": "神山北",
+          "end": "狮山东"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "官窑南",
+      "lon": 113.05,
+      "lat": 23.38,
+      "city": "佛山",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "GFXH",
+          "start": "狮山东",
+          "end": "神山北"
+        },
+        {
+          "id": "GFXH",
+          "start": "神山北",
+          "end": "狮山东"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "和桂",
+      "lon": 113.1,
+      "lat": 23.3,
+      "city": "佛山",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "GFXH",
+          "start": "狮山东",
+          "end": "神山北"
+        },
+        {
+          "id": "GFXH",
+          "start": "神山北",
+          "end": "狮山东"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "炭步",
+      "lon": 113.15,
+      "lat": 23.35,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "GFXH",
+          "start": "狮山东",
+          "end": "神山北"
+        },
+        {
+          "id": "GFXH",
+          "start": "神山北",
+          "end": "狮山东"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "花都港",
+      "lon": 113.2,
+      "lat": 23.38,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "GFXH",
+          "start": "狮山东",
+          "end": "神山北"
+        },
+        {
+          "id": "GFXH",
+          "start": "神山北",
+          "end": "狮山东"
+        }
+      ],
+      "link": []
+    },
+    {
+      "name": "神山北",
+      "lon": 113.22,
+      "lat": 23.3,
+      "city": "广州",
+      "otherNames": [],
+      "lines": [
+        {
+          "id": "GFXH",
+          "start": "狮山东",
+          "end": "神山北"
+        },
+        {
+          "id": "GFXH",
+          "start": "神山北",
+          "end": "狮山东"
+        }
+      ],
       "link": []
     }
   ],
@@ -16846,6 +17944,1641 @@
           ]
         }
       ]
+    },
+    "G26": {
+      "name": "26号线",
+      "english_name": null,
+      "city": "",
+      "color": "#7B4E9E",
+      "open_year": 2031,
+      "maxspeed": 160,
+      "formation": [
+        "8D"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": "",
+      "link": [
+        "https://baike.baidu.com/item/%E5%B9%BF%E5%B7%9E%E5%9C%B0%E9%93%8126%E5%8F%B7%E7%BA%BF"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "G26_0",
+          "start": "太和",
+          "end": "马岗",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "太和",
+              "next": 1.486,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "太和南",
+              "next": 1.92,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "上南村",
+              "next": 2.532,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "大源",
+              "next": 3.1,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "南湖",
+              "next": 2.839,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "同和",
+              "next": 2.375,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "京溪路",
+              "next": 2.243,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "沙太南路",
+              "next": 1.264,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "沙河",
+              "next": 3.206,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "杨箕东",
+              "next": 0.703,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "五羊邨",
+              "next": 1.66,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "广州大桥北",
+              "next": 0.842,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "广州大桥南",
+              "next": 0.42,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "客村",
+              "next": 2.171,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "海珠区政府",
+              "next": 0.892,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "上涌",
+              "next": 2.178,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "振海路",
+              "next": 2.543,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "环岛路",
+              "next": 2.619,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "如意路",
+              "next": 1.866,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "上漖",
+              "next": 1.361,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "北联",
+              "next": 1.363,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "群贤路",
+              "next": 1.945,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "野生动物世界",
+              "next": 0.942,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "钟村",
+              "next": 2.792,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "市广路",
+              "next": 2.061,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "福龙路",
+              "next": 4.911,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "沙湾镇",
+              "next": 8.552,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "榄核",
+              "next": 4.052,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "顺德学院",
+              "next": 2.953,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "德胜新城",
+              "next": 0.703,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "德胜西路",
+              "next": 2.306,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "马岗",
+              "next": null,
+              "dwell_time": null,
+              "city": "佛山"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "G26_1",
+          "start": "马岗",
+          "end": "太和",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "马岗",
+              "next": 2.306,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "德胜西路",
+              "next": 0.703,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "德胜新城",
+              "next": 2.953,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "顺德学院",
+              "next": 4.052,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "榄核",
+              "next": 8.552,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "沙湾镇",
+              "next": 4.911,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "福龙路",
+              "next": 2.061,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "市广路",
+              "next": 2.792,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "钟村",
+              "next": 0.942,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "野生动物世界",
+              "next": 1.945,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "群贤路",
+              "next": 1.363,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "北联",
+              "next": 1.361,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "上漖",
+              "next": 1.866,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "如意路",
+              "next": 2.619,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "环岛路",
+              "next": 2.543,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "振海路",
+              "next": 2.178,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "上涌",
+              "next": 0.892,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "海珠区政府",
+              "next": 2.171,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "客村",
+              "next": 0.42,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "广州大桥南",
+              "next": 0.842,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "广州大桥北",
+              "next": 1.66,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "五羊邨",
+              "next": 0.703,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "杨箕东",
+              "next": 3.206,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "沙河",
+              "next": 1.264,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "沙太南路",
+              "next": 2.243,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "京溪路",
+              "next": 2.375,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "同和",
+              "next": 2.839,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "南湖",
+              "next": 3.1,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "大源",
+              "next": 2.532,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "上南村",
+              "next": 1.92,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "太和南",
+              "next": 1.486,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "太和",
+              "next": null,
+              "dwell_time": null,
+              "city": "广州"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "DH": {
+      "name": "广州东环城际",
+      "english_name": null,
+      "city": "",
+      "color": "#F0A202",
+      "open_year": 2025,
+      "maxspeed": 160,
+      "formation": [
+        "8CRH6"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": "",
+      "link": [
+        "https://baike.baidu.com/item/广州东环城际"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "DH_0",
+          "start": "广州北站",
+          "end": "广州南站",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "广州北站",
+              "next": 5.92,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "花城街",
+              "next": 4.89,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "花山镇",
+              "next": 4.66,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "机场北(T2)",
+              "next": 1.19,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "机场南(T1)",
+              "next": 2.75,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "机场东(T3)",
+              "next": 4.78,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "竹料",
+              "next": 6.24,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "帽峰山",
+              "next": 10.86,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "大源",
+              "next": 6.83,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "龙洞",
+              "next": 3.93,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "岑村",
+              "next": 3.43,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "科韵路",
+              "next": 2.31,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "琶洲",
+              "next": 6.27,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "广州大学城",
+              "next": 7.94,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "大石",
+              "next": 5.7,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "广州南站",
+              "next": null,
+              "dwell_time": null,
+              "city": "广州"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "DH_1",
+          "start": "广州南站",
+          "end": "广州北站",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "广州南站",
+              "next": 5.7,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "大石",
+              "next": 7.94,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "广州大学城",
+              "next": 6.27,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "琶洲",
+              "next": 2.31,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "科韵路",
+              "next": 3.43,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "岑村",
+              "next": 3.93,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "龙洞",
+              "next": 6.83,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "大源",
+              "next": 10.86,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "帽峰山",
+              "next": 6.24,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "竹料",
+              "next": 4.78,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "机场东(T3)",
+              "next": 2.75,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "机场南(T1)",
+              "next": 1.19,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "机场北(T2)",
+              "next": 4.66,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "花山镇",
+              "next": 4.89,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "花城街",
+              "next": 5.92,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "广州北站",
+              "next": null,
+              "dwell_time": null,
+              "city": "广州"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "SSGZ": {
+      "name": "穗深城际",
+      "english_name": null,
+      "city": "",
+      "color": "#6E4B9E",
+      "open_year": 2019,
+      "maxspeed": 200,
+      "formation": [
+        "8CRH6"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": "",
+      "link": [
+        "https://baike.baidu.com/item/穗深城际"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "SSGZ_0",
+          "start": "广州东站",
+          "end": "新塘南",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "广州东站",
+              "next": 2.61,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "石牌",
+              "next": 5.79,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "天河东",
+              "next": 1.87,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "奥体中心",
+              "next": 19.73,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "新塘南",
+              "next": null,
+              "dwell_time": null,
+              "city": "广州"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "SSGZ_1",
+          "start": "新塘南",
+          "end": "广州东站",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "新塘南",
+              "next": 19.73,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "奥体中心",
+              "next": 1.87,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "天河东",
+              "next": 5.79,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "石牌",
+              "next": 2.61,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "广州东站",
+              "next": null,
+              "dwell_time": null,
+              "city": "广州"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "GQ": {
+      "name": "广清城际",
+      "english_name": null,
+      "city": "",
+      "color": "#2E86AB",
+      "open_year": 2020,
+      "maxspeed": 200,
+      "formation": [
+        "8CRH6"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": "",
+      "link": [
+        "https://baike.baidu.com/item/广清城际"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "GQ_0",
+          "start": "广州北站",
+          "end": "清远",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "广州北站",
+              "next": 4.98,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "乐同",
+              "next": 9.41,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "狮岭",
+              "next": 8.95,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "银盏",
+              "next": 6.1,
+              "dwell_time": null,
+              "city": "清远"
+            },
+            {
+              "name": "龙塘",
+              "next": 8.76,
+              "dwell_time": null,
+              "city": "清远"
+            },
+            {
+              "name": "清远",
+              "next": null,
+              "dwell_time": null,
+              "city": "清远"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "GQ_1",
+          "start": "清远",
+          "end": "广州北站",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "清远",
+              "next": 8.76,
+              "dwell_time": null,
+              "city": "清远"
+            },
+            {
+              "name": "龙塘",
+              "next": 6.1,
+              "dwell_time": null,
+              "city": "清远"
+            },
+            {
+              "name": "银盏",
+              "next": 8.95,
+              "dwell_time": null,
+              "city": "清远"
+            },
+            {
+              "name": "狮岭",
+              "next": 9.41,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "乐同",
+              "next": 4.98,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "广州北站",
+              "next": null,
+              "dwell_time": null,
+              "city": "广州"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "GFZ": {
+      "name": "广佛肇城际",
+      "english_name": null,
+      "city": "",
+      "color": "#4C956C",
+      "open_year": 2016,
+      "maxspeed": 200,
+      "formation": [
+        "8CRH6"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": "",
+      "link": [
+        "https://baike.baidu.com/item/广佛肇城际"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "GFZ_0",
+          "start": "广州火车站",
+          "end": "三水北",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "广州火车站",
+              "next": 24.95,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "佛山西站 (佛山)",
+              "next": 6.56,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "狮山北",
+              "next": 11.71,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "三水北",
+              "next": null,
+              "dwell_time": null,
+              "city": "佛山"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "GFZ_1",
+          "start": "三水北",
+          "end": "广州火车站",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "三水北",
+              "next": 11.71,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "狮山北",
+              "next": 6.56,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "佛山西站 (佛山)",
+              "next": 24.95,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "广州火车站",
+              "next": null,
+              "dwell_time": null,
+              "city": "广州"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "FD": {
+      "name": "佛莞城际",
+      "english_name": null,
+      "city": "",
+      "color": "#D1495B",
+      "open_year": 2025,
+      "maxspeed": 200,
+      "formation": [
+        "8CRH6"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": "",
+      "link": [
+        "https://baike.baidu.com/item/佛莞城际"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "FD_0",
+          "start": "广州南站",
+          "end": "东莞西站",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "广州南站",
+              "next": 1.8,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "陈村",
+              "next": 2.06,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "北滘",
+              "next": 2.35,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "伦教",
+              "next": 5.42,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "龙江",
+              "next": 25.07,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "东莞西站",
+              "next": null,
+              "dwell_time": null,
+              "city": "东莞"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "FD_1",
+          "start": "东莞西站",
+          "end": "广州南站",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "东莞西站",
+              "next": 25.07,
+              "dwell_time": null,
+              "city": "东莞"
+            },
+            {
+              "name": "龙江",
+              "next": 5.42,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "伦教",
+              "next": 2.35,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "北滘",
+              "next": 2.06,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "陈村",
+              "next": 1.8,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "广州南站",
+              "next": null,
+              "dwell_time": null,
+              "city": "广州"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": false,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "GH": {
+      "name": "广花城际",
+      "english_name": null,
+      "city": "",
+      "color": "#EDAE49",
+      "open_year": 2027,
+      "maxspeed": 160,
+      "formation": [
+        "8CRH6"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": "",
+      "link": [
+        "https://baike.baidu.com/item/广花城际"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "GH_0",
+          "start": "广州东站",
+          "end": "花城街",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "广州东站",
+              "next": 3.34,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "京溪路",
+              "next": 9.37,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "白云东平",
+              "next": 4.52,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "白云城市中心",
+              "next": 7.3,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "方石",
+              "next": 6.95,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "凤凰南路",
+              "next": 4.82,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "马鞍山公园",
+              "next": 3.3,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "花城街",
+              "next": null,
+              "dwell_time": null,
+              "city": "广州"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "GH_1",
+          "start": "花城街",
+          "end": "广州东站",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "花城街",
+              "next": 3.3,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "马鞍山公园",
+              "next": 4.82,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "凤凰南路",
+              "next": 6.95,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "方石",
+              "next": 7.3,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "白云城市中心",
+              "next": 4.52,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "白云东平",
+              "next": 9.37,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "京溪路",
+              "next": 3.34,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "广州东站",
+              "next": null,
+              "dwell_time": null,
+              "city": "广州"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "FB": {
+      "name": "芳白城际",
+      "english_name": null,
+      "city": "",
+      "color": "#9B5DE5",
+      "open_year": 2028,
+      "maxspeed": 160,
+      "formation": [
+        "8CRH6"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": "",
+      "link": [
+        "https://baike.baidu.com/item/芳白城际"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "FB_0",
+          "start": "芳村",
+          "end": "机场北(T2)",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "芳村",
+              "next": 4.75,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "彩虹桥",
+              "next": 2.07,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "广州火车站",
+              "next": 5.64,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "广州白云站",
+              "next": 4.56,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "夏茅",
+              "next": 4.86,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "白云城市中心",
+              "next": 7.39,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "方石",
+              "next": 2.7,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "人和",
+              "next": 4.54,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "机场东(T3)",
+              "next": 3.41,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "机场南(T1)",
+              "next": 1.48,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "机场北(T2)",
+              "next": null,
+              "dwell_time": null,
+              "city": "广州"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "FB_1",
+          "start": "机场北(T2)",
+          "end": "芳村",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "机场北(T2)",
+              "next": 1.48,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "机场南(T1)",
+              "next": 3.41,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "机场东(T3)",
+              "next": 4.54,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "人和",
+              "next": 2.7,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "方石",
+              "next": 7.39,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "白云城市中心",
+              "next": 4.86,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "夏茅",
+              "next": 4.56,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "广州白云站",
+              "next": 5.64,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "广州火车站",
+              "next": 2.07,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "彩虹桥",
+              "next": 4.75,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "芳村",
+              "next": null,
+              "dwell_time": null,
+              "city": "广州"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
+    },
+    "GFXH": {
+      "name": "广佛西环城际",
+      "english_name": null,
+      "city": "",
+      "color": "#118AB2",
+      "open_year": 2026,
+      "maxspeed": 160,
+      "formation": [
+        "8CRH6"
+      ],
+      "power_kw": 0,
+      "brake": 0,
+      "special": false,
+      "disabled": false,
+      "pending": [],
+      "image": "",
+      "link": [
+        "https://baike.baidu.com/item/广佛西环城际"
+      ],
+      "resource_links": [],
+      "direction": [
+        {
+          "id": "GFXH_0",
+          "start": "狮山东",
+          "end": "神山北",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "狮山东",
+              "next": 18.55,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "大榄",
+              "next": 3.43,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "官窑南",
+              "next": 7.76,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "和桂",
+              "next": 5.72,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "炭步",
+              "next": 4.63,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "花都港",
+              "next": 6.91,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "神山北",
+              "next": null,
+              "dwell_time": null,
+              "city": "广州"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        },
+        {
+          "id": "GFXH_1",
+          "start": "神山北",
+          "end": "狮山东",
+          "is_loop": false,
+          "is_fast": false,
+          "direction_type": "",
+          "station": [
+            {
+              "name": "神山北",
+              "next": 6.91,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "花都港",
+              "next": 4.63,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "炭步",
+              "next": 5.72,
+              "dwell_time": null,
+              "city": "广州"
+            },
+            {
+              "name": "和桂",
+              "next": 7.76,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "官窑南",
+              "next": 3.43,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "大榄",
+              "next": 18.55,
+              "dwell_time": null,
+              "city": "佛山"
+            },
+            {
+              "name": "狮山东",
+              "next": null,
+              "dwell_time": null,
+              "city": "佛山"
+            }
+          ],
+          "routings": [],
+          "express_stops": [],
+          "is_future": true,
+          "is_future_removed": false,
+          "connect_station": null,
+          "via_directions": []
+        }
+      ]
     }
   },
   "transfers": [
@@ -17617,6 +20350,31 @@
     },
     {
       "line_id": null,
+      "start_time": "06:00",
+      "end_time": "23:00"
+    },
+    {
+      "line_id": "DH",
+      "start_time": "06:00",
+      "end_time": "23:30"
+    },
+    {
+      "line_id": "SSGZ",
+      "start_time": "06:00",
+      "end_time": "23:00"
+    },
+    {
+      "line_id": "GQ",
+      "start_time": "06:00",
+      "end_time": "23:00"
+    },
+    {
+      "line_id": "GFZ",
+      "start_time": "06:00",
+      "end_time": "23:00"
+    },
+    {
+      "line_id": "FD",
       "start_time": "06:00",
       "end_time": "23:00"
     }
@@ -18741,6 +21499,136 @@
           "from": "07:00",
           "to": "22:00",
           "seconds": 300,
+          "days": [
+            "sat",
+            "sun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DH",
+      "periods": [
+        {
+          "from": "06:00",
+          "to": "23:30",
+          "seconds": 1800,
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri"
+          ]
+        },
+        {
+          "from": "06:00",
+          "to": "23:30",
+          "seconds": 1800,
+          "days": [
+            "sat",
+            "sun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SSGZ",
+      "periods": [
+        {
+          "from": "06:00",
+          "to": "23:00",
+          "seconds": 1800,
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri"
+          ]
+        },
+        {
+          "from": "06:00",
+          "to": "23:00",
+          "seconds": 1800,
+          "days": [
+            "sat",
+            "sun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GQ",
+      "periods": [
+        {
+          "from": "06:00",
+          "to": "23:00",
+          "seconds": 1800,
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri"
+          ]
+        },
+        {
+          "from": "06:00",
+          "to": "23:00",
+          "seconds": 1800,
+          "days": [
+            "sat",
+            "sun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GFZ",
+      "periods": [
+        {
+          "from": "06:00",
+          "to": "23:00",
+          "seconds": 1800,
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri"
+          ]
+        },
+        {
+          "from": "06:00",
+          "to": "23:00",
+          "seconds": 1800,
+          "days": [
+            "sat",
+            "sun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FD",
+      "periods": [
+        {
+          "from": "06:00",
+          "to": "23:00",
+          "seconds": 1800,
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri"
+          ]
+        },
+        {
+          "from": "06:00",
+          "to": "23:00",
+          "seconds": 1800,
           "days": [
             "sat",
             "sun"
@@ -21417,10 +24305,10 @@
     "source": "amap",
     "attribution": "© 高德地图",
     "bbox": [
-      112.865492,
-      22.509337,
-      113.818612,
-      23.579542
+      112.85,
+      22.49,
+      113.84,
+      23.71
     ],
     "tile_size": 256,
     "offset": [
@@ -22125,6 +25013,41 @@
         "from": "会展西",
         "to": "会展西",
         "note": "预计恢复停靠（施工约14个月）"
+      },
+      {
+        "date": "2025-09-29",
+        "op": "open",
+        "line": "DH",
+        "from": "广州北站",
+        "to": "广州南站"
+      },
+      {
+        "date": "2019-12-15",
+        "op": "open",
+        "line": "SSGZ",
+        "from": "广州东站",
+        "to": "新塘南"
+      },
+      {
+        "date": "2020-11-30",
+        "op": "open",
+        "line": "GQ",
+        "from": "广州北站",
+        "to": "清远"
+      },
+      {
+        "date": "2016-03-30",
+        "op": "open",
+        "line": "GFZ",
+        "from": "广州火车站",
+        "to": "三水北"
+      },
+      {
+        "date": "2025-01-10",
+        "op": "open",
+        "line": "FD",
+        "from": "广州南站",
+        "to": "东莞西站"
       }
     ],
     "canon": {
@@ -22151,7 +25074,16 @@
       "APM": "APM_0",
       "THZ1": "THZ1_0",
       "THP1": "THP1_0",
-      "THP2": "THP2_0"
+      "THP2": "THP2_0",
+      "G26": "G26_0",
+      "DH": "DH_0",
+      "SSGZ": "SSGZ_0",
+      "GQ": "GQ_0",
+      "GFZ": "GFZ_0",
+      "FD": "FD_0",
+      "GH": "GH_0",
+      "FB": "FB_0",
+      "GFXH": "GFXH_0"
     },
     "lines": {
       "H_L2": {

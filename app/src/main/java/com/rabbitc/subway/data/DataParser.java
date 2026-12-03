@@ -406,7 +406,10 @@ public final class DataParser {
                     line.name != null ? line.name : lineId);
             String color = line.color != null ? line.color : "#999999";
             if (!color.startsWith("#")) color = "#" + color;
-            String displayName = city.equals(keyCity) ? baseName : city + baseName;
+            // 客场城市的线路加城市前缀便于区分；但数据里的 name 若已自带城市名
+            // （如「东莞1号线」），再拼就会变成「东莞东莞1号线」，所以先判一次。
+            String displayName = (city.equals(keyCity) || baseName.startsWith(city))
+                    ? baseName : city + baseName;
 
             lineMaxSpeedMap.put(lineId, line.maxspeed);
             lineNameMap.put(lineId, displayName);

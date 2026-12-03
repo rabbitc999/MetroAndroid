@@ -1061,7 +1061,7 @@ public class DirectionInfoActivity extends BaseActivity {
         String city = line.city != null ? line.city : keyCity;
         String name = TextMatchUtils.cleanLineDisplayName(
                 line.name != null ? line.name : lineId);
-        String display = city.equals(keyCity) ? name : city + name;
+        String display = (city.equals(keyCity) || name.startsWith(city)) ? name : city + name;
         if (line.englishName != null && !line.englishName.isEmpty()) {
             display += " (" + line.englishName + ")";
         }
