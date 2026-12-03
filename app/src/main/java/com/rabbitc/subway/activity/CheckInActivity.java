@@ -10,6 +10,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
 import android.widget.AutoCompleteTextView;
+import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -50,6 +51,15 @@ public class CheckInActivity extends AppCompatActivity {
     private AutoCompleteTextView searchInput;
     private TextView tvLastExport;
     private CheckInManager checkInManager;
+
+    /** 是否处于「批量删除」选择模式：为 true 时列表每行显示勾选框，点整行＝勾选而不是进详情。 */
+    private boolean selecting = false;
+
+    /** 已勾选的记录（按 sameAs 比对，不依赖视图下标）。 */
+    private final List<CheckInRecord> selectedRecords = new ArrayList<>();
+
+    private com.google.android.material.button.MaterialButton btnBatchDelete;
+    private com.google.android.material.button.MaterialButton btnBatchCancel;
 
     private static final SimpleDateFormat DATE_FORMAT =
             new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
@@ -102,6 +112,18 @@ public class CheckInActivity extends AppCompatActivity {
 
         findViewById(R.id.btnExportAll).setOnClickListener(v -> exportMarkdown(false));
         findViewById(R.id.btnExportMonth).setOnClickListener(v -> exportMarkdown(true));
+
+        // 批量删除：同一个按钮先进入「选择模式」，再点一次＝删除已勾选的记录
+        btnBatchDelete = findViewById(R.id.btnBatchDelete);
+        btnBatchCancel = findViewById(R.id.btnBatchCancel);
+        btnBatchDelete.setOnClickListener(v -> {
+            if (!selecting) {
+                setSelecting(true);
+            } else {
+                confirmBatchDelete();
+            }
+        });
+        btnBatchCancel.setOnClickListener(v -> setSelecting(false));
 
         String last = getSharedPreferences("checkin_export", MODE_PRIVATE)
                 .getString("last_md_export", null);
@@ -213,11 +235,36 @@ public class CheckInActivity extends AppCompatActivity {
 
             // 删除时不能使用过滤列表索引，需通过 sameAs 在全量记录中定位真实条目。
             final CheckInRecord target = record;
-            item.setOnClickListener(v -> {
-                Intent intent = new Intent(this, CheckInDetailActivity.class);
-                intent.putExtra(CheckInDetailActivity.EXTRA_RECORD, target);
-                startActivity(intent);
-            });
+            CheckBox cbSelect = item.findViewById(R.id.cbCheckInSelect);
+            boolean checked = isSelected(target);
+
+            if (selecting) {
+                // 选择模式下：整行点按＝勾选/取消，单条的「修改/删除」先藏起来，避免误触
+                cbSelect.setVisibility(View.VISIBLE);
+                cbSelect.setChecked(checked);
+                // 背景带一点选中态，不然只有小勾框不容易看出勾了哪几行
+                item.setAlpha(checked ? 1f : 0.75f);
+                btnEdit.setVisibility(View.GONE);
+                btnDelete.setVisibility(View.GONE);
+                item.setOnClickListener(v -> {
+                    if (isSelected(target)) {
+                        removeSelected(target);
+                    } else {
+                        selectedRecords.add(target);
+                    }
+                    refreshRecordList();
+                });
+            } else {
+                cbSelect.setVisibility(View.GONE);
+                item.setAlpha(1f);
+                btnEdit.setVisibility(View.VISIBLE);
+                btnDelete.setVisibility(View.VISIBLE);
+                item.setOnClickListener(v -> {
+                    Intent intent = new Intent(this, CheckInDetailActivity.class);
+                    intent.putExtra(CheckInDetailActivity.EXTRA_RECORD, target);
+                    startActivity(intent);
+                });
+            }
             btnEdit.setOnClickListener(v -> {
                 Intent intent = new Intent(this, EditCheckInActivity.class);
                 intent.putExtra(EditCheckInActivity.EXTRA_RECORD, target);
@@ -288,6 +335,49 @@ public class CheckInActivity extends AppCompatActivity {
                     checkInManager.clearAll();
                     refreshRecordList();
                     Toast.makeText(this, "已清空全部记录", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    // ==================== 批量删除 ====================
+
+    private boolean isSelected(CheckInRecord record) {
+        for (CheckInRecord r : selectedRecords) {
+            if (r.sameAs(record)) return true;
+        }
+        return false;
+    }
+
+    private void removeSelected(CheckInRecord record) {
+        for (int i = selectedRecords.size() - 1; i >= 0; i--) {
+            if (selectedRecords.get(i).sameAs(record)) selectedRecords.remove(i);
+        }
+    }
+
+    /** 切换选择模式。退出时清空已勾选项，避免下次进入时残留上次的选择。 */
+    private void setSelecting(boolean on) {
+        selecting = on;
+        if (!on) selectedRecords.clear();
+        btnBatchCancel.setVisibility(on ? View.VISIBLE : View.GONE);
+        btnBatchDelete.setText(on ? "删除所选" : "批量删除");
+        refreshRecordList();
+    }
+
+    private void confirmBatchDelete() {
+        if (selectedRecords.isEmpty()) {
+            Toast.makeText(this, "先点要删除的记录", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        int n = selectedRecords.size();
+        List<CheckInRecord> targets = new ArrayList<>(selectedRecords);
+        new AlertDialog.Builder(this)
+                .setTitle("⚠ 批量删除打卡记录")
+                .setMessage("确定删除选中的 " + n + " 条打卡记录吗？此操作不可恢复。")
+                .setPositiveButton("删除", (dialog, which) -> {
+                    int removed = checkInManager.removeRecords(targets);
+                    setSelecting(false);
+                    Toast.makeText(this, "已删除 " + removed + " 条记录", Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton("取消", null)
                 .show();

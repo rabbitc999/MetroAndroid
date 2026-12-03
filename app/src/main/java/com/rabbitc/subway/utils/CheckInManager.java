@@ -11,6 +11,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -145,6 +146,36 @@ public class CheckInManager {
      */
     public void clearAll() {
         prefs.edit().remove(KEY_RECORDS).apply();
+    }
+
+    /**
+     * 批量删除打卡记录。
+     *
+     * <p>按 [CheckInRecord#sameAs] 匹配删除，不要传索引——列表页是过滤/分页后的视图，
+     * 视图下标与 {@link #loadRecords()} 的全量下标对不上，按索引删会删错条目。
+     * 一次读写完成，避免逐条 {@link #removeRecord} 反复落盘。</p>
+     *
+     * @param targets 要删除的记录（只用于比对，不要求是同一个对象）
+     * @return 实际删除的条数
+     */
+    public int removeRecords(Collection<CheckInRecord> targets) {
+        if (targets == null || targets.isEmpty()) return 0;
+        List<CheckInRecord> all = loadRecords();
+        int before = all.size();
+        List<CheckInRecord> kept = new ArrayList<>(before);
+        for (CheckInRecord record : all) {
+            boolean hit = false;
+            for (CheckInRecord target : targets) {
+                if (record.sameAs(target)) {
+                    hit = true;
+                    break;
+                }
+            }
+            if (!hit) kept.add(record);
+        }
+        int removed = before - kept.size();
+        if (removed > 0) saveRecords(kept);
+        return removed;
     }
 
     /**

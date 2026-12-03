@@ -12,6 +12,17 @@
     tools:ignore="HardcodedText"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <!-- 批量删除的勾选框：平时隐藏，点「批量删除」进入选择模式后显示 -->
+    <CheckBox
+        android:id="@+id/cbCheckInSelect"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="4dp"
+        android:clickable="false"
+        android:focusable="false"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
     <!-- 打卡图片缩略图（无图时隐藏） -->
     <ImageView
         android:id="@+id/ivCheckInImage"

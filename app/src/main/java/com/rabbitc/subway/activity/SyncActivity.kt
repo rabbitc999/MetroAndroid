@@ -8,6 +8,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.rabbitc.subway.R
 import com.rabbitc.subway.network.SyncProtocol
@@ -52,8 +53,42 @@ class SyncActivity : AppCompatActivity() {
 
         localAddr.text = hostAddress()
 
-        serveBtn.setOnClickListener { toggleServer() }
-        findViewById<Button>(R.id.syncConnectBtn).setOnClickListener { connectToPeer() }
+        serveBtn.setOnClickListener {
+            if (server?.isRunning() == true) toggleServer() else confirmBeforeSync(SYNC_ROLE_SERVE)
+        }
+        findViewById<Button>(R.id.syncConnectBtn).setOnClickListener { confirmBeforeSync(SYNC_ROLE_CONNECT) }
+    }
+
+    // ==================== 同步前的告知与确认 ====================
+
+    /**
+     * 同步是不可逆的双向互换，而且传的是明文、对方不验身份，所以两个角色都要先明确告知、由用户点确认。
+     *
+     * 服务端（「开始接收」）一旦监听，同网段的任何设备连上来就能把本机数据拉走；
+     * 客户端（「连接」）也是连上即推即拉。这个提示不是走过场，是用户唯一能拦下来的地方。
+     */
+    private fun confirmBeforeSync(role: String) {
+        val scope = "打卡记录、历史行程、投递记录、求职配置和简历主稿"
+        val detail = if (role == SYNC_ROLE_SERVE) {
+            "开启后本机会在局域网监听，「同一 Wi-Fi 下的任何设备」只要知道地址就能连上来，" +
+                "把本机的${scope}读走，也会把它的数据写进本机。\n\n" +
+                "同步内容是明文传输、对方不校验身份，请不要在公共 / 公司等不可信 Wi-Fi 下开启，" +
+                "用完及时点「停止接收」。"
+        } else {
+            "连接后会与对方「双向互换」${scope}：" +
+                "先把你本机的数据推给对方，再拉取对方的数据合并进来。\n\n" +
+                "同步内容是明文传输、不校验对方身份，请确认这个地址（${
+                    findViewById<EditText>(R.id.syncPeerIp).text.toString().trim().ifEmpty { "未填" }
+                }）是你自己的设备，不要在不可信的 Wi-Fi 下操作。"
+        }
+        AlertDialog.Builder(this)
+            .setTitle("⚠ 同步前请确认")
+            .setMessage(detail)
+            .setPositiveButton("我已了解，继续") { _, _ ->
+                if (role == SYNC_ROLE_SERVE) toggleServer() else connectToPeer()
+            }
+            .setNegativeButton("取消", null)
+            .show()
     }
 
     // ==================== 本机地址 ====================
@@ -171,5 +206,13 @@ class SyncActivity : AppCompatActivity() {
         server = null
         client?.disconnect()
         client = null
+    }
+
+    private companion object {
+        /** 本机当服务端「开始接收」。 */
+        const val SYNC_ROLE_SERVE = "serve"
+
+        /** 本机当客户端「去连对方」。 */
+        const val SYNC_ROLE_CONNECT = "connect"
     }
 }

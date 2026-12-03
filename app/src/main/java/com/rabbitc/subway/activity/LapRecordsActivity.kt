@@ -7,9 +7,11 @@ import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.EditText
+import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.google.gson.Gson
 import com.rabbitc.subway.R
@@ -30,6 +32,12 @@ class LapRecordsActivity : AppCompatActivity() {
     private lateinit var searchInput: EditText
     private lateinit var listContainer: LinearLayout
     private var currentPage = 0
+
+    /** 是否处于「批量删除」选择模式。 */
+    private var selecting = false
+
+    /** 已勾选的分段下标（LapRow.index 是稳定标识，不受过滤/分页影响）。 */
+    private val selectedIndices = mutableSetOf<Int>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,7 +60,49 @@ class LapRecordsActivity : AppCompatActivity() {
         })
         findViewById<View>(R.id.lapSaveBtn).setOnClickListener { save() }
         findViewById<View>(R.id.lapCancelBtn).setOnClickListener { finish() }
+
+        val batchBtn = findViewById<com.google.android.material.button.MaterialButton>(R.id.lapBatchDeleteBtn)
+        val batchCancelBtn = findViewById<com.google.android.material.button.MaterialButton>(R.id.lapBatchCancelBtn)
+        batchBtn.setOnClickListener {
+            if (!selecting) {
+                setSelecting(true)
+            } else {
+                confirmBatchDelete()
+            }
+        }
+        batchCancelBtn.setOnClickListener { setSelecting(false) }
         render()
+    }
+
+    /** 切换选择模式；退出时清空已勾选项。 */
+    private fun setSelecting(on: Boolean) {
+        selecting = on
+        if (!on) selectedIndices.clear()
+        findViewById<View>(R.id.lapBatchCancelBtn).visibility = if (on) View.VISIBLE else View.GONE
+        findViewById<com.google.android.material.button.MaterialButton>(R.id.lapBatchDeleteBtn)
+            .text = if (on) "删除所选" else "批量删除"
+        render()
+    }
+
+    private fun confirmBatchDelete() {
+        if (selectedIndices.isEmpty()) {
+            Toast.makeText(this, "先点要删除的分段", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val n = selectedIndices.size
+        AlertDialog.Builder(this)
+            .setTitle("⚠ 批量删除实测分段")
+            .setMessage(
+                "确定删除选中的 $n 段实测记录吗？\n\n" +
+                    "删除后这些分段的实测数据即失效，无法撤销；点「保存修改」才会真正写回。",
+            )
+            .setPositiveButton("删除") { _, _ ->
+                rows.removeAll { it.index in selectedIndices }
+                setSelecting(false)
+                Toast.makeText(this, "已删除 $n 段，点「保存修改」生效", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("取消", null)
+            .show()
     }
 
     private fun render() {
@@ -87,9 +137,44 @@ class LapRecordsActivity : AppCompatActivity() {
                 contentDescription = "修改 ${row.title} 的秒数"
             }
             inputs[row.index] = input
-            card.findViewById<View>(R.id.lapRowDeleteBtn).setOnClickListener {
-                rows.removeAll { it.index == row.index }
-                render()
+
+            val cb = card.findViewById<CheckBox>(R.id.lapRowSelect)
+            val deleteBtn = card.findViewById<View>(R.id.lapRowDeleteBtn)
+            if (selecting) {
+                // 选择模式：整行点按＝勾选/取消；单条「删除」先藏起来，避免两种删除方式并存
+                val checked = row.index in selectedIndices
+                cb.visibility = View.VISIBLE
+                cb.isChecked = checked
+                card.alpha = if (checked) 1f else 0.75f
+                deleteBtn.visibility = View.GONE
+                input.isEnabled = false
+                card.setOnClickListener {
+                    if (row.index in selectedIndices) selectedIndices.remove(row.index)
+                    else selectedIndices.add(row.index)
+                    render()
+                }
+            } else {
+                cb.visibility = View.GONE
+                card.alpha = 1f
+                deleteBtn.visibility = View.VISIBLE
+                input.isEnabled = true
+                card.setOnClickListener(null)
+                deleteBtn.setOnClickListener {
+                    // 删了就找不回来（实测分段是本页唯一的数据源），点一下就没了太危险，先确认
+                    AlertDialog.Builder(this)
+                        .setTitle("⚠ 删除实测分段")
+                        .setMessage(
+                            "确定删除「${row.title}」这一段约 " +
+                                "${String.format(Locale.ROOT, "%.3f", row.seconds)} 秒的实测记录吗？\n\n" +
+                                "删除后本段实测数据即失效，无法撤销；点「保存修改」才会真正写回。",
+                        )
+                        .setPositiveButton("删除") { _, _ ->
+                            rows.removeAll { it.index == row.index }
+                            render()
+                        }
+                        .setNegativeButton("取消", null)
+                        .show()
+                }
             }
             listContainer.addView(card)
         }

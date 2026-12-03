@@ -171,6 +171,27 @@
                     android:text="共 0 条打卡记录"
                     app:drawableStartCompat="@drawable/ic_info"
                     app:drawableTint="@color/qq_muted" />
+
+                <!-- 批量删除：进入选择模式后按钮文案与行为切换（选择 → 删除所选） -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_12"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnBatchDelete"
+                        style="@style/QqChipButton"
+                        android:layout_marginEnd="4dp"
+                        android:text="批量删除" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnBatchCancel"
+                        style="@style/QqChipButton"
+                        android:layout_marginStart="4dp"
+                        android:text="取消"
+                        android:visibility="gone" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- 导出打卡 -->
