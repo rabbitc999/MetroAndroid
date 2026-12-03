@@ -6,10 +6,10 @@
   "zmin": 10,
   "zmax": 13,
   "bbox": [
-    113.754629,
-    22.463464,
-    114.419307,
-    22.819785
+    113.53,
+    22.44,
+    114.57,
+    23.12
   ],
   "dir": "tiles",
   "url": "https://webrd0{sub}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}",
