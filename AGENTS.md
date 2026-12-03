@@ -4,7 +4,7 @@
 >
 > - **想「改对东西」→ 读本文件**；想「搞懂系统怎么运转」→ 读 `doc/`（`doc/00-索引.md` 是入口，共 10 篇：6 篇知识库 + 3 篇方案）。
 > - 本文只写**判断依据和踩过的坑**，不重复 `doc/` 里的架构叙述。变更细节看 git 历史，本文末尾只留压缩表。
-> - 当前版本 **1.1.0**（`versionCode 240`），远端 `master` 与本地一致。
+> - 当前版本 **1.1.1**（`versionCode 241`），远端 `master` 与本地一致。
 
 ---
 
@@ -124,6 +124,11 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 - 站点过滤条件必须是「**没有任何方向引用**」（`dirKeys.length > 0`），因为 `getCoord()` 会用 `stationData.find()` 兜底，过滤过头会让线路断线。
 - 共线/贯通不再画黄色叠加层，只有 `via_directions` 声明的真实借道用橙色细虚线标出。
 - `drawMap()` 和换乘高亮都要跳过 `status === 'pending'` 的站。
+- **叠加层（高架/地面胶囊、独立计费轨道）必须按「连续 run」整条画**：一站一画会在每个中间站收一个 `stroke-linecap="round"` 圆头，长高架（北京西郊线最典型）会变成一串链条。`map.js` 用 `segD.replace(/^M/,"L")` 把同 run 各段拼成一条 `d`；`LineMapView` 用 `smoothRunPath(fromPair,toPair)`。带 `r0/r1` 的半段天然断开，单独成 run。
+- **叠加层宽度必须跟主线同源**：`map.js` 的主线 `stroke-width` 是 `pxAttr(lineStrokeScreenPx(k), k)`（除回 k 才是屏幕 px），叠加层曾经写死用户单位 1.55/0.7，放大到 k≈6 时主线 4px、胶囊 10px，整条高架糊成半透明色带。现在统一走 `refreshOverlayWidths()`，宽度 = 主线宽 × 倍数（底色 1.31 / 芯 0.63；计费底色 1.13 / 芯 0.5，与 `LineMapView` 的 10.5/8、5/8、9/8、4/8 对齐）。
+- **叠加层内芯用「本线颜色的浅色调」（`tintOf(color, 0.5)` / `tintColor(lineColor, 0.5f)`），不用纯白**：纯白把线路从中间劈断，看不出这段属于哪条线。高架胶囊和独立计费轨道同一口径。
+- 高架/地面与独立计费会撞在同一段（西郊线、磁浮线既是高架又单独计价）：两套宽窄不同的胶囊叠一起，端点错位会挤出白斑，所以 `farePairs` 必须排掉 `elevatedPairs`（JS 侧靠 `pd.__elevatedPairs`）。
+- 注意「站群圆光晕」在放大后会连成宽带，容易被误认成叠加层——判据：把叠加层宽度压到 0 重装，宽带不变就说明是站圆，不是叠加层。
 
 ### 4.9 电车与规划线的既有口径
 - **8 条有轨电车**（京 XJ 西郊线/YT1 亦庄T1、沪 SJT1/SJT2 松江、穗 THZ1 海珠/THP1/THP2 黄埔、深 LH 龙华）：全部 `special:true` 走 `specialLines` 扁平票价（松江/海珠/黄埔/龙华 2 元，西郊线/亦庄T1 3 元起 + ≥6km 4 元分段），无拥挤度规则（按 1.0 平峰），不走实测校准。**距离是 wiki 逐站里程或高德坐标直线 ×1.05 估算**，未经实测不要拿去比里程。`open_times` 缺 LH/SJT（回退全局）。SJT2 是环线（`is_loop`、B2 式双方向）。线路色是近似值，待校准。
@@ -418,3 +423,4 @@ python tools/release.py --tag v1.0.7 --name "v1.0.7 一句话" --notes-file tool
 | 12-03 | AK | **东莞地铁 1/2 号线并入深圳文件**（脱网口径、跨城同名消歧 `市民中心 (东莞)`）；**深圳 6 条城际**（穗深/机前/深大/大亚湾/深惠/深广中轴）；**广州 26 号线**（规划，32 站 70.8km）+ **8 条城际**；**北京市郊铁路 4 条 + 怀兴城际 + 京雄 R1**；新增 `overpass.py`（免费 OSM 坐标）、`inject_dg_metro.py`/`inject_sz_intercity.py`/`inject_gz26.py`/`inject_gz_intercity.py`/`inject_bj_rail.py`；修 `fetch_tiles.py` 双扩展名 bug；出 **v1.0.7** |
 | 12-03 | AL | **上海金山铁路**（56.4km/9 站，独立特线票价 3~10 元）；**广州 28 号线**（佛穗莞城际，鹭洲—新塘 17 站 69.852km，全 `is_future`）；**城际全量核实**：穗深城际补「东莞港/深圳机场北」、深大补「坪山」正名、大亚湾段补「响水河」、穗深广州段改回新白广 9 站、广佛肇补足 12 站（官方里程表）、广佛西环补两端枢纽、佛莞城际整条重建（7 站 36.681km）、东环「大石→大石东」独立建站；**修城际形状**：117 站坐标按 OSM 校正 + `waypoints` 接入真实线位（穗深 13 段/东环 12 段/穗深穗段 8 段/广清 3 段/金山 6 段/北京 S2·通密 5 段）；底图扩广州西界、上海南北界；新增 `fetch_rail_stations.py`/`fetch_rail_routes.py`/`dump_route.py`/`check_intercity_geom.py`/`inject_waypoints.py`/`rebuild_intercity.py`/`rescale_next.py`/`fix_gz_fd.py`；发现只有 `overpass.openstreetmap.fr` 有中国数据；出 **v1.0.8** |
 | 12-03 | AM | **票价分系统计费**：`price.systems[]` + `lines[].fare_system`（metro / intercity / suburban / tram / rail），跨系统默认分开结算、同系统由 `combine` 控制合并；`FareCalculator` 改用 `SysAccumulator`，`excludeSpecial` 分支也按系统分段；`tools/apply_fare_systems.py` 落数据，`route_planner.py` 同步；**无障碍设施重做**：删掉「每站都显示卫生间」的兜底，改 `accessibility` 为 toilets/nursing/elevators/ramps/helpPoints/extras 列表（区分付费区内外、按线路给具体位置），`tools/fetch_accessibility.py` 从北京/上海/深圳官网逐站抓（402/416/319 站），广州合肥无官网数据保持「暂无收录」；**新增 `ocr` flavor**（带 OCR 不带瓦片，60 MB）；出 **v1.1.0** |
+| 12-03 | AN | **高架区间连续化 + 叠加层宽度归一**：高架/地面胶囊从「一跳一画」改成按连续 run 拼一条 `d`（`map.js` 的 `segD.replace(/^M/,"L")`、`LineMapView` 的 `smoothRunPath(from,to)`），长高架不再是一串圆头链条；叠加层宽度由写死的用户单位改成「主线宽 × 倍数」并随缩放/高亮实时重算（`refreshOverlayWidths`），修掉放大后胶囊 10px、主线 4px 的糊团；**独立计费/高架的内芯改成「本线色浅调」**（`tintOf/tintColor(color, 0.5)`），中间那条线不再是纯白；出 **v1.1.1** |

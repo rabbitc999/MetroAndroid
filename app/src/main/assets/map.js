@@ -216,6 +216,28 @@ function lineStrokeScreenPx(k) {
     return historyMode ? px * 2.4 : px;
 }
 
+// 叠加层（高架/地面胶囊、独立计费轨道）宽度一律取「主线的倍数」，并随缩放实时重算。
+// 以前是写死的用户单位 1.55 / 0.7：主线按屏幕 px 反算 stroke-width，放大到 k≈6 时
+// 主线只有 4px、胶囊却变成 10px，整条高架糊成一条半透明色带，端点圆头也放大成一串圆点。
+// 倍数与 LineMapView 的 10.5/8、5/8、9/8、4/8 对齐，保证两套渲染一致。
+const ELEV_CASING_RATIO = 1.31, ELEV_CORE_RATIO = 0.63;
+const FARE_CASING_RATIO = 1.13, FARE_CORE_RATIO = 0.5;
+
+/** 按当前缩放刷新叠加层宽度：与主线同源（同缩放系数、同高亮收缩）。 */
+function refreshOverlayWidths(scaledWidth, isHighlight, dimFactor, highlightFactor, groupKey) {
+    const base = d => {
+        if (!isHighlight) return scaledWidth;
+        return (d && d.groupKey === groupKey) ? scaledWidth * highlightFactor
+                                              : scaledWidth * dimFactor;
+    };
+    [["ov-elev-casing", ELEV_CASING_RATIO], ["ov-elev-core", ELEV_CORE_RATIO],
+     ["ov-fare-casing", FARE_CASING_RATIO], ["ov-fare-core", FARE_CORE_RATIO]]
+        .forEach(pair => {
+            pathGroup.selectAll("." + pair[0])
+                .attr("stroke-width", d => base(d) * pair[1]);
+        });
+}
+
 /**
  * 站名避让：把互相压字的站名整条藏掉（换乘站优先保留）。
  *
@@ -761,6 +783,10 @@ function drawMap(data) {
                 visible: isDirectionVisible(dir),
                 dirIndex: idx,
                 dirObj: dir,
+                // 计价系统：metro 之外的（城际/市郊/有轨/国铁）都是独立结算，
+                // 画成轨道样式；不带上这个字段，1.1.0 把「独立计费」从
+                // specialLines 迁到 fare_system 之后，这些线路就丢了轨道标记。
+                fareSystem: lineInfo.fare_system || 'metro',
                 segmentTypes: dir.segment_types || [],
                 // 中间轨道形状点（通用机制）：[{after: "站名", points: [[lon,lat],...]}]
                 // 用于机场线分岔等真实线位整形；对向方向由 map.js 自动镜像。
@@ -1286,6 +1312,7 @@ function drawMap(data) {
             strokeWidth: 1.2,
             opacity: 1.0,
             segmentTypes: dir.segmentTypes || [],
+            fareSystem: dir.fareSystem || 'metro',
             effectiveStationNames: g.stationNames,
             smoothPoints: flat,
             pts: entries,
@@ -1390,8 +1417,24 @@ function drawMap(data) {
     // elevated / ground 画成「宽色底 + 浅色芯」胶囊，宽度明显大于地下实心线；
     // underground 不叠加（地下本来就是默认实心画法，无数据时也没有叠加层）。
     const segmentOverlayGroup = pathGroup.append("g").attr("class", "segment-overlay");
-    const ELEVATED_CASING_W = 1.55, ELEVATED_CORE_W = 0.7;
-    const OVERLAY_CORE_COLOR = '#FFFFFF';
+
+    /** 首帧宽度（updateStyles 之前）：按初始视角的主线宽换算。 */
+    const ovInitial = r => pxAttr(lineStrokeScreenPx(1), 1) * r;
+
+    // 叠加层内芯一律用「本线颜色的浅色调」，不用纯白：
+    // 内芯若用线路本色，就跟下面的线色底完全同色、等于看不见；
+    // 纯白则会把线路从中间劈断，看不出这段属于哪条线、还像断头。
+    const OVERLAY_CORE_COLOR = '#FFFFFF';   // 取色失败时的兜底
+    const OVERLAY_CORE_TINT = 0.5;          // 混入白色的比例：0=原色、1=纯白
+    function tintOf(hex, t) {
+        const c = d3.color(hex);
+        if (!c) return OVERLAY_CORE_COLOR;
+        const k = Math.max(0, Math.min(1, Number(t) || 0));
+        const r = Math.round(c.r + (255 - c.r) * k);
+        const g = Math.round(c.g + (255 - c.g) * k);
+        const b = Math.round(c.b + (255 - c.b) * k);
+        return 'rgb(' + r + ',' + g + ',' + b + ')';
+    }
 
     // 按站对名取该站的采样点并拼成 path d（缺采样返回空串）。
     // r0/r1（可选，0~1）：沿 from→to 采样序列的比例位置，用来画「区间内某一段」
@@ -1428,20 +1471,69 @@ function drawMap(data) {
         return "M" + out.map(p => p.join(",")).join("L");
     }
 
+    // 高架/地面区间按「连续 run」整条画，不要一站一段。
+    // 以前每个相邻站对单独成一条 path，round 端点会在每个站鼓出一个圆，
+    // 长高架（北京西郊线尤其明显）就被画成一串链条；两段圆头叠在一起还会挤出白斑。
+    const ELEVATED_TYPES = { elevated: 1, ground: 1 };
+    const pairKeyOf = (a, b) => (a < b ? a + "|" + b : b + "|" + a);
+
     pathData.forEach(pd => {
-        if (!pd.segmentTypes || pd.segmentTypes.length === 0) return;
+        const names = pd.effectiveStationNames || [];
+        if (!pd.segmentTypes || pd.segmentTypes.length === 0 || names.length < 2) return;
+
+        // 站对下标 -> 区间比例 [r0,r1]，null 表示整段
+        const perPair = new Map();
         pd.segmentTypes.forEach(seg => {
             if (!seg || !seg.from || !seg.to) return;
-            const segType = (seg.type || '').toLowerCase();
-            if (segType !== 'elevated' && segType !== 'ground') return;
-            const segD = pairPathD(pd, seg.from, seg.to, seg.r0, seg.r1);
-            if (!segD) return;
+            if (!ELEVATED_TYPES[(seg.type || '').toLowerCase()]) return;
+            const i = names.indexOf(seg.from), j = names.indexOf(seg.to);
+            if (i < 0 || j < 0 || Math.abs(i - j) !== 1) return;
+            const hasR = seg.r0 != null || seg.r1 != null;
+            const r0 = seg.r0 == null ? 0 : Number(seg.r0);
+            const r1 = seg.r1 == null ? 1 : Number(seg.r1);
+            const whole = (!hasR) || (r0 <= 0 && r1 >= 1);
+            perPair.set(Math.min(i, j), whole ? null : [r0, r1]);
+        });
+        if (perPair.size === 0) return;
+
+        // 记下来给「独立计费白芯」排除：高架胶囊已经画过的地方别再叠一层
+        pd.__elevatedPairs = new Set();
+        perPair.forEach((_, idx) => pd.__elevatedPairs.add(pairKeyOf(names[idx], names[idx + 1])));
+
+        // 连续整段合并成一条 run；带 r0/r1 的半段天然断开，单独成 run
+        const runs = [];
+        let cur = null;
+        for (let i = 0; i + 1 < names.length; i++) {
+            if (!perPair.has(i)) {
+                if (cur) { runs.push(cur); cur = null; }
+                continue;
+            }
+            const r = perPair.get(i);
+            if (r) {
+                if (cur) { runs.push(cur); cur = null; }
+                runs.push([{ i: i, r0: r[0], r1: r[1] }]);
+                continue;
+            }
+            if (!cur) cur = [];
+            cur.push({ i: i, r0: 0, r1: 1 });
+        }
+        if (cur) runs.push(cur);
+
+        runs.forEach(run => {
+            // 逐段取采样再首尾相接拼成一条 d，避免每段各自收一个圆头
+            let d = "";
+            run.forEach(p => {
+                const segD = pairPathD(pd, names[p.i], names[p.i + 1], p.r0, p.r1);
+                if (!segD) return;
+                d += d ? segD.replace(/^M/, "L") : segD;
+            });
+            if (!d) return;
             segmentOverlayGroup.append("path")
                 .datum(pd) // 绑定所属线路数据：updateStyles 高亮/路线模式会读 d.groupKey
-                .attr("class", "segment-overlay-path")
-                .attr("d", segD)
+                .attr("class", "segment-overlay-path ov-elev-casing")
+                .attr("d", d)
                 .attr("stroke", pd.color)
-                .attr("stroke-width", ELEVATED_CASING_W)
+                .attr("stroke-width", ovInitial(ELEV_CASING_RATIO))
                 .attr("fill", "none")
                 .attr("opacity", pd.isFuture ? 0.45 : 0.85)
                 .attr("stroke-linecap", "round")
@@ -1449,10 +1541,10 @@ function drawMap(data) {
                 .attr("pointer-events", "none");
             segmentOverlayGroup.append("path")
                 .datum(pd) // 同上：updateStyles 会读 d.groupKey
-                .attr("class", "segment-overlay-path")
-                .attr("d", segD)
-                .attr("stroke", OVERLAY_CORE_COLOR)
-                .attr("stroke-width", ELEVATED_CORE_W)
+                .attr("class", "segment-overlay-path ov-elev-core")
+                .attr("d", d)
+                .attr("stroke", tintOf(pd.color, OVERLAY_CORE_TINT))
+                .attr("stroke-width", ovInitial(ELEV_CORE_RATIO))
                 .attr("fill", "none")
                 .attr("opacity", pd.isFuture ? 0.4 : 0.85)
                 .attr("stroke-linecap", "round")
@@ -1461,9 +1553,10 @@ function drawMap(data) {
         });
     });
 
-    // --- 16a. 独立计费段白芯（通用：price.specialLines 驱动，所有线路生效） ---
-    // 独立计费区段（机场线 / 市郊铁路 / 有轨电车 / 磁浮等）画成「线色底 + 白芯」
-    // 的轨道样式，与官方图例里「市郊铁路」的画法一致。
+    // --- 16a. 独立计费段色芯（通用：price.specialLines 驱动，所有线路生效） ---
+    // 独立计费区段（机场线 / 市郊铁路 / 有轨电车 / 磁浮等）画成「线色底 + 浅色芯」
+    // 的轨道样式，与官方图例里「市郊铁路」的画法一致；内芯用本线颜色的浅色调，
+    // 不用纯白——纯白会把线路打断成两截，看不出这段属于哪条线。
     const fareOverlayGroup = pathGroup.append("g").attr("class", "fare-overlay");
     (function buildFareOverlay() {
         const rules = (data.price && Array.isArray(data.price.specialLines)) ? data.price.specialLines : [];
@@ -1480,9 +1573,14 @@ function drawMap(data) {
             }
         });
 
-        const FARE_CASING_W = 1.4, FARE_CORE_W = 0.55;
         pathData.forEach(pd => {
-            const rule = byLine.get(pd.lineId);
+            // 规则来源两处：price.specialLines 的区间/整线规则，以及整条线挂在
+            // 非地铁计价系统上（fare_system != metro）——后者是 1.1.0 之后
+            // 「独立计费」的主要表达方式，城际/市郊/有轨全靠它。
+            let rule = byLine.get(pd.lineId);
+            if (!rule && pd.fareSystem && pd.fareSystem !== 'metro') {
+                rule = { all: true, segRanges: [] };
+            }
             if (!rule) return;
             const names = pd.effectiveStationNames;
             // 展开覆盖站对集合（all:true 整线；分段规则按 from..to 区间展开）
@@ -1504,7 +1602,14 @@ function drawMap(data) {
                 });
             }
             if (covered.size === 0) return;
-            // 相邻 covered 站对合并成连续 run，逐 run 画两条（色底 + 白芯）
+            // 高架/地面胶囊已经画过的站对不再叠色芯——两套宽窄不同的胶囊叠在
+            // 同一段上，端点错位会挤出一串白斑（西郊线既高架又独立计费，最容易撞上）
+            if (pd.__elevatedPairs) {
+                pd.__elevatedPairs.forEach(k => covered.delete(k));
+                if (covered.size === 0) return;
+            }
+            // 相邻 covered 站对合并成连续 run，逐 run 画两条（色底 + 浅色芯）
+            const coreColor = tintOf(pd.color, OVERLAY_CORE_TINT);
             const runs = [];
             let cur = [];
             const flush = () => { if (cur.length >= 2) runs.push(cur); cur = []; };
@@ -1527,10 +1632,10 @@ function drawMap(data) {
                 const dd = "M" + run.map(p => p.join(",")).join("L");
                 fareOverlayGroup.append("path")
                     .datum(pd) // 绑定所属线路数据：updateStyles 高亮/路线模式会读 d.groupKey
-                    .attr("class", "fare-overlay-path")
+                    .attr("class", "fare-overlay-path ov-fare-casing")
                     .attr("d", dd)
                     .attr("stroke", pd.color)
-                    .attr("stroke-width", FARE_CASING_W)
+                    .attr("stroke-width", ovInitial(FARE_CASING_RATIO))
                     .attr("fill", "none")
                     .attr("opacity", pd.isFuture ? 0.45 : 0.95)
                     .attr("stroke-linecap", "round")
@@ -1538,10 +1643,10 @@ function drawMap(data) {
                     .attr("pointer-events", "none");
                 fareOverlayGroup.append("path")
                     .datum(pd) // 同上：updateStyles 会读 d.groupKey
-                    .attr("class", "fare-overlay-path")
+                    .attr("class", "fare-overlay-path ov-fare-core")
                     .attr("d", dd)
-                    .attr("stroke", OVERLAY_CORE_COLOR)
-                    .attr("stroke-width", FARE_CORE_W)
+                    .attr("stroke", coreColor)
+                    .attr("stroke-width", ovInitial(FARE_CORE_RATIO))
                     .attr("fill", "none")
                     .attr("opacity", pd.isFuture ? 0.4 : 0.9)
                     .attr("stroke-linecap", "round")
@@ -1874,6 +1979,8 @@ function updateStyles(k) {
 
     pathGroup.selectAll(".service-overlay path, .segment-overlay path, .fare-overlay path")
         .attr("opacity", d => isRoute || (isHighlight && d.groupKey !== currentHighlightGroupKey) ? 0.15 : 1);
+    // 叠加层宽度跟着主线走：放大/缩小、高亮收缩都同步，否则胶囊会脱离线宽
+    refreshOverlayWidths(scaledWidth, isHighlight, dimFactor, highlightFactor, currentHighlightGroupKey);
 
     // 线路样式
     pathElements
@@ -2018,6 +2125,8 @@ function applyStylesSmoothly(k) {
     // 线路样式（与原来完全一样）
     pathGroup.selectAll(".service-overlay path, .segment-overlay path, .fare-overlay path")
         .attr("opacity", d => isRoute || (isHighlight && d.groupKey !== currentHighlightGroupKey) ? 0.15 : 1);
+    // 叠加层宽度跟着主线走：放大/缩小、高亮收缩都同步，否则胶囊会脱离线宽
+    refreshOverlayWidths(scaledWidth, isHighlight, dimFactor, highlightFactor, currentHighlightGroupKey);
 
     pathElements
         .attr("stroke-width", d => {

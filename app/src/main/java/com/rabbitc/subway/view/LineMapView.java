@@ -31,6 +31,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  * 单条线路的示意图视图，用于显示线路走向、站点及高亮。
@@ -56,13 +58,19 @@ public class LineMapView extends View {
     private static final float TRANSFER_DOT_RING = 2f;
     private static final int TRANSFER_DOT_COLOR = 0xFFFFC107;
 
-    // 叠加层（高架/地面空心胶囊 + 独立计费白芯）宽度：按 map.js 的
+    // 叠加层（高架/地面空心胶囊 + 独立计费轨道）宽度：按 map.js 的
     // 线宽 1.2 : 底 1.9 : 芯 1.05 比例换算到主线 8f 的画布。
     private static final float OVERLAY_CASING_WIDTH = 10.5f;
     private static final float OVERLAY_CORE_WIDTH = 5f;
     private static final float FARE_CASING_WIDTH = 9f;
     private static final float FARE_CORE_WIDTH = 4f;
-    private static final int OVERLAY_CORE_COLOR = 0xFFFFFFFF;
+    /**
+     * 叠加层内芯混入白色的比例：内芯若用线路本色，就跟下面的线色底完全同色、
+     * 等于看不见；纯白又会把线路从中间劈断，看不出这段属于哪条线。
+     * 取「本线色的浅色调」：既一眼看出属于哪条线，又保留双线轨道的观感。
+     * 与 map.js 的 OVERLAY_CORE_TINT 保持一致。
+     */
+    private static final float OVERLAY_CORE_TINT = 0.5f;
 
     // ==================== 成员变量 ====================
     private final List<LineDirection> directions;
@@ -138,26 +146,41 @@ public class LineMapView extends View {
         overlayCasingPaint.setStrokeWidth(OVERLAY_CASING_WIDTH);
         overlayCasingPaint.setStrokeCap(Paint.Cap.ROUND);
         overlayCasingPaint.setStrokeJoin(Paint.Join.ROUND);
-        overlayCorePaint.setColor(OVERLAY_CORE_COLOR);
+        overlayCorePaint.setColor(tintColor(lineColor, OVERLAY_CORE_TINT));
         overlayCorePaint.setStyle(Paint.Style.STROKE);
         overlayCorePaint.setStrokeWidth(OVERLAY_CORE_WIDTH);
         overlayCorePaint.setStrokeCap(Paint.Cap.ROUND);
         overlayCorePaint.setStrokeJoin(Paint.Join.ROUND);
-        // 白芯不要纯白实心，85% 不透明度与 map.js 的叠加层口径一致
+        // 内芯不要纯色实心，85% 不透明度与 map.js 的叠加层口径一致
         overlayCorePaint.setAlpha(217);
 
-        // 独立计费段画笔：略窄的白芯轨道样式（与官方图例「市郊铁路」一致）
+        // 独立计费段画笔：线色底 + 本线色浅调内芯（轨道样式，与官方图例「市郊铁路」一致）
         fareCasingPaint.setColor(lineColor);
         fareCasingPaint.setStyle(Paint.Style.STROKE);
         fareCasingPaint.setStrokeWidth(FARE_CASING_WIDTH);
         fareCasingPaint.setStrokeCap(Paint.Cap.ROUND);
         fareCasingPaint.setStrokeJoin(Paint.Join.ROUND);
-        fareCorePaint.setColor(OVERLAY_CORE_COLOR);
+        fareCorePaint.setColor(tintColor(lineColor, OVERLAY_CORE_TINT));
         fareCorePaint.setStyle(Paint.Style.STROKE);
         fareCorePaint.setStrokeWidth(FARE_CORE_WIDTH);
         fareCorePaint.setStrokeCap(Paint.Cap.ROUND);
         fareCorePaint.setStrokeJoin(Paint.Join.ROUND);
         fareCorePaint.setAlpha(217);
+    }
+
+    /**
+     * 取线路色的浅色调：向白色混合。
+     *
+     * @param color        线路本色
+     * @param towardWhite  混入白色的比例，0 = 原色，1 = 纯白
+     * @return 同色相的浅色
+     */
+    private static int tintColor(int color, float towardWhite) {
+        float t = Math.max(0f, Math.min(1f, towardWhite));
+        int r = Math.round(Color.red(color) + (255 - Color.red(color)) * t);
+        int g = Math.round(Color.green(color) + (255 - Color.green(color)) * t);
+        int b = Math.round(Color.blue(color) + (255 - Color.blue(color)) * t);
+        return Color.rgb(r, g, b);
     }
 
     // ==================== 公共 API ====================
@@ -402,13 +425,13 @@ public class LineMapView extends View {
         }
     }
 
-    // ==================== 叠加层（高架/地面胶囊 + 独立计费白芯） ====================
+    // ==================== 叠加层（高架/地面胶囊 + 独立计费轨道） ====================
     /**
      * 在主线上叠加两类区段样式（与 map.js 同口径）：
      * <ul>
      * <li>segment_types 声明的 elevated / ground 相邻站对：空心胶囊（宽色底 + 浅色芯）；
      *     underground 即默认画法，不叠加；</li>
-     * <li>price.specialLines 声明的独立计费区段：白芯轨道样式（整线或 from..to 区间）。</li>
+     * <li>price.specialLines 声明的独立计费区段：本线色浅调内芯的轨道样式（整线或 from..to 区间）。</li>
      * </ul>
      * 子段取自与主线完全同源的平滑采样（站点 i 落在第 i * SMOOTH_SEGMENTS 个采样上），
      * 保证叠加层与主线逐点贴合。
@@ -444,7 +467,11 @@ public class LineMapView extends View {
             }
         }
 
-        // 2) 独立计费区段：price.specialLines 按 line 匹配，整线或 from..to 区间展开
+        // 2) 独立计费区段：两条来源并用
+        //    a. price.specialLines 按 line 匹配，整线或 from..to 区间展开；
+        //    b. 整条线挂在非地铁计价系统上（fare_system != metro）——1.1.0 把
+        //       「独立计费」迁到计价系统之后，城际/市郊/有轨只剩这一条线索，
+        //       不再认它的话金山铁路这类线路就彻底没有轨道标记了。
         Set<Integer> farePairs = new HashSet<>();
         DataCache cache = DataCache.getInstance();
         MetroData metroData = cache.getMetroData();
@@ -463,20 +490,74 @@ public class LineMapView extends View {
                 }
             }
         }
-        farePairs.removeAll(elevatedPairs.keySet()); // 高架胶囊已覆盖的段不再叠白芯
+        if (dir.lineID != null) {
+            String sys = cache.getFareSystemId(dir.lineID);
+            if (!"metro".equals(sys)) {
+                for (int i = 0; i < n - 1; i++) farePairs.add(i);
+            }
+        }
+        farePairs.removeAll(elevatedPairs.keySet()); // 高架胶囊已覆盖的段不再叠轨道芯
 
-        // 逐段取平滑采样子段绘制
-        for (Map.Entry<Integer, float[]> e : elevatedPairs.entrySet()) {
+        // 逐段取平滑采样子段绘制。连续高架合并成一条 run 再画：
+        // 一站一画会在每个中间站收一个圆头，长高架会被画成一串链条。
+        List<int[]> elevatedRuns = new ArrayList<>();      // {fromPair, toPair}
+        List<float[]> elevatedParts = new ArrayList<>();   // {pairIdx, r0, r1} 半段，天然断开
+        int runStart = -1, prevPair = -2;
+        for (Map.Entry<Integer, float[]> e : new TreeMap<>(elevatedPairs).entrySet()) {
+            int idx = e.getKey();
             float[] rr = e.getValue();
-            Path sub = smoothSubPath(samples, points, e.getKey(),
-                    rr == null ? 0f : rr[0], rr == null ? 1f : rr[1]);
+            if (rr != null) {
+                if (runStart >= 0) {
+                    elevatedRuns.add(new int[]{runStart, prevPair});
+                    runStart = -1;
+                }
+                elevatedParts.add(new float[]{idx, rr[0], rr[1]});
+                prevPair = -2;
+                continue;
+            }
+            if (runStart < 0) {
+                runStart = idx;
+            } else if (idx != prevPair + 1) {
+                elevatedRuns.add(new int[]{runStart, prevPair});
+                runStart = idx;
+            }
+            prevPair = idx;
+        }
+        if (runStart >= 0) {
+            elevatedRuns.add(new int[]{runStart, prevPair});
+        }
+
+        for (int[] run : elevatedRuns) {
+            Path sub = smoothRunPath(samples, points, run[0], run[1], 0f, 1f);
             if (sub != null) {
                 canvas.drawPath(sub, overlayCasingPaint);
                 canvas.drawPath(sub, overlayCorePaint);
             }
         }
-        for (Integer pairIdx : farePairs) {
-            Path sub = smoothSubPath(samples, points, pairIdx, 0f, 1f);
+        for (float[] part : elevatedParts) {
+            Path sub = smoothSubPath(samples, points, (int) part[0], part[1], part[2]);
+            if (sub != null) {
+                canvas.drawPath(sub, overlayCasingPaint);
+                canvas.drawPath(sub, overlayCorePaint);
+            }
+        }
+        // 独立计费轨道芯同样按连续 run 合并
+        List<int[]> fareRuns = new ArrayList<>();
+        int fStart = -1, fPrev = -2;
+        for (Integer idx : new TreeSet<>(farePairs)) {
+            if (fStart < 0) {
+                fStart = idx;
+            } else if (idx != fPrev + 1) {
+                fareRuns.add(new int[]{fStart, fPrev});
+                fStart = idx;
+            }
+            fPrev = idx;
+        }
+        if (fStart >= 0) {
+            fareRuns.add(new int[]{fStart, fPrev});
+        }
+        for (int[] run : fareRuns) {
+            Path sub = smoothRunPath(samples, points, run[0], run[1], 0f, 1f);
             if (sub != null) {
                 canvas.drawPath(sub, fareCasingPaint);
                 canvas.drawPath(sub, fareCorePaint);
@@ -492,17 +573,29 @@ public class LineMapView extends View {
      */
     private Path smoothSubPath(List<PointF> samples, List<PointF> points, int pairIdx,
                                float r0, float r1) {
-        int from = pairIdx * SMOOTH_SEGMENTS;
+        return smoothRunPath(samples, points, pairIdx, pairIdx, r0, r1);
+    }
+
+    /**
+     * 取 [fromPair, toPair] 这几段连续站对的平滑采样路径。
+     *
+     * <p>合并成一条 path 再画，是为了让圆头端点只出现在整段高架的两端，
+     * 而不是每个中间站都鼓一个圆——西郊线那种 20 多站连续高架，
+     * 一站一画会被画成一串链条。</p>
+     */
+    private Path smoothRunPath(List<PointF> samples, List<PointF> points,
+                               int fromPair, int toPair, float r0, float r1) {
+        int from = fromPair * SMOOTH_SEGMENTS;
         if (from < 0 || from >= samples.size()) return null;
-        int to = Math.min((pairIdx + 1) * SMOOTH_SEGMENTS, samples.size() - 1);
+        int to = Math.min((toPair + 1) * SMOOTH_SEGMENTS, samples.size() - 1);
         List<PointF> sub = new ArrayList<>();
         sub.add(samples.get(from));
         for (int i = from + 1; i <= to; i++) {
             sub.add(samples.get(i));
         }
         // 最后一段的终点采样缺失时，补精确站坐标（与主线缺口一致，胶囊能盖住）
-        if ((pairIdx + 1) * SMOOTH_SEGMENTS > to && pairIdx + 1 < points.size()) {
-            sub.add(points.get(pairIdx + 1));
+        if ((toPair + 1) * SMOOTH_SEGMENTS > to && toPair + 1 < points.size()) {
+            sub.add(points.get(toPair + 1));
         }
         if (sub.size() < 2) return null;
 
