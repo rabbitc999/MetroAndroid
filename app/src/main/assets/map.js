@@ -205,6 +205,23 @@ function labelScreenPx(k) {
     return Math.min(18, px * historyLabelScale());
 }
 
+// 只有值真的变了才写 DOM。
+// 缩放时每帧都会给 1500 个站圆、1500 个站名、上百条线路重设一遍属性，
+// 而 pxAttr 取整后大部分值其实没变——无谓的 setAttribute 会触发样式重算，
+// 是低端机上缩放卡顿的主要来源。
+const __attrCache = new WeakMap();
+function attrIfChanged(selection, name, compute) {
+    const fn = (typeof compute === "function") ? compute : () => compute;
+    selection.each(function (d, i) {
+        const v = fn(d, i);
+        let cache = __attrCache.get(this);
+        if (!cache) { cache = {}; __attrCache.set(this, cache); }
+        if (cache[name] === v) return;
+        cache[name] = v;
+        this.setAttribute(name, v);
+    });
+}
+
 // 站点圆：总览 2.8 px，随缩放平方根增长，限制 1.5~4.5。
 function stationRadiusScreenPx(k) {
     return Math.min(4.5, Math.max(1.5, 2.8 * Math.sqrt(relK(k))));
@@ -234,18 +251,33 @@ const ELEV_CASING_RATIO = 1.31, ELEV_CORE_RATIO = 0.63;
 const FARE_CASING_RATIO = 1.13, FARE_CORE_RATIO = 0.5;
 
 /** 按当前缩放刷新叠加层宽度：与主线同源（同缩放系数、同高亮收缩）。 */
+// 叠加层选择集缓存：每帧都 selectAll 一次要走 Sizzle 选择器 + 遍历，
+// 而叠加层只在 drawMap 里建一次，缓存下来直接用。
+let ovSelections = null;
+function overlaySelections() {
+    if (ovSelections && ovSelections.pathGroup === pathGroup) return ovSelections;
+    const pick = cls => pathGroup.selectAll("." + cls);
+    ovSelections = {
+        pathGroup: pathGroup,
+        elevCasing: pick("ov-elev-casing"),
+        elevCore: pick("ov-elev-core"),
+        fareCasing: pick("ov-fare-casing"),
+        fareCore: pick("ov-fare-core")
+    };
+    return ovSelections;
+}
+
 function refreshOverlayWidths(scaledWidth, isHighlight, dimFactor, highlightFactor, groupKey) {
     const base = d => {
         if (!isHighlight) return scaledWidth;
         return (d && d.groupKey === groupKey) ? scaledWidth * highlightFactor
                                               : scaledWidth * dimFactor;
     };
-    [["ov-elev-casing", ELEV_CASING_RATIO], ["ov-elev-core", ELEV_CORE_RATIO],
-     ["ov-fare-casing", FARE_CASING_RATIO], ["ov-fare-core", FARE_CORE_RATIO]]
-        .forEach(pair => {
-            pathGroup.selectAll("." + pair[0])
-                .attr("stroke-width", d => base(d) * pair[1]);
-        });
+    const sel = overlaySelections();
+    attrIfChanged(sel.elevCasing, "stroke-width", d => base(d) * ELEV_CASING_RATIO);
+    attrIfChanged(sel.elevCore, "stroke-width", d => base(d) * ELEV_CORE_RATIO);
+    attrIfChanged(sel.fareCasing, "stroke-width", d => base(d) * FARE_CASING_RATIO);
+    attrIfChanged(sel.fareCore, "stroke-width", d => base(d) * FARE_CORE_RATIO);
 }
 
 /**
@@ -300,6 +332,9 @@ let currentZoomK = 1;
 let currentMode = 'all'; // 'all' | 'highlight' | 'route'
 let currentHighlightGroupKey = 'all';
 let routeStationNames = [];
+/** 与 routeStationNames 同步的 Set：路线模式下每帧都要判「这个站在不在路线上」，
+ *  数组 includes 是线性扫描 × 1500 个站，换成 Set 才不拖帧。 */
+let routeStationSet = new Set();
 
 // 用于存储渲染上下文
 let svg, g, pathGroup, stationGroup, tempLineGroup;
@@ -968,14 +1003,14 @@ function drawMap(data) {
             // 缩放停下后再换瓦片层级，避免每一帧都重建 <image>
             basemapSchedule();
 
-            // 实时更新位置和大小（这些必须立即变化，否则视觉跳跃）
+            // 实时更新位置和大小（这些必须立即变化，否则视觉跳跃）。
+            // 这里是拖拽/缩放时每帧都跑的路径：1500 个站名 × 2 个属性 + 1500 个站圆，
+            // 无条件写 DOM 的话一帧四千多次 setAttribute，低端机直接掉帧。
+            // 换成「值变了才写」，同一档缩放里绝大多数属性其实没变。
             const labelPx = pxAttr(labelScreenPx(k), k);
-            stationLabels
-                .attr("y", d => d.y - labelPx)
-                .attr("font-size", labelPx + "px");
-
-            stationCircles
-                .attr("r", pxAttr(stationRadiusScreenPx(k), k));
+            attrIfChanged(stationLabels, "y", d => d.y - labelPx);
+            attrIfChanged(stationLabels, "font-size", () => labelPx + "px");
+            attrIfChanged(stationCircles, "r", d => pxAttr(stationRadiusOf(d, k), k));
 
             // 样式更新（透明度、宽度等）延迟合并
             if (!updateScheduled) {
@@ -1026,7 +1061,7 @@ function drawMap(data) {
             const pc = platformCoordLookup[stationName][lineId];
             return { x: xScale(pc.lon), y: yScale(pc.lat) };
         } else {
-            const st = stationData.find(d => d.name === stationName);
+            const st = stationByName.get(stationName);
             return st ? { x: st.x, y: st.y } : null;
         }
     }
@@ -1099,6 +1134,10 @@ function drawMap(data) {
     // - isFutureOnly：只属于当前模式不可见的方向；
     // - dirKeys 为空：站点表里有坐标、但没有任何方向引用它（西郊线、京雄城际等不在本图里的线路），
     //   这类站会渲染成一个孤零零的灰点 + 灰字，看着像"空站点"，直接不画。
+
+    // 站名 -> 站对象（getCoord 每建一条线都要查一次，原来用 find 是 O(n²)）
+    const stationByName = new Map();
+    stationData.forEach(d => stationByName.set(d.name, d));
 
     // 每个站到「最近的另一个站」的基准距离（初始视角屏幕 px）。
     // 放大后站圆半径封顶 4.5 px，而中心城区的站距可能只有 8~10 px，
@@ -2012,7 +2051,7 @@ function shouldRespondToEvent(station) {
         });
     }
     if (currentMode === 'route') {
-        return routeStationNames.includes(station.name);
+        return routeStationSet.has(station.name);
     }
     return true;
 }
@@ -2034,16 +2073,16 @@ function updateStyles(k) {
     refreshOverlayWidths(scaledWidth, isHighlight, dimFactor, highlightFactor, currentHighlightGroupKey);
 
     // 线路样式
+    attrIfChanged(pathElements, "stroke-width", d => {
+        if (isHighlight && d.groupKey === currentHighlightGroupKey) {
+            return scaledWidth * highlightFactor;
+        } else if (isHighlight) {
+            return scaledWidth * dimFactor;
+        } else {
+            return scaledWidth;
+        }
+    });
     pathElements
-        .attr("stroke-width", d => {
-            if (isHighlight && d.groupKey === currentHighlightGroupKey) {
-                return scaledWidth * highlightFactor;
-            } else if (isHighlight) {
-                return scaledWidth * dimFactor;
-            } else {
-                return scaledWidth;
-            }
-        })
         .attr("opacity", d => {
             if (isHighlight && d.groupKey === currentHighlightGroupKey) {
                 return 1;
@@ -2057,7 +2096,7 @@ function updateStyles(k) {
         });
 
     // 站点圆
-    stationCircles.attr("r", d => pxAttr(stationRadiusOf(d, k), k));
+    attrIfChanged(stationCircles, "r", d => pxAttr(stationRadiusOf(d, k), k));
     stationCircles.attr("opacity", d => {
         if (currentMode === 'all') {
             return d.isTransfer ? 1 : 0.5;
@@ -2070,7 +2109,7 @@ function updateStyles(k) {
             return belongs ? 1 : 0;
         }
         if (isRoute) {
-            return routeStationNames.includes(d.name) ? 1 : 0;
+            return routeStationSet.has(d.name) ? 1 : 0;
         }
         return 1;
     });
@@ -2081,7 +2120,7 @@ function updateStyles(k) {
             return d.isTransfer ? 1 : 0.2;
         }
         if (isRoute) {
-            return routeStationNames.includes(d.name) ? 1 : 0;
+            return routeStationSet.has(d.name) ? 1 : 0;
         }
         if (isHighlight) {
             const belongs = d.dirKeys.some(k => {
@@ -2115,7 +2154,7 @@ function updateStyles(k) {
                     return belongs ? 1 : 0;
                 }
                 if (isRoute) {
-                    return routeStationNames.includes(d.name) ? 1 : 0;
+                    return routeStationSet.has(d.name) ? 1 : 0;
                 }
                 return 1;
             });
@@ -2136,7 +2175,7 @@ function updateStyles(k) {
                     return belongs ? 1 : 0;
                 }
                 if (isRoute) {
-                    return routeStationNames.includes(d.name) ? 1 : 0;
+                    return routeStationSet.has(d.name) ? 1 : 0;
                 }
                 return 1;
             });
@@ -2178,16 +2217,16 @@ function applyStylesSmoothly(k) {
     // 叠加层宽度跟着主线走：放大/缩小、高亮收缩都同步，否则胶囊会脱离线宽
     refreshOverlayWidths(scaledWidth, isHighlight, dimFactor, highlightFactor, currentHighlightGroupKey);
 
+    attrIfChanged(pathElements, "stroke-width", d => {
+        if (isHighlight && d.groupKey === currentHighlightGroupKey) {
+            return scaledWidth * highlightFactor;
+        } else if (isHighlight) {
+            return scaledWidth * dimFactor;
+        } else {
+            return scaledWidth;
+        }
+    });
     pathElements
-        .attr("stroke-width", d => {
-            if (isHighlight && d.groupKey === currentHighlightGroupKey) {
-                return scaledWidth * highlightFactor;
-            } else if (isHighlight) {
-                return scaledWidth * dimFactor;
-            } else {
-                return scaledWidth;
-            }
-        })
         .attr("opacity", d => {
             if (isHighlight && d.groupKey === currentHighlightGroupKey) {
                 return 1;
@@ -2201,7 +2240,7 @@ function applyStylesSmoothly(k) {
         });
 
     // 站点圆
-    stationCircles.attr("r", d => pxAttr(stationRadiusOf(d, k), k));
+    attrIfChanged(stationCircles, "r", d => pxAttr(stationRadiusOf(d, k), k));
     stationCircles.attr("opacity", d => {
         if (currentMode === 'all') {
             return d.isTransfer ? 1 : 0.5;
@@ -2214,7 +2253,7 @@ function applyStylesSmoothly(k) {
             return belongs ? 1 : 0;
         }
         if (isRoute) {
-            return routeStationNames.includes(d.name) ? 1 : 0;
+            return routeStationSet.has(d.name) ? 1 : 0;
         }
         return 1;
     });
@@ -2225,7 +2264,7 @@ function applyStylesSmoothly(k) {
             return d.isTransfer ? 1 : 0.2;
         }
         if (isRoute) {
-            return routeStationNames.includes(d.name) ? 1 : 0;
+            return routeStationSet.has(d.name) ? 1 : 0;
         }
         if (isHighlight) {
             const belongs = d.dirKeys.some(k => {
@@ -2259,7 +2298,7 @@ function applyStylesSmoothly(k) {
                     return belongs ? 1 : 0;
                 }
                 if (isRoute) {
-                    return routeStationNames.includes(d.name) ? 1 : 0;
+                    return routeStationSet.has(d.name) ? 1 : 0;
                 }
                 return 1;
             });
@@ -2280,7 +2319,7 @@ function applyStylesSmoothly(k) {
                     return belongs ? 1 : 0;
                 }
                 if (isRoute) {
-                    return routeStationNames.includes(d.name) ? 1 : 0;
+                    return routeStationSet.has(d.name) ? 1 : 0;
                 }
                 return 1;
             });
@@ -2312,7 +2351,7 @@ function highlightLine(groupKey) {
     if (merged) {
         const points = merged.stationNames
             .map(name => {
-                const found = stationData.find(d => d.name === name);
+                const found = stationByName.get(name);
                 return found ? { x: found.x, y: found.y } : null;
             })
             .filter(p => p !== null);
@@ -2405,6 +2444,7 @@ function flattenSampleArrays(arrs) {
 function renderRouteTrack(stationNames, isRestore) {
     if (!isRestore) {
         routeStationNames = stationNames.slice();
+        routeStationSet = new Set(routeStationNames);
         currentMode = 'route';
         currentHighlightGroupKey = 'all';
     }
@@ -2412,7 +2452,7 @@ function renderRouteTrack(stationNames, isRestore) {
 
     const found = [];
     (stationNames || []).forEach(name => {
-        const st = stationData.find(d => d.name.trim() === String(name).trim());
+        const st = stationByName.get(String(name).trim());
         if (st) found.push({ name: st.name, x: st.x, y: st.y, dirKeys: st.dirKeys });
     });
 
@@ -2420,6 +2460,7 @@ function renderRouteTrack(stationNames, isRestore) {
         console.warn('路径站点不足');
         if (!isRestore && routeStationNames.length > 0) {
             routeStationNames = [];
+            routeStationSet = new Set();
             setAllMode();
         }
         return;
