@@ -237,9 +237,41 @@ async function boot() {
   await loadScript(new URL('history.js', ASSETS).href);
   ready = true;
   buildCityOptions();
-  // 自动选第一个可用城市，打开就能看到东西
-  const first = CITY_FILES[0];
+  // URL 参数（给自动截图用，见 README）：
+  //   ?city=北京&future=1&zoom=3.5&lon=116.41&lat=39.94
+  const q = new URLSearchParams(location.search);
+  if (q.get('future') === '1') document.getElementById('futureMode').checked = true;
+  const want = q.get('city');
+  const hit = CITY_FILES.find(c => c.key === want || c.file === want);
+  const first = hit || CITY_FILES[0];
   await loadCity(first.file, first.key);
+  applyViewFromQuery(q);
+}
+
+/* 把 ?zoom / ?lon / ?lat 换算成 d3.zoom 的 transform。
+   map.js 的 x/y 已经是「初始适配视角下的屏幕 px」，所以
+   translate = 视口中心 - 目标点 * k。 */
+function applyViewFromQuery(q) {
+  const zoom = parseFloat(q.get('zoom') || '');
+  if (!isFinite(zoom) || zoom <= 0) return;
+  const lon = parseFloat(q.get('lon') || '');
+  const lat = parseFloat(q.get('lat') || '');
+  if (!window.mapXScale || !window.mapYScale || !window.__zoom) {
+    // map.js 用 let 声明的全局在经典脚本里可直接按名访问；兜底再试一次 window
+    if (typeof mapXScale === 'undefined' || typeof mapYScale === 'undefined') return;
+  }
+  const svg = d3.select('#container svg');
+  const node = svg.node();
+  if (!node) return;
+  const w = node.clientWidth || window.innerWidth;
+  const h = node.clientHeight || window.innerHeight;
+  const X = (typeof mapXScale !== 'undefined') ? mapXScale : window.mapXScale;
+  const Y = (typeof mapYScale !== 'undefined') ? mapYScale : window.mapYScale;
+  const cx = isFinite(lon) ? X(lon) : X.invert(w / 2);
+  const cy = isFinite(lat) ? Y(lat) : Y.invert(h / 2);
+  svg.call(window.__zoom.transform,
+    d3.zoomIdentity.translate(w / 2 - cx * zoom, h / 2 - cy * zoom).scale(zoom));
+  document.documentElement.dataset.viewApplied = '1';
 }
 
 async function loadCity(fileName, label) {

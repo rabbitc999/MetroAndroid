@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import math
 import os
 import sys
 
@@ -67,7 +68,9 @@ OPERATORS = {
             "Description": "北京市城市轨道交通主要运营主体，负责1号线（含八通线）、2、3、5、6、7、8、9、10、11、12、13、15、18号线及亦庄线、房山线、昌平线、S1线的运营。",
             "LogoBase64": None,
             "Lines": ["B1", "B2", "B3", "B5", "B6", "B7", "B8", "B9", "B10", "B11",
-                      "B12", "B13", "B15", "B18", "CP", "FS", "S1", "YZ"],
+                      "B12", "B13", "B15", "B18", "CP", "FS", "S1", "YZ",
+                      # 规划线（2026-12 补登记，否则 unify 的「未分配运营公司」检查不过）
+                      "B28", "M101"],
         },
         {
             "Id": "MTR_BJ",
@@ -138,6 +141,20 @@ OPERATORS = {
             "Description": "负责亦庄新城现代有轨电车T1线的运营。",
             "LogoBase64": None,
             "Lines": ["YT1"],
+        },
+        {
+            "Id": "CR_BJ",
+            "Name": "中国铁路北京局集团有限公司",
+            "ShortName": "北京局集团",
+            "EnName": "China Railway Beijing Group",
+            "Country": "中国",
+            "City": "北京",
+            "Founded": 2017,
+            "Website": "https://www.12306.cn",
+            "Hotline": "12306",
+            "Description": "负责北京市郊铁路 S2 线、城市副中心线、怀柔—密云线、通密线，以及怀兴城际、京雄城际 R1 的运营。",
+            "LogoBase64": None,
+            "Lines": ["S2", "FZX", "HMX", "TMX", "HXX", "R1"],
         },
     ],
     "上海": [
@@ -253,6 +270,34 @@ OPERATORS = {
             "LogoBase64": None,
             "Lines": ["SJT1", "SJT2"],
         },
+        {
+            "Id": "SHMETRO",
+            "Name": "上海申通地铁集团有限公司",
+            "ShortName": "申通地铁",
+            "EnName": "Shanghai Shentong Metro Group",
+            "Country": "中国",
+            "City": "上海",
+            "Founded": 2000,
+            "Website": "https://www.shmetro.com",
+            "Hotline": "021-64370000",
+            "Description": "上海轨道交通的母公司；规划中的19、20、21、22（崇明线）、23号线由集团统一建设、后续分配运营。",
+            "LogoBase64": None,
+            "Lines": ["S19", "S20", "S21", "S22", "S23"],
+        },
+        {
+            "Id": "CR_SH",
+            "Name": "中国铁路上海局集团有限公司",
+            "ShortName": "上海局集团",
+            "EnName": "China Railway Shanghai Group",
+            "Country": "中国",
+            "City": "上海",
+            "Founded": 2017,
+            "Website": "https://www.12306.cn",
+            "Hotline": "12306",
+            "Description": "负责金山铁路（上海南—金山卫）的运营。",
+            "LogoBase64": None,
+            "Lines": ["JSR"],
+        },
     ],
     "广州": [
         {
@@ -265,10 +310,11 @@ OPERATORS = {
             "Founded": 1992,
             "Website": "https://www.gzmtr.com",
             "Hotline": "020-96891",
-            "Description": "负责广州市轨道交通1—14号线、18号线、21号线、22号线、24号线、广佛线（广州段）及APM线的运营。",
+            "Description": "负责广州市轨道交通1—14号线、18号线、21号线、22号线、24号线、26号线（规划）、28号线（佛穗莞城际，规划）、广佛线（广州段）及APM线的运营。",
             "LogoBase64": None,
             "Lines": ["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10",
-                      "G11", "G12", "G13", "G14", "G18", "G21", "G22", "G24", "GF", "APM"],
+                      "G11", "G12", "G13", "G14", "G18", "G21", "G22", "G24",
+                      "G26", "G28", "GF", "APM"],
         },
         {
             "Id": "FSMT",
@@ -298,6 +344,20 @@ OPERATORS = {
             "LogoBase64": None,
             "Lines": ["THZ1", "THP1", "THP2"],
         },
+        {
+            "Id": "GZCJ",
+            "Name": "广东城际铁路运营有限公司",
+            "ShortName": "广东城际",
+            "EnName": "Guangdong Intercity Railway",
+            "Country": "中国",
+            "City": "广州",
+            "Founded": 2019,
+            "Website": "https://www.gdcj.com",
+            "Hotline": "12306",
+            "Description": "负责广州东环、穗深、广清、广佛肇、佛莞、广花、芳白、广佛西环等城际线路的运营。",
+            "LogoBase64": None,
+            "Lines": ["DH", "SSGZ", "GQ", "GFZ", "FD", "GH", "FB", "GFXH"],
+        },
     ],
     "深圳": [
         {
@@ -310,10 +370,11 @@ OPERATORS = {
             "Founded": 1998,
             "Website": "https://www.szmc.net",
             "Hotline": "0755-88960600",
-            "Description": "深圳市城市轨道交通主要运营主体，负责1、2、3、5、6、7、9、10、11、12、13、14、16、20号线及6号线支线运营。",
+            "Description": "深圳市城市轨道交通主要运营主体，负责1、2、3、5、6、7、9、10、11、12、13、14、16、20号线及6号线支线运营；15、17、19、22、25、27、29、32号线为规划线，由集团统一建设。",
             "LogoBase64": None,
             "Lines": ["SZ1", "SZ2_8", "SZ3", "SZ5", "SZ6", "SZ6_Z", "SZ7", "SZ9",
-                      "SZ10", "SZ11", "SZ12", "SZ13", "SZ14", "SZ16", "SZ20"],
+                      "SZ10", "SZ11", "SZ12", "SZ13", "SZ14", "SZ16", "SZ20",
+                      "SZ15", "SZ17", "SZ19", "SZ22", "SZ25", "SZ27", "SZ29", "SZ32"],
         },
         {
             "Id": "MTR_SZ",
@@ -342,6 +403,48 @@ OPERATORS = {
             "Description": "负责龙华现代有轨电车示范线的运营。",
             "LogoBase64": None,
             "Lines": ["LH"],
+        },
+        {
+            "Id": "SZEAST",
+            "Name": "深圳市东部城市轨道交通投资建设有限公司",
+            "ShortName": "东部城轨",
+            "EnName": "Shenzhen Eastern Urban Rail",
+            "Country": "中国",
+            "City": "深圳",
+            "Founded": 2019,
+            "Website": None,
+            "Hotline": None,
+            "Description": "坪山区属国企，负责坪山云巴1号线的建设与运营。",
+            "LogoBase64": None,
+            "Lines": ["SZYB1"],
+        },
+        {
+            "Id": "DGJT",
+            "Name": "东莞轨道公交集团有限公司",
+            "ShortName": "东莞轨道",
+            "EnName": "Dongguan Rail Transit",
+            "Country": "中国",
+            "City": "东莞",
+            "Founded": 2009,
+            "Website": "https://www.dgjtjt.com.cn",
+            "Hotline": None,
+            "Description": "负责东莞轨道交通1号线、2号线的建设与运营（2026-06 由东莞市轨道交通有限公司更名成立）。",
+            "LogoBase64": None,
+            "Lines": ["DG1", "DG2"],
+        },
+        {
+            "Id": "GDCJ",
+            "Name": "广东城际铁路运营有限公司",
+            "ShortName": "广东城际",
+            "EnName": "Guangdong Intercity Railway",
+            "Country": "中国",
+            "City": "广州",
+            "Founded": 2019,
+            "Website": "https://www.gdcj.com",
+            "Hotline": "12306",
+            "Description": "负责穗深城际（含机前段）、深大城际（含大亚湾段）、深惠城际、深广中轴城际的运营。",
+            "LogoBase64": None,
+            "Lines": ["SS", "SSJQ", "SD", "SD2", "SH", "ZZ"],
         },
     ],
 }
@@ -743,6 +846,150 @@ def normalize_special(rule: dict) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# 线级轨道图校验（§13）
+# ---------------------------------------------------------------------------
+
+def _hav_km(a, b):
+    """两点大圆距离，km（与 tools/osm_tracks.py 同口径）。"""
+    R = 6371.0088
+    p1, p2 = math.radians(a[1]), math.radians(b[1])
+    dp = p2 - p1
+    dl = math.radians(b[0] - a[0])
+    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * R * math.asin(min(1.0, math.sqrt(h)))
+
+
+def _point_at_km(path, cd, km):
+    """折线上里程 km 处的经纬度（线性插值）。"""
+    if km <= 0:
+        return path[0]
+    if km >= cd[-1]:
+        return path[-1]
+    lo, hi = 0, len(cd) - 1
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if cd[mid] <= km:
+            lo = mid
+        else:
+            hi = mid
+    seg = cd[hi] - cd[lo]
+    t = (km - cd[lo]) / seg if seg > 0 else 0.0
+    return [path[lo][0] + (path[hi][0] - path[lo][0]) * t,
+            path[lo][1] + (path[hi][1] - path[lo][1]) * t]
+
+
+def check_geometry(lines, stations):
+    """校验 `lines[id].geometry`（线级轨道图）。
+
+    返回 (errors, warnings)：
+      · errors：结构性问题，必须拦住（轨道 id 重复、NaN、里程越界、同轨道里程不接续…）；
+      · warnings：站坐标离轨道较远（>400 m）。这不是几何的错，是站坐标本身的误差
+        （§13.7 的 114 处待修），只提示不改。
+
+    spans 是**按方向各存一条**的，所以「同轨道里程要接续」只能在方向内部顺着站序检查：
+    相邻两站都用同一条轨道时，下一段的 from_km 必须等于上一段的 to_km。
+    """
+    errors, warnings = [], []
+    station_xy = {s.get("name"): (s.get("lon"), s.get("lat")) for s in stations or []}
+    for lid, line in (lines or {}).items():
+        geom = line.get("geometry")
+        if not isinstance(geom, dict):
+            continue
+        lname = line.get("name") or lid
+        tracks = {}
+        for t in geom.get("tracks") or []:
+            tid = t.get("id")
+            path = t.get("path") or []
+            if not tid or tid in tracks:
+                errors.append("%s：轨道 id 缺失或重复（%r）" % (lname, tid))
+                continue
+            if len(path) < 2:
+                errors.append("%s/%s：顶点不足 2 个" % (lname, tid))
+                continue
+            ok = True
+            for i, p in enumerate(path):
+                if not (isinstance(p, list) and len(p) == 2 and
+                        all(isinstance(v, (int, float)) for v in p)):
+                    errors.append("%s/%s：第 %d 个顶点格式错" % (lname, tid, i))
+                    ok = False
+                    break
+                lon, lat = p
+                if not (math.isfinite(lon) and math.isfinite(lat)) or \
+                        not (-180 <= lon <= 180 and -90 <= lat <= 90):
+                    errors.append("%s/%s：第 %d 个顶点坐标非法（%r,%r）" % (lname, tid, i, lon, lat))
+                    ok = False
+                    break
+            if not ok:
+                continue
+            cd = [0.0]
+            for i in range(1, len(path)):
+                cd.append(cd[-1] + _hav_km(path[i - 1], path[i]))
+            total = cd[-1]
+            declared = t.get("length_km")
+            if declared is None or not isinstance(declared, (int, float)) or \
+                    abs(declared - total) > max(0.05, total * 0.02):
+                errors.append("%s/%s：length_km=%r 与实际 %.3f km 不符" % (lname, tid, declared, total))
+            tracks[tid] = (path, cd, total)
+
+        spans = {}
+        for sp in geom.get("spans") or []:
+            tid = sp.get("track")
+            if tid not in tracks:
+                errors.append("%s：span %s→%s 引用了不存在的轨道 %r"
+                              % (lname, sp.get("from"), sp.get("to"), tid))
+                continue
+            k1, k2 = sp.get("from_km"), sp.get("to_km")
+            total = tracks[tid][2]
+            if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (k1, k2)):
+                errors.append("%s：span %s→%s 里程非法（%r,%r）"
+                              % (lname, sp.get("from"), sp.get("to"), k1, k2))
+                continue
+            if not (0 <= k1 <= total + 0.01 and 0 <= k2 <= total + 0.01):
+                errors.append("%s：span %s→%s 里程越界（%.4f~%.4f，轨道长 %.3f）"
+                              % (lname, sp.get("from"), sp.get("to"), k1, k2, total))
+                continue
+            if abs(k2 - k1) < 1e-6:
+                errors.append("%s：span %s→%s 里程为零" % (lname, sp.get("from"), sp.get("to")))
+                continue
+            spans[(sp.get("from"), sp.get("to"))] = sp
+
+        # 方向内部：同轨道相邻两段必须首尾相接
+        for d in line.get("direction") or []:
+            if d.get("is_future"):
+                continue
+            names = [s.get("name") for s in d.get("station") or []]
+            prev = None   # (track, to_km)
+            for a, b in zip(names, names[1:]):
+                sp = spans.get((a, b))
+                if not sp:
+                    # OSM 缺站/缺段时这一段本来就没有 span，接续检查要从这里断开，
+                    # 否则会把「中间缺了一段」误报成里程跳变（6 号线郝家府就是这种）。
+                    prev = None
+                    continue
+                if prev and sp["track"] == prev[0]:
+                    if abs(sp["from_km"] - prev[1]) > 0.02:
+                        errors.append("%s/%s：%s→%s 与前一段里程不接续（%.4f vs %.4f）"
+                                      % (lname, d.get("id"), a, b, prev[1], sp["from_km"]))
+                prev = (sp["track"], sp["to_km"])
+
+        # 站坐标离轨道太远（只警告：这是站坐标误差，不是几何错误）
+        for sp in spans.values():
+            tid = sp["track"]
+            path, cd, _ = tracks[tid]
+            for end, km in (("from", sp["from_km"]), ("to", sp["to_km"])):
+                nm = sp.get(end)
+                xy = station_xy.get(nm)
+                if not xy or xy[0] is None:
+                    continue
+                p = _point_at_km(path, cd, km)
+                dist = _hav_km(p, xy) * 1000
+                if dist > 400:
+                    warnings.append("%s：%s 站坐标距轨道 %.0f m" % (lname, nm, dist))
+    # 去重（同一站会在两条方向 span 里各出现一次）
+    return errors, sorted(set(warnings))
+
+
+# ---------------------------------------------------------------------------
 # 主流程
 # ---------------------------------------------------------------------------
 
@@ -756,6 +1003,16 @@ def unify(path: str) -> dict:
 
     lines = data.get("lines") or {}
     order = list(lines.keys())
+
+    # 0. 线级轨道图校验（有 geometry 对象的城市才查；没生成轨道的城市直接跳过）
+    geo_errors, geo_warnings = check_geometry(lines, data.get("stations") or [])
+    if geo_errors:
+        head = "\n  ".join(geo_errors[:20])
+        raise SystemExit("%s 轨道几何校验未通过（%d 处）：\n  %s"
+                         % (key_city, len(geo_errors), head))
+    if geo_warnings:
+        print("%s 轨道几何提示：%d 处站坐标离轨道 >400 m（站坐标本身待修，不阻断）"
+              % (key_city, len(geo_warnings)))
 
     # 1. 方向 id 与线路字段集
     dir_key_to_id = build_direction_ids(lines, key_city)
