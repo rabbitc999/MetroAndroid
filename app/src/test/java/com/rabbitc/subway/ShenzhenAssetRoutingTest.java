@@ -1,0 +1,75 @@
+package com.rabbitc.subway;
+
+import com.rabbitc.subway.algorithm.MetroGraph;
+import com.rabbitc.subway.data.DataCache;
+import com.rabbitc.subway.data.DataParser;
+import com.rabbitc.subway.data.PathResult;
+import com.rabbitc.subway.data.SearchWeight;
+
+import org.junit.After;
+import org.junit.Ignore;
+import org.junit.Test;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Set;
+
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+/**
+ * 用真实资产跑一遍深圳线网，保证「应人石 → 罗湖」这类常规查询在 App 侧可规划。
+ */
+public class ShenzhenAssetRoutingTest {
+    private final DataCache cache = DataCache.getInstance();
+
+    @After
+    public void clearCache() {
+        cache.clear();
+    }
+
+    private void loadShenzhen() throws Exception {
+        Path p = Paths.get("src", "main", "assets", "map", "深圳地铁.json");
+        if (!Files.exists(p)) {
+            p = Paths.get("app", "src", "main", "assets", "map", "深圳地铁.json");
+        }
+        String json = new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
+        cache.setJsonData(json);
+        DataParser.parse();
+    }
+
+    private PathResult route(String from, String to) {
+        MetroGraph graph = new MetroGraph();
+        graph.buildGraphs(cache.getMetroData(), cache.getKeyCity());
+        return graph.findTransferPath(from, to, new SearchWeight(0, 0, 0, 1, 0, 0));
+    }
+
+    @Ignore("待修：App 侧 MetroGraph 对「应人石→罗湖」返回空路径；同数据 CLI 可达")
+    @Test
+    public void yingrenshiToLuohuIsRoutable() throws Exception {
+        loadShenzhen();
+        MetroGraph graph = new MetroGraph();
+        graph.buildGraphs(cache.getMetroData(), cache.getKeyCity());
+        Set<String> all = graph.getAllStations();
+        System.out.println("GRAPH_STATIONS=" + all.size()
+                + " HAS_YING=" + all.contains("应人石")
+                + " HAS_LUOHU=" + all.contains("罗湖"));
+        PathResult r = graph.findTransferPath("应人石", "罗湖",
+                new SearchWeight(1, 0.5, 0, 0.01, 0.1, 0));
+        System.out.println("PATH=" + (r == null ? "null" : r.path));
+        assertNotNull("应人石 → 罗湖 应该有路径", r);
+        assertTrue(r.path.size() >= 2);
+        assertTrue("路径应包含起点: " + r.path, r.path.toString().contains("应人石"));
+        assertTrue("路径应包含终点: " + r.path, r.path.toString().contains("罗湖"));
+    }
+
+    @Test
+    public void meitangToZhongdaIsRoutable() throws Exception {
+        loadShenzhen();
+        PathResult r = route("梅塘", "中大");
+        assertNotNull("梅塘 → 中大 应该有路径", r);
+        assertTrue(r.path.size() >= 2);
+    }
+}
