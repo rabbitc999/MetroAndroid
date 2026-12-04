@@ -94368,25 +94368,6 @@
  "labels": [],
  "zones": [],
  "run_time_calibration": [],
- "basemap": {
-  "dir": "../netmap/guangzhou/basemap",
-  "zmin": 10,
-  "zmax": 13,
-  "ext": "webp",
-  "source": "amap",
-  "attribution": "© 高德地图",
-  "bbox": [
-   112.42,
-   22.49,
-   113.84,
-   23.71
-  ],
-  "tile_size": 256,
-  "offset": [
-   0,
-   0
-  ]
- },
  "history": {
   "ops": [
    {
