@@ -46,7 +46,6 @@ public class ShenzhenAssetRoutingTest {
         return graph.findTransferPath(from, to, new SearchWeight(0, 0, 0, 1, 0, 0));
     }
 
-    @Ignore("待修：App 侧 MetroGraph 对「应人石→罗湖」返回空路径；同数据 CLI 可达")
     @Test
     public void yingrenshiToLuohuIsRoutable() throws Exception {
         loadShenzhen();
@@ -56,6 +55,14 @@ public class ShenzhenAssetRoutingTest {
         System.out.println("GRAPH_STATIONS=" + all.size()
                 + " HAS_YING=" + all.contains("应人石")
                 + " HAS_LUOHU=" + all.contains("罗湖"));
+        String dirKey = com.rabbitc.subway.utils.GraphKeyUtils.makeDirKey(
+                "SZ13", "李松蓢", "深圳湾口岸");
+        System.out.println("SZ13_0 dirKey=" + dirKey
+                + " dist应人石→百旺=" + graph.getDistanceInDirection(dirKey, "应人石", "百旺"));
+        System.out.println("应人石 dirs=" + com.rabbitc.subway.data.DataCache.getInstance()
+                .getStationIndex().get("应人石").lines.size());
+        System.out.println("FUTURE_YING=" + com.rabbitc.subway.utils.StationUtils.isFutureStation("应人石")
+                + " FUTURE_LUOHU=" + com.rabbitc.subway.utils.StationUtils.isFutureStation("罗湖"));
         PathResult r = graph.findTransferPath("应人石", "罗湖",
                 new SearchWeight(1, 0.5, 0, 0.01, 0.1, 0));
         System.out.println("PATH=" + (r == null ? "null" : r.path));
