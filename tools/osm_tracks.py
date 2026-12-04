@@ -84,13 +84,27 @@ OSM_FILE = {
     "上海": "G:/上海地铁~江苏地铁.json", "北京": "G:/北京地铁.json",
     "广州": "G:/广州地铁.json", "深圳": "G:/深圳地铁.json", "合肥": "G:/合肥地铁.json",
 }
-NET = {"上海": ["上海地铁"], "北京": ["北京地铁", "北京市郊铁路"], "广州": ["广州地铁"],
-       "深圳": ["深圳地铁"], "合肥": ["合肥轨道交通"]}
+NET = {"上海": ["上海地铁", "上海市域", "上海磁浮", "松江有轨电车"], "北京": ["北京地铁", "北京市郊铁路"],
+       "广州": ["广州地铁", "佛山地铁"], "深圳": ["深圳地铁", "东莞轨道交通", "深圳有轨电车"],
+       "合肥": ["合肥轨道交通"]}
+# 城际/市郊走 `waypoints` 手绘折线，不建线级轨道（折线模式会和 track 打架）。
+SKIP_LINES = {
+    "深圳": {"SS", "SSJQ", "SD", "SD2", "SH", "ZZ"},
+    # 广州：6 条城际 + 28 号线（佛穗莞城际）都走 waypoints；广州东环城际的
+    # `geometry: "polyline"` 是折线模式标记，不能被 track 对象覆盖。
+    # （芳白城际 FB、广花城际 GH 已从数据里删除，不再列。）
+    "广州": {"DH", "SSGZ", "GQ", "GFZ", "FD", "GFXH", "G28"},
+}
 URBAN = ("subway", "light_rail", "tram", "monorail", "metro")
+# 城际/快线有些是 route=railway（怀兴城际）、route=subway（京雄快线），
+# 名字明确时也收进来。
+EXTRA_REL_NAMES = ("怀兴城际线", "北京雄安R1线", "京雄快线")
+EXTRA_REL_LINE = {"HXX": "怀兴城际线", "R1": "北京雄安R1线"}
 GAP_KM = 0.6          # way 断口判定
 RDP_EPS_M = 6.0       # 抽稀容差（米）
 CHAIKIN = 2           # 平滑轮数
 SNAP_M = 400.0        # OSM stop 吸附到车站要素的距离上限
+APP_SNAP_M = 400.0    # OSM stop 吸附不到车站要素时，退而吸附到 App 站坐标的距离上限
 MAX_OFFSET_KM = 0.35  # 站离轨道超过这个距离算没对上
 MAX_ANCHOR_DM = 500.0 # OSM 锚点与 App 原坐标的最大允许偏差（超出视为误匹配）
 ALIGN_GAP = 0.55      # 序列对齐的间隙罚分
@@ -334,8 +348,8 @@ def _points_near_end(chain, end, within_km=1.0, max_pts=12):
     return out
 
 
-def _same_corridor(a, ea, b, eb, tol_m=120.0, within_km=1.0):
-    """接口之后两条链是否还共用同一条走廊（= Y 形分叉，不能缝成一条）。
+def _same_corridor(a, ea, b, eb, tol_m=120.0, within_km=5.0, min_shared_km=1.5):
+    """接口之后两条链是否还**长时间**共用同一条走廊（= Y 形分叉，不能缝成一条）。
 
     首都机场线的区间段（分叉点 → 北新桥）与主线在分叉点**各自走开**：一侧往西、
     一侧往东，接口之后没有重合 → 是断开的续接，应该缝起来。
@@ -343,25 +357,38 @@ def _same_corridor(a, ea, b, eb, tol_m=120.0, within_km=1.0):
     S2 线相反：「南口 → 沙城」和「南口 → 延庆」两支在接口（南口）之后还并线
     十几公里，缝起来会得到一条「延庆→南口→沙城」的假 103 km 链（里程虚高、
     沿线里程全错）。这种必须留成两条轨道。
+
+    **判据看的是重合长度，不是「接口附近有点重合」**：两条同线区间接在拐角处时，
+    拐角两侧 120 m 内会有少量点互相靠近，但只有几百米，不是 Y 形分叉。
     """
-    pa = _points_near_end(a, ea, within_km)
-    pb = _points_near_end(b, eb, within_km)
+    pa = _points_near_end(a, ea, within_km, max_pts=100000)
+    pb = _points_near_end(b, eb, within_km, max_pts=100000)
     if not pa or not pb:
         return False
+    pa = sample_chain(pa, 50.0)
     kx = 111320.0 * math.cos(math.radians(pa[0][1]))
     ky = 110540.0
     cell = max(tol_m, 60.0)
     grid = defaultdict(list)
     for lon, lat in pb:
         grid[(int(lon * kx / cell), int(lat * ky / cell))].append((lon, lat))
+    n = 0
     for lon, lat in pa:
         ci, cj = int(lon * kx / cell), int(lat * ky / cell)
+        hit = False
         for di in (-1, 0, 1):
             for dj in (-1, 0, 1):
                 for plon, plat in grid.get((ci + di, cj + dj), ()):
                     if math.hypot((plon - lon) * kx, (plat - lat) * ky) <= tol_m:
-                        return True
-    return False
+                        hit = True
+                        break
+                if hit:
+                    break
+            if hit:
+                break
+        if hit:
+            n += 1
+    return n * 0.05 >= min_shared_km
 
 
 def _chain_km(chain):
@@ -468,6 +495,11 @@ def dedupe_chains(chains, tol_m=150.0, q=0.90):
     """几何重合的链只保留长的那条（两个方向各画一套 way 会产出重影双线）。
 
     排序按**长度**而不是点数 —— 点数会被抽稀前的冗余顶点干扰。
+
+    **Y 形支线不能当重影去掉**：上海 10 号线两条支线在龙溪路分叉后共用
+    35 km 干线，短的那条 90% 的采样点都在干线 150 m 内，只看 q 分位数会被
+    误判成重复。判据补一条：候选链还有 >1.5 km 的「对方附近找不到的点」
+    就是真实分叉，保留。
     """
     if not chains:
         return []
@@ -481,12 +513,51 @@ def dedupe_chains(chains, tol_m=150.0, q=0.90):
         dup = False
         for ki in kept_idx:
             if chain_overlap(samples[i], samples[ki], kx, ky, tol_m, q) <= tol_m:
+                # 候选链有一截明显不在对方附近：可能是真分叉（10 号线支线），
+                # 也可能是同一对方向的局部线位偏差（深圳 7 号线上行线离下行
+                # 4.5 km）。前者有一个端点根本不在这条走廊上，后者两个端点都贴着。
+                if unique_km(samples[i], samples[ki], kx, ky, tol_m) > 1.5 and \
+                        _far_end(chains[i], chains[ki]):
+                    continue
                 dup = True
                 break
         if not dup:
             kept.append(chains[i])
             kept_idx.append(i)
     return kept
+
+
+def _far_end(a_chain, b_chain, max_km=0.5):
+    """a 的首/末点是否有一个离 b 超过 max_km（= 真分叉的终点，而不是走廊上的局部偏移）。"""
+    cd = cumdist(b_chain)
+    for p in (a_chain[0], a_chain[-1]):
+        _, off, _, _ = project(b_chain, cd, p[0], p[1])
+        if off > max_km * 1000.0:
+            return True
+    return False
+
+
+def unique_km(a_pts, b_pts, kx, ky, tol_m=150.0):
+    """a 的采样点里，离 b 超过 tol_m 的部分总长（采样间距 50 m）。"""
+    cell = max(tol_m, 60.0)
+    grid = defaultdict(list)
+    for lon, lat in b_pts:
+        grid[(int(lon * kx / cell), int(lat * ky / cell))].append((lon, lat))
+    n = 0
+    for lon, lat in a_pts:
+        ci, cj = int(lon * kx / cell), int(lat * ky / cell)
+        best = 1e18
+        for di in (-1, 0, 1):
+            for dj in (-1, 0, 1):
+                for plon, plat in grid.get((ci + di, cj + dj), ()):
+                    ddx = (plon - lon) * kx
+                    ddy = (plat - lat) * ky
+                    d = ddx * ddx + ddy * ddy
+                    if d < best:
+                        best = d
+        if math.sqrt(best) > tol_m:
+            n += 1
+    return n * 0.05
 
 
 # ------------------------------------------------------------------ OSM 载入
@@ -521,8 +592,9 @@ def load_osm(path):
             # 市郊铁路（S2/S6xx）在 OSM 里是 route=train，必须单独放进来；
             # 国铁的 train relation（network 为空）不要，否则会把京广线之类也捞进来。
             is_urban = route in URBAN
-            is_suburban = route == "train" and "市郊" in net
-            if is_urban or is_suburban:
+            is_suburban = route == "train" and ("市郊" in net or "市域" in net)
+            is_extra = t.get("name") in EXTRA_REL_NAMES
+            if is_urban or is_suburban or is_extra:
                 relations.append(e)
     # relation 里的 way 成员带内联几何。
     # **key 必须带成员序号**：同一个 way 在 route relation 里可能出现两次
@@ -539,6 +611,163 @@ def load_osm(path):
     return ways, way_by_id, stations, relations
 
 
+# 未开通线路的线位在 OSM 里不是 route relation，而是**带线路名的
+# railway=construction way**（2026-12 的北京截图里 22/28/M101/1 支线/3 号线/
+# 大兴机场线北延/怀兴/京雄快线都有）。名字和 App 线 id 的对照写在这里。
+CONSTRUCTION_ALIASES = {
+    "B22": ["北京地铁22号线"],
+    "B28": ["北京地铁28号线"],
+    "M101": ["北京地铁M101线"],
+    "B1": ["北京地铁1号线支线"],
+    "B3": ["北京地铁3号线"],
+    "DXJ": ["北京地铁大兴机场线北延"],
+    # 上海：19/20/21/22/23 号线只有施工线位；13 号线西/东延伸、12 号线、
+    # 15 号线南延伸在 OSM 里也是 construction way（relation 只到已通段）。
+    "S13": ["上海地铁13号线"],
+    "S12": ["上海地铁12号线"],
+    "S15": ["上海地铁15号线南延伸工程"],
+    "S19": ["上海轨道交通19号线"],
+    "S20": ["上海轨道交通20号线"],
+    "S21": ["上海地铁21号线"],
+    "S22": ["上海地铁22号线"],
+    "S23": ["上海地铁23号线"],
+    # 深圳：在建/规划线在 OSM 里只有 `railway=construction` 的 way；
+    # 13 号线北延、20 号线二期也在里面。
+    "SZ13": ["深圳地铁13号线"],
+    "SZ15": ["深圳地铁15号线"],
+    "SZ17": ["深圳地铁17号线"],
+    "SZ19": ["深圳地铁19号线"],
+    "SZ20": ["深圳地铁20号线二期"],
+    "SZ22": ["深圳地铁22号线"],
+    "SZ25": ["深圳地铁25号线"],
+    "SZ27": ["深圳地铁27号线"],
+    "SZ29": ["深圳地铁29号线"],
+    "SZ32": ["深圳地铁32号线"],
+    # 广州：8/12/13/18/22 号线的延伸段、24 号线、佛山 4/11 号线在 OSM 里是
+    # `railway=construction` 的 way；relation 只覆盖已通段。
+    "G8": ["广州地铁8号线", "广州地铁8号线北延段"],
+    "G12": ["广州地铁12号线"],
+    "G13": ["广州地铁13号线"],
+    "G18": ["广州地铁18号线", "广州地铁18号线南延段"],
+    "G22": ["广州地铁22号线"],
+    "G24": ["广州地铁24号线"],
+    "F4": ["佛山地铁4号线"],
+    "F11": ["佛山地铁11号线"],
+}
+CONSTRUCTION_GAP_KM = 1.2   # 施工 way 常被车站/区间切开，接缝比 relation 的大
+
+# 未来线借用别的线的实测线位（只给**未来方向**用）：
+#   · 新 18 号线西段（车公庄—西直门—…—西二旗—龙泽西）走的是**老 13 号线**的走廊，
+#     老 13 的 relation 就是它的实测线位；
+#   · 新 13 号线西段（龙泽西—东北旺—上地软件园—马连洼）反过来走**18 号线一期**的走廊。
+# 实测垂距：西直门 240 m、四道口 17 m、清华东路西口 193 m、龙泽西 132 m，
+# 都在吸附阈值内；车公庄不在老 13 上（1.0 km），用 FUTURE_CONNECTORS 补一段。
+BORROW_RELATIONS = {
+    "B18": [1667375, 1667376],   # 地铁 13 号线（东直门 ↔ 西直门）
+    "B13": [20010805, 20010820], # 北京地铁 18 号线一期（马连洼 ↔ 天通苑东）
+}
+FUTURE_CONNECTORS = {
+    # 目的线: [(站A, 站B), ...] —— 借来的线位没有覆盖的短接段
+    "B18": [("车公庄", "西直门")],
+}
+
+
+def load_construction_ways(path):
+    """OSM 里 `railway=construction` 的 way，按 `name` 分组 → {名字: [折线, ...]}。"""
+    d = json.load(open(path, encoding="utf-8"))
+    groups = defaultdict(list)
+    for e in d.get("elements", []):
+        if e.get("type") != "way":
+            continue
+        t = e.get("tags") or {}
+        if t.get("railway") != "construction" and not t.get("construction"):
+            continue
+        nm = t.get("name") or ""
+        g = e.get("geometry") or []
+        pts = [(p["lon"], p["lat"]) for p in g if p.get("lon") is not None]
+        if not nm or len(pts) < 2:
+            continue
+        groups[nm].append(pts)
+    return groups
+
+
+def construction_chains(groups, aliases, gap_km=CONSTRUCTION_GAP_KM, closed_loop=False):
+    """把某条线的施工 way 拼成链。
+
+    施工 way 没有 relation 的成员顺序，只能**按端点贪心缝合**（link_chains 本来就
+    是干这个的）；上下行分开画的两套会被 `_same_corridor` 判成共走廊而保持两条，
+    后面 dedupe_chains 会去掉重影。
+    """
+    if not aliases:
+        return []
+    ways = []
+    for nm, ws in groups.items():
+        if any(a in nm for a in aliases):
+            ways.extend(ws)
+    if not ways:
+        return []
+    chains = [list(w) for w in ways]
+    # 先展开环线（首尾重合）再按几何去重：上下行两条隧道各画一套时，
+    # 直接 link 会把两个闭合环在共同起点串成 64 km 的假链（上海/深圳 15 号线）。
+    chains = [simplify_chain(c) for c in chains]
+    chains = dedupe_chains(chains)
+    chains = link_chains(chains, gap_km=gap_km)
+    # 环线（`is_loop`）不能按往返切：深圳 15 号线施工线位就是一个闭合环，
+    # 切开后会变成两条半环（15.4 + 16.1 km），站点落在两条轨道上来回跳。
+    if not closed_loop:
+        chains = split_roundtrip(chains)
+    return [simplify_chain(c) for c in chains]
+
+
+def split_roundtrip(chains, near_km=1.5):
+    """把「A→…→B→…→A'」的往返链在折返点切成两段。
+
+    施工线位常是**上下行两条隧道各画一套**。link_chains 会在共同端点把
+    两条接成一条 84 km 的链（上海 22 号线崇明线就是：35.5 + 42.2 km 两条
+    约 40 km 的隧道接成 84 km，station pair 的 span 全是 2~30 倍的假绕行）。
+    relation 里的往返靠 `simplify_chain` 的「整链往返」判据（首尾重合 <40 m），
+    施工链的首尾常差几百米，所以这里按「首尾相近」单独处理：
+    在离起点最远的点切开，两段交给 dedupe 去留一条。
+
+    **首尾重合 <200 m 的是环线，不是往返**（深圳 15 号线施工线位就是一个
+    32 km 的闭合环），不能切。
+    """
+    out = []
+    for c in chains:
+        if len(c) < 4:
+            out.append(c)
+            continue
+        d_ends = hav_km(c[0][0], c[0][1], c[-1][0], c[-1][1])
+        total = cumdist(c)[-1]
+        if d_ends < 0.2:
+            out.append(c)
+            continue
+        if d_ends <= near_km and total > 2 * max(d_ends, 0.5) + 1.0:
+            best_i, best_d = 0, 0.0
+            for i, p in enumerate(c):
+                d = hav_km(c[0][0], c[0][1], p[0], p[1])
+                if d > best_d:
+                    best_i, best_d = i, d
+            a, b = c[:best_i + 1], c[best_i:]
+            if cumdist(a)[-1] > 0.3 and cumdist(b)[-1] > 0.3:
+                out.extend([a, b])
+                continue
+        out.append(c)
+    return out
+
+
+def chains_from_relations(rids, rels, ways, way_by_id):
+    """把指定 relation id 的 way 拼成链（用于给别的线借线位）。"""
+    wanted = set(rids or [])
+    chains = []
+    for r in rels:
+        if r["id"] not in wanted:
+            continue
+        for c in stitch_ordered(ordered_ways(r, ways, way_by_id)):
+            chains.append(simplify_chain(c))
+    return dedupe_chains(chains)
+
+
 def build_station_grid(stations):
     """车站要素的空间索引（0.05° 网格）。"""
     grid = defaultdict(list)
@@ -548,11 +777,16 @@ def build_station_grid(stations):
     return grid
 
 
-def relation_stops(rel, grid):
+def relation_stops(rel, grid, app_grid=None):
     """relation 的 stop 成员 → [(站名, lon, lat)]，**保持成员顺序**。
 
     OSM 的 stop 成员顺序就是线路顺序，是里程锚点的权威来源。
     stop 节点本身通常没有 name，要按坐标吸附到附近的车站要素。
+
+    `app_grid`：App 站坐标的兜底索引。上海那份导出只有 488 个带名车站要素，
+    3 号线 29 个 stop 里只有 11 个能吸到（中位距离 719 m），relation 因此匹配
+    不上（覆盖率闸门过不了）。App 站坐标与 OSM stop 的实测偏差中位 0 m、
+    最大 307 m，作为**命名**兜底足够可靠；线位/里程仍用 OSM stop 坐标。
     """
     out = []
     for m in rel.get("members") or []:
@@ -574,8 +808,19 @@ def relation_stops(rel, grid):
                         best, bd = (nm, lo, la), d
         if best and bd <= SNAP_M:
             out.append((best[0], best[1], best[2]))
-        else:
-            out.append((None, lon, lat))
+            continue
+        if app_grid:
+            for di in (-1, 0, 1):
+                for dj in (-1, 0, 1):
+                    for nm, lo, la in app_grid.get((gi + di, gj + dj), ()):
+                        d = hav_m(lon, lat, lo, la)
+                        if d < bd:
+                            best, bd = (nm, lo, la), d
+            if best and bd <= APP_SNAP_M:
+                # 名字来自 App，坐标仍用 OSM stop（线位锚点不能被 App 误差带偏）
+                out.append((best[0], lon, lat))
+                continue
+        out.append((None, lon, lat))
     return out
 
 
@@ -723,7 +968,8 @@ def color_dist(c1, c2):
 
 
 # ------------------------------------------------------------------ 主流程
-def match_relations(app_line, dirs, osm_rels, stops_cache, grid, min_f1=0.45, min_cov=0.5):
+def match_relations(app_line, dirs, osm_rels, stops_cache, grid, min_f1=0.45, min_cov=0.5,
+                    app_grid=None):
     """给一条 App 线（或**某一个方向**）找出对应的 OSM relation 列表。
 
     `min_cov` 是**覆盖率闸门**：候选 relation 的停靠站必须至少有这么大比例
@@ -731,19 +977,19 @@ def match_relations(app_line, dirs, osm_rels, stops_cache, grid, min_f1=0.45, mi
     这种共走廊线路配在一起（18 号线只跟 13 号线共用几个站，几何却是 13 号线的），
     加上顺序对齐的覆盖率就能挡掉。
     """
-    app_names = set()
-    for d in dirs:
-        app_names.update(d["names"])
     scored = []
     for r in osm_rels:
         t = r.get("tags") or {}
         key = r["id"]
         if key not in stops_cache:
-            stops_cache[key] = relation_stops(r, grid)
+            stops_cache[key] = relation_stops(r, grid, app_grid)
         stops = [s[0] for s in stops_cache[key] if s[0]]
         if not stops:
             continue
-        j = soft_f1(app_names, stops)
+        # F1 按**最匹配的那个方向**算，不按全方向并集：18 号线「现在 11 站 + 未来
+        # 19 站」的并集是 22 站，对 OSM 的 6 个 stop 只有 0.43 会被直接筛掉，
+        # 但它跟单个方向比是 0.71、几何就是这条线。
+        j = max((soft_f1(d["names"], stops) for d in dirs if d["names"]), default=0.0)
         if j < min_f1:
             continue
         cov = 0.0
@@ -787,19 +1033,35 @@ def _stations_on_track(tk, name, anchor, app_station, loose_anchor=None):
 
 def build_line_geometry(app_line, dirs, rels, ways, way_by_id, stations,
                         stops_cache, grid,
-                        rdp_eps=RDP_EPS_M, chaikin_iters=CHAIKIN):
-    """生成 tracks + spans，同时给出站坐标修正建议。"""
+                        rdp_eps=RDP_EPS_M, chaikin_iters=CHAIKIN,
+                        extra_chains=None, borrowed_chains=None, line_id=None):
+    """生成 tracks + spans，同时给出站坐标修正建议。
+
+    `extra_chains`：OSM 里没有 route relation 的线（未来线）从
+    `railway=construction` way 拼出来的链；有它时**未来方向也生成 spans**。
+    `borrowed_chains`：从别的线借来的实测线位（新 18 借老 13、新 13 借 18 一期），
+    单独成轨且**只给未来方向用**，不会让现在的运营方向误吸附到别人的轨道上。
+    """
+    extra_chains = list(extra_chains or [])
+    borrowed_chains = list(borrowed_chains or [])
+    has_future_track = bool(extra_chains or borrowed_chains)
+
     # 1. 收集所有 relation 的 way —— **每个 relation 按成员顺序单独拼接**！
     #    两个方向的 way 混在一起缝，会把「A 去 + A 回」接成一条 54 km 的假链
     #    （inject_waypoints.py 的注释就记着这个坑：拼出 157 km 的 56 km 线路）。
     chains = []
     for r in rels:
-        for c in stitch_ordered(ordered_ways(r, ways, way_by_id)):
-            chains.append(simplify_chain(c))     # 先去掉上下行往返
+        # 先在**单个 relation 内部**把断头接回去：深圳 7/9 号线的两个方向
+        # 各自在终点处断成「主线 + 末端一小段」（深大丽湖 2.65 km、太安 3.9 km），
+        # 断口 0.35~0.6 km。如果先跨 relation 去重，这两截末端会被当成
+        # 「只出现在一个方向」的重影删掉，剩下两条半截主线拼不成整条线。
+        cs = [simplify_chain(c) for c in stitch_ordered(ordered_ways(r, ways, way_by_id))]
+        chains.extend(link_chains(cs))
+    chains.extend(extra_chains)
     # 1b. 先去重：两个方向各一套 way 会产出近乎重合的双线
     #     （必须在缝合之前，否则回程链会跟主线+区间段串成 55 km 的往返假链）
     chains = dedupe_chains(chains)
-    # 1c. 再缝合：把被切开的区间段（联络线 / 首末段）接回主线
+    # 1c. 再缝合：把**不同 relation 之间**被切开的区间段（联络线 / 首末段）接回主线
     chains = link_chains(chains)
     # 1d. 缝合后可能产生新的重影，再去一次
     chains = dedupe_chains(chains)
@@ -814,6 +1076,15 @@ def build_line_geometry(app_line, dirs, rels, ways, way_by_id, stations,
         cd = cumdist(sm)
         tracks.append({"id": "T%d" % (i + 1), "path": sm, "length_km": round(cd[-1], 3),
                        "_cd": cd, "_raw": ch})
+
+    # 2b. 借来的线位：单独成轨并打 `_borrowed`，只给未来方向当候选
+    for ch in dedupe_chains([list(c) for c in borrowed_chains]):
+        simp = rdp(ch, rdp_eps)
+        sm = chaikin(simp, chaikin_iters)
+        cd = cumdist(sm)
+        tracks.append({"id": "T%d" % (len(tracks) + 1), "path": sm,
+                       "length_km": round(cd[-1], 3), "_cd": cd, "_raw": ch,
+                       "_borrowed": True})
 
     # 3. 站锚点：DP 对齐 App 站序与 OSM stop 序（双向）
     #    anchor[app_name] = (lon, lat, 来源)
@@ -858,22 +1129,50 @@ def build_line_geometry(app_line, dirs, rels, ways, way_by_id, stations,
                         if d1 < d0:
                             anchors[nm] = (lon, lat, "osm")
 
+    # 3.9 端点补站：OSM 链常止于站场咽喉，离站台几百米（密云北离链端 831 m），
+    # 不补的话终点站会因「离轨太远」丢掉 span。只挪链的首末点，不动中间线位。
+    line_stations = {nm for d in dirs for nm in d["names"]}
+    for tk in tracks:
+        path = tk["path"]
+        changed = False
+        for idx in (0, len(path) - 1):
+            pt = path[idx]
+            best = None
+            for nm in line_stations:
+                c = stations.get(nm)
+                if not c:
+                    continue
+                dd = hav_m(pt[0], pt[1], c[0], c[1])
+                if dd <= 1200 and (best is None or dd < best[0]):
+                    best = (dd, c)
+            if best:
+                path[idx] = best[1]
+                changed = True
+        if changed and "_cd" in tk:
+            tk["_cd"] = cumdist(path)
+
     # 4. 每个方向：给每个站找一条轨道 + 里程
     spans = []
     used_tracks = set()
     dir_report = []
     for d in dirs:
         names = d["names"]
-        if d.get("future"):
-            dir_report.append((d.get("id"), None, 0, 0.0, "规划线，不生成轨道"))
+        # 未来方向只有在 OSM 里找到实体线位（施工 way）时才出 spans；
+        # 没有实体轨道的规划方向继续跳过，免得区间高亮画到主线上。
+        # 有实体 relation 的线（怀兴/京雄快线在建但已入 OSM）即使未来方向也出 spans；
+        # 只有「纯规划、OSM 无实体轨道」的方向才跳过。
+        if d.get("future") and not has_future_track and not rels:
+            dir_report.append((d.get("id"), None, 0, 0.0, "规划方向，OSM 无实体轨道"))
             continue
+        # 借来的线位只服务未来方向；现在运营的方向不能拿别人的轨道做候选。
+        cand_tracks = tracks if d.get("future") else [t for t in tracks if not t.get("_borrowed")]
         # 4a. 逐站找最佳轨道（覆盖率最高、垂距最小）
         per_station = []
         for nm in names:
             st = stations.get(nm)
             a = anchors.get(nm)
             cands = []
-            for tk in tracks:
+            for tk in cand_tracks:
                 r = _stations_on_track(tk, nm, a[:2] if a else None, st, loose.get(nm))
                 if r is None:
                     continue
@@ -884,28 +1183,47 @@ def build_line_geometry(app_line, dirs, rels, ways, way_by_id, stations,
                 continue
             cands.sort(key=lambda c: c[0])
             per_station.append(cands)
-        # 4b. 站落在轨道上（垂距 ≤ 阈值）才算数
-        ok = [c[0] is not None and c[0][0] <= MAX_OFFSET_KM * 1000 for c in per_station]
+        # 4b. 站落在轨道上（垂距 ≤ 阈值）才算数。
+        #     未来线只有规划站坐标（OSM 没有 stop），施工线位与规划站常差几百米，
+        #     阈值放宽到 1.5 km；运营线仍是 350 m。
+        off_limit = 1.5 * 1000 if d.get("future") else MAX_OFFSET_KM * 1000
+        # 有施工线位的线（延伸段/规划线）：规划站坐标本身就是近似值，
+        # 施工线位与站坐标差几百米是常态（13 号线芳乐路 471 m），放宽到 1.5 km。
+        if has_future_track:
+            off_limit = max(off_limit, 1.5 * 1000)
+        if line_id in EXTRA_REL_LINE:
+            # 这两条线 OSM 里只有线位，站点坐标是规划/近似值，放宽到 6 km
+            off_limit = 6000.0
+        ok = [c[0] is not None and c[0][0] <= off_limit for c in per_station]
+        if not any(ok):
+            # relation 只有几何、没有 stop 名字时，退化为按 App 站坐标投影
+            ok = [True] * len(names)
         # 4c. 逐**站对**出 span：一条线可能有多条轨道（支线 / Y 形分叉 / 上下行分离），
         #     相邻两站必须落在**同一条**轨道上才算一段，换轨处留白。
         #     旧做法是「连续站段挑一条轨道覆盖整段」——S2 线这种 Y 形线
         #     （南口→沙城 / 南口→延庆）没有任何一条轨道能覆盖「延庆→康庄→沙城」，
         #     整段会被丢掉，于是整条线出不了 spans。
-        total_pairs = max(1, len(names) - 1)
+        # 环线方向的站表是「开到最后一站」，不会把起点再写一遍；闭合段
+        # （末站→首站）以前不生成 span，渲染时只能用直线补，和真实轨道围出
+        # 一个小环（2 号线 车公庄→西直门 就是这么来的）。这里补上闭合站对。
+        pair_idx = [(i, i + 1) for i in range(len(names) - 1)]
+        if d.get("loop") and len(names) >= 3:
+            pair_idx.append((len(names) - 1, 0))
+        total_pairs = len(pair_idx)
         covered = 0
-        for i in range(len(names) - 1):
-            if not (ok[i] and ok[i + 1]):
+        for i, j in pair_idx:
+            if not (ok[i] and ok[j]):
                 continue
             best = None
-            for tk in tracks:
-                a1, a2 = anchors.get(names[i]), anchors.get(names[i + 1])
+            for tk in cand_tracks:
+                a1, a2 = anchors.get(names[i]), anchors.get(names[j])
                 r1 = _stations_on_track(tk, names[i], a1[:2] if a1 else None,
                                         stations.get(names[i]), loose.get(names[i]))
-                r2 = _stations_on_track(tk, names[i + 1], a2[:2] if a2 else None,
-                                        stations.get(names[i + 1]), loose.get(names[i + 1]))
+                r2 = _stations_on_track(tk, names[j], a2[:2] if a2 else None,
+                                        stations.get(names[j]), loose.get(names[j]))
                 if r1 is None or r2 is None:
                     continue
-                if r1[1] > MAX_OFFSET_KM * 1000 or r2[1] > MAX_OFFSET_KM * 1000:
+                if r1[1] > off_limit or r2[1] > off_limit:
                     continue
                 if abs(r2[0] - r1[0]) < 0.005:
                     continue
@@ -917,7 +1235,7 @@ def build_line_geometry(app_line, dirs, rels, ways, way_by_id, stations,
             _, tk, k1, k2 = best
             used_tracks.add(tk["id"])
             covered += 1
-            spans.append({"track": tk["id"], "from": names[i], "to": names[i + 1],
+            spans.append({"track": tk["id"], "from": names[i], "to": names[j],
                           "from_km": round(k1, 4), "to_km": round(k2, 4),
                           "_i1": _vertex_at(tk, k1), "_i2": _vertex_at(tk, k2)})
         dir_report.append((d.get("id"), None, covered, 0.0,
@@ -926,26 +1244,19 @@ def build_line_geometry(app_line, dirs, rels, ways, way_by_id, stations,
     if not spans:
         return None
 
-    # 5. 把轨道顶点吸附到站点真实坐标（线要正好穿过站点标记）
-    #    用 **OSM 锚点**（OSM stop 坐标），不是 App 坐标 ——
-    #    App 的站坐标有真实误差（首都机场线「北新桥」偏西 1360 m），
-    #    吸到 App 坐标上会把轨道拉歪。
-    by_track = defaultdict(list)
+    # 5. **不再把轨道顶点吸到站坐标上**：站坐标偏 100~400 m 时，吸附会在站前
+    #    拉出一个尖角/回头弯。改成反向的：把「本线在站台上的实际位置」算成
+    #    轨道上对应里程的点，写进 stations[].platform_coords，渲染时站点落到
+    #    线上、轨道保持原样。
+    platform = {}
     for sp in spans:
-        by_track[sp["track"]].append(sp)
-    for tid, group in by_track.items():
-        tk = next(t for t in tracks if t["id"] == tid)
-        path = tk["path"]
-        for sp in group:
-            for key, idx in (("from", sp["_i1"]), ("to", sp["_i2"])):
-                a = anchors.get(sp[key])
-                target = (a[0], a[1]) if a else stations.get(sp[key])
-                if not target or idx >= len(path):
-                    continue
-                # 只有当这个顶点确实对应这个站（离得不远）才吸附
-                if hav_m(path[idx][0], path[idx][1], target[0], target[1]) <= 400:
-                    path[idx] = target
-        tk["_cd"] = cumdist(path)
+        tk = next(t for t in tracks if t["id"] == sp["track"])
+        for key, km in (("from", sp["from_km"]), ("to", sp["to_km"])):
+            nm = sp[key]
+            if not nm:
+                continue
+            lon, lat = _point_at_km(tk["path"], tk["_cd"], km)
+            platform[nm] = (lon, lat)
 
     out_tracks = []
     for tk in tracks:
@@ -967,8 +1278,40 @@ def build_line_geometry(app_line, dirs, rels, ways, way_by_id, stations,
             fixes[nm] = {"old": [round(st[0], 6), round(st[1], 6)],
                          "new": [round(lon, 6), round(lat, 6)],
                          "dist_m": round(dist, 1), "src": src}
+
+    # 7. 本线平台坐标：与站点原坐标差 >20 m 才有必要写
+    platform_out = []
+    for nm, (lon, lat) in platform.items():
+        st = stations.get(nm)
+        if not st:
+            continue
+        if hav_m(st[0], st[1], lon, lat) <= 20:
+            continue
+        platform_out.append({"station": nm, "line": line_id,
+                             "lon": round(lon, 6), "lat": round(lat, 6)})
+
     return {"tracks": out_tracks, "spans": out_spans,
-            "_fixes": fixes, "_dirs": dir_report, "_rejected": rejected}
+            "_fixes": fixes, "_dirs": dir_report, "_rejected": rejected,
+            "_platform": platform_out}
+
+
+def _point_at_km(path, cd, km):
+    """折线上里程 km 处的经纬度（线性插值）。"""
+    if km <= 0:
+        return path[0]
+    if km >= cd[-1]:
+        return path[-1]
+    lo, hi = 0, len(cd) - 1
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if cd[mid] <= km:
+            lo = mid
+        else:
+            hi = mid
+    seg = cd[hi] - cd[lo]
+    t = (km - cd[lo]) / seg if seg > 0 else 0.0
+    return (path[lo][0] + (path[hi][0] - path[lo][0]) * t,
+            path[lo][1] + (path[hi][1] - path[lo][1]) * t)
 
 
 def _vertex_at(tk, km):
@@ -980,6 +1323,42 @@ def _vertex_at(tk, km):
         if d < bd:
             bd, bi = d, i
     return bi
+
+
+def apply_platform_coords(app, platform_all, station_lines, stations_old):
+    """把本线平台坐标写进 `stations[].platform_coords`，并让单线站的坐标落线。
+
+    **不要写进 `stations[].lines[]`**：MetroGraph 只要有 lines 条目就不再走
+    「按方向站点表补全」的兜底，一条 StationLine 只能带一组 start/end，
+    反向方向的换乘边会丢。平台坐标只是渲染用，放独立字段最安全。
+
+    多线共站（西直门这类）只写平台坐标，主坐标不动——每条线在各平台显示
+    自己的点；只属于一条线的站（新线的新站、市郊独有站）直接把 `lon/lat`
+    挪到轨道上，免得站点标记离线路几百米。
+    """
+    by_name = {s["name"]: s for s in app.get("stations") or []}
+    n_plat = n_move = 0
+    for nm, per_line in platform_all.items():
+        st = by_name.get(nm)
+        if not st:
+            continue
+        coords = st.setdefault("platform_coords", {})
+        for lid, (lon, lat) in per_line.items():
+            coords[lid] = [round(lon, 6), round(lat, 6)]
+            n_plat += 1
+        pts = list(per_line.values())
+        if len(station_lines.get(nm, ())) != 1 or not pts:
+            continue
+        avg = (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+        old = stations_old.get(nm)
+        if not old:
+            continue
+        d = hav_m(old[0], old[1], avg[0], avg[1])
+        if 25 <= d <= 1500:
+            st["lon"], st["lat"] = round(avg[0], 6), round(avg[1], 6)
+            stations_old[nm] = (st["lon"], st["lat"])
+            n_move += 1
+    return n_plat, n_move
 
 
 def main():
@@ -994,61 +1373,130 @@ def main():
     ap.add_argument("--fix-stations", action="store_true",
                     help="同时把 stations[].lon/lat 修正到 OSM 锚点")
     ap.add_argument("--report", help="把详细报告写成 JSON")
+    ap.add_argument("--osm", help="改用指定的 OSM 导出文件（默认用内置的 G:/北京地铁.json）")
     args = ap.parse_args()
 
     app_path = os.path.join(APP_DIR, "%s地铁.json" % args.city)
-    osm_path = OSM_FILE[args.city]
+    osm_path = args.osm or OSM_FILE[args.city]
     app = json.load(open(app_path, encoding="utf-8"))
     ways, way_by_id, osm_stations, osm_rels = load_osm(osm_path)
+    construction = load_construction_ways(osm_path)
     grid = build_station_grid(osm_stations)
 
-    # 只保留本市 network 的 relation
+    # 只保留本市 network 的 relation。
+    # 注意：**network 为空的也要收**（亦庄T1、京雄 R1 这类没有 network 标签），
+    # 以前靠「名字以城市开头」兜底，结果「有轨电车 亦庄T1线」被漏掉。
     prefixes = NET[args.city]
     rels = []
     for r in osm_rels:
         t = r.get("tags") or {}
         net = t.get("network") or ""
+        route = t.get("route")
         if any(net.startswith(p) for p in prefixes) or \
-                (not net and (t.get("name") or "").startswith(args.city)):
+                (not net and route in URBAN) or \
+                (not net and (t.get("name") or "").startswith(args.city)) or \
+                (t.get("name") in EXTRA_REL_NAMES):
             rels.append(r)
 
     stations = {s["name"]: (s["lon"], s["lat"]) for s in app["stations"]}
+    # App 站坐标兜底索引：OSM 导出缺带名车站要素时，用它给 stop 成员命名
+    # （只取名字，坐标仍用 OSM stop，见 relation_stops）。
+    app_grid = build_station_grid({s["name"]: [(s["lon"], s["lat"])]
+                                   for s in app["stations"]})
+    # 每个站被哪些线服务（含未来方向），用来判断「能不能把站坐标直接挪到线上」：
+    # 只有该站只属于一条线时才挪；多线共站必须保留原坐标，靠 platform_coord 区分。
+    station_lines = defaultdict(set)
+    for _lid, _ln in app["lines"].items():
+        for _d in _ln.get("direction") or []:
+            for _s in _d.get("station") or []:
+                station_lines[_s["name"]].add(_lid)
     stops_cache = {}
     todo = args.lines or list(app["lines"].keys())
 
     print("%s：App %d 线，OSM %d relation" % (args.city, len(app["lines"]), len(rels)))
     ok = fail = 0
     report = {"city": args.city, "lines": {}, "station_fixes": {}}
+    platform_all = defaultdict(dict)   # station -> {lineId: (lon,lat)}
     for lid in todo:
         ln = app["lines"].get(lid)
         if not ln:
             continue
+        if lid in SKIP_LINES.get(args.city, ()):
+            print("  %-14s 城际/市郊走 waypoints，不建 geometry" % (ln.get("name") or lid))
+            continue
         dirs = []
         for d in ln.get("direction") or []:
             dirs.append({"id": d.get("id"), "future": bool(d.get("is_future")),
+                         "loop": bool(d.get("is_loop")),
                          "names": [s["name"] for s in d.get("station") or []]})
-        scored = match_relations(ln, dirs, rels, stops_cache, grid)
-        if not scored:
+        scored = match_relations(ln, dirs, rels, stops_cache, grid, app_grid=app_grid)
+        # 未来线在 OSM 里没有 route relation，但有带线路名的 railway=construction way
+        extra = construction_chains(construction, CONSTRUCTION_ALIASES.get(lid, []),
+                                    closed_loop=any(d.get("loop") for d in dirs))
+        if not scored and not extra and lid not in EXTRA_REL_LINE:
             print("  %-14s 无匹配" % (ln.get("name") or lid))
             fail += 1
             continue
-        top = scored[0]
-        used = [s for s in scored if s[1] >= top[1] - 0.15]
-        rel_ids = [s[3]["id"] for s in used]
-        # 按**方向**再各自匹配一次：一条 App 线可能有支线方向
-        # （1 号线八通支线、13 号线西二环支线），只靠整条线匹配会把它塞到主线上，
-        # 表现为该方向平均垂距上千米。线级轨道图本来就该有多条轨道。
-        rel_objs = {s[3]["id"]: s[3] for s in used}
-        for d in dirs:
-            sd = match_relations(ln, [d], rels, stops_cache, grid, min_f1=0.32)
-            if sd:
-                r = sd[0][3]
-                if r["id"] not in rel_objs:
-                    rel_objs[r["id"]] = r
-        rel_list = list(rel_objs.values())
-        rel_ids = list(rel_objs.keys())
+        if scored:
+            top = scored[0]
+            used = [s for s in scored if s[1] >= top[1] - 0.15]
+            # 按**方向**再各自匹配一次：一条 App 线可能有支线方向
+            # （1 号线八通支线、13 号线西二环支线），只靠整条线匹配会把它塞到主线上，
+            # 表现为该方向平均垂距上千米。线级轨道图本来就该有多条轨道。
+            rel_objs = {s[3]["id"]: s[3] for s in used}
+            for d in dirs:
+                sd = match_relations(ln, [d], rels, stops_cache, grid, min_f1=0.32,
+                                     app_grid=app_grid)
+                if sd:
+                    r = sd[0][3]
+                    if r["id"] not in rel_objs:
+                        rel_objs[r["id"]] = r
+            rel_list = list(rel_objs.values())
+            rel_ids = list(rel_objs.keys())
+        else:
+            rel_list, rel_ids = [], []
+        if not scored and lid in EXTRA_REL_LINE:
+            want = EXTRA_REL_LINE[lid]
+            cand = [r for r in rels if (r.get("tags") or {}).get("name") == want]
+            if cand:
+                rel_list, rel_ids = cand, [r["id"] for r in cand]
+        # 借别的线的实测线位（只给未来方向）：新 18 借老 13、新 13 借 18 一期；
+        # 车公庄—西直门这段谁都没有，用一条短接线补上。
+        borrowed = []
+        borrowed_rels = []
+        if BORROW_RELATIONS.get(lid):
+            borrowed += chains_from_relations(BORROW_RELATIONS[lid], rels, ways, way_by_id)
+            ids = set(BORROW_RELATIONS[lid])
+            borrowed_rels = [r for r in rels if r["id"] in ids]
+        for a, b in FUTURE_CONNECTORS.get(lid, []):
+            ca, cb = stations.get(a), stations.get(b)
+            if not (ca and cb):
+                continue
+            # 接线终点必须和后续 span 的锚点用**同一个坐标**：span 用 OSM 的 stop
+            # 坐标（西直门在 13 号线上偏 240 m），接线如果用 App 站坐标，投影出来
+            # 会差 100 多米，两段在站台处对不上，拼出一个小环。
+            target = cb
+            for r in borrowed_rels:
+                if r["id"] not in stops_cache:
+                    stops_cache[r["id"]] = relation_stops(r, grid, app_grid)
+                hit = next((s for s in stops_cache[r["id"]] if s[0] == b), None)
+                if hit:
+                    target = (hit[1], hit[2])
+                    break
+            end = target
+            best = None
+            for ch in borrowed:
+                cd = cumdist(ch)
+                km, off, i, t = project(ch, cd, target[0], target[1])
+                if off <= 600 and (best is None or off < best[0]):
+                    best = (off, _point_at_km(ch, cd, km))
+            if best:
+                end = best[1]
+            borrowed.append([ca, end])
         g = build_line_geometry(ln, dirs, rel_list, ways, way_by_id,
-                                stations, stops_cache, grid, args.eps, args.chaikin)
+                                stations, stops_cache, grid, args.eps, args.chaikin,
+                                extra_chains=extra, borrowed_chains=borrowed,
+                                line_id=lid)
         if not g:
             print("  %-14s 匹配 rel %s 但没建出轨道" % (ln.get("name") or lid, rel_ids))
             fail += 1
@@ -1056,9 +1504,23 @@ def main():
         fixes = g.pop("_fixes")
         dirs_rep = g.pop("_dirs")
         rejected = g.pop("_rejected")
+        plat = g.pop("_platform", [])
+        for item in plat:
+            platform_all[item["station"]][item["line"]] = (item["lon"], item["lat"])
+        # 只有施工线位的规划线：OSM 里常常只有一小段碎片（M101 只有 1.6 km / 3 段），
+        # 写进去会在地图上画出一条断线，宁可跳过并如实报告。
+        if not rel_ids:
+            total_pairs = sum(max(1, len(d["names"]) - 1) for d in dirs)
+            covered = sum(r[2] for r in dirs_rep)
+            if covered < total_pairs * 0.5:
+                print("  %-14s 施工线位只覆盖 %d/%d 段，跳过（OSM 里只有碎片）"
+                      % (ln.get("name") or lid, covered, total_pairs))
+                fail += 1
+                continue
         npts = sum(len(t["path"]) for t in g["tracks"])
-        print("  %-14s rel %-20s 轨道 %d 条 / %d 点 / %.1f km / spans %d%s" % (
-            ln.get("name") or lid, ",".join(str(x) for x in rel_ids),
+        src = ("rel " + ",".join(str(x) for x in rel_ids)) if rel_ids else "施工线位"
+        print("  %-14s %-20s 轨道 %d 条 / %d 点 / %.1f km / spans %d%s" % (
+            ln.get("name") or lid, src,
             len(g["tracks"]), npts, sum(t["length_km"] for t in g["tracks"]), len(g["spans"]),
             ("  站修正 %d" % len(fixes)) if fixes else ""))
         for did, tid, nst, avg_off, note in dirs_rep:
@@ -1079,7 +1541,9 @@ def main():
             # 新结构是对象，直接覆盖会把「折线」这个语义丢掉（城际跨度大，改回
             # Hermite 会被甩出弯）。转存成 geometry.polyline = true。
             old_geom = ln.get("geometry")
-            if isinstance(old_geom, str) and old_geom == "polyline":
+            if (isinstance(old_geom, str) and old_geom == "polyline") or \
+                    (isinstance(old_geom, dict) and old_geom.get("polyline")):
+                # 首次是字符串，之后再跑就是带 polyline 标志的对象，两种都要保住
                 g["polyline"] = True
             ln["geometry"] = g
             if args.fix_stations and fixes:
@@ -1092,10 +1556,14 @@ def main():
             print("      spans[:4]:", g["spans"][:4])
 
     if args.apply:
+        n_plat, n_move = apply_platform_coords(app, platform_all, station_lines, stations)
         with open(app_path, "w", encoding="utf-8", newline="\n") as fp:
             json.dump(app, fp, ensure_ascii=False, indent=1)
         print("已写回 %s（成功 %d 条，失败 %d 条%s）" % (
-            app_path, ok, fail, "，已修正站坐标" if args.fix_stations else ""))
+            app_path, ok, fail,
+            "，平台坐标 %d 处 / 站坐标落线 %d 处" % (n_plat, n_move)))
+        report["platform_coords"] = n_plat
+        report["stations_moved"] = n_move
     else:
         print("匹配成功 %d 条，失败 %d 条（未写盘，加 --apply 生效）" % (ok, fail))
 

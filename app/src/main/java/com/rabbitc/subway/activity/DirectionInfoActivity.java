@@ -58,6 +58,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Date;
 import java.util.HashSet;
@@ -99,6 +100,9 @@ public class DirectionInfoActivity extends BaseActivity {
     private String endStation;
     private final Set<String> fastStations = new HashSet<>();
     private int mLineColor; // 存放线路颜色，供后台线程计算使用
+    /** 环线基准方向：反方向展示时直接反转它的站序，避免有些线路数据没反转。 */
+    private String mLoopBaseDirId;
+    private List<DirectionStation> mLoopBaseStations;
     private LineMapView lineMapView;
     private StartEndBar startEndBar;
     private DragTipView tipBubble;
@@ -356,6 +360,17 @@ public class DirectionInfoActivity extends BaseActivity {
         result.displayList = buildDisplayList(mainDirs, mLineColor);
         attachTransferInfo(result.displayList, metroData.stations, linesObj, keyCity);
 
+        // 环线基准方向：取第一个可见环线方向，另一个方向展示时反转它
+        mLoopBaseDirId = null;
+        mLoopBaseStations = null;
+        for (Direction d : mainDirs) {
+            if (Boolean.TRUE.equals(d.isLoop) && !d.isFuture && d.station != null) {
+                mLoopBaseDirId = d.id;
+                mLoopBaseStations = d.station;
+                break;
+            }
+        }
+
         // 每个方向单独渲染一份站点列表，供方向选择器切换（含规划方向）
         result.directionDisplayLists = new ArrayList<>();
         result.directionLabels = new ArrayList<>();
@@ -371,7 +386,11 @@ public class DirectionInfoActivity extends BaseActivity {
             String origin = dir.start != null ? dir.start : "";
             String shortLabel;
             if (Boolean.TRUE.equals(dir.isLoop)) {
-                shortLabel = "环线";
+                boolean cw = mLoopBaseStations != null
+                        ? isLoopClockwise(mLoopBaseStations)
+                        : isLoopClockwise(dir.station);
+                if (mLoopBaseDirId != null && !mLoopBaseDirId.equals(dir.id)) cw = !cw;
+                shortLabel = cw ? "内环" : "外环";
             } else {
                 shortLabel = "开往 " + terminal;
             }
@@ -841,6 +860,20 @@ public class DirectionInfoActivity extends BaseActivity {
     }
 
     // ---------- 构建显示列表 ----------
+    /** 环线站序是否顺时针（按经纬度 shoelace，x=lon、y=lat）。 */
+    private boolean isLoopClockwise(List<DirectionStation> stations) {
+        if (stations == null || stations.size() < 3) return true;
+        Map<String, double[]> coords = DataCache.getInstance().getStationCoords();
+        double area = 0;
+        for (int i = 0; i + 1 < stations.size(); i++) {
+            double[] a = coords.get(stations.get(i).name);
+            double[] b = coords.get(stations.get(i + 1).name);
+            if (a == null || b == null) continue;
+            area += a[0] * b[1] - b[0] * a[1];
+        }
+        return area < 0;
+    }
+
     private List<DisplayItem> buildDisplayList(List<Direction> mainDirs, int lineColor) {
         List<DisplayItem> displayList = new ArrayList<>();
 
@@ -860,26 +893,32 @@ public class DirectionInfoActivity extends BaseActivity {
             boolean isLoop = Boolean.TRUE.equals(dir.isLoop);
             boolean isFuture = dir.isFuture;
             if (isFuture) continue;
+            // 未来会撤销的方向只在现在模式展示
+            if (FutureMode.isEnabled() && Boolean.TRUE.equals(dir.isFutureRemoved)) continue;
 
             String title = buildTitle(isLoop, mainCount, mainIndex, isFuture);
             String tag = buildLineTag();
             displayList.add(new DisplayItem(title, lineColor));
 
-            // ---- 根据起点/终点纬度判断是否需要反转 ----
-            String start = dir.start;
-            String end = dir.end;
+            // ---- 有些线路两个方向的数据没有反转：列表起点不是 dir.start 就翻过来 ----
             boolean reverse = false;
-            if (coords != null && coords.containsKey(start) && coords.containsKey(end)) {
-                double startLat = coords.get(start)[1];
-                double endLat = coords.get(end)[1];
-                if (startLat > endLat) {
-                    reverse = true;
-                }
+            if (dir.station != null && !dir.station.isEmpty() && dir.start != null) {
+                String first = dir.station.get(0).name;
+                String last = dir.station.get(dir.station.size() - 1).name;
+                reverse = !dir.start.equals(first) && dir.start.equals(last);
             }
 
-            List<DirectionStation> orderedStations = new ArrayList<>(dir.station);
-            if (reverse) {
-                Collections.reverse(orderedStations);
+            List<DirectionStation> orderedStations;
+            if (isLoop && mLoopBaseStations != null) {
+                orderedStations = new ArrayList<>(mLoopBaseStations);
+                if (mLoopBaseDirId != null && !mLoopBaseDirId.equals(dir.id)) {
+                    Collections.reverse(orderedStations);
+                }
+            } else {
+                orderedStations = new ArrayList<>(dir.station);
+                if (reverse) {
+                    Collections.reverse(orderedStations);
+                }
             }
 
             int index = 1;
@@ -899,21 +938,19 @@ public class DirectionInfoActivity extends BaseActivity {
             boolean isLoop = Boolean.TRUE.equals(dir.isLoop);
             boolean isFuture = dir.isFuture;
             if (!isFuture) continue;
+            // 规划/在建方向只在未来模式展示，否则现在模式也会列出丽泽→机场这类方向
+            if (!FutureMode.isEnabled()) continue;
 
             String title = buildTitle(isLoop, futureCount, futureIndex, isFuture);
             String tag = buildLineTag();
             displayList.add(new DisplayItem(title, lineColor));
 
-            // ---- 根据起点/终点纬度判断是否需要反转 ----
-            String start = dir.start;
-            String end = dir.end;
+            // ---- 有些线路两个方向的数据没有反转：列表起点不是 dir.start 就翻过来 ----
             boolean reverse = false;
-            if (coords != null && coords.containsKey(start) && coords.containsKey(end)) {
-                double startLat = coords.get(start)[1];
-                double endLat = coords.get(end)[1];
-                if (startLat > endLat) {
-                    reverse = true;
-                }
+            if (dir.station != null && !dir.station.isEmpty() && dir.start != null) {
+                String first = dir.station.get(0).name;
+                String last = dir.station.get(dir.station.size() - 1).name;
+                reverse = !dir.start.equals(first) && dir.start.equals(last);
             }
 
             List<DirectionStation> orderedStations = new ArrayList<>(dir.station);
@@ -1080,8 +1117,32 @@ public class DirectionInfoActivity extends BaseActivity {
         DataCache cache = DataCache.getInstance();
         MetroData metroData = cache.getMetroData();
         if (metroData == null) return;
-        Map<String, double[]> stationCoords = cache.getStationCoords();
-        if (stationCoords == null) return;
+        Map<String, double[]> baseCoords = cache.getStationCoords();
+        if (baseCoords == null) return;
+        // 多线共站：本线如果登记了站台坐标（stations[].platform_coords），
+        // 概览图优先用它——站点落在本线线位上，也不用为了对齐站点去拽轨道。
+        Map<String, double[]> stationCoords = new HashMap<>(baseCoords);
+        if (metroData.stations != null) {
+            for (Station st : metroData.stations.values()) {
+                if (st == null || st.name == null) continue;
+                double[] pc = null;
+                if (st.platformCoords != null) {
+                    pc = st.platformCoords.get(selectedLineId);
+                }
+                // 兼容 metro-lang 旧写法（lines[].platform_coord）
+                if (pc == null && st.lines != null) {
+                    for (StationLine sl : st.lines) {
+                        if (sl != null && selectedLineId.equals(sl.id) && sl.platformCoord != null) {
+                            pc = new double[]{sl.platformCoord.lon, sl.platformCoord.lat};
+                            break;
+                        }
+                    }
+                }
+                if (pc != null && pc.length >= 2) {
+                    stationCoords.put(st.name, new double[]{pc[0], pc[1]});
+                }
+            }
+        }
 
         Map<String, Line> linesObj = metroData.lines;
         if (linesObj == null) return;
@@ -1112,11 +1173,14 @@ public class DirectionInfoActivity extends BaseActivity {
             }
             LineDirection ld = new LineDirection(selectedLineId, start, end, stations, isFuture,
                     dir.segmentTypes);
-            ld.geometry = lineInfo.geometry;
+            // 方向上的 geometry 只表示「绘图模式」（字符串 "polyline"）；
+            // 线级轨道图是对象，单独传给 LineMapView（见 LineMapView 的 5 参构造）。
+            ld.geometry = (lineInfo.geometry != null && lineInfo.geometry.polyline)
+                    ? "polyline" : null;
             dirs.add(ld);
         }
 
-        lineMapView = new LineMapView(this, dirs, stationCoords, lineColor);
+        lineMapView = new LineMapView(this, dirs, stationCoords, lineColor, lineInfo.geometry);
         mapContainer.removeAllViews();
         mapContainer.addView(lineMapView);
     }

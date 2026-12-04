@@ -1,5 +1,6 @@
 package com.rabbitc.subway.data.json;
 
+import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
 
 import java.util.List;
@@ -62,10 +63,17 @@ public class Line {
     public String fareSystem;
 
     /**
-     * 绘图模式（JSON: "geometry"）。空/缺省 = Catmull-Rom 平滑曲线；
-     * "polyline" = 折线（形状点稀疏、站间距几十公里的城际/市郊线路用）。
+     * 绘图模式 / 线级轨道图（JSON: "geometry"）。
+     *
+     * <p>两种写法都合法，由 {@link LineGeometryAdapter} 兼容：
+     * <ul>
+     *   <li>字符串 "polyline"：折线模式（城际/市郊站距大时用）；</li>
+     *   <li>对象：{@code {tracks, spans}} 实测轨道几何（见 §13）。</li>
+     * </ul>
+     * 空/缺省 = Catmull-Rom 平滑曲线（按站坐标插值）。
      */
-    public String geometry;
+    @JsonAdapter(LineGeometryAdapter.class)
+    public LineGeometry geometry;
 
     /** 线路运行方向列表，每个方向包含该方向的站点序列和属性 */
     public List<Direction> direction;

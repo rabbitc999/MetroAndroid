@@ -76,6 +76,10 @@
     <option value="">— 选城市 —</option>
   </select>
 
+  <select id="lineSelect" title="只看某条线">
+    <option value="">全部线路</option>
+  </select>
+
   <button id="btnFile" title="也可以直接把 JSON 拖进窗口">打开 JSON…</button>
   <input type="file" id="fileInput" accept=".json,application/json" hidden />
 
@@ -163,7 +167,8 @@ const CITY_FILES = [
 function loadScript(src) {
   return new Promise((resolve, reject) => {
     const s = document.createElement('script');
-    s.src = src;
+    // 加时间戳绕开浏览器缓存：改完 map.js / JSON 后只按 F5 就能看到新效果
+    s.src = src + (src.indexOf('?') >= 0 ? '&' : '?') + 'v=' + Date.now();
     s.onload = () => resolve();
     s.onerror = () => reject(new Error('加载失败：' + src));
     document.body.appendChild(s);
@@ -245,7 +250,26 @@ async function boot() {
   const hit = CITY_FILES.find(c => c.key === want || c.file === want);
   const first = hit || CITY_FILES[0];
   await loadCity(first.file, first.key);
-  applyViewFromQuery(q);
+  // map.js 的 drawMap 末尾会 zoomToPoints(null) 做一次适配（带过渡动画），
+  // 立刻设置 transform 会被它盖掉；等动画结束再套 URL 里的视角。
+  setTimeout(() => applyViewFromQuery(q), 900);
+  // ?path=站1,站2,站3…（按顺序）→ 路线高亮，供路由截图
+  const routeNames = (q.get('path') || '').split(',').map(s => s.trim()).filter(Boolean);
+  document.documentElement.dataset.pathParamLen = String(routeNames.length);
+  if (routeNames.length >= 2) {
+    setTimeout(() => {
+      if (typeof drawPathFromAndroid === 'function') {
+        try {
+          drawPathFromAndroid(routeNames);
+          document.documentElement.dataset.pathApplied = '1';
+        } catch (e) {
+          document.documentElement.dataset.pathApplied = 'err:' + (e && e.message);
+        }
+      } else {
+        document.documentElement.dataset.pathApplied = 'missing';
+      }
+    }, 2600);
+  }
 }
 
 /* 把 ?zoom / ?lon / ?lat 换算成 d3.zoom 的 transform。
@@ -278,7 +302,7 @@ async function loadCity(fileName, label) {
   if (!ready) return;
   showLoading('正在加载 ' + (label || fileName) + ' …');
   try {
-    const res = await fetch(MAP_DIR + encodeURIComponent(fileName));
+    const res = await fetch(MAP_DIR + encodeURIComponent(fileName), { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const text = await res.text();
     render(text, fileName);
@@ -291,6 +315,38 @@ async function loadCity(fileName, label) {
   }
 }
 
+/* 线路单选：选一条线就只高亮这条线，选「全部线路」恢复。
+   也支持 ?line=<线 id> 直接预选（截图用）。 */
+function fillLineSelect(root) {
+  const sel = document.getElementById('lineSelect');
+  if (!sel) return;
+  const lines = (root && root.lines) || {};
+  const future = document.getElementById('futureMode').checked;
+  const prev = sel.value;
+  // 按当前时间轴过滤：现在模式只列「有非未来方向」的线，未来模式只列「没被撤销」的线
+  const isVisible = ln => (ln.direction || []).some(d => future
+    ? !d.is_future_removed
+    : !d.is_future);
+  const items = Object.entries(lines)
+    .filter(([, ln]) => isVisible(ln))
+    .map(([id, ln]) => ({ id, name: (ln && ln.name) || id }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'zh'));
+  sel.innerHTML = '<option value="">全部线路</option>' +
+    items.map(x => '<option value="' + x.id + '">' + x.name + '</option>').join('');
+  sel.onchange = () => {
+    if (typeof highlightLinesFromAndroid === 'function') {
+      highlightLinesFromAndroid(sel.value ? [sel.value] : []);
+    }
+  };
+  const q = new URLSearchParams(location.search);
+  const want = q.get('line') || prev;
+  if (want && lines[want] && isVisible(lines[want])) {
+    sel.value = want;
+  }
+  // 重新渲染后把之前选中的线恢复高亮
+  if (sel.value) sel.onchange();
+}
+
 function render(jsonText, sourceName) {
   const root = toAndroidShape(jsonText);
   retargetBasemap(root);
@@ -300,6 +356,7 @@ function render(jsonText, sourceName) {
   lastSource = sourceName || '';
   // map.js 的入口：第二个参数决定现在/未来模式
   loadDataFromAndroid(root, mode, MAP_DIR);
+  fillLineSelect(root);
   // 画完把当前缩放同步到读数
   attachZoomObserver();
   requestAnimationFrame(() => syncZoomLabel());

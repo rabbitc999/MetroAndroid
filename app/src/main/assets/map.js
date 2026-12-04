@@ -149,6 +149,11 @@ function directionTangents(pts, isLoop) {
         m[0] = { x: pts[1].x - pts[0].x, y: pts[1].y - pts[0].y };
         m[n - 1] = { x: pts[n - 1].x - pts[n - 2].x, y: pts[n - 1].y - pts[n - 2].y };
     }
+    // 切向量收一半：短区间 + 大转角时，整弦长的切向量会把曲线甩出一个回头弯
+    // （亦庄 T1 屈庄—老观里 那种小环）。收一半后仍平滑，但不会过冲。
+    for (let i = 0; i < n; i++) {
+        m[i] = { x: m[i].x * 0.55, y: m[i].y * 0.55 };
+    }
     return m;
 }
 
@@ -169,6 +174,109 @@ function hermiteSample(A, B, ma, mb, seg) {
             h00 * A.y + h10 * ma.y + h01 * B.y + h11 * mb.y
         ]);
     }
+    return out;
+}
+
+/**
+ * 绘图模式字符串。线级轨道图（geometry 对象）本身不是绘图模式，只认它的
+ * polyline 标志；老口径 geometry: "polyline" 字符串原样返回。
+ */
+function geometryModeOf(dir, lineInfo) {
+    const g = dir.geometry || (lineInfo && lineInfo.geometry);
+    if (typeof g === 'string') return g;
+    if (g && typeof g === 'object' && g.polyline) return 'polyline';
+    return '';
+}
+
+/** 两个方向的站序是否互为镜像（同一条线只画一个方向的判据）。 */
+function isMirrorStationSeq(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+        if (a[i] !== b[b.length - 1 - i]) return false;
+    }
+    return true;
+}
+
+/** 两点间大圆距离（km），与 tools/osm_tracks.py 的 hav_km 同口径。 */
+function kmBetweenLonLat(a, b) {
+    const R = 6371.0088;
+    const p1 = a[1] * Math.PI / 180, p2 = b[1] * Math.PI / 180;
+    const dp = p2 - p1;
+    const dl = (b[0] - a[0]) * Math.PI / 180;
+    const h = Math.sin(dp / 2) * Math.sin(dp / 2) +
+        Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+/** 轨道顶点的累计里程（km），缓存在 track 上。 */
+function trackCumKm(track) {
+    if (track.__cd && track.__cd.length === track.path.length) return track.__cd;
+    const cd = [0];
+    for (let i = 1; i < track.path.length; i++) {
+        cd.push(cd[i - 1] + kmBetweenLonLat(track.path[i - 1], track.path[i]));
+    }
+    track.__cd = cd;
+    return cd;
+}
+
+/** 轨道上里程 km 处的经纬度（线性插值）。 */
+function trackPointAtKm(track, km) {
+    const pts = track.path, cd = trackCumKm(track);
+    if (km <= cd[0]) return pts[0];
+    if (km >= cd[cd.length - 1]) return pts[pts.length - 1];
+    let lo = 0, hi = cd.length - 1;
+    while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1;
+        if (cd[mid] <= km) lo = mid; else hi = mid;
+    }
+    const seg = cd[hi] - cd[lo];
+    const t = seg > 0 ? (km - cd[lo]) / seg : 0;
+    return [pts[lo][0] + (pts[hi][0] - pts[lo][0]) * t,
+            pts[lo][1] + (pts[hi][1] - pts[lo][1]) * t];
+}
+
+/**
+ * 按 spans 的里程区间裁剪轨道：[fromKm, toKm]（可反序）。
+ * 返回 [[lon,lat], ...]，顺序与 from→to 一致（反序时整体反转）。
+ *
+ * 环线的轨道是一条首尾相接的链，站对可能正好跨在链的接缝上（10 号线
+ * 「首经贸→丰台站」、2 号线「车公庄→西直门」）。这时两点的里程差接近整条
+ * 轨道长度，直接切会绕整圈——按「短边」拆成两段接起来。
+ *
+ * 轨道几何已经在 tools/osm_tracks.py 里做过 Chaikin 平滑，这里**不再套曲线**，
+ * 直接沿线取点，避免二次平滑把真实线位甩出凸包。
+ */
+function trackSlicePoints(track, fromKm, toKm, isLoop) {
+    const cd = trackCumKm(track);
+    const total = cd[cd.length - 1];
+    const d = toKm - fromKm;
+    // 只有环线才存在「首尾接缝」；非环线上长区间（大兴新城→大兴机场 25 km >
+    // 半条线 19 km）是正常的长段，按短边绕会画出「绕回起点再跳过去」的假线。
+    if (isLoop && d > total / 2) {
+        // 短边走反方向：from→0，再从末端→to
+        const a = sliceLinear(track, fromKm, 0);
+        const b = sliceLinear(track, total, toKm);
+        return a.concat(b.slice(1));
+    }
+    if (isLoop && -d > total / 2) {
+        // 短边顺着走到末端，再从 0→to
+        const a = sliceLinear(track, fromKm, total);
+        const b = sliceLinear(track, 0, toKm);
+        return a.concat(b.slice(1));
+    }
+    return sliceLinear(track, fromKm, toKm);
+}
+
+function sliceLinear(track, fromKm, toKm) {
+    const pts = track.path, cd = trackCumKm(track);
+    const rev = toKm < fromKm;
+    const lo = Math.min(fromKm, toKm), hi = Math.max(fromKm, toKm);
+    const out = [trackPointAtKm(track, lo)];
+    for (let i = 0; i < pts.length; i++) {
+        if (cd[i] > lo && cd[i] < hi) out.push(pts[i]);
+    }
+    out.push(trackPointAtKm(track, hi));
+    if (rev) out.reverse();
     return out;
 }
 
@@ -233,8 +341,10 @@ function stationRadiusScreenPx(k) {
  */
 function stationRadiusOf(d, k) {
     const base = stationRadiusScreenPx(k);
-    if (!d || !d.nn || !isFinite(d.nn)) return base;
-    return Math.max(1.1, Math.min(base, d.nn * k * 0.4));
+    const r = (!d || !d.nn || !isFinite(d.nn))
+        ? base
+        : Math.max(1.1, Math.min(base, d.nn * k * 0.4));
+    return r;
 }
 
 // 线路描边：总览 2.2 px，随缩放平方根增长，限制 1.6~4；历史模式加粗。
@@ -290,6 +400,9 @@ function refreshOverlayWidths(scaledWidth, isHighlight, dimFactor, highlightFact
  */
 function declutterLabels() {
     if (!stationLabels) return;
+    // 先把上一轮藏掉的标签放出来再测量，否则 display:none 的元素 getBBox 为 0，
+    // 会误判成「不重叠」全部重新显示。
+    stationLabels.style("display", null);
     const items = [];
     stationLabels.each(function (d) {
         const box = this.getBBox();
@@ -305,6 +418,55 @@ function declutterLabels() {
         for (const k of kept) {
             if (b.x < k.x + k.width + pad && b.x + b.width + pad > k.x &&
                 b.y < k.y + k.height + pad && b.y + b.height + pad > k.y) {
+                clash = true;
+                break;
+            }
+        }
+        it.el.style.display = clash ? 'none' : null;
+        if (!clash) kept.push(b);
+    }
+}
+
+/** 缩放停下后重算站名避让：放大后标签有空间，应该多显示一些。 */
+let lastDeclutterK = 0;
+let declutterTimer = null;
+function scheduleDeclutter() {
+    if (declutterTimer) clearTimeout(declutterTimer);
+    declutterTimer = setTimeout(() => {
+        declutterTimer = null;
+        const k = currentZoomK || 1;
+        // 缩放变化太少不重算，避免小幅拖动也跑 1500 次 getBBox
+        if (lastDeclutterK && Math.abs(k - lastDeclutterK) / lastDeclutterK < 0.12) return;
+        lastDeclutterK = k;
+        declutterLabels();
+        declutterRouteLabels();
+    }, 140);
+}
+
+/** 路线站名避让：起终点优先、换乘站其次，重叠的藏掉。 */
+function declutterRouteLabels() {
+    if (!tempLineGroup) return;
+    const labels = tempLineGroup.selectAll("text.route-label");
+    if (labels.empty()) return;
+    labels.style("display", null);
+    const n = labels.size();
+    const items = [];
+    labels.each(function (d, i) {
+        const box = this.getBBox();
+        const pri = (i === 0 || i === n - 1) ? 0
+            : (d && d.isRouteTransfer ? 1 : 2);
+        items.push({ el: this, box, pri });
+    });
+    items.sort((a, b) => (a.pri - b.pri) || (a.box.x - b.box.x));
+    const kept = [];
+    const k = currentZoomK || 1;
+    const pad = Math.max(0.4, labelScreenPx(k) * 0.25 / k);
+    for (const it of items) {
+        const b = it.box;
+        let clash = false;
+        for (const kp of kept) {
+            if (b.x < kp.x + kp.width + pad && b.x + b.width + pad > kp.x &&
+                b.y < kp.y + kp.height + pad && b.y + b.height + pad > kp.y) {
                 clash = true;
                 break;
             }
@@ -339,15 +501,18 @@ let routeStationSet = new Set();
 // 用于存储渲染上下文
 let svg, g, pathGroup, stationGroup, tempLineGroup;
 let pathElements, stationCircles, stationLabels;
-let platformCircles, expressStopCircles, routingCircles;
+let platformCircles;
+let transferShapeGroup = null;
 let zoomBehavior;
 let stationData = [];
 let rawDirections = [];
 // 站对轨道索引（drawMap 每次重建）：无序站对名 -> {samples: [[x,y]...], colors: [{color, groupKey}]}
 // 供路线绘制按相邻站对贴合轨道并取线路色。
 let pairTrackIndex = new Map();
+let lineIdToGroupKey = new Map();
 let mergedLines = [];
 let dirKeyToGroupKey = new Map();
+let dirKeyVisible = new Set();
 
 // 经纬度 → 地图坐标的线性投影，底图图层要复用它（这样瓦片和线网天然对齐）
 let mapXScale = null;
@@ -713,8 +878,6 @@ function isDirectionVisible(dir) {
 // 缩放样式更新调度
 let updateScheduled = false;
 let pendingK = 1;
-let styleUpdatePending = false;
-let pendingZoomK = 1;
 
 // 已开通站点集合（在 drawMap 中填充）
 const activeStationSet = new Set();
@@ -774,6 +937,12 @@ function serviceSegments(directions) {
 // ============================================================
 function drawMap(data) {
     metroData = data;
+    // 虚拟换乘站对（异名站之间步行），路线里要画成虚线
+    window.__virtualPairs = new Set(
+        (data.virtual_transfers || []).map(v => {
+            const a = v.station_a, b = v.station_b;
+            return a < b ? a + "|" + b : b + "|" + a;
+        }).filter(k => k && !k.startsWith("|")));
     // drawMap 是渲染入口：先建立可复用索引，再创建 SVG 图层和交互处理器。
     const stations = Array.isArray(data.stations)
         ? Object.fromEntries(data.stations.map(station => [station.name, station]))
@@ -802,6 +971,8 @@ function drawMap(data) {
     const stationToDirKeys = {};
     for (const [lineId, lineInfo] of Object.entries(lines)) {
         lineInfo.direction.forEach((dir, idx) => {
+            // 数据标志位：lines[].hide / direction[].hide = true 时整条（或该方向）不绘制
+            if (lineInfo.hide === true || dir.hide === true) return;
             const dirKey = lineId + '|' + idx;
             const city = dir.city || lineInfo.city || keyCity;
             const rawName = lineInfo.name || lineId;
@@ -810,7 +981,9 @@ function drawMap(data) {
             const displayName = groupKey;
             const color = lineInfo.color || '#888';
             const isLoop = dir.is_loop || false;
-            const stationNames = dir.station.map(s => s.name);
+            const stationNames = (dir.draw_count > 1
+                ? dir.station.slice(0, dir.draw_count)
+                : dir.station).map(s => s.name);
             const isFuture = dir.is_future === true;
             const isFutureRemoved = dir.is_future_removed === true;
 
@@ -835,13 +1008,18 @@ function drawMap(data) {
                 // 绘图模式：'' 默认 Hermite 平滑曲线；'polyline' 走折线。
                 // 折线给形状点稀疏、跨度大的线路（城际/市郊）用：Hermite 的切向量
                 // 取前后站连线的半向量，跨几十公里时曲线会被甩出去，画出离谱的绕行。
-                geometry: dir.geometry || lineInfo.geometry || '',
+                // 线级轨道图是对象（§13），不能直接塞进这里，所以只取 polyline 标志。
+                geometry: geometryModeOf(dir, lineInfo),
+                // 未来段/无实测线位的方向用虚线（怀兴城际二期这类）
+                // 线级 dashed 用于整条都没有可参考轨道信息的线（S7 东北环线）
+                dashed: dir.dashed === true || lineInfo.dashed === true,
+                // 线级标志：false 表示不画高架/独立计费胶囊（大兴机场线整条线都是）
+                capsule: lineInfo.capsule !== false,
                 segmentTypes: dir.segment_types || [],
                 // 中间轨道形状点（通用机制）：[{after: "站名", points: [[lon,lat],...]}]
                 // 用于机场线分岔等真实线位整形；对向方向由 map.js 自动镜像。
                 waypoints: dir.waypoints || [],
-                expressStops: dir.express_stops || [],
-                routings: dir.routings || []
+                expressStops: dir.express_stops || []
             });
 
             stationNames.forEach(name => {
@@ -853,38 +1031,22 @@ function drawMap(data) {
 
     // --- 2. 建立 dirKey → groupKey 映射 ---
     dirKeyToGroupKey = new Map();
+    dirKeyVisible = new Set();
     for (const dir of rawDirections) {
         dirKeyToGroupKey.set(dir.key, dir.groupKey);
+        // 只有当前时间轴可见的方向才算「本站属于这条线」
+        if (dir.visible) dirKeyVisible.add(dir.key);
     }
 
     // --- 3. 收集快车停靠站及其线路颜色 ---
-    const expressColorByStation = {};
     const expressLinesByStation = {};
     rawDirections.forEach(dir => {
         if (!dir.expressStops || dir.expressStops.length === 0) return;
         dir.expressStops.forEach(name => {
-            if (!expressColorByStation[name]) expressColorByStation[name] = [];
-            if (!expressColorByStation[name].includes(dir.color)) expressColorByStation[name].push(dir.color);
             if (!expressLinesByStation[name]) expressLinesByStation[name] = [];
             if (!expressLinesByStation[name].some(e => e.color === dir.color)) {
                 expressLinesByStation[name].push({ name: dir.displayName, color: dir.color });
             }
-        });
-    });
-
-    // --- 4. 收集交路信息：站点 → 交路名称列表（含线路显示名） ---
-    const routingByStation = {};
-    rawDirections.forEach(dir => {
-        if (!dir.routings || dir.routings.length === 0) return;
-        dir.routings.forEach(routing => {
-            if (!routing || !routing.name || !Array.isArray(routing.stations)) return;
-            routing.stations.forEach(name => {
-                if (!routingByStation[name]) routingByStation[name] = [];
-                const label = dir.displayName + '·' + routing.name;
-                if (!routingByStation[name].includes(label)) {
-                    routingByStation[name].push({ text: label, color: dir.color });
-                }
-            });
         });
     });
 
@@ -992,7 +1154,7 @@ function drawMap(data) {
 
     // --- 9. Zoom ---
     zoomBehavior = d3.zoom()
-        .scaleExtent([0.001, 100])
+        .scaleExtent([1, 15])
         .on("zoom", (event) => {
             const transform = event.transform;
             g.attr("transform", transform);
@@ -1012,6 +1174,9 @@ function drawMap(data) {
             attrIfChanged(stationLabels, "font-size", () => labelPx + "px");
             attrIfChanged(stationCircles, "r", d => pxAttr(stationRadiusOf(d, k), k));
 
+            // 缩放停下 140ms 后按当前尺度重算一次标签避让（放大后能多显示站名）
+            scheduleDeclutter();
+
             // 样式更新（透明度、宽度等）延迟合并
             if (!updateScheduled) {
                 updateScheduled = true;
@@ -1020,7 +1185,8 @@ function drawMap(data) {
                     applyStylesSmoothly(pendingK);
                 });
             }
-        });
+        })
+        .on("end", () => scheduleDeclutter());
 
     svg.call(zoomBehavior);
     g = svg.append("g");
@@ -1042,6 +1208,16 @@ function drawMap(data) {
     // --- 10. 构建平台坐标查找表（优先平台坐标绘制线路） ---
     const platformCoordLookup = {};
     for (const [stationName, stationInfo] of Object.entries(stations)) {
+        // 本线站台坐标：stations[].platform_coords = { "B13": [lon, lat] }
+        // （不写进 lines[]，避免 MetroGraph 因 lines 非空而丢掉反向方向）
+        if (stationInfo.platform_coords) {
+            for (const [lineId, c] of Object.entries(stationInfo.platform_coords)) {
+                if (!Array.isArray(c) || c.length < 2) continue;
+                if (!platformCoordLookup[stationName]) platformCoordLookup[stationName] = {};
+                platformCoordLookup[stationName][lineId] = { lon: c[0], lat: c[1] };
+            }
+        }
+        // 兼容 metro-lang 的旧写法 stations[].lines[].platform_coord
         if (stationInfo.lines) {
             for (const lineInfo of stationInfo.lines) {
                 if (lineInfo.platform_coord) {
@@ -1097,10 +1273,32 @@ function drawMap(data) {
         });
         const isTransfer = uniqueGroupKeys.size > 1;
 
+        // 未开通站（现在模式）：优先看 stations[].lines[].status，
+        // 全部 pending/closed 才算未开通；换乘站只要有一条线开通就不置灰。
+        // 没有 lines 状态时退回方向里的 station[].status。未来模式下不置灰。
+        const lineStates = (info.lines || []).map(l => l.status).filter(Boolean);
+        const visibleKeys = dirKeys.filter(k => {
+            const di = rawDirections.find(x => x.key === k);
+            return di && di.visible;
+        });
+        const allDirsPending = visibleKeys.length > 0 && visibleKeys.every(k => {
+            const di = rawDirections.find(x => x.key === k);
+            const raw = di.dirObj && di.dirObj.station &&
+                di.dirObj.station.find(s => s.name === name);
+            return raw && raw.status === 'pending';
+        });
+        const unopenedNow = lineStates.length
+            ? lineStates.every(s => s === 'pending' || s === 'closed')
+            : allDirsPending;
+        const labelGray = historyMode
+            ? !!historyStatusMap.get(name)
+            : (!futureMode && unopenedNow);
+
         return {
             name,
             // 历史模式：站点的非运营状态与当时的叫法（缺省即正常运营 / 用今名）
             status: historyStatusMap.get(name) || null,
+            labelGray: labelGray,
             labelName: historyDisplayMap.get(name) || name,
             statusColor: historyStationColor(name),
             lon: info.lon,
@@ -1111,9 +1309,7 @@ function drawMap(data) {
             isActive: isActive,
             isFutureOnly: isFutureOnly,
             isTransfer: isTransfer,
-            expressColors: expressColorByStation[name] || [],
             expressLines: expressLinesByStation[name] || [],
-            routingInfos: routingByStation[name] || [],
             otherNames: info.other_names || [],
             pendingLines: (() => {
                 const seen = new Set();
@@ -1138,6 +1334,8 @@ function drawMap(data) {
     // 站名 -> 站对象（getCoord 每建一条线都要查一次，原来用 find 是 O(n²)）
     const stationByName = new Map();
     stationData.forEach(d => stationByName.set(d.name, d));
+    // 暴露给顶层接口（drawPathFromAndroid 等）用，否则会报 stationByName is not defined
+    window.stationByName = stationByName;
 
     // 每个站到「最近的另一个站」的基准距离（初始视角屏幕 px）。
     // 放大后站圆半径封顶 4.5 px，而中心城区的站距可能只有 8~10 px，
@@ -1220,13 +1418,42 @@ function drawMap(data) {
         });
     });
 
+    // --- 12.05 线级轨道图索引（lines[id].geometry = {tracks, spans}） ---
+    // 有几何的线：方向路径直接按 spans 的里程区间沿轨道切片，不再按站坐标插值。
+    // 老城市（没有 geometry 对象）全部走原来的 Hermite 逻辑，不受影响。
+    const trackGeom = new Map();   // lineId -> { tracks: Map, spanByPair: Map }
+    Object.entries(lines).forEach(([lineId, lineInfo]) => {
+        const g = lineInfo && lineInfo.geometry;
+        if (!g || typeof g !== 'object' || !Array.isArray(g.tracks) || !g.tracks.length) return;
+        const tracks = new Map();
+        g.tracks.forEach(t => {
+            if (t && t.id && Array.isArray(t.path) && t.path.length > 1) tracks.set(t.id, t);
+        });
+        const spanByPair = new Map();
+        (g.spans || []).forEach(sp => {
+            if (!sp || !sp.track || !sp.from || !sp.to) return;
+            // 方向敏感：同一个站对在正向/反向各有一条，里程顺序不同
+            spanByPair.set(sp.from + "|" + sp.to, sp);
+        });
+        if (tracks.size && spanByPair.size) trackGeom.set(lineId, { tracks, spanByPair });
+    });
+
     // --- 12.1 第一遍：可见方向的投影站序（含形状点）与切向量 ---
     pairTrackIndex = new Map();
     const dirGeom = [];
+    const geomDrawn = new Map();   // lineId -> 已画方向的站序（同线只画一个方向）
     for (const dir of rawDirections) {
         if (!dir.visible) continue;
         const stationNames = dir.stationNames;
         if (stationNames.length < 2) continue;
+
+        const geom = trackGeom.get(dir.lineId);
+        // 两个方向站序互为镜像时只画一个：几何线是同一份轨道；无几何线两条
+        // Hermite 曲线完全重合，但虚线是两段相位相反的 dash 叠在一起会填成实线。
+        // 站序不同的支线/交路方向仍然各画各的。
+        const prev = geomDrawn.get(dir.lineId);
+        if (prev && isMirrorStationSeq(prev, stationNames)) continue;
+        if (!prev) geomDrawn.set(dir.lineId, stationNames.slice());
 
         const coordinates = stationNames
             .map(name => {
@@ -1234,8 +1461,9 @@ function drawMap(data) {
                 return coord ? { x: coord.x, y: coord.y } : null;
             });
 
-        // 组装 entries：真实站 + 该站之后的 waypoints 形状点（带合成名，保证两侧镜像同名）
-        const wps = dirWaypoints.get(dir.key) || [];
+        // 组装 entries：真实站 + 该站之后的 waypoints 形状点（带合成名，保证两侧镜像同名）。
+        // 有实测轨道的线不再用 waypoints —— 手绘形状点会盖掉真实线位。
+        const wps = geom ? [] : (dirWaypoints.get(dir.key) || []);
         const entries = [];
         for (let i = 0; i < stationNames.length; i++) {
             const coord = getCoord(stationNames[i], dir.lineId);
@@ -1340,14 +1568,55 @@ function drawMap(data) {
         return (A.name < B.name) ? e.samples : e.samples.slice().reverse();
     }
 
+    // 有实测轨道的线：站对采样直接从轨道按 spans 的里程区间切片取（真实线位）；
+    // 没有轨道的线：沿用 Hermite 站对缓存。两者都按 A→B 摆正。
+    function trackSamplesFor(geom, A, B, isLoop) {
+        if (!geom) return null;
+        const sp = geom.spanByPair.get(A.name + "|" + B.name);
+        if (!sp) return null;
+        const tk = geom.tracks.get(sp.track);
+        if (!tk) return null;
+        const pts = trackSlicePoints(tk, sp.from_km, sp.to_km, isLoop);
+        if (pts.length < 2) return null;
+        return pts.map(p => [xScale(p[0]), yScale(p[1])]);
+    }
+
     // --- 12.3 组装每个方向的路径与逐段采样 ---
     dirGeom.forEach(g => {
         const { dir, entries, isLoop } = g;
+        const geom = trackGeom.get(dir.lineId);
+        const pairSamplesFor = (A, B) => {
+            if (A.name === B.name) return null;
+            const s = trackSamplesFor(geom, A, B, isLoop);
+            if (s) return s;
+            if (geom) {
+                // 有轨道但这一段没有 span（OSM 缺段 / 末端延伸站）：
+                // 环线闭合段继续用直线（避免首尾插值甩出小套环）；
+                // 普通线用「上一段方向」作切线的 Hermite，平滑地接到延伸站。
+                if (!isLoop) {
+                    const idx = entries.indexOf(A);
+                    const prev = idx > 0 ? entries[idx - 1] : null;
+                    const ma = prev
+                        ? { x: (B.x - prev.x) / 2, y: (B.y - prev.y) / 2 }
+                        : { x: B.x - A.x, y: B.y - A.y };
+                    const mb = { x: B.x - A.x, y: B.y - A.y };
+                    return hermiteSample(A, B, ma, mb, 12);
+                }
+                const out = [];
+                const n = 8;
+                for (let j = 0; j <= n; j++) {
+                    const t = j / n;
+                    out.push([A.x + (B.x - A.x) * t, A.y + (B.y - A.y) * t]);
+                }
+                return out;
+            }
+            return segSamplesFor(A, B);
+        };
         const n = entries.length;
         const segSamples = [];        // 每个相邻条目（站/形状点）一段
         const flat = [];
         const pushSeg = (A, B) => {
-            const s = segSamplesFor(A, B);
+            const s = pairSamplesFor(A, B);
             if (!s) return;
             if (flat.length === 0) flat.push(...s); else flat.push(...s.slice(1));
             segSamples.push(s);
@@ -1364,7 +1633,7 @@ function drawMap(data) {
             const s1 = stationIdx[a], s2 = stationIdx[a + 1];
             const arr = [];
             for (let k = s1; k < s2; k++) {
-                const s = segSamplesFor(entries[k], entries[k + 1]);
+                const s = pairSamplesFor(entries[k], entries[k + 1]);
                 if (s) arr.push(s);
             }
             stationSegSamples.push(arr);
@@ -1373,9 +1642,14 @@ function drawMap(data) {
             stationPairMap[kk] = arr;
             // 站对轨道索引：路线绘制按相邻站对直接取轨道与候选线路色
             if (arr.length) {
+                // 统一按「站名字典序小→大」存储，否则反向注册的站对会存成
+                // 逆序采样，路线按另一方向走时就会画出锯齿/回头线。
+                const ordered = (A.name <= B.name)
+                    ? arr
+                    : arr.slice().reverse().map(seg => seg.slice().reverse());
                 let rec = pairTrackIndex.get(kk);
                 if (!rec) {
-                    rec = { samples: arr, colors: [] };
+                    rec = { samples: ordered, colors: [] };
                     pairTrackIndex.set(kk, rec);
                 }
                 if (!rec.colors.some(c => c.color === dir.color)) {
@@ -1384,8 +1658,40 @@ function drawMap(data) {
             }
         }
 
-        let d = "";
-        if (flat.length >= 2) {
+        // 区间虚线：segment_types(type=dashed) 的站对拆出来单独画虚线，其余仍按
+        // 同一条平滑采样画实线——两段用同一份坐标，接缝处不会出现折角。
+        const dashPairKeys = new Set();
+        (dir.segmentTypes || []).forEach(t => {
+            if (t && t.type === 'dashed' && t.from && t.to) {
+                dashPairKeys.add(t.from + "|" + t.to);
+                dashPairKeys.add(t.to + "|" + t.from);
+            }
+        });
+        const solidRuns = [], dashRuns = [];
+        let curSolid = [], curDash = null;
+        const flushDash = () => { if (curDash && curDash.length >= 2) dashRuns.push(curDash); curDash = null; };
+        for (let a = 0; a + 1 < stationIdx.length; a++) {
+            const A = entries[stationIdx[a]], B = entries[stationIdx[a + 1]];
+            const kk = A.name < B.name ? A.name + "|" + B.name : B.name + "|" + A.name;
+            const arr = stationPairMap[kk] || [];
+            const isDash = dashPairKeys.has(A.name + "|" + B.name);
+            const runPts = [];
+            arr.forEach(s => runPts.push(...s));
+            if (isDash) {
+                if (curSolid.length) { solidRuns.push(curSolid); curSolid = []; }
+                if (!curDash) curDash = [];
+                runPts.forEach(p => {
+                    if (!curDash.length || curDash[curDash.length - 1] !== p) curDash.push(p);
+                });
+            } else {
+                flushDash();
+                runPts.forEach(p => curSolid.push(p));
+            }
+        }
+        if (curSolid.length) solidRuns.push(curSolid);
+        flushDash();
+        let d = solidRuns.map(r => "M" + r.map(p => p.join(",")).join("L")).join("");
+        if (dashRuns.length === 0 && flat.length >= 2) {
             d = "M" + flat.map(p => p.join(",")).join("L");
             if (isLoop) d += "Z";
         }
@@ -1402,6 +1708,8 @@ function drawMap(data) {
             strokeWidth: 1.2,
             opacity: 1.0,
             segmentTypes: dir.segmentTypes || [],
+            dashed: dir.dashed === true,
+            capsule: dir.capsule !== false,
             fareSystem: dir.fareSystem || 'metro',
             geometry: dir.geometry || '',
             effectiveStationNames: g.stationNames,
@@ -1413,6 +1721,31 @@ function drawMap(data) {
             stationPairMap: stationPairMap,
             coordinates: g.coordinates,
             services: services.get(dir.key) || []
+        });
+
+        // 虚线区间：单独成 path，共用同一份采样坐标
+        dashRuns.forEach((run, i) => {
+            pathData.push({
+                key: dir.key + "#d" + i,
+                groupKey: dir.groupKey,
+                displayName: dir.displayName,
+                color: dir.color,
+                lineId: dir.lineId,
+                d: "M" + run.map(p => p.join(",")).join("L"),
+                isFuture: false,
+                strokeDasharray: 'none',
+                strokeWidth: 1.2,
+                opacity: 1.0,
+                segmentTypes: [],
+                dashed: true,
+                capsule: false,
+                fareSystem: dir.fareSystem || 'metro',
+                geometry: dir.geometry || '',
+                effectiveStationNames: [],
+                smoothPoints: run,
+                pts: [], entries: [], segSamples: [], stationSegSamples: [],
+                stationPairMap: {}, coordinates: [], services: []
+            });
         });
     });
 
@@ -1454,7 +1787,8 @@ function drawMap(data) {
         .attr("stroke-width", 1.0)
         .attr("opacity", 1)
         .attr("data-group", d => d.groupKey)
-        .attr("data-key", d => d.key);
+        .attr("data-key", d => d.key)
+        .attr("stroke-dasharray", d => d.dashed ? "3.5,2.2" : null);
 
     // --- 15.1 历史模式：这一档新通车的运营区段「长出来」 ---
     // 段级 diff 只能按站名集合判：direction 的 _h{i} 下标会随段数变化，比 id 会把
@@ -1570,6 +1904,8 @@ function drawMap(data) {
 
     pathData.forEach(pd => {
         const names = pd.effectiveStationNames || [];
+        // 线级 capsule=false 或该方向要画虚线时，不叠高架/计费胶囊
+        if (pd.capsule === false || pd.dashed) return;
         if (!pd.segmentTypes || pd.segmentTypes.length === 0 || names.length < 2) return;
 
         // 站对下标 -> 区间比例 [r0,r1]，null 表示整段
@@ -1586,6 +1922,9 @@ function drawMap(data) {
             perPair.set(Math.min(i, j), whole ? null : [r0, r1]);
         });
         if (perPair.size === 0) return;
+        // 整条线都是高架/地面时不再画「胶囊」：色底 + 浅色芯在细线宽下看起来
+        // 就是两条平行线（大兴机场线整条高架，被误认成画了两遍）。
+        if (perPair.size >= Math.max(1, names.length - 1)) return;
 
         // 记下来给「独立计费白芯」排除：高架胶囊已经画过的地方别再叠一层
         pd.__elevatedPairs = new Set();
@@ -1673,6 +2012,8 @@ function drawMap(data) {
                 rule = { all: true, segRanges: [] };
             }
             if (!rule) return;
+            // 虚线方向 / 线级 capsule=false 不叠计费胶囊，否则实线会盖掉虚线
+            if (pd.capsule === false || pd.dashed) return;
             const names = pd.effectiveStationNames;
             // 展开覆盖站对集合（all:true 整线；分段规则按 from..to 区间展开）
             const covered = new Set();
@@ -1693,6 +2034,8 @@ function drawMap(data) {
                 });
             }
             if (covered.size === 0) return;
+            // 整条线都独立计费时同理：不画胶囊，避免看起来像两条平行线
+            if (covered.size >= Math.max(1, names.length - 1)) return;
             // 高架/地面胶囊已经画过的站对不再叠色芯——两套宽窄不同的胶囊叠在
             // 同一段上，端点错位会挤出一串白斑（西郊线既高架又独立计费，最容易撞上）
             if (pd.__elevatedPairs) {
@@ -1782,6 +2125,136 @@ function drawMap(data) {
     // --- 17. 站点（圆 + 标签） ---
     stationGroup = g.append("g").attr("class", "stations");
 
+    // 换乘站形状：由各线在本站的坐标决定。
+    // 2 点 → 中间一条短线；≥3 点 → 凸包。用「粗白描边 + 圆角」把线段/多边形
+    // 膨胀成带圆角的白底图形，圆角半径 = 普通站点半径，放大时随坐标等比缩放。
+    const shapePts = new Map();
+    lineIdToGroupKey = new Map(rawDirections.map(d => [d.lineId, d.groupKey]));
+    for (const dir of rawDirections) {
+        if (!dir.visible) continue;
+        const nms = dir.stationNames;
+        for (let i = 0; i < nms.length; i++) {
+            const nm = nms[i];
+            const c = stationByName.get(nm);
+            if (!c) continue;
+            const p = i > 0 ? stationByName.get(nms[i - 1]) : null;
+            const q = i + 1 < nms.length ? stationByName.get(nms[i + 1]) : null;
+            let vx = 0, vy = 0;
+            if (p) { vx += c.x - p.x; vy += c.y - p.y; }
+            if (q) { vx += q.x - c.x; vy += q.y - c.y; }
+            const n = Math.hypot(vx, vy);
+            if (!n) continue;
+            if (!shapePts.has(nm)) shapePts.set(nm, new Map());
+            // 只取每条线在本站的站点坐标（有平台坐标就用平台坐标），
+            // 凸包 = 这些站点点的闭包，不再额外加方向偏移点。
+            const pc = getCoord(nm, dir.lineId);
+            const pt = (pc && Math.hypot(pc.x - c.x, pc.y - c.y) > 0.1)
+                ? [pc.x, pc.y]
+                : [c.x, c.y];
+            shapePts.get(nm).set(dir.lineId, [pt]);
+        }
+    }
+    const shapePaths = [];
+    for (const [nm, m] of shapePts) {
+        if (m.size < 2) continue;
+        const uniq = [];
+        for (const arr of m.values()) {
+            for (const pt of arr) {
+                if (!uniq.some(q => Math.hypot(q[0] - pt[0], q[1] - pt[1]) < 0.2)) uniq.push(pt);
+            }
+        }
+        // 所有线方向重合时退化成一个零长度骨架，仍然画一个小圆标记
+        if (uniq.length < 2) {
+            const st = stationByName.get(nm);
+            if (!st) continue;
+            shapePaths.push({ d: "M" + st.x + "," + st.y + "L" + st.x + "," + st.y, lines: Array.from(m.keys()) });
+            continue;
+        }
+        // 各线平台点拉得太开（>3 屏幕 px，约几百米）时不画凸包，
+        // 否则换乘标记会被拉成一根长胶囊（浦东机场 T1/T2 那种）。
+        let spread = 0;
+        for (let a = 0; a < uniq.length; a++) {
+            for (let b = a + 1; b < uniq.length; b++) {
+                spread = Math.max(spread, Math.hypot(uniq[a][0] - uniq[b][0], uniq[a][1] - uniq[b][1]));
+            }
+        }
+        if (spread > 3) {
+            const st = stationByName.get(nm);
+            if (!st) continue;
+            shapePaths.push({ d: "M" + st.x + "," + st.y + "L" + st.x + "," + st.y, lines: Array.from(m.keys()) });
+            continue;
+        }
+        let dPath = "";
+        if (uniq.length === 2) {
+            dPath = "M" + uniq[0][0] + "," + uniq[0][1] + "L" + uniq[1][0] + "," + uniq[1][1];
+        } else {
+            const hull = d3.polygonHull(uniq);
+            if (hull) dPath = "M" + hull.map(p => p.join(",")).join("L") + "Z";
+        }
+        if (dPath) shapePaths.push({ d: dPath, lines: Array.from(m.keys()) });
+    }
+    transferShapeGroup = stationGroup.append("g").attr("class", "transfer-shapes");
+    const shapeGroup = transferShapeGroup;
+    shapeGroup.selectAll("path.ts-outline")
+        .data(shapePaths)
+        .enter()
+        .append("path")
+        .attr("class", "ts-outline")
+        .attr("d", s => s.d)
+        .attr("fill", "#FFFFFF")
+        .attr("stroke", "#666")
+        .attr("stroke-width", stationRadiusScreenPx(1) * 3 + 3.6)
+        .attr("vector-effect", "non-scaling-stroke")
+        .attr("stroke-linecap", "round")
+        .attr("stroke-linejoin", "round")
+        .style("pointer-events", "none");
+    shapeGroup.selectAll("path.ts-white")
+        .data(shapePaths)
+        .enter()
+        .append("path")
+        .attr("class", "ts-white")
+        .attr("d", s => s.d)
+        .attr("fill", "#FFFFFF")
+        .attr("stroke", "#FFFFFF")
+        .attr("stroke-width", stationRadiusScreenPx(1) * 3)
+        .attr("vector-effect", "non-scaling-stroke")
+        .attr("stroke-linecap", "round")
+        .attr("stroke-linejoin", "round")
+        .style("pointer-events", "none");
+
+    function showStationHover(event, d) {
+        if (!shouldRespondToEvent(d)) return;
+        // 换乘标签只显示当前时间轴可见的线路：dir.visible 已按现在/未来模式算好
+        // （未来方向在现在模式隐藏、将撤销方向在未来模式隐藏）。
+        // 例：广州 10 号线（未来）开通前，岗顶的提示只显示 3 号线；未来模式下
+        // 3 号线支线撤销后，岗顶只显示 10 号线。
+        const nameSet = new Map();
+        d.dirKeys.forEach(k => {
+            const dir = rawDirections.find(di => di.key === k);
+            if (dir && dir.visible && !nameSet.has(dir.displayName)) {
+                nameSet.set(dir.displayName, dir.color);
+            }
+        });
+        const sortedEntries = Array.from(nameSet.entries()).sort((a, b) => compareLineName(a[0], b[0]));
+
+        let cardsHtml = '';
+        sortedEntries.forEach(([displayName, color]) => {
+            const textColor = getContrastTextColor(color);
+            cardsHtml += `<span class="line-tag" style="background-color:${color}; color:${textColor};">${displayName}</span>`;
+        });
+
+        // 光标到浮窗的偏移放在 CSS 的 transform 里（scale 之后 translate），
+        // 这样浮窗整体缩小时偏移量跟着一起缩，不会出现「小浮窗离光标很远」。
+        const tooltip = d3.select("#tooltip");
+        tooltip.select(".station-name").text(d.name);
+        tooltip.select(".line-tag-container").html(cardsHtml);
+
+        tooltip
+            .style("opacity", 1)
+            .style("left", event.pageX + "px")
+            .style("top", event.pageY + "px");
+    }
+
     stationCircles = stationGroup.selectAll(".station")
         .data(stationData)
         .enter()
@@ -1789,53 +2262,22 @@ function drawMap(data) {
         .attr("class", "station")
         .attr("cx", d => d.x)
         .attr("cy", d => d.y)
-        .attr("r", pxAttr(stationRadiusScreenPx(1), 1))
+        .attr("r", d => pxAttr(stationRadiusOf(d, 1), 1))
         .attr("fill", d => {
-            if (d.isTransfer) return "#FF45BB";
-            if (d.dirKeys.length > 1) return "#FF4500";
-            else if (d.dirKeys.length === 1) {
-                const key = d.dirKeys[0];
-                const dir = rawDirections.find(di => di.key === key);
-                return dir ? dir.color : '#888';
-            }
-            return '#888';
+            if (d.isTransfer) return "rgba(0,0,0,0)";
+            // 非换乘站：取经过该站的第一条可见方向，用这条线的颜色绘制
+            const key = d.dirKeys.find(k => {
+                const di = rawDirections.find(x => x.key === k);
+                return di && di.visible;
+            }) || d.dirKeys[0];
+            const dir = key ? rawDirections.find(di => di.key === key) : null;
+            return dir ? dir.color : '#888';
         })
         .attr("stroke", "none")
         .attr("stroke-width", 0)
         .attr("opacity", 1.0)
         .style("cursor", "pointer")
-        .on("mouseover", (event, d) => {
-            if (!shouldRespondToEvent(d)) return;
-            // 换乘标签只显示当前时间轴可见的线路：dir.visible 已按现在/未来模式算好
-            // （未来方向在现在模式隐藏、将撤销方向在未来模式隐藏）。
-            // 例：广州 10 号线（未来）开通前，岗顶的提示只显示 3 号线；未来模式下
-            // 3 号线支线撤销后，岗顶只显示 10 号线。
-            const nameSet = new Map();
-            d.dirKeys.forEach(k => {
-                const dir = rawDirections.find(di => di.key === k);
-                if (dir && dir.visible && !nameSet.has(dir.displayName)) {
-                    nameSet.set(dir.displayName, dir.color);
-                }
-            });
-            const sortedEntries = Array.from(nameSet.entries()).sort((a, b) => compareLineName(a[0], b[0]));
-
-            let cardsHtml = '';
-            sortedEntries.forEach(([displayName, color]) => {
-                const textColor = getContrastTextColor(color);
-                cardsHtml += `<span class="line-tag" style="background-color:${color}; color:${textColor};">${displayName}</span>`;
-            });
-
-            // 光标到浮窗的偏移放在 CSS 的 transform 里（scale 之后 translate），
-            // 这样浮窗整体缩小时偏移量跟着一起缩，不会出现「小浮窗离光标很远」。
-            const tooltip = d3.select("#tooltip");
-            tooltip.select(".station-name").text(d.name);
-            tooltip.select(".line-tag-container").html(cardsHtml);
-
-            tooltip
-                .style("opacity", 1)
-                .style("left", event.pageX + "px")
-                .style("top", event.pageY + "px");
-        })
+        .on("mouseover", showStationHover)
         .on("mouseout", () => {
             d3.select("#tooltip").style("opacity", 0);
         })
@@ -1900,6 +2342,9 @@ function drawMap(data) {
     });
 
     // 站点标签
+    // 换乘站最后画：盖在普通站圆之上（不至于被邻近站/线压住）
+    stationCircles.filter(d => d.isTransfer).raise();
+
     stationLabels = stationGroup.selectAll(".station-label")
         .data(stationData)
         .enter()
@@ -1909,7 +2354,7 @@ function drawMap(data) {
         .attr("y", d => d.y - pxAttr(labelScreenPx(1), 1))
         .attr("text-anchor", "middle")
         .attr("font-size", pxAttr(labelScreenPx(1), 1) + "px")
-        .attr("fill", d => d.status ? "#9AA0A6" : "#222")
+        .attr("fill", d => d.labelGray ? "#9AA0A6" : "#222")
         .attr("opacity", 1.0)
         .text(d => d.labelName)
         .style("font-family", "Microsoft YaHei, PingFang SC, sans-serif")
@@ -1920,9 +2365,25 @@ function drawMap(data) {
     declutterLabels();
 
     // --- 18. 绘制平台坐标（虚线空心圆） ---
+    // 只画「当前时间轴可见方向」经过的线路：丽泽商务区这类站，大兴机场线北延
+    // 未开通时 platform_coords 里仍有 DXJ，但现在是没车的，不能画它的站台圆。
+    const visibleLineIdsByStation = {};
+    for (const dir of rawDirections) {
+        if (!dir.visible) continue;
+        for (const nm of dir.stationNames) {
+            if (!visibleLineIdsByStation[nm]) visibleLineIdsByStation[nm] = new Set();
+            visibleLineIdsByStation[nm].add(dir.lineId);
+        }
+    }
     const platformCoords = [];
     for (const [stationName, lineMap] of Object.entries(platformCoordLookup)) {
+        const visibleIds = visibleLineIdsByStation[stationName];
+        // 单线站：站点坐标已经落在线上，再画平台圆只会多一个圈
+        if (visibleIds && visibleIds.size <= 1) continue;
+        // 只有一条线有平台坐标时，这个圈孤立在站外 100~200 m，看着像多余的圆
+        if (Object.keys(lineMap).length < 2) continue;
         for (const [lineId, coord] of Object.entries(lineMap)) {
+            if (visibleIds && !visibleIds.has(lineId)) continue;
             const px = xScale(coord.lon);
             const py = yScale(coord.lat);
             platformCoords.push({ x: px, y: py, stationName, lineId });
@@ -1936,42 +2397,18 @@ function drawMap(data) {
         .attr("cx", d => d.x)
         .attr("cy", d => d.y)
         .attr("r", 0.2)
-        .attr("fill", "none")
-        .attr("stroke", "#999")
+        .attr("fill", "transparent")
+        .attr("stroke", "transparent")
         .attr("stroke-width", 0.06)
-        .style("pointer-events", "none");
-
-    // --- 19. 快车停靠站标记（空心环，置于站点圆之上） ---
-    expressStopCircles = stationGroup.selectAll(".express-stop")
-        .data(stationData.filter(d => d.expressColors.length > 0))
-        .enter()
-        .append("circle")
-        .attr("class", "express-stop")
-        .attr("cx", d => d.x)
-        .attr("cy", d => d.y)
-        .attr("r", 0.25)
-        .attr("fill", "#fff")
-        .attr("fill-opacity", 0.9)
-        .attr("stroke", d => d.expressColors[0])
-        .attr("stroke-width", 0.08)
-        .attr("data-station", d => d.name)
-        .style("pointer-events", "none");
-
-    // --- 20. 交路站点标记（虚线圆环，表示该站属于某交路） ---
-    routingCircles = stationGroup.selectAll(".routing-stop")
-        .data(stationData.filter(d => d.routingInfos.length > 0))
-        .enter()
-        .append("circle")
-        .attr("class", "routing-stop")
-        .attr("cx", d => d.x)
-        .attr("cy", d => d.y)
-        .attr("r", 0.25)
-        .attr("fill", "none")
-        .attr("stroke", d => d.routingInfos[0].color)
-        .attr("stroke-width", 0.06)
-        .attr("stroke-dasharray", "0.45,0.3")
-        .attr("data-station", d => d.name)
-        .style("pointer-events", "none");
+        // 完全不可见，只作为命中区域：悬停弹出该站的线路浮窗
+        .style("pointer-events", "all")
+        .on("mouseover", function (event, d) {
+            const st = stationByName.get(d.stationName);
+            if (st) showStationHover(event, st);
+        })
+        .on("mouseout", function () {
+            d3.select("#tooltip").style("opacity", 0);
+        });
 
     // --- 21. 临时图层（路径/高亮） ---
     tempLineGroup = g.insert('g', '.stations').attr("class", "temp-layer");
@@ -2068,9 +2505,18 @@ function updateStyles(k) {
     const isRoute = (currentMode === 'route');
 
     pathGroup.selectAll(".service-overlay path, .segment-overlay path, .fare-overlay path")
-        .attr("opacity", d => isRoute || (isHighlight && d.groupKey !== currentHighlightGroupKey) ? 0.15 : 1);
+        .attr("opacity", d => isRoute || (isHighlight && d.groupKey !== currentHighlightGroupKey) ? 0.1 : 1);
     // 叠加层宽度跟着主线走：放大/缩小、高亮收缩都同步，否则胶囊会脱离线宽
     refreshOverlayWidths(scaledWidth, isHighlight, dimFactor, highlightFactor, currentHighlightGroupKey);
+
+    // 虚线方向：dash 长度跟线宽走，否则短于线宽会被糊成实线
+    attrIfChanged(pathElements, "stroke-dasharray", d => {
+        if (!d.dashed) return null;
+        const w = (isHighlight && d.groupKey === currentHighlightGroupKey)
+            ? scaledWidth * highlightFactor
+            : (isHighlight ? scaledWidth * dimFactor : scaledWidth);
+        return (w * 3.2) + "," + (w * 2.0);
+    });
 
     // 线路样式
     attrIfChanged(pathElements, "stroke-width", d => {
@@ -2087,9 +2533,9 @@ function updateStyles(k) {
             if (isHighlight && d.groupKey === currentHighlightGroupKey) {
                 return 1;
             } else if (isHighlight) {
-                return 0.15;
+                return 0.1;
             } else if (isRoute) {
-                return 0.15;
+                return 0.1;
             } else {
                 return 1;
             }
@@ -2098,11 +2544,15 @@ function updateStyles(k) {
     // 站点圆
     attrIfChanged(stationCircles, "r", d => pxAttr(stationRadiusOf(d, k), k));
     stationCircles.attr("opacity", d => {
+        // 现在/未来模式下，只被隐藏方向服务的站不画（例如未来线的规划站）
+        if (!historyMode && !d.dirKeys.some(k => dirKeyVisible.has(k))) return 0;
         if (currentMode === 'all') {
-            return d.isTransfer ? 1 : 0.5;
+            return 1;
         }
         if (isHighlight) {
-            const belongs = d.dirKeys.some(k => {
+            const visibleKeys = d.dirKeys.filter(k => dirKeyVisible.has(k));
+            if (visibleKeys.length === 0) return 0;
+            const belongs = visibleKeys.some(k => {
                 const gk = dirKeyToGroupKey.get(k);
                 return gk === currentHighlightGroupKey;
             });
@@ -2116,14 +2566,17 @@ function updateStyles(k) {
 
     // 站点标签
     stationLabels.attr("opacity", d => {
+        if (!historyMode && !d.dirKeys.some(k => dirKeyVisible.has(k))) return 0;
         if (currentMode === 'all') {
-            return d.isTransfer ? 1 : 0.2;
+            return 1;
         }
         if (isRoute) {
             return routeStationSet.has(d.name) ? 1 : 0;
         }
         if (isHighlight) {
-            const belongs = d.dirKeys.some(k => {
+            const visibleKeys = d.dirKeys.filter(k => dirKeyVisible.has(k));
+            if (visibleKeys.length === 0) return 0;
+            const belongs = visibleKeys.some(k => {
                 const gk = dirKeyToGroupKey.get(k);
                 return gk === currentHighlightGroupKey;
             });
@@ -2139,46 +2592,18 @@ function updateStyles(k) {
             .attr("stroke-width", pxAttr(1, k));
     }
 
-    // 快车停靠站标记（空心环）随缩放调整，保持屏幕尺寸稳定
-    if (expressStopCircles) {
-        expressStopCircles
-            .attr("r", pxAttr(3.5, k))
-            .attr("stroke-width", pxAttr(1.2, k))
-            .attr("opacity", d => {
-                if (currentMode === 'all') return 1;
-                if (isHighlight) {
-                    const belongs = d.dirKeys.some(k => {
-                        const gk = dirKeyToGroupKey.get(k);
-                        return gk === currentHighlightGroupKey;
-                    });
-                    return belongs ? 1 : 0;
-                }
-                if (isRoute) {
-                    return routeStationSet.has(d.name) ? 1 : 0;
-                }
-                return 1;
-            });
-    }
-
-    // 交路站点标记（虚线圆环）随缩放调整，保持屏幕尺寸稳定
-    if (routingCircles) {
-        routingCircles
-            .attr("r", pxAttr(3.5, k))
-            .attr("stroke-width", pxAttr(1, k))
-            .attr("opacity", d => {
-                if (currentMode === 'all') return 1;
-                if (isHighlight) {
-                    const belongs = d.dirKeys.some(k => {
-                        const gk = dirKeyToGroupKey.get(k);
-                        return gk === currentHighlightGroupKey;
-                    });
-                    return belongs ? 1 : 0;
-                }
-                if (isRoute) {
-                    return routeStationSet.has(d.name) ? 1 : 0;
-                }
-                return 1;
-            });
+    // 换乘标记在只看某条线/路线模式时一并压到 10%
+    if (transferShapeGroup) {
+        // 只看某条线时：只保留这条线的换乘标记，其余压到 10%
+        transferShapeGroup.selectAll("path").attr("opacity", s => {
+            if (isRoute) return 0.1;
+            if (isHighlight) {
+                const has = ((s && s.lines) || []).some(lid =>
+                    lineIdToGroupKey.get(lid) === currentHighlightGroupKey);
+                return has ? 1 : 0.1;
+            }
+            return 1;
+        });
     }
 
     // 临时图层
@@ -2187,18 +2612,6 @@ function updateStyles(k) {
     tempLineGroup.selectAll(".temp-marker")
         .attr("r", pxAttr(4, k));
     styleRouteLayer(k);
-}
-
-function scheduleStyleUpdate(k) {
-    // 缩放事件频率很高，合并到下一帧只执行一次样式更新。
-    pendingZoomK = k;
-    if (!styleUpdatePending) {
-        styleUpdatePending = true;
-        requestAnimationFrame(() => {
-            styleUpdatePending = false;
-            applyStylesSmoothly(pendingZoomK);
-        });
-    }
 }
 
 function applyStylesSmoothly(k) {
@@ -2213,7 +2626,7 @@ function applyStylesSmoothly(k) {
 
     // 线路样式（与原来完全一样）
     pathGroup.selectAll(".service-overlay path, .segment-overlay path, .fare-overlay path")
-        .attr("opacity", d => isRoute || (isHighlight && d.groupKey !== currentHighlightGroupKey) ? 0.15 : 1);
+        .attr("opacity", d => isRoute || (isHighlight && d.groupKey !== currentHighlightGroupKey) ? 0.1 : 1);
     // 叠加层宽度跟着主线走：放大/缩小、高亮收缩都同步，否则胶囊会脱离线宽
     refreshOverlayWidths(scaledWidth, isHighlight, dimFactor, highlightFactor, currentHighlightGroupKey);
 
@@ -2231,9 +2644,9 @@ function applyStylesSmoothly(k) {
             if (isHighlight && d.groupKey === currentHighlightGroupKey) {
                 return 1;
             } else if (isHighlight) {
-                return 0.15;
+                return 0.1;
             } else if (isRoute) {
-                return 0.15;
+                return 0.1;
             } else {
                 return 1;
             }
@@ -2242,11 +2655,15 @@ function applyStylesSmoothly(k) {
     // 站点圆
     attrIfChanged(stationCircles, "r", d => pxAttr(stationRadiusOf(d, k), k));
     stationCircles.attr("opacity", d => {
+        // 现在/未来模式下，只被隐藏方向服务的站不画（例如未来线的规划站）
+        if (!historyMode && !d.dirKeys.some(k => dirKeyVisible.has(k))) return 0;
         if (currentMode === 'all') {
-            return d.isTransfer ? 1 : 0.5;
+            return 1;
         }
         if (isHighlight) {
-            const belongs = d.dirKeys.some(k => {
+            const visibleKeys = d.dirKeys.filter(k => dirKeyVisible.has(k));
+            if (visibleKeys.length === 0) return 0;
+            const belongs = visibleKeys.some(k => {
                 const gk = dirKeyToGroupKey.get(k);
                 return gk === currentHighlightGroupKey;
             });
@@ -2260,14 +2677,17 @@ function applyStylesSmoothly(k) {
 
     // 站点标签
     stationLabels.attr("opacity", d => {
+        if (!historyMode && !d.dirKeys.some(k => dirKeyVisible.has(k))) return 0;
         if (currentMode === 'all') {
-            return d.isTransfer ? 1 : 0.2;
+            return 1;
         }
         if (isRoute) {
             return routeStationSet.has(d.name) ? 1 : 0;
         }
         if (isHighlight) {
-            const belongs = d.dirKeys.some(k => {
+            const visibleKeys = d.dirKeys.filter(k => dirKeyVisible.has(k));
+            if (visibleKeys.length === 0) return 0;
+            const belongs = visibleKeys.some(k => {
                 const gk = dirKeyToGroupKey.get(k);
                 return gk === currentHighlightGroupKey;
             });
@@ -2283,46 +2703,18 @@ function applyStylesSmoothly(k) {
             .attr("stroke-width", pxAttr(1, k));
     }
 
-    // 快车停靠站标记（空心环）随缩放调整，保持屏幕尺寸稳定
-    if (expressStopCircles) {
-        expressStopCircles
-            .attr("r", pxAttr(3.5, k))
-            .attr("stroke-width", pxAttr(1.2, k))
-            .attr("opacity", d => {
-                if (currentMode === 'all') return 1;
-                if (isHighlight) {
-                    const belongs = d.dirKeys.some(k => {
-                        const gk = dirKeyToGroupKey.get(k);
-                        return gk === currentHighlightGroupKey;
-                    });
-                    return belongs ? 1 : 0;
-                }
-                if (isRoute) {
-                    return routeStationSet.has(d.name) ? 1 : 0;
-                }
-                return 1;
-            });
-    }
-
-    // 交路站点标记（虚线圆环）随缩放调整，保持屏幕尺寸稳定
-    if (routingCircles) {
-        routingCircles
-            .attr("r", pxAttr(3.5, k))
-            .attr("stroke-width", pxAttr(1, k))
-            .attr("opacity", d => {
-                if (currentMode === 'all') return 1;
-                if (isHighlight) {
-                    const belongs = d.dirKeys.some(k => {
-                        const gk = dirKeyToGroupKey.get(k);
-                        return gk === currentHighlightGroupKey;
-                    });
-                    return belongs ? 1 : 0;
-                }
-                if (isRoute) {
-                    return routeStationSet.has(d.name) ? 1 : 0;
-                }
-                return 1;
-            });
+    // 换乘标记在只看某条线/路线模式时一并压到 10%
+    if (transferShapeGroup) {
+        // 只看某条线时：只保留这条线的换乘标记，其余压到 10%
+        transferShapeGroup.selectAll("path").attr("opacity", s => {
+            if (isRoute) return 0.1;
+            if (isHighlight) {
+                const has = ((s && s.lines) || []).some(lid =>
+                    lineIdToGroupKey.get(lid) === currentHighlightGroupKey);
+                return has ? 1 : 0.1;
+            }
+            return 1;
+        });
     }
 
     // 临时图层
@@ -2450,6 +2842,27 @@ function renderRouteTrack(stationNames, isRestore) {
     }
     if (tempLineGroup) tempLineGroup.selectAll("*").remove();
 
+    // 路线模式：先给整张图盖一层半透明遮罩，再把路线画在遮罩之上。
+    // 不依赖逐元素改 opacity，遮罩一盖，底图/线路/站点/站名都变淡。
+    if (tempLineGroup) {
+        const gRoot = tempLineGroup.node().parentNode;
+        if (!window.__routeMaskG) {
+            window.__routeMaskG = d3.select(gRoot).append("g").attr("class", "route-mask");
+        }
+        const mg = window.__routeMaskG;
+        mg.selectAll("*").remove();
+        const b = window.__globalBounds || { minX: 0, maxX: 1, minY: 0, maxY: 1 };
+        mg.append("rect")
+            .attr("x", b.minX).attr("y", b.minY)
+            .attr("width", Math.max(1, b.maxX - b.minX))
+            .attr("height", Math.max(1, b.maxY - b.minY))
+            .attr("fill", "#F5F6F8")
+            .attr("opacity", 0.9)
+            .attr("pointer-events", "none");
+        mg.raise();
+        tempLineGroup.raise();
+    }
+
     const found = [];
     (stationNames || []).forEach(name => {
         const st = stationByName.get(String(name).trim());
@@ -2478,56 +2891,114 @@ function renderRouteTrack(stationNames, isRestore) {
         cur = null;
     };
     let prevColor = null;
+    // 记录每一站对实际走的线路（groupKey），用来判定「路线换乘点」
+    const pairLines = [];
     for (let i = 0; i + 1 < found.length; i++) {
         const A = found[i], B = found[i + 1];
         const kk = A.name < B.name ? A.name + "|" + B.name : B.name + "|" + A.name;
         const rec = pairTrackIndex ? pairTrackIndex.get(kk) : null;
         let color = ROUTE_FALLBACK_COLOR;
+        let lineKey = null;
         let pts = null;
         if (rec && rec.samples && rec.samples.length) {
             // 延续上一段的线路色（路线沿同一条线时不变色），否则取第一条候选
             const cand = rec.colors.find(c => c.color === prevColor) || rec.colors[0];
             color = cand.color;
+            lineKey = cand.groupKey || null;
             pts = flattenSampleArrays(rec.samples);
+            // 索引按字典序小→大存；路线反向走时要把采样倒过来，否则画成锯齿
+            if (A.name > B.name) pts = pts.slice().reverse();
         }
         if (!pts || pts.length < 2) {
-            // 兜底：无站对采样（异名站虚拟换乘 / 缺坐标）——直线段
-            pts = [[A.x, A.y], [B.x, B.y]];
+            // 没有任何线路直接连接这两个站 → 按虚拟换乘处理，画成灰色虚线（步行）
             flushRun();
-            cur = { color, pts };
+            runs.push({ color: "#7A7A7A", pts: [[A.x, A.y], [B.x, B.y]], dashed: true });
+            prevColor = null;
+            pairLines.push(null);
+            continue;
+        } else if (window.__virtualPairs && window.__virtualPairs.has(kk)) {
+            // 数据里声明的异名虚拟换乘：同样画成灰色虚线（步行）
+            flushRun();
+            runs.push({ color: "#7A7A7A", pts: pts.slice(), dashed: true });
+            prevColor = null;
+            pairLines.push(null);
+            continue;
         } else if (cur && cur.color === color) {
             cur.pts.push(...pts.slice(1));
         } else {
             flushRun();
             cur = { color, pts: pts.slice() };
         }
+        pairLines.push(lineKey);
         prevColor = color;
     }
     flushRun();
 
+    // 路线换乘点：前后两段走的不是同一条线（且都不是步行段）
+    found.forEach((p, i) => {
+        p.isRouteTransfer = i > 0 && i < found.length - 1 &&
+            !!pairLines[i - 1] && !!pairLines[i] && pairLines[i - 1] !== pairLines[i];
+    });
+
     runs.forEach(run => {
         tempLineGroup.append("path")
             .attr("d", "M" + run.pts.map(p => p.join(",")).join("L"))
-            .attr("class", "route-seg")
+            .attr("class", "route-seg" + (run.dashed ? " route-walk" : ""))
             .attr("stroke", run.color)
             .attr("fill", "none")
             .attr("stroke-linecap", "round")
             .attr("stroke-linejoin", "round")
             .attr("pointer-events", "none");
+        // 虚拟换乘（步行虚线）两端各画一个圈，表示从这里走出去/走进来
+        if (run.dashed && run.pts.length >= 2) {
+            [run.pts[0], run.pts[run.pts.length - 1]].forEach(pt => {
+                tempLineGroup.append("circle")
+                    .attr("cx", pt[0]).attr("cy", pt[1])
+                    .attr("class", "route-walk-node")
+                    .style("fill", "#FFFFFF")
+                    .style("stroke", "#7A7A7A")
+                    .style("pointer-events", "none");
+            });
+        }
     });
 
-    // 节点：起终点醒目（白底深边大圆点），中途换乘站白芯小圆点
+    // 节点：起终点醒目（白底深边大圆点），中途「路线换乘站」白芯小圆点
     found.forEach((p, idx) => {
-        const isEnd = idx === 0 || idx === found.length - 1;
-        const isTransfer = p.dirKeys && p.dirKeys.length > 1;
-        if (isEnd) {
+        const isStart = idx === 0;
+        const isFinish = idx === found.length - 1;
+        if (isStart || isFinish) {
             tempLineGroup.append("circle")
                 .attr("cx", p.x).attr("cy", p.y)
-                .attr("class", "route-endpoint")
+                .attr("class", "route-endpoint " + (isStart ? "route-start" : "route-end"))
                 .style("fill", "#FFFFFF")
-                .style("stroke", ROUTE_FALLBACK_COLOR)
+                .style("stroke", isStart ? "#2E7D32" : "#C62828")
                 .style("pointer-events", "none");
-        } else if (isTransfer) {
+            // 起点/终点在标记下方补一个带圆角矩形底色的文字标签
+            const flagColor = isStart ? "#2E7D32" : "#C62828";
+            const fk = currentZoomK || 1;
+            tempLineGroup.append("rect")
+                .datum(p)
+                .attr("class", "route-flag-bg")
+                .attr("x", p.x - pxAttr(15, fk))
+                .attr("y", p.y + pxAttr(7, fk))
+                .attr("width", pxAttr(30, fk))
+                .attr("height", pxAttr(15, fk))
+                .attr("rx", pxAttr(4, fk))
+                .style("fill", "#FFFFFF")
+                .style("stroke", flagColor)
+                .style("stroke-width", pxAttr(1, fk))
+                .style("pointer-events", "none");
+            tempLineGroup.append("text")
+                .datum(p)
+                .attr("class", "route-flag")
+                .attr("x", p.x)
+                .attr("y", p.y + pxAttr(18, fk))
+                .attr("text-anchor", "middle")
+                .attr("font-size", pxAttr(10, fk) + "px")
+                .attr("fill", flagColor)
+                .style("pointer-events", "none")
+                .text(isStart ? "起点" : "终点");
+        } else if (p.isRouteTransfer) {
             tempLineGroup.append("circle")
                 .attr("cx", p.x).attr("cy", p.y)
                 .attr("class", "route-node")
@@ -2536,6 +3007,24 @@ function renderRouteTrack(stationNames, isRestore) {
                 .style("pointer-events", "none");
         }
     });
+
+    // 底图站名被遮罩压掉，这里在遮罩上方重新显示路线经过的站名
+    const labelPx = pxAttr(labelScreenPx(currentZoomK), currentZoomK);
+    tempLineGroup.selectAll("text.route-label")
+        .data(found)
+        .enter()
+        .append("text")
+        .attr("class", "route-label")
+        .attr("x", d => d.x)
+        .attr("y", d => d.y - pxAttr(labelScreenPx(currentZoomK), currentZoomK))
+        .attr("text-anchor", "middle")
+        .attr("font-size", labelPx + "px")
+        .attr("fill", "#333")
+        .style("pointer-events", "none")
+        .text(d => d.name);
+
+    // 和底图一样做站名避让：起终点优先、换乘站其次
+    declutterRouteLabels();
 
     updateStyles(currentZoomK);
 }
@@ -2550,14 +3039,36 @@ function styleRouteLayer(k) {
     if (!tempLineGroup) return;
     const routeW = Math.min(Math.max(ROUTE_WIDTH / k, 0.4), ROUTE_WIDTH);
     tempLineGroup.selectAll(".route-seg").attr("stroke-width", routeW);
-    const endR = Math.min(Math.max(ROUTE_ENDPOINT_R / k, 0.3), ROUTE_ENDPOINT_R);
+    tempLineGroup.selectAll(".route-walk")
+        .attr("stroke-dasharray", pxAttr(4, k) + "," + pxAttr(3, k));
+    tempLineGroup.selectAll(".route-walk-node")
+        .attr("r", pxAttr(3.4, k))
+        .style("stroke-width", pxAttr(1.5, k));
+    // 起终点 / 换乘站标记按屏幕像素定尺寸，不再随缩放缩成一两个像素
+    const endR = pxAttr(5.0, k);
     tempLineGroup.selectAll(".route-endpoint")
         .attr("r", endR)
-        .style("stroke-width", Math.max(endR * 0.3, 0.06));
-    const nodeR = Math.min(Math.max(0.26 / k, 0.12), 0.26);
+        .style("stroke-width", pxAttr(2.2, k));
+    const nodeR = pxAttr(3.6, k);
     tempLineGroup.selectAll(".route-node")
         .attr("r", nodeR)
-        .style("stroke-width", Math.max(nodeR * 0.4, 0.04));
+        .style("stroke-width", pxAttr(1.5, k));
+    // 起点/终点文字标签跟着缩放
+    tempLineGroup.selectAll("rect.route-flag-bg")
+        .attr("x", d => d.x - pxAttr(15, k))
+        .attr("y", d => d.y + pxAttr(7, k))
+        .attr("width", pxAttr(30, k))
+        .attr("height", pxAttr(15, k))
+        .attr("rx", pxAttr(4, k))
+        .style("stroke-width", pxAttr(1, k));
+    tempLineGroup.selectAll("text.route-flag")
+        .attr("y", d => d.y + pxAttr(18, k))
+        .attr("font-size", pxAttr(10, k) + "px");
+    // 路线站名跟着缩放：字号/位置与底图站名同源
+    const routeLabelPx = pxAttr(labelScreenPx(k), k);
+    tempLineGroup.selectAll("text.route-label")
+        .attr("font-size", routeLabelPx + "px")
+        .attr("y", d => d.y - routeLabelPx);
 }
 
 function clearTempMode() {

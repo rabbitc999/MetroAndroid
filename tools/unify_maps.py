@@ -152,9 +152,9 @@ OPERATORS = {
             "Founded": 2017,
             "Website": "https://www.12306.cn",
             "Hotline": "12306",
-            "Description": "负责北京市郊铁路 S2 线、城市副中心线、怀柔—密云线、通密线，以及怀兴城际、京雄城际 R1 的运营。",
+            "Description": "负责北京市郊铁路 S2 线、城市副中心线、怀柔—密云线、通密线、东北环线（S7），以及怀兴城际、京雄城际 R1 的运营。",
             "LogoBase64": None,
-            "Lines": ["S2", "FZX", "HMX", "TMX", "HXX", "R1"],
+            "Lines": ["S2", "FZX", "HMX", "TMX", "S7", "HXX", "R1"],
         },
     ],
     "上海": [
@@ -310,11 +310,11 @@ OPERATORS = {
             "Founded": 1992,
             "Website": "https://www.gzmtr.com",
             "Hotline": "020-96891",
-            "Description": "负责广州市轨道交通1—14号线、18号线、21号线、22号线、24号线、26号线（规划）、28号线（佛穗莞城际，规划）、广佛线（广州段）及APM线的运营。",
+            "Description": "负责广州市轨道交通1—14号线、18号线、21号线、22号线、24号线、28号线（佛穗莞城际，规划）、广佛线（广州段）及APM线的运营。",
             "LogoBase64": None,
             "Lines": ["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10",
                       "G11", "G12", "G13", "G14", "G18", "G21", "G22", "G24",
-                      "G26", "G28", "GF", "APM"],
+                      "GF", "APM"],
         },
         {
             "Id": "FSMT",
@@ -344,20 +344,7 @@ OPERATORS = {
             "LogoBase64": None,
             "Lines": ["THZ1", "THP1", "THP2"],
         },
-        {
-            "Id": "GZCJ",
-            "Name": "广东城际铁路运营有限公司",
-            "ShortName": "广东城际",
-            "EnName": "Guangdong Intercity Railway",
-            "Country": "中国",
-            "City": "广州",
-            "Founded": 2019,
-            "Website": "https://www.gdcj.com",
-            "Hotline": "12306",
-            "Description": "负责广州东环、穗深、广清、广佛肇、佛莞、广花、芳白、广佛西环等城际线路的运营。",
-            "LogoBase64": None,
-            "Lines": ["DH", "SSGZ", "GQ", "GFZ", "FD", "GH", "FB", "GFXH"],
-        },
+        
     ],
     "深圳": [
         {
@@ -432,20 +419,7 @@ OPERATORS = {
             "LogoBase64": None,
             "Lines": ["DG1", "DG2"],
         },
-        {
-            "Id": "GDCJ",
-            "Name": "广东城际铁路运营有限公司",
-            "ShortName": "广东城际",
-            "EnName": "Guangdong Intercity Railway",
-            "Country": "中国",
-            "City": "广州",
-            "Founded": 2019,
-            "Website": "https://www.gdcj.com",
-            "Hotline": "12306",
-            "Description": "负责穗深城际（含机前段）、深大城际（含大亚湾段）、深惠城际、深广中轴城际的运营。",
-            "LogoBase64": None,
-            "Lines": ["SS", "SSJQ", "SD", "SD2", "SH", "ZZ"],
-        },
+        
     ],
 }
 
@@ -967,7 +941,11 @@ def check_geometry(lines, stations):
                     prev = None
                     continue
                 if prev and sp["track"] == prev[0]:
-                    if abs(sp["from_km"] - prev[1]) > 0.02:
+                    # 环线里站对可能跨在链的首尾接缝上，里程差按「模全长」算
+                    gap = abs(sp["from_km"] - prev[1])
+                    track_len = tracks[sp["track"]][2]
+                    gap = min(gap, abs(gap - track_len))
+                    if gap > 0.02:
                         errors.append("%s/%s：%s→%s 与前一段里程不接续（%.4f vs %.4f）"
                                       % (lname, d.get("id"), a, b, prev[1], sp["from_km"]))
                 prev = (sp["track"], sp["to_km"])

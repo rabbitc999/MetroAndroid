@@ -39,6 +39,15 @@ public class TimeCalculator {
         double stopTime = computeStopTime(path, metroGraph);
         double entryTime = DataCache.getInstance().getAvgEntryTime();
 
+        // 纯步行路径（虚拟换乘直达）：没有乘车段，就不该算进站和起点候车
+        boolean hasRide = false;
+        for (int i = 0; i + 1 < path.size(); i++) {
+            String a = GraphKeyUtils.parseNode(path.get(i))[0];
+            String b = GraphKeyUtils.parseNode(path.get(i + 1))[0];
+            if (a.equals(b)) { hasRide = true; break; }
+        }
+        if (!hasRide) return transferTime;
+
         // ======== 新增：起点站等待时间 ========
         double startWaitTime = 0.0;
         if (!path.isEmpty()) {
@@ -117,8 +126,12 @@ public class TimeCalculator {
                 if (virtualWalk >= 0) {
                     walkTime = virtualWalk;
                 }
-                // 等待时间（含拥挤度、发车间隔）
-                double waitTime = computeTransferWaitTime(dirKey, travelTimeMillis, cache);
+                // 等待时间（含拥挤度、发车间隔）：只有换过去后确实要坐车才算
+                boolean rideAfter = i + 1 < path.size()
+                        && dirKey.equals(GraphKeyUtils.parseNode(path.get(i + 1))[0]);
+                double waitTime = rideAfter
+                        ? computeTransferWaitTime(dirKey, travelTimeMillis, cache)
+                        : 0.0;
                 total += walkTime + waitTime;
                 prevDir = dirKey;
             }

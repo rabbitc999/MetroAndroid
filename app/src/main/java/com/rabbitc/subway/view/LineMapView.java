@@ -16,6 +16,7 @@ import androidx.annotation.NonNull;
 import com.rabbitc.subway.R;
 import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.data.LineDirection;
+import com.rabbitc.subway.data.json.LineGeometry;
 import com.rabbitc.subway.data.json.MetroData;
 import com.rabbitc.subway.data.json.SegmentType;
 import com.rabbitc.subway.data.json.SpecialLineRule;
@@ -76,7 +77,15 @@ public class LineMapView extends View {
     private final List<LineDirection> directions;
     private final Map<String, double[]> coords;
     private final int lineColor;                 // 线路默认颜色
+    /** 线级实测轨道图（§13）。null = 城市还没生成轨道，走原有站坐标插值。 */
+    private final LineGeometry geometry;
     private String highlightedStation = null;
+
+    // 轨道几何索引（进入 onDraw 时惰性建立）：按 "from|to" 取 span、按 id 取轨道累计里程
+    private final Map<String, LineGeometry.Span> spanByPair = new HashMap<>();
+    private final Map<String, LineGeometry.Track> trackById = new HashMap<>();
+    private final Map<String, double[]> trackCumKm = new HashMap<>();
+    private boolean trackIndexReady = false;
 
     // 绘制缓存：边界及变换参数
     private double drawMinLon = 0, drawMaxLon = 0;
@@ -112,10 +121,26 @@ public class LineMapView extends View {
      */
     public LineMapView(Context context, List<LineDirection> directions,
                        Map<String, double[]> coords, int lineColor) {
+        this(context, directions, coords, lineColor, null);
+    }
+
+    /**
+     * 构造单线路示意图视图（带线级实测轨道图）。
+     *
+     * @param context    上下文
+     * @param directions 线路方向列表
+     * @param coords     站点名称到经纬度坐标的映射
+     * @param lineColor  线路默认颜色
+     * @param geometry   线级轨道图；null 时按站坐标插值（与老数据一致）
+     */
+    public LineMapView(Context context, List<LineDirection> directions,
+                       Map<String, double[]> coords, int lineColor,
+                       LineGeometry geometry) {
         super(context);
         this.directions = directions;
         this.coords = coords;
         this.lineColor = lineColor;
+        this.geometry = geometry;
         initPaints();
     }
 
@@ -405,6 +430,9 @@ public class LineMapView extends View {
 
     // ==================== 绘制当前线路 ====================
     private void drawLines(Canvas canvas) {
+        ensureTrackIndex();
+        // 正反两个方向站序互为镜像时只画一个，避免同一走廊双线重影。
+        Set<String> drawnShapes = new HashSet<>();
         // 每个方向独立绘制，环线通过闭合参数生成平滑路径，未来方向再覆盖灰色。
         for (LineDirection dir : directions) {
             // 先过滤缺坐标的站，保证「站序 ↔ 屏幕点序」一一对应（站对匹配用）
@@ -412,14 +440,24 @@ public class LineMapView extends View {
             for (String station : dir.stations) {
                 if (coords.containsKey(station)) validStations.add(station);
             }
+            if (!validStations.isEmpty()) {
+                List<String> fwd = new ArrayList<>(validStations);
+                List<String> rev = new ArrayList<>(validStations);
+                Collections.reverse(rev);
+                String key = fwd.toString().compareTo(rev.toString()) <= 0
+                        ? fwd.toString() : rev.toString();
+                if (!drawnShapes.add(key)) continue;
+            }
             List<PointF> points = getPointsForStations(validStations);
             if (points.size() < 2) continue;
 
             boolean isLoop = Boolean.TRUE.equals(DataCache.getInstance().getDirLoopMap().get(
                     GraphKeyUtils.makeDirKey(dir.lineID, dir.start, dir.end)));
-            Path path = isPolyline(dir)
-                    ? GraphicsViewUtils.createPolylinePath(points, isLoop)
-                    : GraphicsViewUtils.createSmoothPath(points, isLoop, SMOOTH_SEGMENTS);
+            // 主线和叠加层共用同一套采样：站 i 落在第 i * SMOOTH_SEGMENTS 个采样上。
+            // 有实测轨道时采样沿轨道走（替掉按站坐标的 Catmull-Rom），
+            // 没轨道的老数据行为完全不变。
+            List<PointF> samples = buildSamples(dir, validStations, points, isLoop);
+            Path path = pathFromSamples(samples);
 
             // 绘制线路（粗线）
             // 只在「未来模式」下才拿得到未来方向，所以这里不再叠灰色区分——
@@ -427,8 +465,182 @@ public class LineMapView extends View {
             // 概览图只画当前运营的线段，全部用线路本色。
             canvas.drawPath(path, mainLinePaint);
 
-            drawSegmentOverlays(canvas, dir, validStations, points, isLoop);
+            drawSegmentOverlays(canvas, dir, validStations, points, isLoop, samples);
         }
+    }
+
+    // ==================== 线级轨道图（§13） ====================
+    /** 建立 span / track 索引（只做一次；geometry 为 null 时什么都不做）。 */
+    private void ensureTrackIndex() {
+        if (trackIndexReady) return;
+        trackIndexReady = true;
+        if (geometry == null) return;
+        if (geometry.tracks != null) {
+            for (LineGeometry.Track t : geometry.tracks) {
+                if (t != null && t.id != null) trackById.put(t.id, t);
+            }
+        }
+        if (geometry.spans != null) {
+            for (LineGeometry.Span s : geometry.spans) {
+                if (s != null && s.from != null && s.to != null) {
+                    spanByPair.put(s.from + "|" + s.to, s);
+                }
+            }
+        }
+    }
+
+    /**
+     * 主线采样。
+     *
+     * <p>有轨道：逐站对按 span 的里程区间裁剪轨道，再等距重采样成 SMOOTH_SEGMENTS 个点
+     * （不含该段终点），保持「站 i = 第 i*SMOOTH_SEGMENTS 个采样」的既有索引口径，
+     * 高架/计费叠加层按站对取子段的逻辑一行都不用改。</p>
+     *
+     * <p>没轨道：沿用 Catmull-Rom（或折线）——与旧版本逐点一致。</p>
+     */
+    private List<PointF> buildSamples(LineDirection dir, List<String> stations,
+                                      List<PointF> points, boolean isLoop) {
+        if (geometry == null || spanByPair.isEmpty()) {
+            return isPolyline(dir)
+                    ? GraphicsViewUtils.createPolylinePoints(points, isLoop, SMOOTH_SEGMENTS)
+                    : GraphicsViewUtils.createSmoothPoints(points, isLoop, SMOOTH_SEGMENTS);
+        }
+        int n = stations.size();
+        int pairs = isLoop ? n : n - 1;
+        List<PointF> samples = new ArrayList<>();
+        for (int i = 0; i < pairs; i++) {
+            String a = stations.get(i);
+            String b = stations.get((i + 1) % n);
+            List<PointF> seg = trackSliceScreen(a, b, isLoop);
+            if (seg == null || seg.size() < 2) {
+                // 这一段 OSM 没有轨道（缺站/缺段），退回站间直线，别整条线画不出来
+                seg = new ArrayList<>(2);
+                seg.add(points.get(i));
+                seg.add(points.get((i + 1) % n));
+            }
+            appendResampled(samples, seg, SMOOTH_SEGMENTS);
+        }
+        return samples;
+    }
+
+    /** 取某站对沿轨道的屏幕点列；没有 span 返回 null。方向按 from→to 摆正。 */
+    private List<PointF> trackSliceScreen(String from, String to, boolean isLoop) {
+        LineGeometry.Span sp = spanByPair.get(from + "|" + to);
+        if (sp == null) return null;
+        LineGeometry.Track tk = trackById.get(sp.track);
+        if (tk == null || tk.path == null || tk.path.length < 2) return null;
+        double[] cd = trackCumKm.get(sp.track);
+        if (cd == null) {
+            cd = buildCumKm(tk.path);
+            trackCumKm.put(sp.track, cd);
+        }
+        double total = cd[cd.length - 1];
+        // 环线接缝：站对跨在链的首尾（10 号线「首经贸→丰台站」、2 号线
+        // 「西直门→积水潭」），里程差接近全长，直接切会绕整圈——走短边拆两段。
+        double d = sp.toKm - sp.fromKm;
+        // 只有环线才有首尾接缝；非环线的长区间（超过半条线）是正常长段
+        if (isLoop && d > total / 2) {
+            List<PointF> a = sliceLinearScreen(tk.path, cd, sp.fromKm, 0);
+            List<PointF> b = sliceLinearScreen(tk.path, cd, total, sp.toKm);
+            a.addAll(b.subList(1, b.size()));
+            return a;
+        }
+        if (isLoop && -d > total / 2) {
+            List<PointF> a = sliceLinearScreen(tk.path, cd, sp.fromKm, total);
+            List<PointF> b = sliceLinearScreen(tk.path, cd, 0, sp.toKm);
+            a.addAll(b.subList(1, b.size()));
+            return a;
+        }
+        return sliceLinearScreen(tk.path, cd, sp.fromKm, sp.toKm);
+    }
+
+    /** [fromKm, toKm] 的屏幕点列，按 from→to 摆正（反序整体反转）。 */
+    private List<PointF> sliceLinearScreen(double[][] path, double[] cd,
+                                           double fromKm, double toKm) {
+        double rev = toKm < fromKm ? -1 : 1;
+        double lo = Math.min(fromKm, toKm), hi = Math.max(fromKm, toKm);
+        List<PointF> out = new ArrayList<>();
+        out.add(trackPointAt(path, cd, lo));
+        for (int i = 0; i < path.length; i++) {
+            if (cd[i] > lo && cd[i] < hi) {
+                out.add(toScreen(path[i][0], path[i][1]));
+            }
+        }
+        out.add(trackPointAt(path, cd, hi));
+        if (rev < 0) Collections.reverse(out);
+        return out;
+    }
+
+    /** 轨道顶点的累计里程（km），与 tools/osm_tracks.py 的 cumdist 同口径。 */
+    private static double[] buildCumKm(double[][] path) {
+        double[] cd = new double[path.length];
+        for (int i = 1; i < path.length; i++) {
+            cd[i] = cd[i - 1] + haversineKm(path[i - 1][0], path[i - 1][1],
+                    path[i][0], path[i][1]);
+        }
+        return cd;
+    }
+
+    private PointF trackPointAt(double[][] path, double[] cd, double km) {
+        int last = path.length - 1;
+        if (km <= 0) return toScreen(path[0][0], path[0][1]);
+        if (km >= cd[last]) return toScreen(path[last][0], path[last][1]);
+        int lo = 0, hi = last;
+        while (hi - lo > 1) {
+            int mid = (lo + hi) >>> 1;
+            if (cd[mid] <= km) lo = mid; else hi = mid;
+        }
+        double seg = cd[hi] - cd[lo];
+        double t = seg > 0 ? (km - cd[lo]) / seg : 0;
+        double lon = path[lo][0] + (path[hi][0] - path[lo][0]) * t;
+        double lat = path[lo][1] + (path[hi][1] - path[lo][1]) * t;
+        return toScreen(lon, lat);
+    }
+
+    /** 两点大圆距离（km），与 map.js / osm_tracks.py 同口径。 */
+    private static double haversineKm(double lon1, double lat1, double lon2, double lat2) {
+        double R = 6371.0088;
+        double p1 = Math.toRadians(lat1), p2 = Math.toRadians(lat2);
+        double dp = p2 - p1;
+        double dl = Math.toRadians(lon2 - lon1);
+        double h = Math.sin(dp / 2) * Math.sin(dp / 2) +
+                Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+        return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+    }
+
+    /**
+     * 沿折线等距重采样 count 个点（不含终点），追平
+     * GraphicsViewUtils.createSmoothPoints 的「每段 SMOOTH_SEGMENTS 个采样」口径。
+     */
+    private static void appendResampled(List<PointF> out, List<PointF> seg, int count) {
+        int n = seg.size();
+        if (n < 2 || count <= 0) return;
+        double[] len = new double[n];
+        for (int i = 1; i < n; i++) {
+            PointF a = seg.get(i - 1), b = seg.get(i);
+            len[i] = len[i - 1] + Math.hypot(b.x - a.x, b.y - a.y);
+        }
+        double total = len[n - 1];
+        int cursor = 0;
+        for (int j = 0; j < count; j++) {
+            double target = total * j / count;
+            while (cursor < n - 2 && len[cursor + 1] < target) cursor++;
+            double segLen = len[cursor + 1] - len[cursor];
+            double t = segLen > 0 ? (target - len[cursor]) / segLen : 0;
+            PointF a = seg.get(cursor), b = seg.get(cursor + 1);
+            out.add(new PointF((float) (a.x + (b.x - a.x) * t),
+                    (float) (a.y + (b.y - a.y) * t)));
+        }
+    }
+
+    private static Path pathFromSamples(List<PointF> samples) {
+        Path path = new Path();
+        if (samples == null || samples.size() < 2) return path;
+        path.moveTo(samples.get(0).x, samples.get(0).y);
+        for (int i = 1; i < samples.size(); i++) {
+            path.lineTo(samples.get(i).x, samples.get(i).y);
+        }
+        return path;
     }
 
     // ==================== 叠加层（高架/地面胶囊 + 独立计费轨道） ====================
@@ -443,15 +655,14 @@ public class LineMapView extends View {
      * 保证叠加层与主线逐点贴合。
      */
     private void drawSegmentOverlays(Canvas canvas, LineDirection dir,
-                                     List<String> stations, List<PointF> points, boolean isLoop) {
+                                     List<String> stations, List<PointF> points, boolean isLoop,
+                                     List<PointF> samples) {
         int n = stations.size();
         if (n < 2) return;
 
-        // 与主线同一套采样（站点 i = 第 i * SMOOTH_SEGMENTS 个采样）
-        List<PointF> samples = isPolyline(dir)
-                ? GraphicsViewUtils.createPolylinePoints(points, isLoop, SMOOTH_SEGMENTS)
-                : GraphicsViewUtils.createSmoothPoints(points, isLoop, SMOOTH_SEGMENTS);
-        if (samples.isEmpty()) return;
+        // 与主线同一套采样（站点 i = 第 i * SMOOTH_SEGMENTS 个采样）——
+        // 由 drawLines 统一生成并传进来，保证叠加层与主线逐点贴合。
+        if (samples == null || samples.isEmpty()) return;
 
         // 1) segment_types：只处理相邻站（与 map.js 同口径）。
         //    r0/r1（可选）= 沿方向站序的站对采样比例，画「区间内某一段」。

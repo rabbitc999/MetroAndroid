@@ -35,6 +35,18 @@ public class Station {
     /** 内联的无障碍设施信息；站点没有任何设施时该字段不存在 */
     public StationFacilities accessibility;
 
+    /**
+     * 各线路在本站的**实际站台坐标**（JSON: "platform_coords"）。
+     * 形如 {@code {"B13": [lon, lat]}}；多线共站时每条线走自己的位置，
+     * 缺省则回落到站点主坐标。
+     *
+     * <p>不放 `lines[]` 里是有意的：MetroGraph 一旦看到 lines 条目就不再走
+     * 「按方向站点表补全」的兜底，而一条 StationLine 只能带一组 start/end，
+     * 会丢掉反向方向。</p>
+     */
+    @SerializedName("platform_coords")
+    public Map<String, double[]> platformCoords;
+
     /** 站点相关链接（如百科词条），由 MetroV2 把 JSON 数组归一化成字符串 */
     public String link;
 

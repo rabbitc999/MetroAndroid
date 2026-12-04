@@ -222,6 +222,26 @@ class CityData(object):
         self.fare_segments = price.get('segments') or []
         self.linear_extension = price.get('linearExtension')
         self.special_rules = raw.get('special_line_rules') or []
+        # App 的固定票价/区间价放在 price.specialLines（line/all/fare/segment），
+        # CLI 以前只读根级 special_line_rules，导致机场线 25 元、大兴机场线 35 元
+        # 都被当成普通地铁阶梯价。这里转成 fare_details 认识的规则。
+        if not self.special_rules:
+            rules = []
+            for e in price.get('specialLines') or []:
+                if not isinstance(e, dict):
+                    continue
+                lid = e.get('line') or e.get('lineId')
+                if not lid:
+                    continue
+                if e.get('all'):
+                    rules.append({'line_id': lid, 'all': e.get('fare')})
+                elif e.get('segment'):
+                    seg = e['segment']
+                    # 区间固定价（大兴机场线 35/25/15）：不是附加费，是整段票价
+                    rules.append({'use_lines': [lid], 'fixed': [{
+                        'a': seg.get('from'), 'b': seg.get('to'),
+                        'fare': e.get('fare')}]})
+            self.special_rules = rules
 
         # 计价系统：线路用 lines[].fare_system 引用，缺省 metro（= 根级阶梯表）。
         # 同系统内是否合并由 systems[].combine 决定，跨系统默认各自收一次起步价。
@@ -1011,6 +1031,18 @@ def compute_total_time(city, path, weight, weekday, minutes):
         prev_st = s
 
     # 2. 换乘（步行 + 候车）
+    # 只有「换过去之后确实要坐车」才加候车时间；纯步行段（虚拟换乘直达）
+    # 不能把目标线路的发车间隔算进去，否则昌平→昌平北会变成 63 分钟。
+    has_ride = False
+    for i in range(len(path) - 1):
+        d1, s1 = path[i].rsplit('|', 1)
+        d2, s2 = path[i + 1].rsplit('|', 1)
+        if d1 == d2:
+            dist = city.distance_in_direction(d1, s1, s2)
+            if dist > 0:
+                has_ride = True
+                break
+
     transfer_total = 0.0
     prev_dir = None
     for i, node in enumerate(path):
@@ -1024,7 +1056,17 @@ def compute_total_time(city, path, weight, weekday, minutes):
             virtual = city.virtual_walk_seconds(transfer_station, s)
             if virtual >= 0:
                 walk = virtual
-            transfer_total += walk + city.wait_time(d, weekday, minutes)
+            # 这一换乘之后是否还有同方向的乘车段
+            ride_after = False
+            for j in range(i + 1, len(path)):
+                dj, sj = path[j].rsplit('|', 1)
+                if dj != d:
+                    break
+                prev_sj = path[j - 1].rsplit('|', 1)[1]
+                if city.distance_in_direction(d, prev_sj, sj) > 0:
+                    ride_after = True
+                    break
+            transfer_total += walk + (city.wait_time(d, weekday, minutes) if ride_after else 0.0)
             prev_dir = d
 
     # 3. 停站
@@ -1033,8 +1075,10 @@ def compute_total_time(city, path, weight, weekday, minutes):
         d, s = node.rsplit('|', 1)
         stop += city.stop_time_map.get((s, d), city.dwell)
 
-    # 4. 进站 + 起点候车
+    # 4. 进站 + 起点候车（纯步行不计进站/候车）
     first_dir = path[0].rsplit('|', 1)[0]
+    if not has_ride:
+        return transfer_total
     start_wait = city.wait_time(first_dir, weekday, minutes)
     return train + transfer_total + stop + city.entry_time * 2 + start_wait
 

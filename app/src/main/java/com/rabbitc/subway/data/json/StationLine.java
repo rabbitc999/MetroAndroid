@@ -17,4 +17,18 @@ public class StationLine {
 
     /** 线路在该站的运营状态，取值如 "operating"（运营中）、"pending"（未开通）、"out_station"（站外） */
     public String status;
+
+    /**
+     * 该线路在本站的**实际站台坐标**（JSON: "platform_coord"）。
+     *
+     * <p>多线共站（西直门、东直门这种）各线的站台不在一处，地图按线路取这份坐标，
+     * 让每条线穿过自己的站台；缺省时回落到站点主坐标。</p>
+     */
+    @com.google.gson.annotations.SerializedName("platform_coord")
+    public PlatformCoord platformCoord;
+
+    public static class PlatformCoord {
+        public double lon;
+        public double lat;
+    }
 }
