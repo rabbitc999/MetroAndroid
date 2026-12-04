@@ -9466,97 +9466,97 @@
      "station": [
       {
        "name": "广州南站",
-       "next": 1.76,
+       "next": 2.363,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "林岳东",
-       "next": 1.29,
+       "next": 1.289,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "林岳西",
-       "next": 2.17,
+       "next": 2.211,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石洲",
-       "next": 2.02,
+       "next": 2.018,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "仙涌",
-       "next": 3.95,
+       "next": 4.149,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花卉世界",
-       "next": 1.4,
+       "next": 1.478,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "登洲",
-       "next": 2.3,
+       "next": 2.814,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "湾华",
-       "next": 1.36,
+       "next": 1.348,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石梁",
-       "next": 1.02,
+       "next": 1.004,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "魁奇路",
-       "next": 1.5,
+       "next": 1.54,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "沙岗",
-       "next": 1.54,
+       "next": 1.603,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石湾",
-       "next": 1.64,
+       "next": 1.791,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "张槎",
-       "next": 1.27,
+       "next": 1.274,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "智慧新城",
-       "next": 2.42,
+       "next": 2.576,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "绿岛湖",
-       "next": 2.3,
+       "next": 2.313,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "湖涌",
-       "next": 2.27,
+       "next": 2.664,
        "dwell_time": null,
        "city": "广州"
       },
@@ -9596,97 +9596,97 @@
      "station": [
       {
        "name": "南庄",
-       "next": 2.27,
+       "next": 2.664,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "湖涌",
-       "next": 2.3,
+       "next": 2.313,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "绿岛湖",
-       "next": 2.42,
+       "next": 2.576,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "智慧新城",
-       "next": 1.27,
+       "next": 1.274,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "张槎",
-       "next": 1.64,
+       "next": 1.791,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石湾",
-       "next": 1.54,
+       "next": 1.603,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙岗",
-       "next": 1.5,
+       "next": 1.54,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "魁奇路",
-       "next": 1.02,
+       "next": 1.004,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "石梁",
-       "next": 1.36,
+       "next": 1.348,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "湾华",
-       "next": 2.3,
+       "next": 2.814,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "登洲",
-       "next": 1.4,
+       "next": 1.478,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花卉世界",
-       "next": 3.95,
+       "next": 4.149,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "仙涌",
-       "next": 2.02,
+       "next": 2.018,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石洲",
-       "next": 2.17,
+       "next": 2.211,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "林岳西",
-       "next": 1.29,
+       "next": 1.289,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "林岳东",
-       "next": 1.76,
+       "next": 2.363,
        "dwell_time": null,
        "city": "广州"
       },
@@ -11522,61 +11522,61 @@
      "station": [
       {
        "name": "佛山大学",
-       "next": 2.45,
+       "next": 2.536,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南海大学城",
-       "next": 2.72,
+       "next": 2.871,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "博爱中路",
-       "next": 1.02,
+       "next": 1.022,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "科盛路",
-       "next": 2,
+       "next": 2.243,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "兴业东路",
-       "next": 1.24,
+       "next": 1.323,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "佛山西站",
-       "next": 2.36,
+       "next": 2.7,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "罗村",
-       "next": 1.8,
+       "next": 1.822,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "孝德东",
-       "next": 1.74,
+       "next": 1.892,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "联和",
-       "next": 2.34,
+       "next": 2.716,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "敦厚",
-       "next": 1.29,
+       "next": 1.292,
        "dwell_time": null,
        "city": "广州"
       },
@@ -11588,145 +11588,145 @@
       },
       {
        "name": "叠滘",
-       "next": 1.53,
+       "next": 1.825,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西约",
-       "next": 0.99,
+       "next": 1.006,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "桂城",
-       "next": 1.76,
+       "next": 1.763,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "镇安",
-       "next": 0.88,
+       "next": 1.113,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "季华六路",
-       "next": 1.35,
+       "next": 1.767,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "亚艺公园",
-       "next": 1.11,
+       "next": 1.116,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "湾华",
-       "next": 3.05,
+       "next": 3.13,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东平",
-       "next": 1.21,
+       "next": 1.211,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "大墩",
-       "next": 2.03,
+       "next": 2.515,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "岳步",
-       "next": 2.12,
+       "next": 2.297,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "潭州会展",
-       "next": 1.43,
+       "next": 1.53,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "北滘西站",
-       "next": 1.84,
+       "next": 1.897,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "高村",
-       "next": 2.43,
+       "next": 2.44,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "北滘公园",
-       "next": 2.34,
+       "next": 2.735,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "广教",
-       "next": 3.21,
+       "next": 3.458,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "伦教",
-       "next": 1.92,
+       "next": 2.114,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "荔村",
-       "next": 1.24,
+       "next": 1.486,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "顺德人民医院",
-       "next": 1.73,
+       "next": 1.703,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "环市北",
-       "next": 1.74,
+       "next": 1.756,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大良钟楼",
-       "next": 1.29,
+       "next": 1.439,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东乐路",
-       "next": 1.33,
+       "next": 1.334,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "驹荣北路",
-       "next": 1.69,
+       "next": 1.709,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "顺德一中",
-       "next": 2.02,
+       "next": 2.129,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "顺德欢乐海岸",
-       "next": 1.17,
+       "next": 1.459,
        "dwell_time": null,
        "city": "广州"
       },
@@ -11766,145 +11766,145 @@
      "station": [
       {
        "name": "顺德学院站",
-       "next": 1.17,
+       "next": 1.459,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "顺德欢乐海岸",
-       "next": 2.02,
+       "next": 2.129,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "顺德一中",
-       "next": 1.69,
+       "next": 1.709,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "驹荣北路",
-       "next": 1.33,
+       "next": 1.334,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东乐路",
-       "next": 1.29,
+       "next": 1.439,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大良钟楼",
-       "next": 1.74,
+       "next": 1.756,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "环市北",
-       "next": 1.73,
+       "next": 1.703,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "顺德人民医院",
-       "next": 1.24,
+       "next": 1.486,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "荔村",
-       "next": 1.92,
+       "next": 2.114,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "伦教",
-       "next": 3.21,
+       "next": 3.458,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广教",
-       "next": 2.34,
+       "next": 2.735,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "北滘公园",
-       "next": 2.43,
+       "next": 2.44,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "高村",
-       "next": 1.84,
+       "next": 1.897,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "北滘西站",
-       "next": 1.43,
+       "next": 1.53,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "潭州会展",
-       "next": 2.12,
+       "next": 2.297,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "岳步",
-       "next": 2.03,
+       "next": 2.515,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大墩",
-       "next": 1.21,
+       "next": 1.211,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东平",
-       "next": 3.05,
+       "next": 3.13,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "湾华",
-       "next": 1.11,
+       "next": 1.116,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "亚艺公园",
-       "next": 1.35,
+       "next": 1.767,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "季华六路",
-       "next": 0.88,
+       "next": 1.113,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "镇安",
-       "next": 1.76,
+       "next": 1.763,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "桂城",
-       "next": 0.99,
+       "next": 1.006,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "西约",
-       "next": 1.53,
+       "next": 1.825,
        "dwell_time": null,
        "city": "广州"
       },
@@ -11916,61 +11916,61 @@
       },
       {
        "name": "中山公园",
-       "next": 1.29,
+       "next": 1.292,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "敦厚",
-       "next": 2.34,
+       "next": 2.716,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "联和",
-       "next": 1.74,
+       "next": 1.892,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "孝德东",
-       "next": 1.8,
+       "next": 1.822,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "罗村",
-       "next": 2.36,
+       "next": 2.7,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "佛山西站",
-       "next": 1.24,
+       "next": 1.323,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "兴业东路",
-       "next": 2,
+       "next": 2.243,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "科盛路",
-       "next": 1.02,
+       "next": 1.022,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "博爱中路",
-       "next": 2.72,
+       "next": 2.871,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南海大学城",
-       "next": 2.45,
+       "next": 2.536,
        "dwell_time": null,
        "city": "广州"
       },
@@ -16504,181 +16504,181 @@
      "station": [
       {
        "name": "港口路",
-       "next": 1.224727461033605,
+       "next": 1.416,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "三山新城南",
-       "next": 1.1110888154851783,
+       "next": 1.109,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "平顺东路",
-       "next": 2.310794641723165,
+       "next": 2.322,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "平南工业区",
-       "next": 1.4930733957164934,
+       "next": 1.509,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "瓜步",
-       "next": 1.1500957555643134,
+       "next": 1.155,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "平胜",
-       "next": 1.0284776052715037,
+       "next": 1.041,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "季华东路",
-       "next": 1.1863262778430133,
+       "next": 1.367,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "石肯",
-       "next": 1.8528025460928783,
+       "next": 1.853,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "季华六路",
-       "next": 1.2664160939301154,
+       "next": 1.272,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "文华公园",
-       "next": 1.7317702791422231,
+       "next": 1.617,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "季华园",
-       "next": 1.139327383090386,
+       "next": 1.039,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "佛山大道",
-       "next": 1.1275691176520144,
+       "next": 1.128,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "江湾路",
-       "next": 1.9996207992710764,
+       "next": 2.0,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "张槎",
-       "next": 1.2733897472914835,
+       "next": 1.274,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "智慧新城",
-       "next": 2.547446973964514,
+       "next": 2.56,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "绿岛湖中",
-       "next": 1.8389225026552323,
+       "next": 2.153,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "绿岛湖北",
-       "next": 2.130428032513687,
+       "next": 2.148,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "罗务路",
-       "next": 2.2226654178101195,
+       "next": 2.426,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "下柏",
-       "next": 2.191689458914766,
+       "next": 2.249,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "佛山西站",
-       "next": 2.2984583572396677,
+       "next": 2.36,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "小坑尾",
-       "next": 0.9346399069031087,
+       "next": 0.937,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "科普中路",
-       "next": 1.3353544298459203,
+       "next": 1.357,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "科技西路",
-       "next": 1.740650354987433,
+       "next": 1.796,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "博爱路",
-       "next": 1.0305263572499463,
+       "next": 1.826,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "狮山北",
-       "next": 2.0938851333440245,
+       "next": 1.436,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "大江社村",
-       "next": 1.0271448182100213,
+       "next": 1.066,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "新城医院",
-       "next": 2.4283314631617774,
+       "next": 2.46,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "莲子塘",
-       "next": 3.4379875374389592,
+       "next": 3.548,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "东交公园",
-       "next": 1.8049398986673064,
+       "next": 1.937,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "西南街道",
-       "next": 1.845727167931548,
+       "next": 1.846,
        "dwell_time": null,
        "city": "佛山"
       },
@@ -16706,181 +16706,181 @@
      "station": [
       {
        "name": "三水医院",
-       "next": 1.845727167931548,
+       "next": 1.846,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "西南街道",
-       "next": 1.8049398986673064,
+       "next": 1.937,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "东交公园",
-       "next": 3.4379875374389592,
+       "next": 3.548,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "莲子塘",
-       "next": 2.4283314631617774,
+       "next": 2.46,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "新城医院",
-       "next": 1.0271448182100213,
+       "next": 1.066,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "大江社村",
-       "next": 2.0938851333440245,
+       "next": 1.436,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "狮山北",
-       "next": 1.0305263572499463,
+       "next": 1.826,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "博爱路",
-       "next": 1.740650354987433,
+       "next": 1.796,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "科技西路",
-       "next": 1.3353544298459203,
+       "next": 1.357,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "科普中路",
-       "next": 0.9346399069031087,
+       "next": 0.937,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "小坑尾",
-       "next": 2.2984583572396677,
+       "next": 2.36,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "佛山西站",
-       "next": 2.191689458914766,
+       "next": 2.249,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "下柏",
-       "next": 2.2226654178101195,
+       "next": 2.426,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "罗务路",
-       "next": 2.130428032513687,
+       "next": 2.148,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "绿岛湖北",
-       "next": 1.8389225026552323,
+       "next": 2.153,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "绿岛湖中",
-       "next": 2.547446973964514,
+       "next": 2.56,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "智慧新城",
-       "next": 1.2733897472914835,
+       "next": 1.274,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "张槎",
-       "next": 1.9996207992710764,
+       "next": 2.0,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "江湾路",
-       "next": 1.1275691176520144,
+       "next": 1.128,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "佛山大道",
-       "next": 1.139327383090386,
+       "next": 1.039,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "季华园",
-       "next": 1.7317702791422231,
+       "next": 1.617,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "文华公园",
-       "next": 1.2664160939301154,
+       "next": 1.272,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "季华六路",
-       "next": 1.8528025460928783,
+       "next": 1.853,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石肯",
-       "next": 1.1863262778430133,
+       "next": 1.367,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "季华东路",
-       "next": 1.0284776052715037,
+       "next": 1.041,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "平胜",
-       "next": 1.1500957555643134,
+       "next": 1.155,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "瓜步",
-       "next": 1.4930733957164934,
+       "next": 1.509,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "平南工业区",
-       "next": 2.310794641723165,
+       "next": 2.322,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "平顺东路",
-       "next": 1.1110888154851783,
+       "next": 1.109,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "三山新城南",
-       "next": 1.224727461033605,
+       "next": 1.416,
        "dwell_time": null,
        "city": "佛山"
       },
@@ -19540,103 +19540,103 @@
      "station": [
       {
        "name": "鹤洞东",
-       "next": 1.6105565136579107,
+       "next": 2.73,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花围",
-       "next": 2.3834024629953547,
+       "next": 2.379,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "三山新城",
-       "next": 1.1574348193960176,
+       "next": 1.158,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "创智园",
-       "next": 2.1249327547483645,
+       "next": 2.141,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "港口路",
-       "next": 1.4420611130262764,
+       "next": 1.448,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "林岳东",
-       "next": 2.0512462236564226,
+       "next": 2.037,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "陈村北",
-       "next": 2.246908072500235,
+       "next": 2.339,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "陈村东",
-       "next": 3.656833627795584,
+       "next": 3.854,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "碧江",
-       "next": 1.9575591606754583,
+       "next": 1.965,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "碧江南",
-       "next": 3.8243653458221774,
+       "next": 3.655,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "顺德站",
-       "next": 2.4366308180127114,
+       "next": 2.725,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "永丰市场",
-       "next": 0.9959888153531837,
+       "next": 0.989,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "云路公园",
-       "next": 1.3063075658859191,
+       "next": 1.431,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "东乐路",
-       "next": 0.8300752277938866,
+       "next": 0.83,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南国路",
-       "next": 1.4283331488887694,
+       "next": 1.518,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "宝林寺",
-       "next": 2.6933409794155296,
+       "next": 2.759,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "德胜西路",
-       "next": 1.9730215038678374,
+       "next": 2.007,
        "dwell_time": null,
        "city": "佛山"
       },
@@ -19664,103 +19664,103 @@
      "station": [
       {
        "name": "容奇渡口",
-       "next": 1.9730215038678374,
+       "next": 2.007,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "德胜西路",
-       "next": 2.6933409794155296,
+       "next": 2.759,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "宝林寺",
-       "next": 1.4283331488887694,
+       "next": 1.518,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "南国路",
-       "next": 0.8300752277938866,
+       "next": 0.83,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "东乐路",
-       "next": 1.3063075658859191,
+       "next": 1.431,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "云路公园",
-       "next": 0.9959888153531837,
+       "next": 0.989,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "永丰市场",
-       "next": 2.4366308180127114,
+       "next": 2.725,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "顺德站",
-       "next": 3.8243653458221774,
+       "next": 3.655,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "碧江南",
-       "next": 1.9575591606754583,
+       "next": 1.965,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "碧江",
-       "next": 3.656833627795584,
+       "next": 3.854,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "陈村东",
-       "next": 2.246908072500235,
+       "next": 2.339,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "陈村北",
-       "next": 2.0512462236564226,
+       "next": 2.037,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "林岳东",
-       "next": 1.4420611130262764,
+       "next": 1.448,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "港口路",
-       "next": 2.1249327547483645,
+       "next": 2.141,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "创智园",
-       "next": 1.1574348193960176,
+       "next": 1.158,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "三山新城",
-       "next": 2.3834024629953547,
+       "next": 2.379,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "花围",
-       "next": 1.6105565136579107,
+       "next": 2.73,
        "dwell_time": null,
        "city": "广州"
       },
@@ -21678,91 +21678,91 @@
      "station": [
       {
        "name": "广州东站",
-       "next": 1.71,
+       "next": 2.271,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "体育中心",
-       "next": 0.75,
+       "next": 0.987,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "体育西路",
-       "next": 1.42,
+       "next": 1.46,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "杨箕",
-       "next": 1.3,
+       "next": 1.369,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东山口",
-       "next": 1.14,
+       "next": 1.029,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "烈士陵园",
-       "next": 1.02,
+       "next": 1.018,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "农讲所",
-       "next": 1.17,
+       "next": 1.168,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "公园前",
-       "next": 0.87,
+       "next": 0.875,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西门口",
-       "next": 0.93,
+       "next": 0.915,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "陈家祠",
-       "next": 0.95,
+       "next": 1.202,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "长寿路",
-       "next": 0.95,
+       "next": 1.054,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄沙",
-       "next": 1.34,
+       "next": 1.378,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "芳村",
-       "next": 1.29,
+       "next": 1.216,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花地湾",
-       "next": 0.91,
+       "next": 0.928,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "坑口",
-       "next": 1.5,
+       "next": 1.483,
        "dwell_time": null,
        "city": "广州"
       },
@@ -21797,91 +21797,91 @@
      "station": [
       {
        "name": "西塱",
-       "next": 1.5,
+       "next": 1.483,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "坑口",
-       "next": 0.91,
+       "next": 0.928,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花地湾",
-       "next": 1.29,
+       "next": 1.216,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "芳村",
-       "next": 1.34,
+       "next": 1.378,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄沙",
-       "next": 0.95,
+       "next": 1.054,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "长寿路",
-       "next": 0.95,
+       "next": 1.202,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "陈家祠",
-       "next": 0.93,
+       "next": 0.915,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西门口",
-       "next": 0.87,
+       "next": 0.875,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "公园前",
-       "next": 1.17,
+       "next": 1.168,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "农讲所",
-       "next": 1.02,
+       "next": 1.018,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "烈士陵园",
-       "next": 1.14,
+       "next": 1.029,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东山口",
-       "next": 1.3,
+       "next": 1.369,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "杨箕",
-       "next": 1.42,
+       "next": 1.46,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "体育西路",
-       "next": 0.75,
+       "next": 0.987,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "体育中心",
-       "next": 1.71,
+       "next": 2.271,
        "dwell_time": null,
        "city": "广州"
       },
@@ -23218,139 +23218,139 @@
      "station": [
       {
        "name": "广州南站",
-       "next": 1.01,
+       "next": 0.896,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石壁",
-       "next": 2.26,
+       "next": 2.343,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "会江",
-       "next": 2.39,
+       "next": 2.421,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南浦",
-       "next": 1.19,
+       "next": 1.199,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "洛溪",
-       "next": 2.34,
+       "next": 2.463,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南洲",
-       "next": 0.86,
+       "next": 0.899,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东晓南",
-       "next": 1.91,
+       "next": 1.886,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "江泰路",
-       "next": 0.91,
+       "next": 1.011,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "昌岗",
-       "next": 0.88,
+       "next": 0.815,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "江南西",
-       "next": 1.06,
+       "next": 1.058,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "市二宫",
-       "next": 1,
+       "next": 1.073,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "海珠广场",
-       "next": 1.26,
+       "next": 1.199,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "公园前",
-       "next": 0.79,
+       "next": 0.788,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "纪念堂",
-       "next": 0.83,
+       "next": 0.861,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "越秀公园",
-       "next": 1.08,
+       "next": 1.009,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州火车站",
-       "next": 1.16,
+       "next": 1.267,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "三元里",
-       "next": 1.29,
+       "next": 1.297,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "飞翔公园",
-       "next": 1.62,
+       "next": 1.618,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白云公园",
-       "next": 1.02,
+       "next": 1.397,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白云文化广场",
-       "next": 1.13,
+       "next": 0.753,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "萧岗",
-       "next": 1.41,
+       "next": 1.43,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "江夏",
-       "next": 1.23,
+       "next": 1.235,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄边",
-       "next": 1.75,
+       "next": 1.772,
        "dwell_time": null,
        "city": "广州"
       },
@@ -23378,139 +23378,139 @@
      "station": [
       {
        "name": "嘉禾望岗",
-       "next": 1.75,
+       "next": 1.772,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄边",
-       "next": 1.23,
+       "next": 1.235,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "江夏",
-       "next": 1.41,
+       "next": 1.43,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "萧岗",
-       "next": 1.13,
+       "next": 0.753,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白云文化广场",
-       "next": 1.02,
+       "next": 1.397,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白云公园",
-       "next": 1.62,
+       "next": 1.618,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "飞翔公园",
-       "next": 1.29,
+       "next": 1.297,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "三元里",
-       "next": 1.16,
+       "next": 1.267,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州火车站",
-       "next": 1.08,
+       "next": 1.009,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "越秀公园",
-       "next": 0.83,
+       "next": 0.861,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "纪念堂",
-       "next": 0.79,
+       "next": 0.788,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "公园前",
-       "next": 1.26,
+       "next": 1.199,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "海珠广场",
-       "next": 1,
+       "next": 1.073,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "市二宫",
-       "next": 1.06,
+       "next": 1.058,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "江南西",
-       "next": 0.88,
+       "next": 0.815,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "昌岗",
-       "next": 0.91,
+       "next": 1.011,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "江泰路",
-       "next": 1.91,
+       "next": 1.886,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东晓南",
-       "next": 0.86,
+       "next": 0.899,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南洲",
-       "next": 2.34,
+       "next": 2.463,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "洛溪",
-       "next": 1.19,
+       "next": 1.199,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南浦",
-       "next": 2.39,
+       "next": 2.421,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "会江",
-       "next": 2.26,
+       "next": 2.343,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石壁",
-       "next": 1.01,
+       "next": 0.896,
        "dwell_time": null,
        "city": "广州"
       },
@@ -25192,67 +25192,67 @@
      "station": [
       {
        "name": "西塱",
-       "next": 1.52,
+       "next": 1.783,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花围",
-       "next": 2.02,
+       "next": 2.019,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东沙",
-       "next": 1.98,
+       "next": 2.009,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大干围",
-       "next": 0.96,
+       "next": 1.024,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "工业大道南",
-       "next": 0.58,
+       "next": 0.69,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东晓南",
-       "next": 1.31,
+       "next": 1.238,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "五凤",
-       "next": 0.76,
+       "next": 0.825,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "中大南门",
-       "next": 1.65,
+       "next": 1.778,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "滨江东路",
-       "next": 1.35,
+       "next": 1.343,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东湖",
-       "next": 2.31,
+       "next": 3.148,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "五羊邨",
-       "next": 0.67,
+       "next": 0.54,
        "dwell_time": null,
        "city": "广州"
       },
@@ -25280,67 +25280,67 @@
      "station": [
       {
        "name": "杨箕东",
-       "next": 0.67,
+       "next": 0.54,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "五羊邨",
-       "next": 2.31,
+       "next": 3.148,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东湖",
-       "next": 1.35,
+       "next": 1.343,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "滨江东路",
-       "next": 1.65,
+       "next": 1.778,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "中大南门",
-       "next": 0.76,
+       "next": 0.825,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "五凤",
-       "next": 1.31,
+       "next": 1.238,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东晓南",
-       "next": 0.58,
+       "next": 0.69,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "工业大道南",
-       "next": 0.96,
+       "next": 1.024,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大干围",
-       "next": 1.98,
+       "next": 2.009,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东沙",
-       "next": 2.02,
+       "next": 2.019,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花围",
-       "next": 1.52,
+       "next": 1.783,
        "dwell_time": null,
        "city": "广州"
       },
@@ -25368,103 +25368,103 @@
      "station": [
       {
        "name": "西塱",
-       "next": 1.52,
+       "next": 1.783,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花围",
-       "next": 2.02,
+       "next": 2.019,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东沙",
-       "next": 1.98,
+       "next": 2.009,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大干围",
-       "next": 0.96,
+       "next": 1.024,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "工业大道南",
-       "next": 0.58,
+       "next": 0.69,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东晓南",
-       "next": 1.31,
+       "next": 1.238,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "五凤",
-       "next": 0.76,
+       "next": 0.825,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "中大南门",
-       "next": 1.65,
+       "next": 1.778,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "滨江东路",
-       "next": 1.35,
+       "next": 1.343,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东湖",
-       "next": 2.31,
+       "next": 3.148,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "五羊邨",
-       "next": 0.67,
+       "next": 0.54,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "杨箕东",
-       "next": 1.2497122651,
+       "next": 1.317,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "天河路",
-       "next": 0.9119520656,
+       "next": 0.957,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石牌桥",
-       "next": 0.8,
+       "next": 0.839,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "岗顶",
-       "next": 0.86,
+       "next": 0.821,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "华师",
-       "next": 1.55,
+       "next": 1.68,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "五山",
-       "next": 2.1,
+       "next": 2.229,
        "dwell_time": null,
        "city": "广州"
       },
@@ -25492,103 +25492,103 @@
      "station": [
       {
        "name": "天河客运站",
-       "next": 2.1,
+       "next": 2.229,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "五山",
-       "next": 1.55,
+       "next": 1.68,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "华师",
-       "next": 0.86,
+       "next": 0.821,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "岗顶",
-       "next": 0.8,
+       "next": 0.839,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石牌桥",
-       "next": 0.9119520656,
+       "next": 0.957,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "天河路",
-       "next": 1.2497122651,
+       "next": 1.317,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "杨箕东",
-       "next": 0.67,
+       "next": 0.54,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "五羊邨",
-       "next": 2.31,
+       "next": 3.148,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东湖",
-       "next": 1.35,
+       "next": 1.343,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "滨江东路",
-       "next": 1.65,
+       "next": 1.778,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "中大南门",
-       "next": 0.76,
+       "next": 0.825,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "五凤",
-       "next": 1.31,
+       "next": 1.238,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东晓南",
-       "next": 0.58,
+       "next": 0.69,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "工业大道南",
-       "next": 0.96,
+       "next": 1.024,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大干围",
-       "next": 1.98,
+       "next": 2.009,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东沙",
-       "next": 2.02,
+       "next": 2.019,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花围",
-       "next": 1.52,
+       "next": 1.783,
        "dwell_time": null,
        "city": "广州"
       },
@@ -26904,127 +26904,127 @@
      "station": [
       {
        "name": "海傍",
-       "next": 1.99,
+       "next": 2.077,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "海涌路",
-       "next": 1.85,
+       "next": 1.851,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石碁南",
-       "next": 3.13,
+       "next": 3.143,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "傍江",
-       "next": 2.47,
+       "next": 2.587,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "番禺广场",
-       "next": 2.87,
+       "next": 3.636,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "市桥",
-       "next": 5.8,
+       "next": 6.282,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "汉溪长隆",
-       "next": 2.93,
+       "next": 3.003,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大石",
-       "next": 2.24,
+       "next": 2.244,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "厦滘",
-       "next": 1.81,
+       "next": 1.885,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沥滘",
-       "next": 2.66,
+       "next": 2.574,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大塘",
-       "next": 2.04,
+       "next": 2.059,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "客村",
-       "next": 1.16,
+       "next": 1.316,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州塔",
-       "next": 1.46,
+       "next": 1.349,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "珠江新城",
-       "next": 1.28,
+       "next": 1.305,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "体育西路",
-       "next": 1.18,
+       "next": 1.071,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "林和西",
-       "next": 1.1,
+       "next": 1.355,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州东站",
-       "next": 1.01,
+       "next": 0.9,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "燕塘",
-       "next": 1.81,
+       "next": 1.853,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "梅花园",
-       "next": 1.25,
+       "next": 1.344,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "京溪南方医院",
-       "next": 1.32,
+       "next": 1.401,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "同和",
-       "next": 3.26,
+       "next": 3.376,
        "dwell_time": null,
        "city": "广州"
       },
@@ -27036,37 +27036,37 @@
       },
       {
        "name": "白云大道北",
-       "next": 1.9,
+       "next": 2.146,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "嘉禾望岗",
-       "next": 5.87,
+       "next": 6.293,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "龙归",
-       "next": 5.19,
+       "next": 5.42,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "人和",
-       "next": 2.18,
+       "next": 2.27,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "高增",
-       "next": 3.58,
+       "next": 3.219,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "机场南(T1)",
-       "next": 1,
+       "next": 1.353,
        "dwell_time": null,
        "city": "广州"
       },
@@ -27094,115 +27094,115 @@
      "station": [
       {
        "name": "海傍",
-       "next": 1.99,
+       "next": 2.077,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "海涌路",
-       "next": 1.85,
+       "next": 1.851,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石碁南",
-       "next": 3.13,
+       "next": 3.143,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "傍江",
-       "next": 2.47,
+       "next": 2.587,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "番禺广场",
-       "next": 2.87,
+       "next": 3.636,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "市桥",
-       "next": 5.8,
+       "next": 6.282,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "汉溪长隆",
-       "next": 2.93,
+       "next": 3.003,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大石",
-       "next": 2.24,
+       "next": 2.244,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "厦滘",
-       "next": 1.81,
+       "next": 1.885,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沥滘",
-       "next": 2.66,
+       "next": 2.574,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大塘",
-       "next": 2.04,
+       "next": 2.059,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "客村",
-       "next": 1.16,
+       "next": 1.316,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州塔",
-       "next": 1.46,
+       "next": 1.349,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "珠江新城",
-       "next": 1.28,
+       "next": 1.305,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "体育西路",
-       "next": 1.11,
+       "next": 1.553,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石牌桥",
-       "next": 0.8,
+       "next": 0.814,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "岗顶",
-       "next": 0.86,
+       "next": 0.801,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "华师",
-       "next": 1.55,
+       "next": 1.626,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "五山",
-       "next": 2.1,
+       "next": 2.352,
        "dwell_time": null,
        "city": "广州"
       },
@@ -27230,37 +27230,37 @@
      "station": [
       {
        "name": "机场北(T2)",
-       "next": 1,
+       "next": 1.353,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "机场南(T1)",
-       "next": 3.58,
+       "next": 3.219,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "高增",
-       "next": 2.18,
+       "next": 2.27,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "人和",
-       "next": 5.19,
+       "next": 5.42,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "龙归",
-       "next": 5.87,
+       "next": 6.293,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "嘉禾望岗",
-       "next": 1.9,
+       "next": 2.146,
        "dwell_time": null,
        "city": "广州"
       },
@@ -27272,127 +27272,127 @@
       },
       {
        "name": "永泰",
-       "next": 3.26,
+       "next": 3.376,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "同和",
-       "next": 1.32,
+       "next": 1.401,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "京溪南方医院",
-       "next": 1.25,
+       "next": 1.344,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "梅花园",
-       "next": 1.81,
+       "next": 1.853,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "燕塘",
-       "next": 1.01,
+       "next": 0.9,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州东站",
-       "next": 1.1,
+       "next": 1.355,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "林和西",
-       "next": 1.18,
+       "next": 1.071,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "体育西路",
-       "next": 1.28,
+       "next": 1.305,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "珠江新城",
-       "next": 1.46,
+       "next": 1.349,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州塔",
-       "next": 1.16,
+       "next": 1.316,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "客村",
-       "next": 2.04,
+       "next": 2.059,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大塘",
-       "next": 2.66,
+       "next": 2.574,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沥滘",
-       "next": 1.81,
+       "next": 1.885,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "厦滘",
-       "next": 2.24,
+       "next": 2.244,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大石",
-       "next": 2.93,
+       "next": 3.003,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "汉溪长隆",
-       "next": 5.8,
+       "next": 6.282,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "市桥",
-       "next": 2.87,
+       "next": 3.636,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "番禺广场",
-       "next": 2.47,
+       "next": 2.587,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "傍江",
-       "next": 3.13,
+       "next": 3.143,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石碁南",
-       "next": 1.85,
+       "next": 1.851,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "海涌路",
-       "next": 1.99,
+       "next": 2.077,
        "dwell_time": null,
        "city": "广州"
       },
@@ -27420,115 +27420,115 @@
      "station": [
       {
        "name": "天河客运站",
-       "next": 2.1,
+       "next": 2.352,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "五山",
-       "next": 1.55,
+       "next": 1.626,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "华师",
-       "next": 0.86,
+       "next": 0.801,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "岗顶",
-       "next": 0.8,
+       "next": 0.814,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石牌桥",
-       "next": 1.11,
+       "next": 1.553,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "体育西路",
-       "next": 1.28,
+       "next": 1.305,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "珠江新城",
-       "next": 1.46,
+       "next": 1.349,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州塔",
-       "next": 1.16,
+       "next": 1.316,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "客村",
-       "next": 2.04,
+       "next": 2.059,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大塘",
-       "next": 2.66,
+       "next": 2.574,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沥滘",
-       "next": 1.81,
+       "next": 1.885,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "厦滘",
-       "next": 2.24,
+       "next": 2.244,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大石",
-       "next": 2.93,
+       "next": 3.003,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "汉溪长隆",
-       "next": 5.8,
+       "next": 6.282,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "市桥",
-       "next": 2.87,
+       "next": 3.636,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "番禺广场",
-       "next": 2.47,
+       "next": 2.587,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "傍江",
-       "next": 3.13,
+       "next": 3.143,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石碁南",
-       "next": 1.85,
+       "next": 1.851,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "海涌路",
-       "next": 1.99,
+       "next": 2.077,
        "dwell_time": null,
        "city": "广州"
       },
@@ -32688,85 +32688,85 @@
      "station": [
       {
        "name": "黄村",
-       "next": 1.47,
+       "next": 1.841,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "车陂",
-       "next": 1.04,
+       "next": 1.211,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "车陂南",
-       "next": 2.15,
+       "next": 2.06,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "万胜围",
-       "next": 3.48,
+       "next": 3.766,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "官洲",
-       "next": 1.4,
+       "next": 1.392,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大学城北",
-       "next": 2.15,
+       "next": 2.146,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大学城南",
-       "next": 2.31,
+       "next": 2.308,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新造",
-       "next": 6.24,
+       "next": 6.225,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "官桥",
-       "next": 3.5,
+       "next": 3.537,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石碁",
-       "next": 2.22,
+       "next": 2.216,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "海傍",
-       "next": 2.43,
+       "next": 2.494,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "低涌",
-       "next": 3.82,
+       "next": 3.951,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东涌",
-       "next": 2.38,
+       "next": 2.383,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "庆盛",
-       "next": 3.99,
+       "next": 4.064,
        "dwell_time": null,
        "city": "广州"
       },
@@ -32778,49 +32778,49 @@
       },
       {
        "name": "黄阁",
-       "next": 2.83,
+       "next": 3.017,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "蕉门",
-       "next": 1.48,
+       "next": 1.952,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "金洲",
-       "next": 1.21,
+       "next": 1.646,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "飞沙角",
-       "next": 1.07,
+       "next": 1.374,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广隆",
-       "next": 2.11,
+       "next": 2.106,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大涌",
-       "next": 1.81,
+       "next": 1.864,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "塘坑",
-       "next": 2.31,
+       "next": 2.364,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南横",
-       "next": 2.55,
+       "next": 2.907,
        "dwell_time": null,
        "city": "广州"
       },
@@ -32895,49 +32895,49 @@
      "station": [
       {
        "name": "南沙客运港",
-       "next": 2.55,
+       "next": 2.907,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南横",
-       "next": 2.31,
+       "next": 2.364,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "塘坑",
-       "next": 1.81,
+       "next": 1.864,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大涌",
-       "next": 2.11,
+       "next": 2.106,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广隆",
-       "next": 1.07,
+       "next": 1.374,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "飞沙角",
-       "next": 1.21,
+       "next": 1.646,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "金洲",
-       "next": 1.48,
+       "next": 1.952,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "蕉门",
-       "next": 2.83,
+       "next": 3.017,
        "dwell_time": null,
        "city": "广州"
       },
@@ -32949,85 +32949,85 @@
       },
       {
        "name": "黄阁汽车城",
-       "next": 3.99,
+       "next": 4.064,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "庆盛",
-       "next": 2.38,
+       "next": 2.383,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东涌",
-       "next": 3.82,
+       "next": 3.951,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "低涌",
-       "next": 2.43,
+       "next": 2.494,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "海傍",
-       "next": 2.22,
+       "next": 2.216,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石碁",
-       "next": 3.5,
+       "next": 3.537,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "官桥",
-       "next": 6.24,
+       "next": 6.225,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新造",
-       "next": 2.31,
+       "next": 2.308,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大学城南",
-       "next": 2.15,
+       "next": 2.146,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大学城北",
-       "next": 1.4,
+       "next": 1.392,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "官洲",
-       "next": 3.48,
+       "next": 3.766,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "万胜围",
-       "next": 2.15,
+       "next": 2.06,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "车陂南",
-       "next": 1.04,
+       "next": 1.211,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "车陂",
-       "next": 1.47,
+       "next": 1.841,
        "dwell_time": null,
        "city": "广州"
       },
@@ -36052,175 +36052,175 @@
      "station": [
       {
        "name": "黄埔新港",
-       "next": 1.24,
+       "next": 1.238,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "夏港",
-       "next": 1.22,
+       "next": 1.231,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "保盈大道",
-       "next": 1.2,
+       "next": 1.435,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "夏园",
-       "next": 1.62,
+       "next": 1.668,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "庙头",
-       "next": 2.42,
+       "next": 2.558,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "双沙",
-       "next": 1.69,
+       "next": 1.764,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "文冲",
-       "next": 1.09,
+       "next": 1.214,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大沙东",
-       "next": 1.3,
+       "next": 1.235,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大沙地",
-       "next": 1.47,
+       "next": 1.529,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "鱼珠",
-       "next": 1.74,
+       "next": 1.752,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "三溪",
-       "next": 1.55,
+       "next": 1.554,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东圃",
-       "next": 1.38,
+       "next": 1.403,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "车陂南",
-       "next": 1.36,
+       "next": 1.358,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "科韵路",
-       "next": 1.45,
+       "next": 1.489,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "员村",
-       "next": 1.83,
+       "next": 1.841,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "潭村",
-       "next": 1.36,
+       "next": 1.359,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "猎德",
-       "next": 1.17,
+       "next": 1.178,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "珠江新城",
-       "next": 0.71,
+       "next": 0.702,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "五羊邨",
-       "next": 1.03,
+       "next": 1.198,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "杨箕",
-       "next": 0.89,
+       "next": 1.054,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "动物园",
-       "next": 1.08,
+       "next": 1.047,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "区庄",
-       "next": 1.06,
+       "next": 1.085,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "淘金",
-       "next": 1.05,
+       "next": 1.061,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "小北",
-       "next": 2.18,
+       "next": 2.232,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州火车站",
-       "next": 1.64,
+       "next": 1.824,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西村",
-       "next": 0.7,
+       "next": 0.636,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西场",
-       "next": 1.35,
+       "next": 1.358,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "中山八",
-       "next": 1.5,
+       "next": 1.654,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "坦尾",
-       "next": 1.62,
+       "next": 1.647,
        "dwell_time": null,
        "city": "广州"
       },
@@ -36255,175 +36255,175 @@
      "station": [
       {
        "name": "滘口",
-       "next": 1.62,
+       "next": 1.647,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "坦尾",
-       "next": 1.5,
+       "next": 1.654,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "中山八",
-       "next": 1.35,
+       "next": 1.358,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西场",
-       "next": 0.7,
+       "next": 0.636,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西村",
-       "next": 1.64,
+       "next": 1.824,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州火车站",
-       "next": 2.18,
+       "next": 2.232,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "小北",
-       "next": 1.05,
+       "next": 1.061,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "淘金",
-       "next": 1.06,
+       "next": 1.085,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "区庄",
-       "next": 1.08,
+       "next": 1.047,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "动物园",
-       "next": 0.89,
+       "next": 1.054,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "杨箕",
-       "next": 1.03,
+       "next": 1.198,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "五羊邨",
-       "next": 0.71,
+       "next": 0.702,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "珠江新城",
-       "next": 1.17,
+       "next": 1.178,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "猎德",
-       "next": 1.36,
+       "next": 1.359,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "潭村",
-       "next": 1.83,
+       "next": 1.841,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "员村",
-       "next": 1.45,
+       "next": 1.489,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "科韵路",
-       "next": 1.36,
+       "next": 1.358,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "车陂南",
-       "next": 1.38,
+       "next": 1.403,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东圃",
-       "next": 1.55,
+       "next": 1.554,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "三溪",
-       "next": 1.74,
+       "next": 1.752,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "鱼珠",
-       "next": 1.47,
+       "next": 1.529,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大沙地",
-       "next": 1.3,
+       "next": 1.235,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大沙东",
-       "next": 1.09,
+       "next": 1.214,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "文冲",
-       "next": 1.69,
+       "next": 1.764,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "双沙",
-       "next": 2.42,
+       "next": 2.558,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "庙头",
-       "next": 1.62,
+       "next": 1.668,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "夏园",
-       "next": 1.2,
+       "next": 1.435,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "保盈大道",
-       "next": 1.22,
+       "next": 1.231,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "夏港",
-       "next": 1.24,
+       "next": 1.238,
        "dwell_time": null,
        "city": "广州"
       },
@@ -39540,187 +39540,187 @@
      "station": [
       {
        "name": "香雪",
-       "next": 2.1,
+       "next": 2.024,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "萝岗",
-       "next": 1.38,
+       "next": 1.546,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "苏元",
-       "next": 0.89,
+       "next": 0.872,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "暹岗",
-       "next": 1.36,
+       "next": 1.358,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "金峰",
-       "next": 1.99,
+       "next": 2.184,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄陂",
-       "next": 2.38,
+       "next": 2.421,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "高塘石",
-       "next": 1.43,
+       "next": 1.441,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "柯木塱",
-       "next": 1.94,
+       "next": 1.952,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "龙洞",
-       "next": 1.25,
+       "next": 1.533,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "植物园",
-       "next": 2.03,
+       "next": 2.088,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "长湴",
-       "next": 0.99,
+       "next": 1.042,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "天河客运站",
-       "next": 2.12,
+       "next": 2.124,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "燕塘",
-       "next": 0.64,
+       "next": 0.626,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "天平架",
-       "next": 1.18,
+       "next": 1.637,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙河",
-       "next": 0.81,
+       "next": 0.407,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙河顶",
-       "next": 1,
+       "next": 0.996,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄花岗",
-       "next": 0.77,
+       "next": 0.859,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "区庄",
-       "next": 1.24,
+       "next": 1.237,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东山口",
-       "next": 1.17,
+       "next": 1.372,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东湖",
-       "next": 1.15,
+       "next": 1.237,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "团一大广场",
-       "next": 0.79,
+       "next": 0.84,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "北京路",
-       "next": 0.63,
+       "next": 0.683,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "海珠广场",
-       "next": 0.9,
+       "next": 0.871,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "一德路",
-       "next": 0.89,
+       "next": 0.925,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "文化公园",
-       "next": 0.89,
+       "next": 0.971,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄沙",
-       "next": 1.2,
+       "next": 1.181,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "如意坊",
-       "next": 1.78,
+       "next": 1.76,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "坦尾",
-       "next": 1.15,
+       "next": 1.205,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "河沙",
-       "next": 1.95,
+       "next": 2.155,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙贝",
-       "next": 0.81,
+       "next": 0.811,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "横沙",
-       "next": 0.82,
+       "next": 0.821,
        "dwell_time": null,
        "city": "广州"
       },
@@ -39760,187 +39760,187 @@
      "station": [
       {
        "name": "浔峰岗",
-       "next": 0.82,
+       "next": 0.821,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "横沙",
-       "next": 0.81,
+       "next": 0.811,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙贝",
-       "next": 1.95,
+       "next": 2.155,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "河沙",
-       "next": 1.15,
+       "next": 1.205,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "坦尾",
-       "next": 1.78,
+       "next": 1.76,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "如意坊",
-       "next": 1.2,
+       "next": 1.181,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄沙",
-       "next": 0.89,
+       "next": 0.971,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "文化公园",
-       "next": 0.89,
+       "next": 0.925,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "一德路",
-       "next": 0.9,
+       "next": 0.871,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "海珠广场",
-       "next": 0.63,
+       "next": 0.683,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "北京路",
-       "next": 0.79,
+       "next": 0.84,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "团一大广场",
-       "next": 1.15,
+       "next": 1.237,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东湖",
-       "next": 1.17,
+       "next": 1.372,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东山口",
-       "next": 1.24,
+       "next": 1.237,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "区庄",
-       "next": 0.77,
+       "next": 0.859,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄花岗",
-       "next": 1,
+       "next": 0.996,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙河顶",
-       "next": 0.81,
+       "next": 0.407,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙河",
-       "next": 1.18,
+       "next": 1.637,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "天平架",
-       "next": 0.64,
+       "next": 0.626,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "燕塘",
-       "next": 2.12,
+       "next": 2.124,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "天河客运站",
-       "next": 0.99,
+       "next": 1.042,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "长湴",
-       "next": 2.03,
+       "next": 2.088,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "植物园",
-       "next": 1.25,
+       "next": 1.533,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "龙洞",
-       "next": 1.94,
+       "next": 1.952,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "柯木塱",
-       "next": 1.43,
+       "next": 1.441,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "高塘石",
-       "next": 2.38,
+       "next": 2.421,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄陂",
-       "next": 1.99,
+       "next": 2.184,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "金峰",
-       "next": 1.36,
+       "next": 1.358,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "暹岗",
-       "next": 0.89,
+       "next": 0.872,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "苏元",
-       "next": 1.38,
+       "next": 1.546,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "萝岗",
-       "next": 2.1,
+       "next": 2.024,
        "dwell_time": null,
        "city": "广州"
       },
@@ -43106,115 +43106,115 @@
      "station": [
       {
        "name": "美的大道",
-       "next": 1.68,
+       "next": 2.283,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "北滘公园",
-       "next": 1.54,
+       "next": 2.084,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "美的",
-       "next": 1.31,
+       "next": 1.297,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南涌",
-       "next": 1.68,
+       "next": 2.109,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "锦龙",
-       "next": 1.61,
+       "next": 1.626,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "陈村",
-       "next": 1.24,
+       "next": 1.449,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "陈村北",
-       "next": 1.52,
+       "next": 1.528,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "大洲",
-       "next": 1.41,
+       "next": 1.605,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州南站",
-       "next": 1.11,
+       "next": 0.895,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石壁",
-       "next": 1.79,
+       "next": 1.925,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "谢村",
-       "next": 2.14,
+       "next": 2.194,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "钟村",
-       "next": 1.61,
+       "next": 1.565,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "汉溪长隆",
-       "next": 2.13,
+       "next": 1.871,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南村万博",
-       "next": 2.12,
+       "next": 2.543,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "员岗",
-       "next": 2.41,
+       "next": 2.415,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "板桥",
-       "next": 3.24,
+       "next": 3.77,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大学城南",
-       "next": 2.9,
+       "next": 3.309,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "深井",
-       "next": 2.19,
+       "next": 2.251,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "长洲",
-       "next": 1.6,
+       "next": 1.698,
        "dwell_time": null,
        "city": "广州"
       },
@@ -43226,43 +43226,43 @@
       },
       {
        "name": "裕丰围",
-       "next": 1.42,
+       "next": 1.272,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大沙东",
-       "next": 2.77,
+       "next": 3.102,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "姬堂",
-       "next": 1.8,
+       "next": 1.805,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "加庄",
-       "next": 1.78,
+       "next": 1.793,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "科丰路",
-       "next": 2.28,
+       "next": 2.626,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "萝岗",
-       "next": 1.23,
+       "next": 1.306,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "水西",
-       "next": 0.91,
+       "next": 1.033,
        "dwell_time": null,
        "city": "广州"
       },
@@ -43290,43 +43290,43 @@
      "station": [
       {
        "name": "燕山",
-       "next": 0.91,
+       "next": 1.033,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "水西",
-       "next": 1.23,
+       "next": 1.306,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "萝岗",
-       "next": 2.28,
+       "next": 2.626,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "科丰路",
-       "next": 1.78,
+       "next": 1.793,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "加庄",
-       "next": 1.8,
+       "next": 1.805,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "姬堂",
-       "next": 2.77,
+       "next": 3.102,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大沙东",
-       "next": 1.42,
+       "next": 1.272,
        "dwell_time": null,
        "city": "广州"
       },
@@ -43338,115 +43338,115 @@
       },
       {
        "name": "洪圣沙",
-       "next": 1.6,
+       "next": 1.698,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "长洲",
-       "next": 2.19,
+       "next": 2.251,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "深井",
-       "next": 2.9,
+       "next": 3.309,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大学城南",
-       "next": 3.24,
+       "next": 3.77,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "板桥",
-       "next": 2.41,
+       "next": 2.415,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "员岗",
-       "next": 2.12,
+       "next": 2.543,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南村万博",
-       "next": 2.13,
+       "next": 1.871,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "汉溪长隆",
-       "next": 1.61,
+       "next": 1.565,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "钟村",
-       "next": 2.14,
+       "next": 2.194,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "谢村",
-       "next": 1.79,
+       "next": 1.925,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石壁",
-       "next": 1.11,
+       "next": 0.895,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州南站",
-       "next": 1.41,
+       "next": 1.605,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大洲",
-       "next": 1.52,
+       "next": 1.528,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "陈村北",
-       "next": 1.24,
+       "next": 1.449,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "陈村",
-       "next": 1.61,
+       "next": 1.626,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "锦龙",
-       "next": 1.68,
+       "next": 2.109,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南涌",
-       "next": 1.31,
+       "next": 1.297,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "美的",
-       "next": 1.54,
+       "next": 2.084,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "北滘公园",
-       "next": 1.68,
+       "next": 2.283,
        "dwell_time": null,
        "city": "佛山"
       },
@@ -46944,127 +46944,127 @@
      "station": [
       {
        "name": "滘心",
-       "next": 1.59,
+       "next": 1.594,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "亭岗",
-       "next": 1.71,
+       "next": 1.823,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石井",
-       "next": 1.73,
+       "next": 1.952,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "小坪",
-       "next": 1.38,
+       "next": 1.377,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石潭",
-       "next": 0.79,
+       "next": 0.788,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "聚龙",
-       "next": 1.17,
+       "next": 1.172,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "上步",
-       "next": 0.82,
+       "next": 0.825,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "同德",
-       "next": 0.84,
+       "next": 0.846,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "鹅掌坦",
-       "next": 1.79,
+       "next": 1.778,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西村",
-       "next": 0.86,
+       "next": 0.901,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "彩虹桥",
-       "next": 0.77,
+       "next": 1.035,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "陈家祠",
-       "next": 1,
+       "next": 0.896,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "华林寺",
-       "next": 1.03,
+       "next": 1.043,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "文化公园",
-       "next": 0.88,
+       "next": 0.868,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "同福西",
-       "next": 0.85,
+       "next": 0.867,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "凤凰新村",
-       "next": 0.83,
+       "next": 0.848,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙园",
-       "next": 0.95,
+       "next": 1.037,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "宝岗大道",
-       "next": 0.82,
+       "next": 0.908,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "昌岗",
-       "next": 0.67,
+       "next": 0.606,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "晓港",
-       "next": 1.16,
+       "next": 1.181,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "中大",
-       "next": 1.58,
+       "next": 1.705,
        "dwell_time": null,
        "city": "广州"
       },
@@ -47076,31 +47076,31 @@
       },
       {
        "name": "客村",
-       "next": 1.46,
+       "next": 1.571,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤岗",
-       "next": 0.75,
+       "next": 0.891,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "磨碟沙",
-       "next": 1.56,
+       "next": 1.357,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新港东",
-       "next": 0.99,
+       "next": 1.162,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "琶洲",
-       "next": 1.82,
+       "next": 1.809,
        "dwell_time": null,
        "city": "广州"
       },
@@ -47128,31 +47128,31 @@
      "station": [
       {
        "name": "万胜围",
-       "next": 1.82,
+       "next": 1.809,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "琶洲",
-       "next": 0.99,
+       "next": 1.162,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新港东",
-       "next": 1.56,
+       "next": 1.357,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "磨碟沙",
-       "next": 0.75,
+       "next": 0.891,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤岗",
-       "next": 1.46,
+       "next": 1.571,
        "dwell_time": null,
        "city": "广州"
       },
@@ -47164,127 +47164,127 @@
       },
       {
        "name": "鹭江",
-       "next": 1.58,
+       "next": 1.705,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "中大",
-       "next": 1.16,
+       "next": 1.181,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "晓港",
-       "next": 0.67,
+       "next": 0.606,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "昌岗",
-       "next": 0.82,
+       "next": 0.908,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "宝岗大道",
-       "next": 0.95,
+       "next": 1.037,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙园",
-       "next": 0.83,
+       "next": 0.848,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "凤凰新村",
-       "next": 0.85,
+       "next": 0.867,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "同福西",
-       "next": 0.88,
+       "next": 0.868,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "文化公园",
-       "next": 1.03,
+       "next": 1.043,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "华林寺",
-       "next": 1,
+       "next": 0.896,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "陈家祠",
-       "next": 0.77,
+       "next": 1.035,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "彩虹桥",
-       "next": 0.86,
+       "next": 0.901,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西村",
-       "next": 1.79,
+       "next": 1.778,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "鹅掌坦",
-       "next": 0.84,
+       "next": 0.846,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "同德",
-       "next": 0.82,
+       "next": 0.825,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "上步",
-       "next": 1.17,
+       "next": 1.172,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "聚龙",
-       "next": 0.79,
+       "next": 0.788,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石潭",
-       "next": 1.38,
+       "next": 1.377,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "小坪",
-       "next": 1.73,
+       "next": 1.952,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石井",
-       "next": 1.71,
+       "next": 1.823,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "亭岗",
-       "next": 1.59,
+       "next": 1.594,
        "dwell_time": null,
        "city": "广州"
       },
@@ -47312,151 +47312,151 @@
      "station": [
       {
        "name": "江府",
-       "next": 1.9088800474165486,
+       "next": 3.734,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "江村",
-       "next": 1.2534886645167294,
+       "next": 1.257,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "江高",
-       "next": 2.30562190074133,
+       "next": 2.99,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "凤翔路",
-       "next": 2.3008526943521432,
+       "next": 2.422,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "滘心",
-       "next": 1.59,
+       "next": 1.594,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "亭岗",
-       "next": 1.71,
+       "next": 1.823,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石井",
-       "next": 1.73,
+       "next": 1.952,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "小坪",
-       "next": 1.38,
+       "next": 1.377,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石潭",
-       "next": 0.79,
+       "next": 0.788,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "聚龙",
-       "next": 1.17,
+       "next": 1.172,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "上步",
-       "next": 0.82,
+       "next": 0.825,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "同德",
-       "next": 0.84,
+       "next": 0.846,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "鹅掌坦",
-       "next": 1.79,
+       "next": 1.778,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西村",
-       "next": 0.86,
+       "next": 0.901,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "彩虹桥",
-       "next": 0.77,
+       "next": 1.035,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "陈家祠",
-       "next": 1,
+       "next": 0.896,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "华林寺",
-       "next": 1.03,
+       "next": 1.043,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "文化公园",
-       "next": 0.88,
+       "next": 0.868,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "同福西",
-       "next": 0.85,
+       "next": 0.867,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "凤凰新村",
-       "next": 0.83,
+       "next": 0.848,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙园",
-       "next": 0.95,
+       "next": 1.037,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "宝岗大道",
-       "next": 0.82,
+       "next": 0.908,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "昌岗",
-       "next": 0.67,
+       "next": 0.606,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "晓港",
-       "next": 1.16,
+       "next": 1.181,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "中大",
-       "next": 1.58,
+       "next": 1.705,
        "dwell_time": null,
        "city": "广州"
       },
@@ -47468,79 +47468,79 @@
       },
       {
        "name": "客村",
-       "next": 1.46,
+       "next": 1.571,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤岗",
-       "next": 0.75,
+       "next": 0.891,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "磨碟沙",
-       "next": 1.56,
+       "next": 1.357,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新港东",
-       "next": 0.99,
+       "next": 1.162,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "琶洲",
-       "next": 1.82,
+       "next": 1.809,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "万胜围",
-       "next": 1.7579732210755,
+       "next": 1.638,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄埔古港",
-       "next": 0.903103609563367,
+       "next": 0.938,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新洲",
-       "next": 2.5627399574397067,
+       "next": 3.186,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "长洲",
-       "next": 3.088740480598204,
+       "next": 3.419,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙亭",
-       "next": 1.6225953312154193,
+       "next": 1.621,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "化龙",
-       "next": 3.2290149543061375,
+       "next": 3.28,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "仙岭",
-       "next": 1.0699921837206163,
+       "next": 1.126,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "龙泽路",
-       "next": 2.073925388317491,
+       "next": 3.478,
        "dwell_time": null,
        "city": "广州"
       },
@@ -47568,79 +47568,79 @@
      "station": [
       {
        "name": "莲花",
-       "next": 2.073925388317491,
+       "next": 3.478,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "龙泽路",
-       "next": 1.0699921837206163,
+       "next": 1.126,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "仙岭",
-       "next": 3.2290149543061375,
+       "next": 3.28,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "化龙",
-       "next": 1.6225953312154193,
+       "next": 1.621,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙亭",
-       "next": 3.088740480598204,
+       "next": 3.419,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "长洲",
-       "next": 2.5627399574397067,
+       "next": 3.186,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新洲",
-       "next": 0.903103609563367,
+       "next": 0.938,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄埔古港",
-       "next": 1.7579732210755,
+       "next": 1.638,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "万胜围",
-       "next": 1.82,
+       "next": 1.809,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "琶洲",
-       "next": 0.99,
+       "next": 1.162,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新港东",
-       "next": 1.56,
+       "next": 1.357,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "磨碟沙",
-       "next": 0.75,
+       "next": 0.891,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤岗",
-       "next": 1.46,
+       "next": 1.571,
        "dwell_time": null,
        "city": "广州"
       },
@@ -47652,151 +47652,151 @@
       },
       {
        "name": "鹭江",
-       "next": 1.58,
+       "next": 1.705,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "中大",
-       "next": 1.16,
+       "next": 1.181,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "晓港",
-       "next": 0.67,
+       "next": 0.606,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "昌岗",
-       "next": 0.82,
+       "next": 0.908,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "宝岗大道",
-       "next": 0.95,
+       "next": 1.037,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙园",
-       "next": 0.83,
+       "next": 0.848,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "凤凰新村",
-       "next": 0.85,
+       "next": 0.867,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "同福西",
-       "next": 0.88,
+       "next": 0.868,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "文化公园",
-       "next": 1.03,
+       "next": 1.043,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "华林寺",
-       "next": 1,
+       "next": 0.896,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "陈家祠",
-       "next": 0.77,
+       "next": 1.035,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "彩虹桥",
-       "next": 0.86,
+       "next": 0.901,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西村",
-       "next": 1.79,
+       "next": 1.778,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "鹅掌坦",
-       "next": 0.84,
+       "next": 0.846,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "同德",
-       "next": 0.82,
+       "next": 0.825,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "上步",
-       "next": 1.17,
+       "next": 1.172,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "聚龙",
-       "next": 0.79,
+       "next": 0.788,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石潭",
-       "next": 1.38,
+       "next": 1.377,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "小坪",
-       "next": 1.73,
+       "next": 1.952,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石井",
-       "next": 1.71,
+       "next": 1.823,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "亭岗",
-       "next": 1.59,
+       "next": 1.594,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "滘心",
-       "next": 2.3008526943521432,
+       "next": 2.422,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "凤翔路",
-       "next": 2.30562190074133,
+       "next": 2.99,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "江高",
-       "next": 1.2534886645167294,
+       "next": 1.257,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "江村",
-       "next": 1.9088800474165486,
+       "next": 3.734,
        "dwell_time": null,
        "city": "广州"
       },
@@ -52310,61 +52310,61 @@
      "station": [
       {
        "name": "飞鹅岭",
-       "next": 2.61,
+       "next": 2.612,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花都汽车城",
-       "next": 2.2,
+       "next": 2.209,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州北站",
-       "next": 1.21,
+       "next": 1.237,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花城路",
-       "next": 1.02,
+       "next": 1.125,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花果山公园",
-       "next": 1.6,
+       "next": 1.935,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花都广场",
-       "next": 1.61,
+       "next": 1.678,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "马鞍山公园",
-       "next": 1.37,
+       "next": 1.43,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "莲塘",
-       "next": 1.32,
+       "next": 1.36,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "清㘵",
-       "next": 1.39,
+       "next": 1.387,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "清塘",
-       "next": 3.82,
+       "next": 4.278,
        "dwell_time": null,
        "city": "广州"
       },
@@ -52392,61 +52392,61 @@
      "station": [
       {
        "name": "高增",
-       "next": 3.82,
+       "next": 4.278,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "清塘",
-       "next": 1.39,
+       "next": 1.387,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "清㘵",
-       "next": 1.32,
+       "next": 1.36,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "莲塘",
-       "next": 1.37,
+       "next": 1.43,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "马鞍山公园",
-       "next": 1.61,
+       "next": 1.678,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花都广场",
-       "next": 1.6,
+       "next": 1.935,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花果山公园",
-       "next": 1.02,
+       "next": 1.125,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花城路",
-       "next": 1.21,
+       "next": 1.237,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州北站",
-       "next": 2.2,
+       "next": 2.209,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花都汽车城",
-       "next": 2.61,
+       "next": 2.612,
        "dwell_time": null,
        "city": "广州"
       },
@@ -57060,49 +57060,49 @@
      "station": [
       {
        "name": "大学城南",
-       "next": 2.09,
+       "next": 2.153,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大学城北",
-       "next": 1.46,
+       "next": 1.438,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "官洲",
-       "next": 1.94,
+       "next": 2.034,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "北山",
-       "next": 1.15,
+       "next": 1.447,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤沙",
-       "next": 1.88,
+       "next": 2.086,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤沙北",
-       "next": 1.44,
+       "next": 1.437,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤岗",
-       "next": 1.22,
+       "next": 1.274,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤岗塔",
-       "next": 2.29,
+       "next": 2.335,
        "dwell_time": null,
        "city": "广州"
       },
@@ -57130,49 +57130,49 @@
      "station": [
       {
        "name": "广州体育馆",
-       "next": 1.36,
+       "next": 1.721,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白云文化广场",
-       "next": 1.24,
+       "next": 1.322,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新市墟",
-       "next": 1.08,
+       "next": 1.008,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "棠涌",
-       "next": 0.74,
+       "next": 0.972,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州白云站",
-       "next": 1.57,
+       "next": 2.097,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "聚龙",
-       "next": 1.5,
+       "next": 1.706,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西洲",
-       "next": 2.17,
+       "next": 2.275,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "浔峰岗北",
-       "next": 0.93,
+       "next": 0.931,
        "dwell_time": null,
        "city": "广州"
       },
@@ -57200,49 +57200,49 @@
      "station": [
       {
        "name": "二沙岛",
-       "next": 2.29,
+       "next": 2.335,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤岗塔",
-       "next": 1.22,
+       "next": 1.274,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤岗",
-       "next": 1.44,
+       "next": 1.437,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤沙北",
-       "next": 1.88,
+       "next": 2.086,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤沙",
-       "next": 1.15,
+       "next": 1.447,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "北山",
-       "next": 1.94,
+       "next": 2.034,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "官洲",
-       "next": 1.46,
+       "next": 1.438,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大学城北",
-       "next": 2.09,
+       "next": 2.153,
        "dwell_time": null,
        "city": "广州"
       },
@@ -57270,49 +57270,49 @@
      "station": [
       {
        "name": "浔峰岗",
-       "next": 0.93,
+       "next": 0.931,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "浔峰岗北",
-       "next": 2.17,
+       "next": 2.275,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西洲",
-       "next": 1.5,
+       "next": 1.706,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "聚龙",
-       "next": 1.57,
+       "next": 2.097,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州白云站",
-       "next": 0.74,
+       "next": 0.972,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "棠涌",
-       "next": 1.08,
+       "next": 1.008,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新市墟",
-       "next": 1.24,
+       "next": 1.322,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白云文化广场",
-       "next": 1.36,
+       "next": 1.721,
        "dwell_time": null,
        "city": "广州"
       },
@@ -57340,145 +57340,145 @@
      "station": [
       {
        "name": "浔峰岗",
-       "next": 0.93,
+       "next": 0.931,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "浔峰岗北",
-       "next": 2.17,
+       "next": 2.275,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西洲",
-       "next": 1.5,
+       "next": 1.706,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "聚龙",
-       "next": 1.57,
+       "next": 2.097,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州白云站",
-       "next": 0.74,
+       "next": 0.972,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "棠涌",
-       "next": 1.08,
+       "next": 1.008,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新市墟",
-       "next": 1.24,
+       "next": 1.322,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白云文化广场",
-       "next": 1.36,
+       "next": 1.721,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州体育馆",
-       "next": 0.7997981145354361,
+       "next": 0.806,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "景泰",
-       "next": 1.3201610300952649,
+       "next": 1.329,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "柯子岭",
-       "next": 0.6875074832246562,
+       "next": 0.687,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "中医药大学",
-       "next": 1.9548133068124487,
+       "next": 2.154,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "麓湖",
-       "next": 1.4688508770177957,
+       "next": 1.546,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "建设六马路",
-       "next": 0.5082885845190742,
+       "next": 0.48,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "烈士陵园",
-       "next": 1.3442722059829835,
+       "next": 1.429,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东湖",
-       "next": 1.5950341616066306,
+       "next": 1.813,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "二沙岛",
-       "next": 2.29,
+       "next": 2.335,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤岗塔",
-       "next": 1.22,
+       "next": 1.274,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤岗",
-       "next": 1.44,
+       "next": 1.437,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤沙北",
-       "next": 1.88,
+       "next": 2.086,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤沙",
-       "next": 1.15,
+       "next": 1.447,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "北山",
-       "next": 1.94,
+       "next": 2.034,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "官洲",
-       "next": 1.4,
+       "next": 1.438,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大学城北",
-       "next": 2.15,
+       "next": 2.153,
        "dwell_time": null,
        "city": "广州"
       },
@@ -57506,145 +57506,145 @@
      "station": [
       {
        "name": "大学城南",
-       "next": 2.15,
+       "next": 2.153,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大学城北",
-       "next": 1.4,
+       "next": 1.438,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "官洲",
-       "next": 1.94,
+       "next": 2.034,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "北山",
-       "next": 1.15,
+       "next": 1.447,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤沙",
-       "next": 1.88,
+       "next": 2.086,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤沙北",
-       "next": 1.44,
+       "next": 1.437,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤岗",
-       "next": 1.22,
+       "next": 1.274,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤岗塔",
-       "next": 2.29,
+       "next": 2.335,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "二沙岛",
-       "next": 1.5950341616066306,
+       "next": 1.813,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东湖",
-       "next": 1.3442722059829835,
+       "next": 1.429,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "烈士陵园",
-       "next": 0.5082885845190742,
+       "next": 0.48,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "建设六马路",
-       "next": 1.4688508770177957,
+       "next": 1.546,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "麓湖",
-       "next": 1.9548133068124487,
+       "next": 2.154,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "中医药大学",
-       "next": 0.6875074832246562,
+       "next": 0.687,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "柯子岭",
-       "next": 1.3201610300952649,
+       "next": 1.329,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "景泰",
-       "next": 0.7997981145354361,
+       "next": 0.806,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州体育馆",
-       "next": 1.36,
+       "next": 1.721,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白云文化广场",
-       "next": 1.24,
+       "next": 1.322,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新市墟",
-       "next": 1.08,
+       "next": 1.008,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "棠涌",
-       "next": 0.74,
+       "next": 0.972,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州白云站",
-       "next": 1.57,
+       "next": 2.097,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "聚龙",
-       "next": 1.5,
+       "next": 1.706,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西洲",
-       "next": 2.17,
+       "next": 2.275,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "浔峰岗北",
-       "next": 0.93,
+       "next": 0.931,
        "dwell_time": null,
        "city": "广州"
       },
@@ -60604,85 +60604,85 @@
      "station": [
       {
        "name": "天河公园",
-       "next": 1.9,
+       "next": 2.132,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "棠下",
-       "next": 1.4,
+       "next": 1.324,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "车陂",
-       "next": 2.67,
+       "next": 2.848,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "天河珠村",
-       "next": 2.19,
+       "next": 2.336,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "鱼珠",
-       "next": 2.32,
+       "next": 2.754,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "裕丰围",
-       "next": 2.02,
+       "next": 1.908,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "双岗",
-       "next": 2.73,
+       "next": 2.781,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南海神庙",
-       "next": 2.14,
+       "next": 2.148,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "夏园",
-       "next": 2.67,
+       "next": 2.705,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南岗",
-       "next": 3.44,
+       "next": 3.707,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙村",
-       "next": 2.99,
+       "next": 3.44,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白江",
-       "next": 1.26,
+       "next": 1.51,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新塘",
-       "next": 3.37,
+       "next": 3.374,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "官湖",
-       "next": 1.36,
+       "next": 1.379,
        "dwell_time": null,
        "city": "广州"
       },
@@ -60710,85 +60710,85 @@
      "station": [
       {
        "name": "新沙",
-       "next": 1.36,
+       "next": 1.379,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "官湖",
-       "next": 3.37,
+       "next": 3.374,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新塘",
-       "next": 1.26,
+       "next": 1.51,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白江",
-       "next": 2.99,
-       "dwell_time": null,
-       "city": "广州"
-      },
-      {
-       "name": "沙村",
        "next": 3.44,
        "dwell_time": null,
        "city": "广州"
       },
       {
+       "name": "沙村",
+       "next": 3.707,
+       "dwell_time": null,
+       "city": "广州"
+      },
+      {
        "name": "南岗",
-       "next": 2.67,
+       "next": 2.705,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "夏园",
-       "next": 2.14,
+       "next": 2.148,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南海神庙",
-       "next": 2.73,
+       "next": 2.781,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "双岗",
-       "next": 2.02,
+       "next": 1.908,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "裕丰围",
-       "next": 2.32,
+       "next": 2.754,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "鱼珠",
-       "next": 2.19,
+       "next": 2.336,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "天河珠村",
-       "next": 2.67,
+       "next": 2.848,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "车陂",
-       "next": 1.4,
+       "next": 1.324,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "棠下",
-       "next": 1.9,
+       "next": 2.132,
        "dwell_time": null,
        "city": "广州"
       },
@@ -60816,199 +60816,199 @@
      "station": [
       {
        "name": "朝阳",
-       "next": 2.8483422362891324,
+       "next": 3.724,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "庆丰",
-       "next": 1.2787036918061356,
+       "next": 1.656,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "凰岗",
-       "next": 1.236441713594463,
+       "next": 1.061,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西洲",
-       "next": 1.2650242233188977,
+       "next": 1.307,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西洲南",
-       "next": 2.0602257310288987,
+       "next": 2.072,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "松溪",
-       "next": 1.087162984924205,
+       "next": 1.139,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "罗冲围",
-       "next": 1.6416814312689199,
+       "next": 1.686,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西场",
-       "next": 0.8026842563152475,
+       "next": 0.795,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "彩虹桥",
-       "next": 1.8709807210667437,
+       "next": 1.859,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "纪念堂",
-       "next": 0.9567845933465989,
+       "next": 0.955,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "仓边路",
-       "next": 1.1946575670406197,
+       "next": 1.194,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "建设六马路",
-       "next": 1.1352416653905282,
+       "next": 1.14,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "农林下路",
-       "next": 1.0761622666833066,
+       "next": 1.076,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "梅东路",
-       "next": 1.7584056002252313,
+       "next": 1.787,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花城广场北",
-       "next": 0.6209583717017688,
+       "next": 0.606,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "冼村",
-       "next": 1.1405561234689257,
+       "next": 1.13,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石牌南",
-       "next": 0.9656942530635998,
+       "next": 0.964,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "马场",
-       "next": 0.638506625846081,
+       "next": 0.638,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白马岗",
-       "next": 0.9070866422802529,
+       "next": 0.895,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "天河公园",
-       "next": 1.9,
+       "next": 2.132,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "棠下",
-       "next": 1.4,
+       "next": 1.324,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "车陂",
-       "next": 2.67,
+       "next": 2.848,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "天河珠村",
-       "next": 2.19,
+       "next": 2.336,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "鱼珠",
-       "next": 2.32,
+       "next": 2.754,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "裕丰围",
-       "next": 2.02,
+       "next": 1.908,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "双岗",
-       "next": 2.73,
+       "next": 2.781,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南海神庙",
-       "next": 2.14,
+       "next": 2.148,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "夏园",
-       "next": 2.67,
+       "next": 2.705,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南岗",
-       "next": 3.44,
+       "next": 3.707,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙村",
-       "next": 2.99,
+       "next": 3.44,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白江",
-       "next": 1.26,
+       "next": 1.51,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新塘",
-       "next": 3.37,
+       "next": 3.374,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "官湖",
-       "next": 1.36,
+       "next": 1.379,
        "dwell_time": null,
        "city": "广州"
       },
@@ -61036,199 +61036,199 @@
      "station": [
       {
        "name": "新沙",
-       "next": 1.36,
+       "next": 1.379,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "官湖",
-       "next": 3.37,
+       "next": 3.374,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新塘",
-       "next": 1.26,
+       "next": 1.51,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白江",
-       "next": 2.99,
-       "dwell_time": null,
-       "city": "广州"
-      },
-      {
-       "name": "沙村",
        "next": 3.44,
        "dwell_time": null,
        "city": "广州"
       },
       {
+       "name": "沙村",
+       "next": 3.707,
+       "dwell_time": null,
+       "city": "广州"
+      },
+      {
        "name": "南岗",
-       "next": 2.67,
+       "next": 2.705,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "夏园",
-       "next": 2.14,
+       "next": 2.148,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南海神庙",
-       "next": 2.73,
+       "next": 2.781,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "双岗",
-       "next": 2.02,
+       "next": 1.908,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "裕丰围",
-       "next": 2.32,
+       "next": 2.754,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "鱼珠",
-       "next": 2.19,
+       "next": 2.336,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "天河珠村",
-       "next": 2.67,
+       "next": 2.848,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "车陂",
-       "next": 1.4,
+       "next": 1.324,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "棠下",
-       "next": 1.9,
+       "next": 2.132,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "天河公园",
-       "next": 0.9070866422802529,
+       "next": 0.895,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白马岗",
-       "next": 0.638506625846081,
+       "next": 0.638,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "马场",
-       "next": 0.9656942530635998,
+       "next": 0.964,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石牌南",
-       "next": 1.1405561234689257,
+       "next": 1.13,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "冼村",
-       "next": 0.6209583717017688,
+       "next": 0.606,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花城广场北",
-       "next": 1.7584056002252313,
+       "next": 1.787,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "梅东路",
-       "next": 1.0761622666833066,
+       "next": 1.076,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "农林下路",
-       "next": 1.1352416653905282,
+       "next": 1.14,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "建设六马路",
-       "next": 1.1946575670406197,
+       "next": 1.194,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "仓边路",
-       "next": 0.9567845933465989,
+       "next": 0.955,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "纪念堂",
-       "next": 1.8709807210667437,
+       "next": 1.859,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "彩虹桥",
-       "next": 0.8026842563152475,
+       "next": 0.795,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西场",
-       "next": 1.6416814312689199,
+       "next": 1.686,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "罗冲围",
-       "next": 1.087162984924205,
+       "next": 1.139,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "松溪",
-       "next": 2.0602257310288987,
+       "next": 2.072,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西洲南",
-       "next": 1.2650242233188977,
+       "next": 1.307,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西洲",
-       "next": 1.236441713594463,
+       "next": 1.061,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "凰岗",
-       "next": 1.2787036918061356,
+       "next": 1.656,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "庆丰",
-       "next": 2.8483422362891324,
+       "next": 3.724,
        "dwell_time": null,
        "city": "广州"
       },
@@ -64846,43 +64846,43 @@
      "station": [
       {
        "name": "新和",
-       "next": 2.61,
+       "next": 3.555,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "红卫",
-       "next": 2.55,
+       "next": 2.559,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新南",
-       "next": 2.03,
+       "next": 2.034,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "枫下",
-       "next": 2.26,
+       "next": 2.263,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "知识城",
-       "next": 2.82,
+       "next": 2.909,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "何棠下",
-       "next": 1.24,
+       "next": 1.256,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "旺村",
-       "next": 2.2,
+       "next": 2.201,
        "dwell_time": null,
        "city": "广州"
       },
@@ -64894,7 +64894,7 @@
       },
       {
        "name": "镇龙北",
-       "next": 1.74,
+       "next": 1.951,
        "dwell_time": null,
        "city": "广州"
       },
@@ -64922,121 +64922,121 @@
      "station": [
       {
        "name": "东风",
-       "next": 3.96,
+       "next": 4.094,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "从化客运站",
-       "next": 4.87,
+       "next": 4.999,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤草",
-       "next": 5.27,
+       "next": 5.391,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "神岗",
-       "next": 3.67,
+       "next": 3.916,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "太平",
-       "next": 5.01,
+       "next": 5.159,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新和",
-       "next": 2.71,
+       "next": 2.732,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "马沥",
-       "next": 5.52,
+       "next": 5.681,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "钟落潭",
-       "next": 4.43,
+       "next": 4.529,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "竹料",
-       "next": 5.96,
+       "next": 6.025,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "太和",
-       "next": 3.37,
+       "next": 3.574,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "夏良",
-       "next": 2.98,
+       "next": 3.085,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白云东平",
-       "next": 3.35,
+       "next": 4.21,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "嘉禾望岗",
-       "next": 1.36,
+       "next": 1.854,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "彭边",
-       "next": 1.05,
+       "next": 1.108,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "鹤龙",
-       "next": 1.24,
+       "next": 1.238,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "鹤边",
-       "next": 1.29,
+       "next": 1.33,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "马务",
-       "next": 0.85,
+       "next": 0.79,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新市墟",
-       "next": 1.19,
+       "next": 1.264,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "云霄路",
-       "next": 1.38,
+       "next": 1.385,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "乐嘉路",
-       "next": 2.56,
+       "next": 2.748,
        "dwell_time": null,
        "city": "广州"
       },
@@ -65064,7 +65064,7 @@
      "station": [
       {
        "name": "镇龙",
-       "next": 1.74,
+       "next": 1.951,
        "dwell_time": null,
        "city": "广州"
       },
@@ -65076,43 +65076,43 @@
       },
       {
        "name": "汤村",
-       "next": 2.2,
+       "next": 2.201,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "旺村",
-       "next": 1.24,
+       "next": 1.256,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "何棠下",
-       "next": 2.82,
+       "next": 2.909,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "知识城",
-       "next": 2.26,
+       "next": 2.263,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "枫下",
-       "next": 2.03,
+       "next": 2.034,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新南",
-       "next": 2.55,
+       "next": 2.559,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "红卫",
-       "next": 2.61,
+       "next": 3.555,
        "dwell_time": null,
        "city": "广州"
       },
@@ -65140,121 +65140,121 @@
      "station": [
       {
        "name": "广州火车站",
-       "next": 2.56,
+       "next": 2.748,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "乐嘉路",
-       "next": 1.38,
+       "next": 1.385,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "云霄路",
-       "next": 1.19,
+       "next": 1.264,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新市墟",
-       "next": 0.85,
+       "next": 0.79,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "马务",
-       "next": 1.29,
+       "next": 1.33,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "鹤边",
-       "next": 1.24,
+       "next": 1.238,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "鹤龙",
-       "next": 1.05,
+       "next": 1.108,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "彭边",
-       "next": 1.36,
+       "next": 1.854,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "嘉禾望岗",
-       "next": 3.35,
+       "next": 4.21,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白云东平",
-       "next": 2.98,
+       "next": 3.085,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "夏良",
-       "next": 3.37,
+       "next": 3.574,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "太和",
-       "next": 5.96,
+       "next": 6.025,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "竹料",
-       "next": 4.43,
+       "next": 4.529,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "钟落潭",
-       "next": 5.52,
+       "next": 5.681,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "马沥",
-       "next": 2.71,
+       "next": 2.732,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "新和",
-       "next": 5.01,
+       "next": 5.159,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "太平",
-       "next": 3.67,
+       "next": 3.916,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "神岗",
-       "next": 5.27,
+       "next": 5.391,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "赤草",
-       "next": 4.87,
+       "next": 4.999,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "从化客运站",
-       "next": 3.96,
+       "next": 4.094,
        "dwell_time": null,
        "city": "广州"
       },
@@ -69284,49 +69284,49 @@
      "station": [
       {
        "name": "万顷沙",
-       "next": 7.66,
+       "next": 7.822,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "横沥",
-       "next": 23.92,
+       "next": 25.899,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "番禺广场",
-       "next": 8.82,
+       "next": 9.057,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南村万博",
-       "next": 3.69,
+       "next": 3.942,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙溪",
-       "next": 4.84,
+       "next": 4.763,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "龙潭",
-       "next": 2.34,
+       "next": 2.466,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "磨碟沙",
-       "next": 3.18,
+       "next": 3.968,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "冼村",
-       "next": 2.64,
+       "next": 3.306,
        "dwell_time": null,
        "city": "广州"
       },
@@ -69354,49 +69354,49 @@
      "station": [
       {
        "name": "广州东站",
-       "next": 2.64,
+       "next": 3.306,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "冼村",
-       "next": 3.18,
+       "next": 3.968,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "磨碟沙",
-       "next": 2.34,
+       "next": 2.466,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "龙潭",
-       "next": 4.84,
+       "next": 4.763,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙溪",
-       "next": 3.69,
+       "next": 3.942,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南村万博",
-       "next": 8.82,
+       "next": 9.057,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "番禺广场",
-       "next": 23.92,
+       "next": 25.899,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "横沥",
-       "next": 7.66,
+       "next": 7.822,
        "dwell_time": null,
        "city": "广州"
       },
@@ -69424,163 +69424,163 @@
      "station": [
       {
        "name": "兴中",
-       "next": 2.217410948639092,
+       "next": 2.328,
        "dwell_time": null,
        "city": "中山"
       },
       {
        "name": "石岐",
-       "next": 1.4040528901830833,
+       "next": 1.474,
        "dwell_time": null,
        "city": "中山"
       },
       {
        "name": "岐江新城",
-       "next": 1.09246089793163,
+       "next": 1.147,
        "dwell_time": null,
        "city": "中山"
       },
       {
        "name": "岐江道",
-       "next": 2.267112006686885,
+       "next": 2.38,
        "dwell_time": null,
        "city": "中山"
       },
       {
        "name": "中山站",
-       "next": 2.313878684444087,
+       "next": 2.43,
        "dwell_time": null,
        "city": "中山"
       },
       {
        "name": "火炬西",
-       "next": 3.864223082338156,
+       "next": 4.057,
        "dwell_time": null,
        "city": "中山"
       },
       {
        "name": "火炬",
-       "next": 3.95465565635357,
+       "next": 4.152,
        "dwell_time": null,
        "city": "中山"
       },
       {
        "name": "火炬东",
-       "next": 7.686001107540216,
+       "next": 8.07,
        "dwell_time": null,
        "city": "中山"
       },
       {
        "name": "香山",
-       "next": 5.242983887253928,
+       "next": 5.847,
        "dwell_time": null,
        "city": "中山"
       },
       {
        "name": "二十涌",
-       "next": 9.421619004390005,
+       "next": 9.258,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "十三涌",
-       "next": 2.924141204229373,
+       "next": 3.343,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "十涌",
-       "next": 3.9255708406984984,
+       "next": 4.452,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "万顷沙",
-       "next": 7.66,
+       "next": 7.822,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "横沥",
-       "next": 23.92,
+       "next": 25.899,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "番禺广场",
-       "next": 8.82,
+       "next": 9.057,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南村万博",
-       "next": 3.69,
+       "next": 3.942,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙溪",
-       "next": 4.84,
+       "next": 4.763,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "龙潭",
-       "next": 2.34,
+       "next": 2.466,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "磨碟沙",
-       "next": 3.18,
+       "next": 3.968,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "冼村",
-       "next": 2.64,
+       "next": 3.306,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州东站",
-       "next": 2.9840370715044346,
+       "next": 3.102,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "京溪路",
-       "next": 8.371578037879956,
+       "next": 10.753,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白云东平",
-       "next": 4.007625460689792,
+       "next": 4.493,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白云城市中心",
-       "next": 6.517691128713538,
+       "next": 6.534,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "方石",
-       "next": 6.1925141349817014,
+       "next": 8.017,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "凤凰南路",
-       "next": 4.3077821802771314,
+       "next": 4.317,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "马鞍山公园",
-       "next": 2.9418957435333097,
+       "next": 3.322,
        "dwell_time": null,
        "city": "广州"
       },
@@ -69608,163 +69608,163 @@
      "station": [
       {
        "name": "花城街",
-       "next": 2.9418957435333097,
+       "next": 3.322,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "马鞍山公园",
-       "next": 4.3077821802771314,
+       "next": 4.317,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "凤凰南路",
-       "next": 6.1925141349817014,
+       "next": 8.017,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "方石",
-       "next": 6.517691128713538,
+       "next": 6.534,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白云城市中心",
-       "next": 4.007625460689792,
+       "next": 4.493,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白云东平",
-       "next": 8.371578037879956,
+       "next": 10.753,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "京溪路",
-       "next": 2.9840370715044346,
+       "next": 3.102,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州东站",
-       "next": 2.64,
+       "next": 3.306,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "冼村",
-       "next": 3.18,
+       "next": 3.968,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "磨碟沙",
-       "next": 2.34,
+       "next": 2.466,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "龙潭",
-       "next": 4.84,
+       "next": 4.763,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙溪",
-       "next": 3.69,
+       "next": 3.942,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南村万博",
-       "next": 8.82,
+       "next": 9.057,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "番禺广场",
-       "next": 23.92,
+       "next": 25.899,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "横沥",
-       "next": 7.66,
+       "next": 7.822,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "万顷沙",
-       "next": 3.9255708406984984,
+       "next": 4.452,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "十涌",
-       "next": 2.924141204229373,
+       "next": 3.343,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "十三涌",
-       "next": 9.421619004390005,
+       "next": 9.258,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "二十涌",
-       "next": 5.242983887253928,
+       "next": 5.847,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "香山",
-       "next": 7.686001107540216,
+       "next": 8.07,
        "dwell_time": null,
        "city": "中山"
       },
       {
        "name": "火炬东",
-       "next": 3.95465565635357,
+       "next": 4.152,
        "dwell_time": null,
        "city": "中山"
       },
       {
        "name": "火炬",
-       "next": 3.864223082338156,
+       "next": 4.057,
        "dwell_time": null,
        "city": "中山"
       },
       {
        "name": "火炬西",
-       "next": 2.313878684444087,
+       "next": 2.43,
        "dwell_time": null,
        "city": "中山"
       },
       {
        "name": "中山站",
-       "next": 2.267112006686885,
+       "next": 2.38,
        "dwell_time": null,
        "city": "中山"
       },
       {
        "name": "岐江道",
-       "next": 1.09246089793163,
+       "next": 1.147,
        "dwell_time": null,
        "city": "中山"
       },
       {
        "name": "岐江新城",
-       "next": 1.4040528901830833,
+       "next": 1.474,
        "dwell_time": null,
        "city": "中山"
       },
       {
        "name": "石岐",
-       "next": 2.217410948639092,
+       "next": 2.328,
        "dwell_time": null,
        "city": "中山"
       },
@@ -74414,115 +74414,115 @@
      "station": [
       {
        "name": "天河公园",
-       "next": 2.84,
+       "next": 3.349,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "棠东",
-       "next": 1.72,
+       "next": 2.002,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄村",
-       "next": 1.21,
+       "next": 1.328,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大观南路",
-       "next": 2.08,
+       "next": 2.099,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "天河智慧城",
-       "next": 2.87,
+       "next": 3.302,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "神舟路",
-       "next": 1.89,
+       "next": 1.896,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "科学城",
-       "next": 1.96,
+       "next": 2.553,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "苏元",
-       "next": 2.14,
+       "next": 2.24,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "水西",
-       "next": 2.78,
+       "next": 2.909,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "长平",
-       "next": 5.81,
+       "next": 6.076,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "金坑",
-       "next": 5.79,
+       "next": 6.103,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "镇龙西",
-       "next": 2.1,
+       "next": 2.211,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "镇龙",
-       "next": 2.04,
+       "next": 2.088,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "中新",
-       "next": 3.13,
+       "next": 3.223,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "坑贝",
-       "next": 2.81,
+       "next": 2.815,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "凤岗",
-       "next": 3.23,
+       "next": 3.243,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "朱村",
-       "next": 4.43,
+       "next": 4.452,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "山田",
-       "next": 4.86,
+       "next": 4.949,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "钟岗",
-       "next": 2.22,
+       "next": 2.316,
        "dwell_time": null,
        "city": "广州"
       },
@@ -74562,115 +74562,115 @@
      "station": [
       {
        "name": "增城广场",
-       "next": 2.22,
+       "next": 2.316,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "钟岗",
-       "next": 4.86,
+       "next": 4.949,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "山田",
-       "next": 4.43,
+       "next": 4.452,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "朱村",
-       "next": 3.23,
+       "next": 3.243,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "凤岗",
-       "next": 2.81,
+       "next": 2.815,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "坑贝",
-       "next": 3.13,
+       "next": 3.223,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "中新",
-       "next": 2.04,
+       "next": 2.088,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "镇龙",
-       "next": 2.1,
+       "next": 2.211,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "镇龙西",
-       "next": 5.79,
+       "next": 6.103,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "金坑",
-       "next": 5.81,
+       "next": 6.076,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "长平",
-       "next": 2.78,
+       "next": 2.909,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "水西",
-       "next": 2.14,
+       "next": 2.24,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "苏元",
-       "next": 1.96,
+       "next": 2.553,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "科学城",
-       "next": 1.89,
+       "next": 1.896,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "神舟路",
-       "next": 2.87,
+       "next": 3.302,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "天河智慧城",
-       "next": 2.08,
+       "next": 2.099,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大观南路",
-       "next": 1.21,
+       "next": 1.328,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄村",
-       "next": 1.72,
+       "next": 2.002,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "棠东",
-       "next": 2.84,
+       "next": 3.349,
        "dwell_time": null,
        "city": "广州"
       },
@@ -78036,43 +78036,43 @@
      "station": [
       {
        "name": "番禺广场",
-       "next": 6.39,
+       "next": 6.932,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "市广路",
-       "next": 6.93,
+       "next": 7.209,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州南站",
-       "next": 2.79,
+       "next": 3.22,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "陈头岗",
-       "next": 2.83,
+       "next": 3.153,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南浦西",
-       "next": 1.85,
+       "next": 2.057,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南漖",
-       "next": 2.35,
+       "next": 2.82,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西塱",
-       "next": 3.66,
+       "next": 3.862,
        "dwell_time": null,
        "city": "广州"
       },
@@ -78100,43 +78100,43 @@
      "station": [
       {
        "name": "芳村",
-       "next": 3.66,
+       "next": 3.862,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西塱",
-       "next": 2.35,
+       "next": 2.82,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南漖",
-       "next": 1.85,
+       "next": 2.057,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南浦西",
-       "next": 2.83,
+       "next": 3.153,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "陈头岗",
-       "next": 2.79,
+       "next": 3.22,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州南站",
-       "next": 6.93,
+       "next": 7.209,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "市广路",
-       "next": 6.39,
+       "next": 6.932,
        "dwell_time": null,
        "city": "广州"
       },
@@ -78164,103 +78164,103 @@
      "station": [
       {
        "name": "番禺广场",
-       "next": 6.39,
+       "next": 6.932,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "市广路",
-       "next": 6.93,
+       "next": 7.209,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州南站",
-       "next": 2.79,
+       "next": 3.22,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "陈头岗",
-       "next": 2.83,
+       "next": 3.153,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南浦西",
-       "next": 1.85,
+       "next": 2.057,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南漖",
-       "next": 2.35,
+       "next": 2.82,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西塱",
-       "next": 3.66,
+       "next": 3.862,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "芳村",
-       "next": 4.047976746555026,
+       "next": 5.092,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "彩虹桥",
-       "next": 1.983144116186765,
+       "next": 1.712,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州火车站",
-       "next": 4.976994957838421,
+       "next": 5.578,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州白云站",
-       "next": 3.8008555708416956,
+       "next": 4.346,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "夏茅",
-       "next": 4.454303881530693,
+       "next": 4.555,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白云城市中心",
-       "next": 6.517691128713538,
+       "next": 6.534,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "方石",
-       "next": 2.3721854537104794,
+       "next": 2.614,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "人和",
-       "next": 3.9967916146303866,
+       "next": 5.82,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "机场东(T3)",
-       "next": 2.996755122402956,
+       "next": 3.732,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "机场南(T1)",
-       "next": 1,
+       "next": 1.43,
        "dwell_time": null,
        "city": "广州"
       },
@@ -78288,103 +78288,103 @@
      "station": [
       {
        "name": "机场北(T2)",
-       "next": 1,
+       "next": 1.43,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "机场南(T1)",
-       "next": 2.996755122402956,
+       "next": 3.732,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "机场东(T3)",
-       "next": 3.9967916146303866,
+       "next": 5.82,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "人和",
-       "next": 2.3721854537104794,
+       "next": 2.614,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "方石",
-       "next": 6.517691128713538,
+       "next": 6.534,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白云城市中心",
-       "next": 4.454303881530693,
+       "next": 4.555,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "夏茅",
-       "next": 3.8008555708416956,
+       "next": 4.346,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州白云站",
-       "next": 4.976994957838421,
+       "next": 5.578,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州火车站",
-       "next": 1.983144116186765,
+       "next": 1.712,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "彩虹桥",
-       "next": 4.047976746555026,
+       "next": 5.092,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "芳村",
-       "next": 3.66,
+       "next": 3.862,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西塱",
-       "next": 2.35,
+       "next": 2.82,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南漖",
-       "next": 1.85,
+       "next": 2.057,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南浦西",
-       "next": 2.83,
+       "next": 3.153,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "陈头岗",
-       "next": 2.79,
+       "next": 3.22,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州南站",
-       "next": 6.93,
+       "next": 7.209,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "市广路",
-       "next": 6.39,
+       "next": 6.932,
        "dwell_time": null,
        "city": "广州"
       },
@@ -82044,103 +82044,103 @@
      "station": [
       {
        "name": "广州北站",
-       "next": 1.1851722236657227,
+       "next": 1.356,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "秀全公园",
-       "next": 1.1533520920488123,
+       "next": 0.926,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "雅瑶",
-       "next": 1.4535360836226745,
+       "next": 1.612,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "雅源",
-       "next": 1.3125402725140112,
+       "next": 1.27,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东镜",
-       "next": 1.7199212985006245,
+       "next": 1.73,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "神山东",
-       "next": 2.5451119687788024,
+       "next": 2.554,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "水沥",
-       "next": 1.5815070876543988,
+       "next": 1.592,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "江府",
-       "next": 2.904653479380343,
+       "next": 2.915,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "桃源",
-       "next": 1.3939464167197184,
+       "next": 1.381,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "均禾",
-       "next": 2.164585654399105,
+       "next": 2.19,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白云大朗",
-       "next": 3.535986812173454,
+       "next": 3.244,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "夏茅",
-       "next": 2.3622778928610715,
+       "next": 2.807,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄石",
-       "next": 1.4420804167013865,
+       "next": 1.472,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州白云站",
-       "next": 1.5003426159580842,
+       "next": 1.52,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "棠景",
-       "next": 1.2140615834327804,
+       "next": 1.251,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "远景",
-       "next": 1.9712920176551856,
+       "next": 2.031,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "梓元岗",
-       "next": 2.3482753198155137,
+       "next": 3.743,
        "dwell_time": null,
        "city": "广州"
       },
@@ -82168,103 +82168,103 @@
      "station": [
       {
        "name": "纪念堂",
-       "next": 2.3482753198155137,
+       "next": 3.743,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "梓元岗",
-       "next": 1.9712920176551856,
+       "next": 2.031,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "远景",
-       "next": 1.2140615834327804,
+       "next": 1.251,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "棠景",
-       "next": 1.5003426159580842,
+       "next": 1.52,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "广州白云站",
-       "next": 1.4420804167013865,
+       "next": 1.472,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄石",
-       "next": 2.3622778928610715,
+       "next": 2.807,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "夏茅",
-       "next": 3.535986812173454,
+       "next": 3.244,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "白云大朗",
-       "next": 2.164585654399105,
+       "next": 2.19,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "均禾",
-       "next": 1.3939464167197184,
+       "next": 1.381,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "桃源",
-       "next": 2.904653479380343,
+       "next": 2.915,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "江府",
-       "next": 1.5815070876543988,
+       "next": 1.592,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "水沥",
-       "next": 2.5451119687788024,
+       "next": 2.554,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "神山东",
-       "next": 1.7199212985006245,
+       "next": 1.73,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东镜",
-       "next": 1.3125402725140112,
+       "next": 1.27,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "雅源",
-       "next": 1.4535360836226745,
+       "next": 1.612,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "雅瑶",
-       "next": 1.1533520920488123,
+       "next": 0.926,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "秀全公园",
-       "next": 1.1851722236657227,
+       "next": 1.356,
        "dwell_time": null,
        "city": "广州"
       },
@@ -84122,67 +84122,67 @@
      "station": [
       {
        "name": "沥滘",
-       "next": 2.48,
+       "next": 2.504,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南洲",
-       "next": 1.23,
+       "next": 1.275,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石溪",
-       "next": 1.7,
+       "next": 1.765,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "燕岗",
-       "next": 1.83,
+       "next": 1.775,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙园",
-       "next": 1.53,
+       "next": 1.81,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙涌",
-       "next": 1.36,
+       "next": 1.553,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "鹤洞",
-       "next": 1.04,
+       "next": 1.148,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西塱",
-       "next": 2,
+       "next": 1.918,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "菊树",
-       "next": 2.13,
+       "next": 2.132,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "龙溪",
-       "next": 3.46,
+       "next": 3.478,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "金融高新区",
-       "next": 1.27,
+       "next": 1.429,
        "dwell_time": null,
        "city": "广州"
       },
@@ -84194,73 +84194,73 @@
       },
       {
        "name": "𧒽岗",
-       "next": 0.95,
+       "next": 0.974,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南桂路",
-       "next": 1.33,
+       "next": 1.346,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "桂城",
-       "next": 0.96,
+       "next": 0.991,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "朝安",
-       "next": 1.02,
+       "next": 1.017,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "普君北路",
-       "next": 1.14,
+       "next": 1.142,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "祖庙",
-       "next": 0.96,
+       "next": 1.157,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "同济路",
-       "next": 1.33,
+       "next": 1.334,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "季华园",
-       "next": 1.5,
+       "next": 1.502,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "魁奇路",
-       "next": 1.07,
+       "next": 1.073,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "澜石",
-       "next": 2.24,
+       "next": 2.851,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "世纪莲",
-       "next": 1.4,
+       "next": 1.399,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东平",
-       "next": 1.34,
+       "next": 1.37,
        "dwell_time": null,
        "city": "佛山"
       },
@@ -84288,73 +84288,73 @@
      "station": [
       {
        "name": "新城东",
-       "next": 1.34,
+       "next": 1.37,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "东平",
-       "next": 1.4,
+       "next": 1.399,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "世纪莲",
-       "next": 2.24,
+       "next": 2.851,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "澜石",
-       "next": 1.07,
+       "next": 1.073,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "魁奇路",
-       "next": 1.5,
+       "next": 1.502,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "季华园",
-       "next": 1.33,
+       "next": 1.334,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "同济路",
-       "next": 0.96,
+       "next": 1.157,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "祖庙",
-       "next": 1.14,
+       "next": 1.142,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "普君北路",
-       "next": 1.02,
+       "next": 1.017,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "朝安",
-       "next": 0.96,
+       "next": 0.991,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "桂城",
-       "next": 1.33,
+       "next": 1.346,
        "dwell_time": null,
        "city": "佛山"
       },
       {
        "name": "南桂路",
-       "next": 0.95,
+       "next": 0.974,
        "dwell_time": null,
        "city": "广州"
       },
@@ -84366,67 +84366,67 @@
       },
       {
        "name": "千灯湖",
-       "next": 1.27,
+       "next": 1.429,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "金融高新区",
-       "next": 3.46,
+       "next": 3.478,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "龙溪",
-       "next": 2.13,
+       "next": 2.132,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "菊树",
-       "next": 2,
+       "next": 1.918,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "西塱",
-       "next": 1.04,
+       "next": 1.148,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "鹤洞",
-       "next": 1.36,
+       "next": 1.553,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙涌",
-       "next": 1.53,
+       "next": 1.81,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "沙园",
-       "next": 1.83,
+       "next": 1.775,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "燕岗",
-       "next": 1.7,
+       "next": 1.765,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "石溪",
-       "next": 1.23,
+       "next": 1.275,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南洲",
-       "next": 2.48,
+       "next": 2.504,
        "dwell_time": null,
        "city": "广州"
       },
@@ -86506,49 +86506,49 @@
      "station": [
       {
        "name": "林和西",
-       "next": 0.7815356386181764,
+       "next": 0.701,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "体育中心南",
-       "next": 0.30636330167928844,
+       "next": 0.309,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "天河南",
-       "next": 0.5027142161005554,
+       "next": 0.528,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄埔大道",
-       "next": 0.5003164220330261,
+       "next": 0.468,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "妇儿中心",
-       "next": 0.36963181277932794,
+       "next": 0.37,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花城大道",
-       "next": 0.3806284012774289,
+       "next": 0.403,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大剧院",
-       "next": 0.4932226099049564,
+       "next": 0.471,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "海心沙",
-       "next": 0.5530067662074847,
+       "next": 0.421,
        "dwell_time": null,
        "city": "广州"
       },
@@ -86576,49 +86576,49 @@
      "station": [
       {
        "name": "广州塔",
-       "next": 0.5530067662074847,
+       "next": 0.421,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "海心沙",
-       "next": 0.4932226099049564,
+       "next": 0.471,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "大剧院",
-       "next": 0.3806284012774289,
+       "next": 0.403,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "花城大道",
-       "next": 0.36963181277932794,
+       "next": 0.37,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "妇儿中心",
-       "next": 0.5003164220330261,
+       "next": 0.468,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄埔大道",
-       "next": 0.5027142161005554,
+       "next": 0.528,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "天河南",
-       "next": 0.30636330167928844,
+       "next": 0.309,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "体育中心南",
-       "next": 0.7815356386181764,
+       "next": 0.701,
        "dwell_time": null,
        "city": "广州"
       },
@@ -86954,55 +86954,55 @@
      "station": [
       {
        "name": "广州塔",
-       "next": 0.9,
+       "next": 0.911,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "猎德大桥南",
-       "next": 0.44,
+       "next": 0.438,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "琶醍",
-       "next": 0.96,
+       "next": 0.959,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南风",
-       "next": 0.78,
+       "next": 0.775,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "会展西",
-       "next": 0.65,
+       "next": 0.648,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "会展中",
-       "next": 0.74,
+       "next": 0.634,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "会展东",
-       "next": 0.58,
+       "next": 0.682,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "琶洲大桥南",
-       "next": 0.7,
+       "next": 0.709,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "琶洲塔",
-       "next": 1.19,
+       "next": 0.966,
        "dwell_time": null,
        "city": "广州"
       },
@@ -87077,55 +87077,55 @@
      "station": [
       {
        "name": "万胜围",
-       "next": 1.19,
+       "next": 0.966,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "琶洲塔",
-       "next": 0.7,
+       "next": 0.709,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "琶洲大桥南",
-       "next": 0.58,
+       "next": 0.682,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "会展东",
-       "next": 0.74,
+       "next": 0.634,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "会展中",
-       "next": 0.65,
+       "next": 0.648,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "会展西",
-       "next": 0.78,
+       "next": 0.775,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "南风",
-       "next": 0.96,
+       "next": 0.959,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "琶醍",
-       "next": 0.44,
+       "next": 0.438,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "猎德大桥南",
-       "next": 0.9,
+       "next": 0.911,
        "dwell_time": null,
        "city": "广州"
       },
@@ -87714,109 +87714,109 @@
      "station": [
       {
        "name": "地铁香雪",
-       "next": 0.875,
+       "next": 0.037,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "区少年宫(萝岗)",
-       "next": 0.766,
+       "next": 1.569,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "线坑",
-       "next": 0.652,
+       "next": 0.556,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "市民广场",
-       "next": 0.782,
+       "next": 0.905,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "会议中心",
-       "next": 0.946,
+       "next": 0.954,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "地铁水西",
-       "next": 0.656,
+       "next": 0.624,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "峻泰路",
-       "next": 0.803,
+       "next": 0.746,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "水西(有轨)",
-       "next": 1.022,
+       "next": 1.163,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "北师大实验学校",
-       "next": 0.865,
+       "next": 0.863,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "地铁长平",
-       "next": 0.8,
+       "next": 0.718,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "羌洞",
-       "next": 0.77,
+       "next": 0.681,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "长岭居小学",
-       "next": 0.995,
+       "next": 1.011,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "岭头",
-       "next": 0.561,
+       "next": 0.585,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "干部健康中心",
-       "next": 0.569,
+       "next": 0.513,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "岭头东",
-       "next": 0.729,
+       "next": 0.688,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "贤江西",
-       "next": 1.072,
+       "next": 1.005,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "贤江公园",
-       "next": 0.547,
+       "next": 0.628,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "贤江",
-       "next": 1.091,
+       "next": 0.966,
        "dwell_time": null,
        "city": "广州"
       },
@@ -87936,109 +87936,109 @@
      "station": [
       {
        "name": "新丰路",
-       "next": 1.091,
+       "next": 0.966,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "贤江",
-       "next": 0.547,
+       "next": 0.628,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "贤江公园",
-       "next": 1.072,
+       "next": 1.005,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "贤江西",
-       "next": 0.729,
+       "next": 0.688,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "岭头东",
-       "next": 0.569,
+       "next": 0.513,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "干部健康中心",
-       "next": 0.561,
+       "next": 0.585,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "岭头",
-       "next": 0.995,
+       "next": 1.011,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "长岭居小学",
-       "next": 0.77,
+       "next": 0.681,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "羌洞",
-       "next": 0.8,
+       "next": 0.718,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "地铁长平",
-       "next": 0.865,
+       "next": 0.863,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "北师大实验学校",
-       "next": 1.022,
+       "next": 1.163,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "水西(有轨)",
-       "next": 0.803,
+       "next": 0.746,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "峻泰路",
-       "next": 0.656,
+       "next": 0.624,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "地铁水西",
-       "next": 0.946,
+       "next": 0.954,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "会议中心",
-       "next": 0.782,
+       "next": 0.905,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "市民广场",
-       "next": 0.652,
+       "next": 0.556,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "线坑",
-       "next": 0.766,
+       "next": 1.569,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "区少年宫(萝岗)",
-       "next": 0.875,
+       "next": 0.037,
        "dwell_time": null,
        "city": "广州"
       },
@@ -89680,43 +89680,43 @@
      "station": [
       {
        "name": "地铁香雪",
-       "next": 0.435,
+       "next": 0.358,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄埔图书馆",
-       "next": 0.621,
+       "next": 0.6,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "下中路",
-       "next": 0.712,
+       "next": 0.655,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "萝峰",
-       "next": 0.699,
+       "next": 0.643,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "香雪大道东",
-       "next": 0.575,
+       "next": 0.582,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "香雪公园",
-       "next": 0.776,
+       "next": 0.78,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "玉岩路",
-       "next": 1.187,
+       "next": 1.15,
        "dwell_time": null,
        "city": "广州"
       },
@@ -89781,43 +89781,43 @@
      "station": [
       {
        "name": "开源大道东",
-       "next": 1.187,
+       "next": 1.15,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "玉岩路",
-       "next": 0.776,
+       "next": 0.78,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "香雪公园",
-       "next": 0.575,
+       "next": 0.582,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "香雪大道东",
-       "next": 0.699,
+       "next": 0.643,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "萝峰",
-       "next": 0.712,
+       "next": 0.655,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "下中路",
-       "next": 0.621,
+       "next": 0.6,
        "dwell_time": null,
        "city": "广州"
       },
       {
        "name": "黄埔图书馆",
-       "next": 0.435,
+       "next": 0.358,
        "dwell_time": null,
        "city": "广州"
       },
