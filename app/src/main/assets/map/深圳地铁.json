@@ -92,11 +92,6 @@
    "time_limit_minutes": 0
   },
   "specialLines": [
-   {
-    "line": "WALK_SZ",
-    "all": true,
-    "fare": 0
-   }
   ],
   "fare_cap": 14,
   "systems": [
@@ -106,6 +101,17 @@
     "mode": "ladder",
     "combine": true,
     "note": "城市轨道，按里程阶梯，全网合并计费"
+   },
+   {
+    "id": "walk",
+    "name": "步行接驳",
+    "mode": "perKm",
+    "baseFare": 0,
+    "ratePerKm": 0,
+    "minFare": 0,
+    "roundTo": 0,
+    "combine": false,
+    "note": "走路锻炼身体，累了就躺平休息，不花钱的"
    },
    {
     "id": "intercity",
@@ -97855,7 +97861,7 @@
    "name": "步行接驳",
    "color": "#9E9E9E",
    "city": "深圳",
-   "fare_system": "metro",
+   "fare_system": "walk",
    "dashed": true,
    "direction": [
     {
@@ -97957,7 +97963,7 @@
    "open_year": 2020,
    "maxspeed": 5,
    "formation": [
-    "6A"
+    "0B"
    ],
    "power_kw": null,
    "brake": null,
@@ -98060,8 +98066,8 @@
   },
   {
    "line_id": "WALK_SZ",
-   "start_time": "06:00",
-   "end_time": "23:00"
+   "start_time": "00:00",
+   "end_time": "23:59"
   }
  ],
  "headway_rules": [
@@ -99067,9 +99073,9 @@
    "id": "WALK_SZ",
    "periods": [
     {
-     "from": "06:00",
-     "to": "23:00",
-     "seconds": 300,
+     "from": "00:00",
+     "to": "23:59",
+     "seconds": 0,
      "days": [
       "mon",
       "tue",
