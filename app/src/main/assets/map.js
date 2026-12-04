@@ -2759,6 +2759,11 @@ function setAllMode() {
     currentMode = 'all';
     currentHighlightGroupKey = 'all';
     tempLineGroup.selectAll("*").remove();
+    // 退出路线模式必须把遮罩一起清掉，否则整张图会一直灰着
+    if (window.__routeMaskG) {
+        window.__routeMaskG.remove();
+        window.__routeMaskG = null;
+    }
     updateStyles(currentZoomK);
     zoomToPoints(null);
 }
@@ -2852,10 +2857,13 @@ function renderRouteTrack(stationNames, isRestore) {
         const mg = window.__routeMaskG;
         mg.selectAll("*").remove();
         const b = window.__globalBounds || { minX: 0, maxX: 1, minY: 0, maxY: 1 };
+        // 遮罩比线网范围放大 3 倍，拖动时不会露出没盖住的空白
+        const bw = Math.max(1, b.maxX - b.minX);
+        const bh = Math.max(1, b.maxY - b.minY);
         mg.append("rect")
-            .attr("x", b.minX).attr("y", b.minY)
-            .attr("width", Math.max(1, b.maxX - b.minX))
-            .attr("height", Math.max(1, b.maxY - b.minY))
+            .attr("x", b.minX - bw).attr("y", b.minY - bh)
+            .attr("width", bw * 3)
+            .attr("height", bh * 3)
             .attr("fill", "#F5F6F8")
             .attr("opacity", 0.9)
             .attr("pointer-events", "none");
