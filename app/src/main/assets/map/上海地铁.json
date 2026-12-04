@@ -109829,25 +109829,6 @@
  "labels": [],
  "zones": [],
  "run_time_calibration": null,
- "basemap": {
-  "dir": "../netmap/shanghai/basemap",
-  "zmin": 10,
-  "zmax": 13,
-  "ext": "webp",
-  "source": "amap",
-  "attribution": "© 高德地图",
-  "bbox": [
-   120.94,
-   30.66,
-   121.94,
-   31.55
-  ],
-  "tile_size": 256,
-  "offset": [
-   0,
-   0
-  ]
- },
  "history": {
   "ops": [
    {
