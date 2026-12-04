@@ -866,8 +866,8 @@ let futureMode = false;
  */
 function isDirectionVisible(dir) {
     // 历史模式：快照里没有 is_future / is_future_removed，全部方向都要画。
-    // 在这里短路掉双轴判断，避免现网数据里的未来标记串进历史快照。
-    if (historyMode) return true;
+    // 但显式标了 history_exclude 的（如步行接驳这种现网临时线）不画。
+    if (historyMode) return dir.history_exclude !== true;
     const isFuture = dir.isFuture === true || dir.is_future === true;
     const isRemoved = dir.isFutureRemoved === true || dir.is_future_removed === true;
     if (isFuture) return futureMode === true;      // 未来方向仅未来模式显示

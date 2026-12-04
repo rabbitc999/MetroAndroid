@@ -91,7 +91,13 @@
    "discount_amount": 0,
    "time_limit_minutes": 0
   },
-  "specialLines": [],
+  "specialLines": [
+   {
+    "line": "WALK_SZ",
+    "all": true,
+    "fare": 0
+   }
+  ],
   "fare_cap": 14,
   "systems": [
    {
@@ -11908,6 +11914,16 @@
      "start": "梅塘",
      "end": "光明城",
      "status": "pending"
+    },
+    {
+     "id": "WALK_SZ",
+     "start": "深理工",
+     "end": "梅塘"
+    },
+    {
+     "id": "WALK_SZ",
+     "start": "深理工",
+     "end": "深理工"
     }
    ],
    "link": [
@@ -11930,6 +11946,10 @@
    },
    "platform_coords": {
     "SZ6_Z": [
+     113.964304,
+     22.809785
+    ],
+    "WALK_SZ": [
      113.964304,
      22.809785
     ]
@@ -19383,6 +19403,16 @@
      "id": "DG1",
      "start": "梅塘",
      "end": "东莞西站"
+    },
+    {
+     "id": "WALK_SZ",
+     "start": "梅塘",
+     "end": "梅塘"
+    },
+    {
+     "id": "WALK_SZ",
+     "start": "梅塘",
+     "end": "深理工"
     }
    ],
    "link": [],
@@ -19392,6 +19422,10 @@
      22.845149
     ],
     "SZ6_Z": [
+     113.980172,
+     22.845149
+    ],
+    "WALK_SZ": [
      113.980172,
      22.845149
     ]
@@ -95601,6 +95635,110 @@
       "to": "东莞火车站",
       "from_km": 35.2299,
       "to_km": 37.006
+     }
+    ]
+   }
+  },
+  "WALK_SZ": {
+   "id": "WALK_SZ",
+   "name": "步行接驳",
+   "color": "#9E9E9E",
+   "city": "深圳",
+   "fare_system": "metro",
+   "dashed": true,
+   "direction": [
+    {
+     "id": "WALK_SZ_0",
+     "start": "深理工",
+     "end": "梅塘",
+     "is_loop": false,
+     "is_fast": false,
+     "is_future": false,
+     "is_future_removed": true,
+     "station": [
+      {
+       "name": "深理工",
+       "next": 4.255,
+       "dwell_time": null,
+       "run_time_seconds": 3063.6,
+       "run_time_source": "estimated",
+       "base_run_time_seconds": 3063.6,
+       "run_time_calibration_factor": 1.0
+      },
+      {
+       "name": "梅塘",
+       "next": null,
+       "dwell_time": null,
+       "run_time_seconds": null,
+       "run_time_source": "estimated",
+       "base_run_time_seconds": null,
+       "run_time_calibration_factor": 1.0
+      }
+     ],
+     "history_exclude": true
+    },
+    {
+     "id": "WALK_SZ_1",
+     "start": "梅塘",
+     "end": "深理工",
+     "is_loop": false,
+     "is_fast": false,
+     "is_future": false,
+     "is_future_removed": true,
+     "station": [
+      {
+       "name": "梅塘",
+       "next": 4.255,
+       "dwell_time": null,
+       "run_time_seconds": 3063.6,
+       "run_time_source": "estimated",
+       "base_run_time_seconds": 3063.6,
+       "run_time_calibration_factor": 1.0
+      },
+      {
+       "name": "深理工",
+       "next": null,
+       "dwell_time": null,
+       "run_time_seconds": null,
+       "run_time_source": "estimated",
+       "base_run_time_seconds": null,
+       "run_time_calibration_factor": 1.0
+      }
+     ],
+     "history_exclude": true
+    }
+   ],
+   "geometry": {
+    "tracks": [
+     {
+      "id": "T1",
+      "path": [
+       [
+        113.964304,
+        22.809785
+       ],
+       [
+        113.980172,
+        22.845149
+       ]
+      ],
+      "length_km": 4.255
+     }
+    ],
+    "spans": [
+     {
+      "track": "T1",
+      "from": "深理工",
+      "to": "梅塘",
+      "from_km": 0.0,
+      "to_km": 4.255
+     },
+     {
+      "track": "T1",
+      "from": "梅塘",
+      "to": "深理工",
+      "from_km": 4.255,
+      "to_km": 0.0
      }
     ]
    }

@@ -225,23 +225,23 @@ class CityData(object):
         # App 的固定票价/区间价放在 price.specialLines（line/all/fare/segment），
         # CLI 以前只读根级 special_line_rules，导致机场线 25 元、大兴机场线 35 元
         # 都被当成普通地铁阶梯价。这里转成 fare_details 认识的规则。
-        if not self.special_rules:
-            rules = []
-            for e in price.get('specialLines') or []:
-                if not isinstance(e, dict):
-                    continue
-                lid = e.get('line') or e.get('lineId')
-                if not lid:
-                    continue
-                if e.get('all'):
-                    rules.append({'line_id': lid, 'all': e.get('fare')})
-                elif e.get('segment'):
-                    seg = e['segment']
-                    # 区间固定价（大兴机场线 35/25/15）：不是附加费，是整段票价
-                    rules.append({'use_lines': [lid], 'fixed': [{
-                        'a': seg.get('from'), 'b': seg.get('to'),
-                        'fare': e.get('fare')}]})
-            self.special_rules = rules
+        # 根级 special_line_rules 与 price.specialLines 合并（后者补前者）
+        rules = list(self.special_rules or [])
+        for e in price.get('specialLines') or []:
+            if not isinstance(e, dict):
+                continue
+            lid = e.get('line') or e.get('lineId')
+            if not lid:
+                continue
+            if e.get('all'):
+                rules.append({'line_id': lid, 'all': e.get('fare')})
+            elif e.get('segment'):
+                seg = e['segment']
+                # 区间固定价（大兴机场线 35/25/15）：不是附加费，是整段票价
+                rules.append({'use_lines': [lid], 'fixed': [{
+                    'a': seg.get('from'), 'b': seg.get('to'),
+                    'fare': e.get('fare')}]})
+        self.special_rules = rules
 
         # 计价系统：线路用 lines[].fare_system 引用，缺省 metro（= 根级阶梯表）。
         # 同系统内是否合并由 systems[].combine 决定，跨系统默认各自收一次起步价。
@@ -1193,7 +1193,7 @@ def find_transfer_path(city, start, end, weight, weekday, minutes):
     r1, r2, shortest = post(r1), post(r2), post(shortest)
     shortest_path = shortest['path'] if shortest else []
 
-    fare1 = fare_without_special(city, shortest_path)
+    fare1, special1 = fare_with_special(city, shortest_path)
     fare2, special2 = fare_with_special(city, r2['path']) if r2 and r2['path'] else (2.0, 0.0)
 
     def attach(r, fare, special):

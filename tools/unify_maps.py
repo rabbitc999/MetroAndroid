@@ -361,7 +361,7 @@ OPERATORS = {
             "LogoBase64": None,
             "Lines": ["SZ1", "SZ2_8", "SZ3", "SZ5", "SZ6", "SZ6_Z", "SZ7", "SZ9",
                       "SZ10", "SZ11", "SZ12", "SZ13", "SZ14", "SZ16", "SZ20",
-                      "SZ15", "SZ17", "SZ19", "SZ22", "SZ25", "SZ27", "SZ29", "SZ32"],
+                      "SZ15", "SZ17", "SZ19", "SZ22", "SZ25", "SZ27", "SZ29", "SZ32", "WALK_SZ"],
         },
         {
             "Id": "MTR_SZ",
