@@ -305,10 +305,18 @@
             android:text="已关闭 · 仅规划已开通线路"
             app:drawableStartCompat="@drawable/ic_info"
             app:drawableTint="@color/qq_muted" />
+    </LinearLayout>
+
+    <!-- 虚拟换乘：独立卡片 -->
+    <LinearLayout
+        style="@style/QqCard"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginTop="10dp"
+        android:orientation="vertical">
 
         <TextView
             style="@style/QqSectionTitle"
-            android:layout_marginTop="14dp"
             android:text="虚拟换乘"
             app:drawableStartCompat="@drawable/ic_info"
             app:drawableTint="@color/qq_blue_dark" />
