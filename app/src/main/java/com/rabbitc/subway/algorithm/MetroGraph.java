@@ -1149,8 +1149,8 @@ public class MetroGraph {
                     if (totalHours <= maxHours && totalHours >= minHours) {
                         // 计算票价（与原逻辑一致）
                         Pair<Double, Double> fare = FareCalculator.calculateFareWithoutSpecial(result.path, this);
-                        result.totalMoney = fare.first;
-                        result.specialMoney = fare.second;
+                        result.totalMoney = fare.first != null ? fare.first : 0.0;
+                        result.specialMoney = fare.second != null ? fare.second : 0.0;
                         return result;
                     }
                 }

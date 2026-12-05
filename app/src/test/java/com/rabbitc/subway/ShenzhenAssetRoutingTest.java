@@ -94,6 +94,57 @@ public class ShenzhenAssetRoutingTest {
     }
 
     @Test
+    public void thirtyRandomRoutesStayValid() throws Exception {
+        loadShenzhen();
+        MetroGraph graph = new MetroGraph();
+        graph.buildGraphs(cache.getMetroData(), cache.getKeyCity());
+        for (int i = 0; i < 30; i++) {
+            PathResult r = graph.findRandomPath("福田口岸", "双拥街",
+                    new SearchWeight(0, 0, 0, 1, 0, 0), 8);
+            assertNotNull("第 " + i + " 次随机路线为空", r);
+            assertTrue("第 " + i + " 次随机路线无路径", !r.path.isEmpty());
+            assertTrue(r.path.get(0).contains("福田口岸"));
+            assertTrue(r.path.get(r.path.size() - 1).contains("双拥街"));
+            for (com.rabbitc.subway.data.RouteSegment s : graph.getRouteSegments(r.path)) {
+                assertNotNull("第 " + i + " 次分段为空", s);
+            }
+        }
+    }
+
+    @Test
+    public void thirtyRandomRoutesWithoutVirtualTransferNeverWalk() throws Exception {
+        loadShenzhen();
+        com.rabbitc.subway.utils.VirtualTransferMode.setCachedForTest(false);
+        try {
+            MetroGraph graph = new MetroGraph();
+            graph.buildGraphs(cache.getMetroData(), cache.getKeyCity());
+            for (int i = 0; i < 30; i++) {
+                PathResult r = graph.findRandomPath("福田口岸", "双拥街",
+                        new SearchWeight(0, 0, 0, 1, 0, 0), 8);
+                if (r == null || r.path == null || r.path.isEmpty()) continue;
+                for (com.rabbitc.subway.data.RouteSegment s : graph.getRouteSegments(r.path)) {
+                    assertTrue("关闭虚拟换乘后不应出现步行段（第 " + i + " 次）", !s.isWalk);
+                }
+            }
+        } finally {
+            com.rabbitc.subway.utils.VirtualTransferMode.setCachedForTest(null);
+        }
+    }
+
+    @Test
+    public void thirtyLongestRoutesStayValid() throws Exception {
+        loadShenzhen();
+        MetroGraph graph = new MetroGraph();
+        graph.buildGraphs(cache.getMetroData(), cache.getKeyCity());
+        for (int i = 0; i < 30; i++) {
+            PathResult r = graph.findLongestPath("福田口岸", "双拥街",
+                    new SearchWeight(0, 0, 0, 1, 0, 0), 8);
+            assertNotNull("第 " + i + " 次最长路线为空", r);
+            assertTrue(!r.path.isEmpty());
+        }
+    }
+
+    @Test
     public void randomPathIsValid() throws Exception {
         loadShenzhen();
         MetroGraph graph = new MetroGraph();
