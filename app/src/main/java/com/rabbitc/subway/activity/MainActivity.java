@@ -59,6 +59,7 @@ import com.rabbitc.subway.data.json.MetroData;
 import com.rabbitc.subway.utils.CoordinateUtils;
 import com.rabbitc.subway.utils.FavoriteRouteManager;
 import com.rabbitc.subway.utils.FutureMode;
+import com.rabbitc.subway.utils.VirtualTransferMode;
 import com.rabbitc.subway.utils.RouteSession;
 import com.rabbitc.subway.utils.GraphKeyUtils;
 import com.rabbitc.subway.utils.GraphicsViewUtils;
@@ -128,6 +129,7 @@ public class MainActivity extends AppCompatActivity {
     private String graphJson;
     /** 当前图是否在「未来模式」下构建，用于开关切换后自动重建。 */
     private Boolean graphFutureMode;
+    private Boolean graphVirtualTransfer;
     private List<String> allStations;
     private List<String> searchPath = new ArrayList<>();
     private FavoriteRouteManager favoriteManager;
@@ -324,7 +326,10 @@ public class MainActivity extends AppCompatActivity {
             // 在设置页切换「未来模式」后，返回本页要按新规则重建图和站点候选
             boolean futureModeChanged = graphFutureMode != null
                     && graphFutureMode != FutureMode.isEnabled();
-            if (mapChanged || futureModeChanged) {
+            // 虚拟换乘开关同理：关掉后必须重建图，否则旧图里还留着步行边
+            boolean vtModeChanged = graphVirtualTransfer != null
+                    && graphVirtualTransfer != VirtualTransferMode.isEnabled();
+            if (mapChanged || futureModeChanged || vtModeChanged) {
                 clearPath();
                 clearResults();
                 buildMetroGraph();
@@ -752,6 +757,7 @@ public class MainActivity extends AppCompatActivity {
         setupAutoComplete();
         updateFavoriteCards();
         graphFutureMode = FutureMode.isEnabled();
+        graphVirtualTransfer = VirtualTransferMode.isEnabled();
     }
 
     private void setupAutoComplete() {
