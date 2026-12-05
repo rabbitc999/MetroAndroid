@@ -1003,7 +1003,7 @@ public class MetroGraph {
                 if (totalHours <= maxHours && totalHours >= minHours) {
                     Pair<Double, Double> fare1 = FareCalculator.calculateFareWithoutSpecial(result.path, this);
                     result.totalMoney = fare1.first != null ? fare1.first : 0.0;
-                    result.specialMoney = fare1.second;
+                    result.specialMoney = fare1.second != null ? fare1.second : 0.0;
                     PrefixFilter.FilterResult unique = PrefixFilter.filterUniquePrefixBlocksWithCount(result.path);
                     result.path = unique.getFilteredList();
                     result.transfers -= unique.getRemovedCount();
