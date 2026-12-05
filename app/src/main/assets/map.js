@@ -1340,6 +1340,28 @@ function drawMap(data) {
             ? !!historyStatusMap.get(name)
             : (!futureMode && unopenedNow);
 
+        // 站点圆和站名要落在「自己线路」上：换乘站各线平台坐标不同时，
+        // 优先取当前模式下可见线路的平台点，否则取待开通线路的平台点，
+        // 再退回站点合并坐标（否则点会飘在两条线中间）。
+        let posLon = info.lon, posLat = info.lat;
+        const pcs = platformCoordLookup[name] || {};
+        let bestPc = null, bestScore = Infinity;
+        for (const k of dirKeys) {
+            const di = rawDirections.find(x => x.key === k);
+            if (!di) continue;
+            const pc = pcs[di.lineId];
+            if (!pc) continue;
+            const score = di.visible ? 0 : 1;
+            if (score < bestScore) {
+                bestScore = score;
+                bestPc = pc;
+            }
+        }
+        if (bestPc) {
+            posLon = bestPc.lon;
+            posLat = bestPc.lat;
+        }
+
         return {
             name,
             // 历史模式：站点的非运营状态与当时的叫法（缺省即正常运营 / 用今名）
@@ -1347,10 +1369,10 @@ function drawMap(data) {
             labelGray: labelGray,
             labelName: historyDisplayMap.get(name) || name,
             statusColor: historyStationColor(name),
-            lon: info.lon,
-            lat: info.lat,
-            x: xScale(info.lon),
-            y: yScale(info.lat),
+            lon: posLon,
+            lat: posLat,
+            x: xScale(posLon),
+            y: yScale(posLat),
             dirKeys: dirKeys,
             isActive: isActive,
             isFutureOnly: isFutureOnly,
