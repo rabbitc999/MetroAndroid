@@ -943,7 +943,6 @@ public final class DataLoader {
      */
     private static final String[][] CITY_DIR_KEYS = {
             {"北京", "beijing"},
-            {"上海", "shanghai"},
             {"广州", "guangzhou"},
             {"深圳", "shenzhen"},
     };

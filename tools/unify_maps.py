@@ -1138,7 +1138,7 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="只校验不写盘")
     args = parser.parse_args()
 
-    files = ["北京地铁.json", "上海地铁.json", "广州地铁.json", "深圳地铁.json"]
+    files = ["北京地铁.json", "广州地铁.json", "深圳地铁.json"]
     for name in files:
         path = os.path.join(MAP_DIR, name)
         result = unify(path)
