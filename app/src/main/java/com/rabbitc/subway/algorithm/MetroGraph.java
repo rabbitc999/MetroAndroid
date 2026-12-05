@@ -17,6 +17,7 @@ import com.rabbitc.subway.data.json.Line;
 import com.rabbitc.subway.data.json.MetroData;
 import com.rabbitc.subway.data.json.Station;
 import com.rabbitc.subway.data.json.StationLine;
+import com.rabbitc.subway.utils.AntiAddictionMode;
 import com.rabbitc.subway.utils.FutureMode;
 import com.rabbitc.subway.utils.VirtualTransferMode;
 import com.rabbitc.subway.utils.GraphKeyUtils;
@@ -992,7 +993,7 @@ public class MetroGraph {
     public PathResult findRandomPath(String start, String end, SearchWeight weight, int maxAttempts) {
         PathResult shortestResult = findTransferPath(start, end, SearchWeight.getShortestWeight());
         if (shortestResult == null || shortestResult.path.isEmpty()) return shortestResult;
-        double maxHours = 4; // 一般地铁有限时，这个不能突破
+        double maxHours = AntiAddictionMode.maxHours(); // 防沉迷：默认 4 小时上限
         double minHours = shortestResult.cost * 1.2 / 60.0;
 
         for (int attempt = 0; attempt < Math.max(1, maxAttempts); attempt++) {
@@ -1001,7 +1002,7 @@ public class MetroGraph {
                 double totalHours = result.cost / 3600.0;
                 if (totalHours <= maxHours && totalHours >= minHours) {
                     Pair<Double, Double> fare1 = FareCalculator.calculateFareWithoutSpecial(result.path, this);
-                    result.totalMoney = fare1.first;
+                    result.totalMoney = fare1.first != null ? fare1.first : 0.0;
                     result.specialMoney = fare1.second;
                     PrefixFilter.FilterResult unique = PrefixFilter.filterUniquePrefixBlocksWithCount(result.path);
                     result.path = unique.getFilteredList();
@@ -1125,7 +1126,7 @@ public class MetroGraph {
     public PathResult findLongestPath(String start, String end, SearchWeight weight, int maxAttempts) {
         // 1. 先获取最短路径作为基准
         PathResult longestPath = findTransferPath(start, end, SearchWeight.getShortestWeight());
-        double maxHours = 4.0; // 固定上限
+        double maxHours = AntiAddictionMode.maxHours(); // 防沉迷：默认 4 小时上限
         double minHours = longestPath.cost * 1.2 / 60.0; // 固定下限
 
         // 2. 准备任务列表（每个尝试独立）

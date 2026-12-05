@@ -31,6 +31,9 @@ DEFAULT_ENTRY = 120.0
 DEFAULT_BOARD = 3.0
 DEFAULT_HEADWAY = 120          # findHeadway 兜底
 DEFAULT_FARE = 2.0
+
+# 防沉迷：默认随机/最长路线不超过 4 小时；--unlimited 关闭限制
+UNLIMITED = False
 DEFAULT_BRAKE = 0.85
 
 MASS_PER_CAR = {'A': 36.5, 'B': 33.3, 'L': 30.0, 'C': 34.0, 'D': 37.5}
@@ -1253,7 +1256,7 @@ def find_random_path(city, start, end, weight, weekday, minutes, attempts=8):
         if not path:
             continue
         total = compute_total_time(city, path, weight, weekday, minutes)
-        if total > 4 * 3600:
+        if not UNLIMITED and total > 4 * 3600:
             continue
         if base_sec is not None and total < base_sec * 1.2:
             continue
@@ -1265,7 +1268,7 @@ def find_random_path(city, start, end, weight, weekday, minutes, attempts=8):
 
 # ==================== 最长路线（4 小时以内尽量绕） ====================
 def find_longest_path(city, start, end, weight, weekday, minutes,
-                      budget=4 * 3600, candidates=40):
+                      budget=None, candidates=40):
     """4 小时内尽量长的路线：绕经离起终点最远的中转站。
 
     步骤：
@@ -1274,6 +1277,8 @@ def find_longest_path(city, start, end, weight, weekday, minutes,
     3. 每个候选 s 拼 起→s、s→终 两段最短路，算总时间；
     4. 选总时间最长且 <= 4 小时、>= 1.2 倍最短的那条。
     """
+    if budget is None:
+        budget = 24 * 365 * 3600 if UNLIMITED else 4 * 3600
     shortest = find_transfer_path(city, start, end, weight, weekday, minutes)
     base_sec = compute_total_time(city, shortest['path'], weight, weekday, minutes) \
         if shortest and shortest.get('path') else 0
@@ -1449,6 +1454,7 @@ def main():
     ap.add_argument('--future', action='store_true', help='未来模式（暂缓线路参与规划）')
     ap.add_argument('--random', action='store_true', help='随机游走：随机绕路，而不是最短路径')
     ap.add_argument('--longest', action='store_true', help='最长路线：4 小时内尽量绕远')
+    ap.add_argument('--unlimited', action='store_true', help='关闭防沉迷的 4 小时上限')
     ap.add_argument('--map-dir', default=None, help='地图 JSON 目录（默认 app/src/main/assets/map）')
     args = ap.parse_args()
 

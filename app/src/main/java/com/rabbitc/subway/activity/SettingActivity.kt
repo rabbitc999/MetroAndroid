@@ -18,6 +18,7 @@ import com.rabbitc.subway.data.DataCache
 import com.rabbitc.subway.update.UpdateChecker
 import com.rabbitc.subway.utils.AmapGeo
 import com.rabbitc.subway.utils.CoordinateUtils
+import com.rabbitc.subway.utils.AntiAddictionMode
 import com.rabbitc.subway.utils.FutureMode
 import com.rabbitc.subway.utils.VirtualTransferMode
 import com.rabbitc.subway.utils.LocationHelper
@@ -31,6 +32,8 @@ class SettingActivity : AppCompatActivity() {
     private lateinit var futureStatus: TextView
     private lateinit var virtualSwitch: SwitchCompat
     private lateinit var virtualStatus: TextView
+    private lateinit var antiSwitch: SwitchCompat
+    private lateinit var antiStatus: TextView
 
     private lateinit var homeAddressInput: EditText
     private lateinit var homeStationInput: AutoCompleteTextView
@@ -53,6 +56,8 @@ class SettingActivity : AppCompatActivity() {
         futureStatus = findViewById(R.id.amapFutureModeStatus)
         virtualSwitch = findViewById(R.id.virtualTransferSwitch)
         virtualStatus = findViewById(R.id.virtualTransferStatus)
+        antiSwitch = findViewById(R.id.antiAddictionSwitch)
+        antiStatus = findViewById(R.id.antiAddictionStatus)
 
         keyInput.setText(currentKey())
         keyInput.setSelection(keyInput.text?.length ?: 0)
@@ -67,6 +72,7 @@ class SettingActivity : AppCompatActivity() {
 
         setupFutureMode()
         setupVirtualTransfer()
+        setupAntiAddiction()
         setupHomeSettings()
         setupUpdateCheck()
         refreshStatus()
@@ -243,6 +249,28 @@ class SettingActivity : AppCompatActivity() {
                 if (checked) "未来模式已开启，返回查询页重新规划即可生效" else "未来模式已关闭",
                 Toast.LENGTH_SHORT
             ).show()
+        }
+    }
+
+    private fun setupAntiAddiction() {
+        antiSwitch.isChecked = AntiAddictionMode.isEnabled()
+        refreshAntiStatus()
+        antiSwitch.setOnCheckedChangeListener { _, checked ->
+            AntiAddictionMode.setEnabled(this, checked)
+            refreshAntiStatus()
+            Toast.makeText(
+                this,
+                if (checked) "防沉迷已开启，随机/最长路线最长 4 小时" else "防沉迷已关闭，路线时长不再限制",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    private fun refreshAntiStatus() {
+        antiStatus.text = if (AntiAddictionMode.isEnabled()) {
+            "已开启 · 随机 / 最长路线最长 4 小时"
+        } else {
+            "已关闭 · 不再限制路线时长"
         }
     }
 

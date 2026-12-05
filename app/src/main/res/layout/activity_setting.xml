@@ -357,6 +357,57 @@
             app:drawableTint="@color/qq_muted" />
     </LinearLayout>
 
+    <!-- 防沉迷：限制随机 / 最长路线的时长上限 -->
+    <LinearLayout
+        style="@style/QqCard"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginTop="10dp"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/QqCardTitle"
+            android:text="防沉迷模式"
+            app:drawableStartCompat="@drawable/ic_clock"
+            app:drawableTint="@color/qq_blue_dark" />
+
+        <LinearLayout style="@style/QqFieldLine">
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="限制单次路线时长"
+                    android:textSize="14sp"
+                    android:textColor="@color/qq_text" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="开启后随机路线 / 最长路线不超过 4 小时"
+                    android:textSize="12sp"
+                    android:textColor="@color/qq_muted" />
+            </LinearLayout>
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/antiAddictionSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:contentDescription="防沉迷模式开关" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/antiAddictionStatus"
+            style="@style/QqMetaRow"
+            android:text="已开启 · 路线最长 4 小时"
+            app:drawableStartCompat="@drawable/ic_info"
+            app:drawableTint="@color/qq_muted" />
+    </LinearLayout>
+
     <!-- 更新检查：只读 GitHub 上的发行版版本号，不上传任何内容 -->
     <LinearLayout
         style="@style/QqCard"
