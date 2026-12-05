@@ -133,6 +133,19 @@ public class RouteSegmentAdapter extends BaseAdapter {
         // 设置线路颜色
         colorView.setBackgroundColor(getLineColor(context, seg.lineId));
 
+        // 步行段（虚拟换乘的站外步行）：不显示线路名 / 站数，改成步行提示
+        if (seg.isWalk) {
+            lineName.setText("站外步行");
+            stationCount.setText(seg.walkMinutes + "分钟");
+            direction.setText("出站步行换乘");
+            start.setText(seg.startStation);
+            end.setText(seg.endStation);
+            transferHint.setText("从" + seg.startStation + "出站步行 "
+                    + seg.walkMinutes + " 分钟到" + seg.endStation + "进站");
+            transferHint.setVisibility(View.VISIBLE);
+            return;
+        }
+
         // 线路名称
         lineName.setText(seg.lineName);
 

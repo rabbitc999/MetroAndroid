@@ -52,6 +52,12 @@ public class RouteSegment implements Serializable {
     /** 下车后站外步行的分钟数，配合 {@link #walkOutTo} 使用。 */
     public int walkOutMinutes;
 
+    /** 本段是否为「站外步行」段（虚拟换乘的步行那一截，不坐车） */
+    public boolean isWalk;
+
+    /** 步行段的分钟数（{@link #isWalk} 为 true 时有效） */
+    public int walkMinutes;
+
     /** 创建一段已完成方向和站点聚合的路线展示模型。 */
     public RouteSegment(String startStation, String lineId, String lineName,
                         String direction, String endStation, int stationCount,

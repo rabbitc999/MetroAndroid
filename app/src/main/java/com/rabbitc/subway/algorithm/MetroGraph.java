@@ -762,6 +762,7 @@ public class MetroGraph {
             }
         }
         rawSegments.add(new Segment(curDir, curStations));
+        String originStation = firstParsed.length > 1 ? firstParsed[1] : null;
 
         // 2. 转换为 RouteSegment
         for (int idx = 0; idx < rawSegments.size(); idx++) {
@@ -772,6 +773,25 @@ public class MetroGraph {
 
             String startStation = stations.get(0);
             String endStation = stations.get(stations.size() - 1);
+
+            // 出发前就要走一段（起点不在第一段乘车的站上）：插一个步行段
+            String prevStation = null;
+            if (idx > 0) {
+                List<String> prevStations = rawSegments.get(idx - 1).stations;
+                prevStation = prevStations.isEmpty() ? null : prevStations.get(prevStations.size() - 1);
+            } else {
+                prevStation = originStation;
+            }
+            if (prevStation != null && !prevStation.equals(startStation)) {
+                int w = StationUtils.getVirtualTransferSeconds(prevStation, startStation);
+                if (w >= 0) {
+                    RouteSegment walk = new RouteSegment(prevStation, null, "站外步行",
+                            null, startStation, 0, true, null);
+                    walk.isWalk = true;
+                    walk.walkMinutes = Math.max(1, Math.round(w / 60f));
+                    segments.add(walk);
+                }
+            }
 
             // 只有一个站点说明这一段没坐车（虚拟换乘的落点）：
             // 它在票价上已经不计费，这里也不该冒出一条「X → X、0 站」的乘车段，

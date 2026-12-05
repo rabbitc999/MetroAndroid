@@ -1117,11 +1117,23 @@ def route_segments(city, path):
         raw.append((cur_dir, cur_sts))
 
     segs = []
+    origin = path[0].rsplit('|', 1)[1] if path else None
     for idx, (dir_key, sts) in enumerate(raw):
         line_id = dir_key.split('|')[0]
+        # 出发前 / 换乘时的站外步行：插一条步行段
+        prev_end = None
+        if idx > 0:
+            prev_end = raw[idx - 1][1][-1] if raw[idx - 1][1] else None
+        else:
+            prev_end = origin
+        if prev_end and sts and prev_end != sts[0]:
+            w = city.virtual_walk_seconds(prev_end, sts[0])
+            if w >= 0:
+                segs.append({'is_walk': True, 'from': prev_end, 'to': sts[0],
+                             'minutes': max(1, round(w / 60))})
         if len(sts) < 2:
             # 纯步行落点：记到上一段的出站信息
-            if segs and segs[-1]['end'] != sts[0]:
+            if segs and segs[-1].get('end') and segs[-1]['end'] != sts[0]:
                 w = city.virtual_walk_seconds(segs[-1]['end'], sts[0])
                 if w >= 0:
                     segs[-1]['walk_out'] = max(1, round(w / 60))
@@ -1168,7 +1180,9 @@ def route_segments(city, path):
     for cur in segs:
         if merged:
             prev = merged[-1]
-            if (prev['line_id'] == cur['line_id'] and not prev['out_station']
+            if (not prev.get('is_walk') and not cur.get('is_walk')
+                    and prev.get('line_id') == cur.get('line_id')
+                    and not prev['out_station']
                     and not cur['out_station'] and prev['end'] == cur['start']):
                 prev['end'] = cur['end']
                 prev['count'] += cur['count']
@@ -1258,7 +1272,11 @@ def format_result(city, result, weekday, minutes, weight):
         print('全程站外步行（虚拟换乘），不产生乘车段与车费')
         return
     for i, seg in enumerate(segs):
-        prefix = '乘坐' if i == 0 else '再换乘'
+        if seg.get('is_walk'):
+            print('出站步行 %d 分钟：%s → %s（虚拟换乘）'
+                  % (seg['minutes'], seg['from'], seg['to']))
+            continue
+        prefix = '乘坐' if (i == 0 or segs[i - 1].get('is_walk')) else '再换乘'
         out = '（出站）' if seg['out_station'] else ''
         line = '%s%s' % (seg['line_name'], out)
         print('%s开往「%s」的%s，%d 站后到达「%s」'
