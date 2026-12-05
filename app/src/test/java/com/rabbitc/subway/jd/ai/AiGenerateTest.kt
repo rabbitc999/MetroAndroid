@@ -33,8 +33,8 @@ class AiGenerateTest {
         return dir.apply { mkdirs() }    }
 
     private fun endpoint(apiKey: String) = AiConfig(
-        baseUrl = "https://api.deepseek.com/v1",
-        model = "deepseek-chat",
+        baseUrl = "https://api.deepseek.com",
+        model = "deepseek-flash",
         temperature = 0.7,
         maxOutputTokens = 2048,
         apiKey = apiKey,

@@ -94,7 +94,7 @@
                     <EditText
                         android:id="@+id/edBaseUrl"
                         style="@style/QqFormInput"
-                        android:hint="https://api.deepseek.com/v1" />
+                        android:hint="https://api.deepseek.com" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -111,7 +111,7 @@
                     <EditText
                         android:id="@+id/edModel"
                         style="@style/QqFormInput"
-                        android:hint="deepseek-chat" />
+                        android:hint="deepseek-flash" />
                 </LinearLayout>
 
                 <TextView

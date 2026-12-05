@@ -172,8 +172,8 @@ class JdSettingsActivity : AppCompatActivity() {
 
             store.saveAiConfig(
                 AiConfig(
-                    baseUrl = txt(R.id.edBaseUrl).ifBlank { "https://api.deepseek.com/v1" },
-                    model = txt(R.id.edModel).ifBlank { "deepseek-chat" },
+                    baseUrl = txt(R.id.edBaseUrl).ifBlank { "https://api.deepseek.com" },
+                    model = txt(R.id.edModel).ifBlank { "deepseek-flash" },
                     apiKey = txt(R.id.edKey),
                 )
             )

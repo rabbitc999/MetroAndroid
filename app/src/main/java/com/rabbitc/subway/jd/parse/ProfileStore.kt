@@ -7,8 +7,8 @@ import java.io.File
 /** AI 端点配置（DeepSeek 等 OpenAI 兼容服务）。 */
 @Serializable
 data class AiConfig(
-    val baseUrl: String = "https://api.deepseek.com/v1",
-    val model: String = "deepseek-chat",
+    val baseUrl: String = "https://api.deepseek.com",
+    val model: String = "deepseek-flash",
     val temperature: Double = 0.7,
     val maxOutputTokens: Int = 4096,
     /** 提供方标识，压缩策略按 {provider, model} 精确匹配；旧配置缺省不影响行为。 */

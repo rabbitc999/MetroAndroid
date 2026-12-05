@@ -192,7 +192,7 @@ def fake_jd_config():
     # 五份配置以文本形式装在同一个 JSON 里，键名与 JdSync 的 CONFIG_FILES 对应
     return {
         "profile": json.dumps({"name": "Python模拟用户", "city": "深圳"}, ensure_ascii=False),
-        "ai": json.dumps({"baseUrl": "https://api.deepseek.com/v1", "model": "deepseek-chat",
+        "ai": json.dumps({"baseUrl": "https://api.deepseek.com", "model": "deepseek-flash",
                           "temperature": 0.7, "maxOutputTokens": 4096}, ensure_ascii=False),
         "scoring": "",
         "rules": "",
