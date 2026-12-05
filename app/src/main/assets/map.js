@@ -672,14 +672,6 @@ function backgroundInit(data) {
         X(lon).toFixed(1) + ',' + Y(lat).toFixed(1)).join('L') + 'Z';
     const lineD = pts => 'M' + pts.map(([lon, lat]) =>
         X(lon).toFixed(1) + ',' + Y(lat).toFixed(1)).join('L');
-    if (Array.isArray(bg.coast) && bg.coast.length) {
-        backgroundLayer.append('g').attr('class', 'bg-coast')
-            .selectAll('path').data(bg.coast).join('path')
-            .attr('d', d => lineD(d))
-            .attr('fill', 'none').attr('stroke', '#93C1DC')
-            .attr('stroke-width', 1.2).attr('stroke-linecap', 'round')
-            .attr('vector-effect', 'non-scaling-stroke');
-    }
     if (Array.isArray(bg.green) && bg.green.length) {
         backgroundLayer.append('g').attr('class', 'bg-green')
             .selectAll('path').data(bg.green).join('path')
