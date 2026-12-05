@@ -408,6 +408,32 @@
             app:drawableTint="@color/qq_muted" />
     </LinearLayout>
 
+    <!-- 整体配置：三个开关统一保存到 files/config.json -->
+    <LinearLayout
+        style="@style/QqCard"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginTop="10dp"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/QqCardTitle"
+            android:text="配置文件"
+            app:drawableStartCompat="@drawable/ic_save"
+            app:drawableTint="@color/qq_blue_dark" />
+
+        <TextView
+            android:id="@+id/configFilePath"
+            style="@style/QqMetaRow"
+            android:text="未来模式 / 虚拟换乘 / 防沉迷 统一保存" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/configSaveBtn"
+            style="@style/QqWideButton"
+            android:layout_marginTop="10dp"
+            android:text="保存整体配置到手机" />
+    </LinearLayout>
+
     <!-- 更新检查：只读 GitHub 上的发行版版本号，不上传任何内容 -->
     <LinearLayout
         style="@style/QqCard"

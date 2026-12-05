@@ -17,6 +17,7 @@ import com.rabbitc.subway.adapter.FuzzyStationAdapter
 import com.rabbitc.subway.data.DataCache
 import com.rabbitc.subway.update.UpdateChecker
 import com.rabbitc.subway.utils.AmapGeo
+import com.rabbitc.subway.utils.ConfigStore
 import com.rabbitc.subway.utils.CoordinateUtils
 import com.rabbitc.subway.utils.AntiAddictionMode
 import com.rabbitc.subway.utils.FutureMode
@@ -58,6 +59,7 @@ class SettingActivity : AppCompatActivity() {
         virtualStatus = findViewById(R.id.virtualTransferStatus)
         antiSwitch = findViewById(R.id.antiAddictionSwitch)
         antiStatus = findViewById(R.id.antiAddictionStatus)
+        setupConfigCard()
 
         keyInput.setText(currentKey())
         keyInput.setSelection(keyInput.text?.length ?: 0)
@@ -249,6 +251,17 @@ class SettingActivity : AppCompatActivity() {
                 if (checked) "未来模式已开启，返回查询页重新规划即可生效" else "未来模式已关闭",
                 Toast.LENGTH_SHORT
             ).show()
+        }
+    }
+
+    private fun setupConfigCard() {
+        val pathView = findViewById<TextView>(R.id.configFilePath)
+        val file = ConfigStore.file(this)
+        pathView.text = "保存位置：" + file.absolutePath
+        findViewById<View>(R.id.configSaveBtn).setOnClickListener {
+            ConfigStore.saveAll(this)
+            Toast.makeText(this, "配置已保存到 " + file.absolutePath, Toast.LENGTH_LONG).show()
+            pathView.text = "保存位置：" + file.absolutePath
         }
     }
 

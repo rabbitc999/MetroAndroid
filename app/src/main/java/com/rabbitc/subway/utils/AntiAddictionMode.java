@@ -30,8 +30,7 @@ public final class AntiAddictionMode {
         if (value != null) return value;
         Context context = appContext;
         if (context == null) return true;
-        value = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getBoolean(KEY_ENABLED, true);
+        value = ConfigStore.getBoolean(context, KEY_ENABLED, true);
         cached = value;
         return value;
     }
@@ -45,9 +44,6 @@ public final class AntiAddictionMode {
         init(context);
         cached = enabled;
         Context target = appContext != null ? appContext : context;
-        if (target != null) {
-            target.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                    .edit().putBoolean(KEY_ENABLED, enabled).apply();
-        }
+        ConfigStore.putBoolean(target, KEY_ENABLED, enabled);
     }
 }

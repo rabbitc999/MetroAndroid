@@ -44,8 +44,7 @@ public final class FutureMode {
         if (context == null) {
             return false;
         }
-        value = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getBoolean(KEY_ENABLED, false);
+        value = ConfigStore.getBoolean(context, KEY_ENABLED, false);
         cached = value;
         return value;
     }
@@ -55,9 +54,6 @@ public final class FutureMode {
         init(context);
         cached = enabled;
         Context target = appContext != null ? appContext : context;
-        if (target != null) {
-            target.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                    .edit().putBoolean(KEY_ENABLED, enabled).apply();
-        }
+        ConfigStore.putBoolean(target, KEY_ENABLED, enabled);
     }
 }
