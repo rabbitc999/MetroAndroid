@@ -318,7 +318,7 @@
         <TextView
             style="@style/QqSectionTitle"
             android:text="虚拟换乘"
-            app:drawableStartCompat="@drawable/ic_info"
+            app:drawableStartCompat="@drawable/ic_swap"
             app:drawableTint="@color/qq_blue_dark" />
 
         <LinearLayout style="@style/QqFieldLine">
