@@ -371,7 +371,7 @@ OPERATORS = {
             "Hotline": "0757-12345",
             "Description": "运营高明区现代有轨电车示范线（氢能源有轨电车，沧江路—智湖）。",
             "LogoBase64": None,
-            "Lines": ["TGM1"],
+            "Lines": ["TGM1", "NH1"],
         },
     ],
     "深圳": [
