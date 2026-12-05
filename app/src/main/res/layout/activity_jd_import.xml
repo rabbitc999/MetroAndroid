@@ -45,26 +45,9 @@
 
             <TextView
                 style="@style/QqCardTitle"
-                android:text="识别方式"
+                android:text="导入 JD"
                 app:drawableStartCompat="@drawable/ic_image"
                 app:drawableTint="@color/qq_blue_dark" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/jdModeTextBtn"
-                    style="@style/QqChipButton.Primary"
-                    android:text="粘贴文本" />
-
-                <Button
-                    android:id="@+id/jdModeShotBtn"
-                    style="@style/QqChipButton"
-                    android:layout_marginStart="@dimen/gap_8"
-                    android:text="选截图识别" />
-            </LinearLayout>
 
             <TextView
                 android:id="@+id/jdImportHint"

@@ -18,7 +18,7 @@ import org.junit.Test
  *
  * 覆盖两件 1.1.4 的口径：
  * 1. JD **原文**必须整段出现在消息里（只用解析出的 jdText 会丢要求/加分项）；
- * 2. 原文要标明是 OCR 识别文本、可能不准，且这句话和「最多 4 个项目」都写在
+ * 2. 原文要标明是粘贴/识别文本、可能不准，且这句话和「最多 4 个项目」都写在
  *    **可编辑的提示词**里（templates.json），不是代码里写死。
  */
 class ResumeTailorPromptTest {
@@ -63,7 +63,7 @@ class ResumeTailorPromptTest {
     """.trimIndent()
 
     @Test
-    fun `raw jd text is sent whole and marked as ocr`() {
+    fun `raw jd text is sent whole with text caveat`() {
         val client = CaptureClient()
         val tailor = ResumeTailor(client, endpoint(), JdTemplates.DEFAULT)
         tailor.tailor(jd(), UserProfile(), mainMd, rawJdText = rawOcr)
@@ -72,8 +72,8 @@ class ResumeTailorPromptTest {
         // 原文整段在位（包括解析器没抽到的加分项）
         assertTrue("应包含原文里的加分项", body.contains("加分项：有 Mesh 组网经验者优先"))
         assertTrue("应包含原文开头", body.contains("嵌入式软件工程师"))
-        // 明确标注是识别文本
-        assertTrue("应说明是 OCR 识别文本", body.contains("OCR"))
+        // 明确标注是粘贴/识别文本、可能不准
+        assertTrue("应说明文本来源", body.contains("粘贴或识别"))
         assertTrue("应说明可能不准确", body.contains("错字"))
         // 原文用分隔标记包起来，避免与主稿混淆
         assertTrue(body.contains("===== 原文开始 ====="))
@@ -102,18 +102,28 @@ class ResumeTailorPromptTest {
     }
 
     @Test
-    fun `default prompt allows up to 4 projects and mentions ocr caveat`() {
+    fun `default prompt allows up to 4 projects and mentions text caveat`() {
         val sys = JdTemplates.DEFAULT.resumeAiSystem
         assertTrue("默认提示词应写明最多 4 个项目", sys.contains("最多 4 个"))
-        assertTrue("默认提示词应提到 JD 原文是识别文本", sys.contains("OCR"))
-        // 旧的「1~3 个」口径必须已去掉
+        assertTrue("默认提示词应提到 JD 原文粘贴/识别、可能不准", sys.contains("粘贴或识别"))
+        // 旧的「1~3 个」与「截图/PDF 识别（OCR）」口径都必须已去掉
         assertFalse("不应再限制 1~3 个", sys.contains("1~3 个"))
+        assertFalse("OCR 功能已下线，不应再写死 OCR 来源", sys.contains("截图/PDF"))
     }
 
     @Test
     fun `legacy saved default is migrated to new default`() {
         // 老用户 templates.json 里钉着的是旧默认值（用户没改过）
         val legacy = JdTemplates(resumeAiSystem = LEGACY_RESUME_PROMPT_FOR_TEST)
+        val json = JdTemplates.toJson(legacy)
+        val loaded = JdTemplates.fromJson(json)
+        assertEquals(JdTemplates.DEFAULT.resumeAiSystem, loaded.resumeAiSystem)
+    }
+
+    @Test
+    fun `legacy v2 saved default is migrated to new default`() {
+        // 1.1.4~1.3.0 的用户钉着的是含「截图/PDF 识别（OCR）」的旧默认
+        val legacy = JdTemplates(resumeAiSystem = LEGACY_RESUME_PROMPT_V2_FOR_TEST)
         val json = JdTemplates.toJson(legacy)
         val loaded = JdTemplates.fromJson(json)
         assertEquals(JdTemplates.DEFAULT.resumeAiSystem, loaded.resumeAiSystem)
@@ -139,7 +149,8 @@ class ResumeTailorPromptTest {
     }
 
     private companion object {
-        /** 与 JdTemplates 里那份旧默认同文（同模块 internal 常量，直接引用保证不漂移）。 */
+        /** 与 JdTemplates 里两份旧默认同文（同模块 internal 常量，直接引用保证不漂移）。 */
         val LEGACY_RESUME_PROMPT_FOR_TEST = com.rabbitc.subway.jd.parse.LEGACY_RESUME_SYSTEM_V1
+        val LEGACY_RESUME_PROMPT_V2_FOR_TEST = com.rabbitc.subway.jd.parse.LEGACY_RESUME_SYSTEM_V2
     }
 }

@@ -123,7 +123,7 @@
                     app:drawableTint="@color/qq_muted" />
             </LinearLayout>
 
-            <!-- 识别原文：OCR/粘贴进来的原始文本，可改、改完重算 -->
+            <!-- JD 原文：粘贴进来的原始文本，可改、改完重算 -->
             <LinearLayout
                 style="@style/QqCard"
                 android:orientation="vertical">
@@ -139,7 +139,7 @@
                         android:layout_width="0dp"
                         android:layout_weight="1"
                         android:layout_marginBottom="0dp"
-                        android:text="识别原文"
+                        android:text="JD 原文"
                         app:drawableStartCompat="@drawable/ic_list"
                         app:drawableTint="@color/qq_blue_dark" />
 
@@ -163,7 +163,7 @@
                     android:lineSpacingExtra="2dp"
                     android:maxLines="5"
                     android:padding="@dimen/gap_12"
-                    android:text="识别原文"
+                    android:text="JD 原文"
                     android:textColor="@color/qq_muted"
                     android:textSize="12sp" />
 
@@ -171,7 +171,7 @@
                     android:id="@+id/dvRawHint"
                     style="@style/QqMetaRow"
                     android:layout_marginTop="@dimen/gap_8"
-                    android:text="截图 OCR 可能认错字；改完点左边按钮，字段、通勤和分数都按新文本重来"
+                    android:text="粘贴的文本可能有格式错乱；改完点左边按钮，字段、通勤和分数都按新文本重来"
                     app:drawableStartCompat="@drawable/ic_info"
                     app:drawableTint="@color/qq_muted" />
 

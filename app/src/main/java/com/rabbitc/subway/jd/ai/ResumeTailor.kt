@@ -24,7 +24,7 @@ class ResumeTailor(
     /**
      * 生成定制简历 md 底稿。
      *
-     * @param rawJdText JD 的**原文**（截图 OCR / PDF 识别 / 手打粘贴的完整文本）。
+     * @param rawJdText JD 的**原文**（粘贴进来的完整文本；旧版截图/PDF 识别的记录也走这里）。
      *   必须原样发给 AI：结构化字段是规则解析出来的，只保留职位/薪资/技能这些碎片，
      *   JD 真正的要求、加分项、业务背景往往只在原文里，解析不出就等于没告诉 AI。
      */
@@ -55,7 +55,7 @@ class ResumeTailor(
             jdBody?.let {
                 appendLine()
                 appendLine("【JD 原文】")
-                appendLine("下面这段是从截图/PDF 里识别（OCR）出来的文本，可能有错字、漏字、断行错乱或串行；")
+                appendLine("下面这段是粘贴或识别出来的 JD 文本，可能有错字、漏字、断行错乱或串行；")
                 appendLine("请按语义理解其本意，不要因为个别错别字误判要求。")
                 appendLine("===== 原文开始 =====")
                 appendLine(it.trim())

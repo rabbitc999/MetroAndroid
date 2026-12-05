@@ -576,7 +576,7 @@ function backgroundInit(data) {
         backgroundLayer.append('g').attr('class', 'bg-river')
             .selectAll('path').data(bg.river).join('path')
             .attr('d', d => lineD(d))
-            .attr('fill', 'none').attr('stroke', '#A6CBE4')
+            .attr('fill', 'none').attr('stroke', '#C2DDF0') // 与水体 bg-water 同色
             .attr('stroke-width', 1.4).attr('stroke-linecap', 'round')
             .attr('vector-effect', 'non-scaling-stroke');
     }}

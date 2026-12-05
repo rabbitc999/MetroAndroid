@@ -154,11 +154,11 @@ class JdDetailActivity : AppCompatActivity() {
         findViewById<TextView>(viewId).text = text
     }
 
-    /** 识别原文卡：显示 OCR/粘贴进来的原始文本 + 来源，没有原文（手填档案）就没有可改的东西。 */
+    /** JD 原文卡：显示粘贴进来的原始文本 + 来源，没有原文（手填档案）就没有可改的东西。 */
     private fun bindRaw(r: JdRecord) {
         val raw = r.rawText.orEmpty()
         tv(R.id.dvRawSource, when (r.source) {
-            JdRecord.SOURCE_SHOT -> "截图 OCR"
+            JdRecord.SOURCE_SHOT -> "截图识别（旧版）"
             JdRecord.SOURCE_MANUAL -> "手动录入"
             else -> "粘贴文本"
         })
@@ -255,7 +255,7 @@ class JdDetailActivity : AppCompatActivity() {
     /**
      * 编辑识别原文：跳到文本页，保存时按新文本重新识别 + 重算。
      *
-     * 走独立页面而不是弹窗，是因为 OCR 原文动辄上千字、还会折行，弹窗里改很难受。
+     * 走独立页面而不是弹窗，是因为 JD 原文动辄上千字、还会折行，弹窗里改很难受。
      */
     private fun editRaw() {
         val r = record ?: return

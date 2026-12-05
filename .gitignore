@@ -53,3 +53,4 @@ desktop.ini
 .tmp_*/
 .tmp_*
 .history_removal_backup_*/
+.ocr_removal_backup_*/

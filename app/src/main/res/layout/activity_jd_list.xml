@@ -66,12 +66,6 @@
                     android:id="@+id/jdPasteBtn"
                     style="@style/QqChipButton.Primary"
                     android:text="粘贴文本" />
-
-                <Button
-                    android:id="@+id/jdShotBtn"
-                    style="@style/QqChipButton"
-                    android:layout_marginStart="@dimen/gap_8"
-                    android:text="截图识别" />
             </LinearLayout>
 
             <TextView

@@ -21,7 +21,7 @@ data class JdRecord(
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = createdAt,
     val fields: JdFields = JdFields(),
-    /** 来源：shot（截图 OCR）/ text（粘贴文本）/ manual（手填） */
+    /** 来源：text（粘贴文本）/ manual（手填）/ shot（旧版截图 OCR，仅历史记录） */
     val source: String = SOURCE_TEXT,
     val rawText: String = "",
     /** 通勤模式快照：METRO / WALK / MANUAL */
@@ -63,6 +63,7 @@ data class JdRecord(
             .filter { it.isNotBlank() }.distinct().joinToString("·")
 
     companion object {
+        /** 旧版的截图 OCR 来源，仅用于兼容历史记录，新导入不再产生 */
         const val SOURCE_SHOT = "shot"
         const val SOURCE_TEXT = "text"
         const val SOURCE_MANUAL = "manual"

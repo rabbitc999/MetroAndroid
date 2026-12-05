@@ -13,45 +13,19 @@ android {
         applicationId = "com.rabbitc.subway"
         minSdk = 31
         targetSdk = 35
-        versionCode = 256
-        versionName = "1.3.0"
+        versionCode = 257
+        versionName = "1.3.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     flavorDimensions += listOf("edition")
     productFlavors {
-        // full：全量线网数据 + ML Kit 中文 OCR
+        // 2026-12-05 起只保留 full：全量线网数据（ocr / lite / tiny 均已删）
+        // 保留 flavor 维度是为了让 APK 路径与 versionName 后缀（-full）不变
         create("full") {
             dimension = "edition"
             versionNameSuffix = "-full"
-        }
-        // lite：去 OCR，只剩线网数据
-        create("lite") {
-            dimension = "edition"
-            versionNameSuffix = "-lite"
-        }
-        // tiny：复用 lite 实现，最小包
-        create("tiny") {
-            dimension = "edition"
-            versionNameSuffix = "-tiny"
-        }
-        // ocr：要 OCR 的最小包。给「只想拍 JD 截图解析、不在乎离线地图」的人用
-        create("ocr") {
-            dimension = "edition"
-            versionNameSuffix = "-ocr"
-        }
-    }
-
-    sourceSets {
-        // tiny 复用 lite 的无 OCR 实现与资源，不复制第二份
-        getByName("tiny") {
-            java.srcDirs("src/tiny/java", "src/lite/java")
-            res.srcDirs("src/tiny/res", "src/lite/res")
-        }
-        // ocr 直接复用 full 的 JdOcrProvider（那里面才是 ML Kit 调用）
-        getByName("ocr") {
-            java.srcDirs("src/full/java")
         }
     }
 
@@ -118,10 +92,6 @@ dependencies {
     implementation(libs.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
-    // ML Kit 中文 OCR 模型 ~20MB，仅 full 版打包；lite 版走 createJdOcr() 返回 null 降级为文本粘贴
-    "fullImplementation"(libs.mlkit.text.chinese)
-    // ocr 版同样需要 OCR 模型，只是不带地图瓦片
-    "ocrImplementation"(libs.mlkit.text.chinese)
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)

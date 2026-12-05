@@ -26,8 +26,8 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://api.github.com"
 UA = "MetroAndroid-release/1.0"
-# ocr 是 1.1.0 新增的「要 OCR 不要瓦片」包，与其余三包一起发
-FLAVORS = ["full", "lite", "tiny", "ocr"]
+# 1.3.1 起只发一个包：ocr / lite / tiny flavor 均已移除
+FLAVORS = ["full"]
 
 
 def git(*args):

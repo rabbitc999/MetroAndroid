@@ -4,7 +4,7 @@
 >
 > - **想「改对东西」→ 读本文件**；想「搞懂系统怎么运转」→ 读 `doc/`（`doc/00-索引.md` 是入口，共 10 篇：6 篇知识库 + 3 篇方案）。
 > - 本文只写**判断依据和踩过的坑**，不重复 `doc/` 里的架构叙述。变更细节看 git 历史，本文末尾只留压缩表。
-> - **已发布版本 1.3.0**（`versionCode 256`，GitHub tag `v1.3.0`）。发下一版就是 **1.3.1 / versionCode 257**。
+> - **已发布版本 1.3.1**（`versionCode 257`，GitHub tag `v1.3.1`）。发下一版就是 **1.3.2 / versionCode 258**。
 > - **本仓库不止地铁**：还有一整套「求职助手」（`jd/` 包，Kotlin），改简历/JD/评分前先看 §11。
 
 ---
@@ -18,7 +18,7 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 ```
 
 1. 装机后点开主界面，右上角右滑出抽屉 → 「设置」→ 打开**未来模式**，回地图看一遍。这个 App 有一条贯穿全代码的双时间轴，不打开未来模式等于只看了一半。
-2. 改数据前先跑一次 `python tools/route_planner.py 深圳 福田口岸 双拥街`，确认你手上有基线（应输出 23 站 / 27.8 km / 58.9 分）。
+2. 改数据前先跑一次 `python tools/route_planner.py 深圳 福田口岸 双拥街`，确认你手上有基线（应输出 23 站 / **28.7 km** / 58.9 分；1.3.0 之前是 27.8 km，1.3.0 起 `next` 有变）。
 3. 改完数据**必须**重新构建：`assets/` 里的 JSON 是打进 APK 的，改文件不重建看不出变化（`doc/05` 第一条）。
 4. **看界面用截图，别靠猜**：`adb shell screencap -p //sdcard/shot.png` + `adb pull` 取图；`adb exec-out screencap -p` 在这台模拟器上会返回**上一帧**（看起来像没生效，其实已经生效了）。点按坐标按 1080×2400 算，截图缩到 486 宽看就 ×2.222。
 5. 改完 UI 一定要在**真机或模拟器上跑一遍再看截图**：本次两处排版 bug（标签被压成竖排单字、值列被顶出卡片）都是代码里看不出、只有截图才暴露的。
@@ -27,9 +27,9 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 
 ## 0.5 当前状态与待办（交接时先看这段）
 
-**已发布**：v1.3.0（`versionCode 256`，GitHub tag `v1.3.0`），四包齐全。
+**已发布**：v1.3.1（`versionCode 257`，GitHub tag `v1.3.1`），**只发 full 一包**。
 
-**当前状态（2026-12-05）**：v1.3.0 已提交并强推（`b60b84c`），工作区干净。该批次两大块：
+**当前状态（2026-12-05）**：v1.3.1 已提交并打 tag（`b60b84c` 为 1.3.0，后续文档 `486ebc4`，本版提交见 git log）。v1.3.0 批次两大块：
 
 | 块 | 内容 |
 |:--|:--|
@@ -43,9 +43,14 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 - **`.bmetro` 包格式简化为 gzip 压缩的线网 JSON**：删 `MapBundle.java` 和 `MapBundleTest.java`，格式识别/读写内联到 `DataLoader`（`Kind`/`kindOf`/`readMapJsonFromBytes`）；导出写 gzip，导入读 gzip/纯 JSON；**不再有 zip/basemap**。
 - 备份在 `.history_removal_backup_20261205/`（含删除前的全部文件），确认无误后可删。
 
-**验证（本次已跑）**：单测 **107 项 0 失败**（删了 MapBundleTest 的 5 项）、四 flavor `assemble*Debug` 全过、APK 内 0 个瓦片条目 + 12 个城市 JSON、`unify_maps --check` 全绿、深圳基线 23 站 / 58.9 分不变。
+**v1.3.1 批次（2026-12-05）**：
+- **AY**：**OCR 图像识别删除，只保留文本粘贴**（§11.5）——删 ML Kit 依赖、`ocr` flavor、`JdOcrEngine` / 两端 `JdOcrProvider` / JD 截图入口；提示词去掉「截图/PDF 识别（OCR）」措辞并新增 `LEGACY_RESUME_SYSTEM_V2` 迁移快照。备份 `.ocr_removal_backup_20261205/`。
+- **AZ**：**只保留 full 一个 flavor**（用户要求）——删 `lite` / `tiny` flavor 与 tiny sourceSets、删 `app/src/lite/` 资源目录，`tools/release.py` 改单包。保留 `edition` 维度与 `-full` 后缀，APK 路径不变。
+- **BA**：**北上广深背景清理 + 河道回归**——四城 `background` 的 water/green/building 裁到站网 bbox 外扩 0.02° 以内（保留全部类别，只删范围外），从本地 Geofabrik GPKG 重新采集 `river` 线（river/canal/stream，RDP 0.00018，≤80 点）；`map.js` 河道 stroke 改为与水体同色 `#C2DDF0`。上海 JSON 保持**紧凑格式**（别用 `indent=1` 重写，否则 3 MB 会涨到 7 MB）。
 
-**下一位要做的事**：`master` 干净，有活直接开工。当前 1.3.0 / versionCode 256，下一版 257 / 1.3.1。装机时需重点看地图页正常渲染（历史/底图按钮都不该出现）。
+**验证（各批都已跑）**：AX 批次单测 107 项 0 失败、四 flavor `assemble*Debug` 全过、APK 内 0 个瓦片条目 + 12 个城市 JSON、`unify_maps --check` 全绿；AY/AZ 批次单测 **108 项 0 失败**（2 项需 API Key 跳过）、full debug 与 release 构建通过、APK 约 25 MB 且 ML Kit 类 0 个、12 城 JSON 齐全、深圳基线 23 站 / 58.9 分不变（距离口径 28.7 km）。
+
+**下一位要做的事**：`master` 干净，有活直接开工。当前 1.3.1 / versionCode 257，下一版 258 / 1.3.2。装机重点看 JD 导入页只剩文本粘贴、地图页正常渲染（历史/底图按钮都不该出现）、北上广深河道与水体同色且不越出线网范围。
 
 **⚠️ 历史已重写（2026-12-05）**：为清除瓦片历史（4930 个对象 / 40 MB），用 `git-filter-repo --path app/src/tiles/ --invert-paths` 重写了全部 commit，并强推 master + 全部 17 个 tag。`.git` 从 138 MB 降到 58 MB。**任何协作者/其他 clone 都必须重新 clone**，旧 clone 无法再 push（历史分叉）。重写前完整备份在 `D:/Desktop/Workspace/MetroAndroid_PRE_1.3.0_BACKUP_20261205/`（8.9 GB，含旧历史）。
 
@@ -72,7 +77,7 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 ## 1. 项目是什么
 
 - 包名 `com.rabbitc.subway`，Android 地铁浏览与路径规划 App，是 Metro Editor 的**纯消费端**：只读地图数据，不做编辑。
-- `minSdk 31 / target 35 / AGP 8.8.0 / Java 11 + 少量 Kotlin`，单模块 `:app`，四个 flavor：`full`（五城数据 + 离线底图 + OCR，约 80 MB）/ `lite`（去 OCR，约 37 MB）/ `tiny`（再去底图，约 13 MB）/ `ocr`（1.1.0 新增：要 OCR、不要底图瓦片，约 56 MB，复用 `src/full/java` 的 `JdOcrProvider` 但不挂 `src/tiles`）。底图瓦片放 `src/tiles`，只有 full/lite 当资源目录，tiny/ocr 天然不带。**北京已无底图**（§10.1），只剩深圳/广州/上海三城瓦片。
+- `minSdk 31 / target 35 / AGP 8.8.0 / Java 11 + 少量 Kotlin`，单模块 `:app`，**只保留一个 flavor：`full`**（约 25 MB，12 城线网数据）。**离线瓦片底图与 OCR 图像识别均已移除**（2026-12-05，见 §10.1 与 §11.5），`ocr` / `lite` / `tiny` 三个 flavor 都已删；保留 `edition` 维度与 `-full` 后缀只是为了让 APK 路径不变。
 - 内置城市：北京 / 上海 / 广州 / 深圳 / 合肥 / 南京 / 徐州 / 成都 / 重庆 / 郑州 / 天津 / 苏州（`assets/map/*.json`）。README 里「四城/五城」是早期口径，别被带偏。
 - 但 1.0.7 起**一个 JSON 里可能装多个城市**（都靠 `stations[].city` / `lines[].city` 区分，根级 `other_cities` 登记客场城市）：
   | 文件 | 装了什么 | key_city |
@@ -448,42 +453,41 @@ CityInfoActivity.displayPriceTable() → appendFareSystems() → 「计价系统
 ```bash
 export JAVA_HOME="/c/Program Files/Java/jdk-22"      # 指根目录，不是 bin
 ./gradlew assembleFullDebug  --console=plain         # 日常验证
-./gradlew assembleFullRelease assembleLiteRelease assembleTinyRelease assembleOcrRelease
+./gradlew assembleFullRelease                       # 发版构建（只有 full 一个 flavor）
 ```
-- **不要再用 `assembleLiteDebug` 做日常验证**（lite 已于 2026-12-02 停止出包）。lite 的 flavor 代码**保留不删**——`AppDrawer`/`MainActivity` 仍引用 `R.bool.show_editor_entries`，删了会编译失败。但 **release 四包都要发**（1.1.0 起 full+lite+tiny+ocr）。
-- OCR 版要点：`ocrImplementation(libs.mlkit.text.chinese)` 必须单独加，`getByName("ocr").java.srcDirs("src/full/java")` 复用实现。
-- **瓦片底图已移除**（2026-12-05）：full/lite/tiny/ocr 不再有瓦片差异，full/ocr ≈ 69 MB（带 OCR 模型）、lite/tiny ≈ 25 MB。`src/tiles/` 已删，别再加回 `assets.srcDir("src/tiles")`。
+- **只有 full 一个 flavor**（2026-12-05 起）：`lite` / `tiny` / `ocr` 全部删除，`app/src/lite/` 资源目录也已删。`main` 里 `R.bool.show_editor_entries = true` 是唯一出处，`AppDrawer`/`MainActivity` 读它没问题。**release 单包**（`tools/release.py` 的 `FLAVORS = ["full"]`）。
+- **瓦片底图与 OCR 已移除**（2026-12-05）：`src/tiles/` 已删，别再加回 `assets.srcDir("src/tiles")`；ML Kit 依赖和 `ocr` flavor 已删，别再加回 `ocrImplementation`。full 包约 25 MB。
 - 纯口径改动建议把**两种模式都过一遍**；截图/dump 落 `tools/out/`（已 gitignore），`uiautomator dump` + 正则取 `bounds` 定位控件。
 - 站点资料链接由 `tools/add_station_links.py` 维护（百度百科走卡片接口、维基走 MediaWiki API 并校验城市）：`--check` 校验失效、`--cached-only` 离线复用缓存。百度词条页直连返回 403，不要用 HTTP 状态码判活。
 
 ### 发版
-版本号在 `app/build.gradle.kts` 的 `defaultConfig`（`versionCode` 加一、`versionName` 改三位）。三包命名 `MetroAndroid-<版本>-<flavor>.apk`，tag 用 `v<版本>`。
+版本号在 `app/build.gradle.kts` 的 `defaultConfig`（`versionCode` 加一、`versionName` 改三位）。单包命名 `MetroAndroid-<版本>-full.apk`，tag 用 `v<版本>`。
 
 **本机没有 `gh` CLI**，用 `tools/release.py`——它从 Git 凭据管理器取 token 调 REST API：
 ```bash
-python tools/release.py --tag v1.0.7 --name "v1.0.7 一句话" --notes-file tools/out/notes.md --dry-run
-python tools/release.py --tag v1.0.7 --name "v1.0.7 一句话" --notes-file tools/out/notes.md
+python tools/release.py --tag v1.3.2 --name "v1.3.2 一句话" --notes-file tools/out/notes.md --dry-run
+python tools/release.py --tag v1.3.2 --name "v1.3.2 一句话" --notes-file tools/out/notes.md
 ```
 `--dry-run` 会校验凭据、APK 是否齐、versionName 与 tag 是否对得上，不创建任何东西。正文写清楚「改了什么口径」而不是「改了哪个文件」。release 用的是本机 debug keystore（换电脑发版要把 `~/.android/debug.keystore` 带走）。
 
-**发下一版（1.1.4）的步骤**（照抄，只改版本号与 tag）：
+**发下一版（1.3.1）的步骤**（照抄，只改版本号与 tag）：
 
 ```bash
-# 1) 升版本号：app/build.gradle.kts → versionCode = 244 / versionName = "1.1.4"
-# 2) 四包
+# 1) 升版本号：app/build.gradle.kts → versionCode = 258 / versionName = "1.3.2"
+# 2) 单包（ocr / lite / tiny flavor 均已删）
 export JAVA_HOME="/c/Program Files/Java/jdk-22"
-./gradlew assembleFullRelease assembleLiteRelease assembleTinyRelease assembleOcrRelease
+./gradlew assembleFullRelease
 # 3) 发版说明写到 tools/out/notes.md（每次都整个覆写，别在旧版本内容上追加）
-python tools/release.py --tag v1.1.4 --name "v1.1.4 一句话" \
+python tools/release.py --tag v1.3.2 --name "v1.3.2 一句话" \
         --notes-file tools/out/notes.md --dry-run
-python tools/release.py --tag v1.1.4 --name "v1.1.4 一句话" \
+python tools/release.py --tag v1.3.2 --name "v1.3.2 一句话" \
         --notes-file tools/out/notes.md
 # 4) 打完 tag 再改 AGENTS.md 头部、§0.5 状态、§12 变更表
-git tag v1.1.4 <发版提交> && git push origin v1.1.4
+git tag v1.3.2 <发版提交> && git push origin v1.3.2
 ```
 
 - **发版前先 `git push origin master`**，tag 指到发版提交。
-- `release.py` 上传四个包约 186 MB，**耗时 10 分钟以上**，前台跑会被超时打断——用后台任务跑，别中途 kill，脚本只在四个包全传完后才算完成。
+- `release.py` 上传一个包约 25 MB，仍然用后台任务跑更稳——别中途 kill，脚本传完才算完成。
 - 版本号**只在这一处**改：`app/build.gradle.kts` 的 `defaultConfig`；AGENTS.md 头部、§0.5、§12 变更表同步改，别漏。
 
 ---
@@ -512,7 +516,7 @@ git tag v1.1.4 <发版提交> && git push origin v1.1.4
 
 ## 11. 求职助手（`jd/` 包，Kotlin）
 
-仓库里除了地铁，还有一整套本地「求职助手」：导入 JD（粘贴 / 截图 OCR）→ 规则解析 + 评分 → AI 写招呼语 / 定制简历 → 通勤计算 → 导出 PDF。**它有自己的数据目录、自己的 AI 端点配置，和地铁功能基本不共享代码**（只共用「住处位置 + 步行参数 + 高德 Key」）。
+仓库里除了地铁，还有一整套本地「求职助手」：导入 JD（**粘贴文本**，截图 OCR 已移除，见 §11.5）→ 规则解析 + 评分 → AI 写招呼语 / 定制简历 → 通勤计算 → 导出 PDF。**它有自己的数据目录、自己的 AI 端点配置，和地铁功能基本不共享代码**（只共用「住处位置 + 步行参数 + 高德 Key」）。
 
 ### 11.1 目录与链路
 
@@ -533,7 +537,7 @@ git tag v1.1.4 <发版提交> && git push origin v1.1.4
 **必须发 JD 原文整段**，不能只发解析出的 `jdText`：
 
 - 解析器为了评分会把正文滤掉噪声行（薪资行、公司卡、"立即沟通"…），于是「加分项」「团队介绍」这类只在原文里的内容 AI 就看不到；
-- 原文用 `===== 原文开始 ===== … ===== 原文结束 =====` 包起来，**并声明这是 OCR 识别文本**（可能有错字/漏字/断行错乱/串行，按语义理解、别因错别字误判要求）；
+- 原文用 `===== 原文开始 ===== … ===== 原文结束 =====` 包起来，**并声明这是粘贴/识别出来的文本**（可能有错字/漏字/断行错乱/串行，按语义理解、别因错别字误判要求）；
 - `rawJdText` 为空时回落 `jd.jdText`——手填了字段但没粘正文也不会发不出去。
 
 招呼语（`GreetingGenerator`）目前仍只发结构化字段 + JD 正文，要同样改的话照 `ResumeTailor` 的写法。
@@ -543,14 +547,27 @@ git tag v1.1.4 <发版提交> && git push origin v1.1.4
 - 两条提示词是**用户可改的**（模板与规则 → 「招呼语提示词」/「简历提示词」），默认值在 `JdTemplates.kt` 的 `TPL_*` 常量里。
 - 简历提示词的关键口径：**项目最多 4 个**（从主稿「项目经历」里已有的项目按相关度取前 4，禁止新增）、只能改措辞不能改数字、总量 ≤90 行 md。
 - ⚠️ **保存时四项提示词是整份写进 `templates.json` 的**。所以老用户即使从没改过，文件里也钉着一份旧默认——改默认值对他们是**无效**的。
-  1.1.4 加了 `JdTemplates.migrated()`：只在「文件内容 == 旧默认」时替换成新默认，用户改过一个字符就不动。
-  - `LEGACY_RESUME_SYSTEM_V1` 是旧默认的**逐字快照**，`ResumeTailorPromptTest` 有断言；**下次再改简历提示词时，要把当前默认拷一份成新的 legacy 快照并加进迁移**，否则这次修复同样到不了老用户手里。
+  1.1.4 加了 `JdTemplates.migrated()`：只在「文件内容 == 某个历史版本默认」时替换成新默认，用户改过一个字符就不动。
+  - 现有两份**逐字快照**：`LEGACY_RESUME_SYSTEM_V1`（1.1.3 及更早，1~3 个项目）、`LEGACY_RESUME_SYSTEM_V2`（1.1.4~1.3.0，最多 4 个项目但仍写「截图/PDF 识别（OCR）」）。`ResumeTailorPromptTest` 对两份都有迁移断言。
+  - **下次再改简历提示词时，要把当前默认拷一份成新的 legacy 快照并加进 `migrated()` 的 `when`**，否则这次修复同样到不了老用户手里。快照必须逐字一致（含空格/换行），改完用 `git show HEAD:<该文件>` 提取旧默认对比验证。
 
 ### 11.4 验证方式
 
-- **离线**：`ResumeTailorPromptTest`（7 项）用 `CaptureClient` 覆写 `AiClient.complete()` 截获请求体，断言原文/Marker/OCR 说明/回落/迁移/自定义提示词是否真的进了消息。改这块务必先跑它。
+- **离线**：`ResumeTailorPromptTest`（8 项）用 `CaptureClient` 覆写 `AiClient.complete()` 截获请求体，断言原文/Marker/文本免责说明/回落/两份 legacy 迁移/自定义提示词是否真的进了消息。改这块务必先跑它。
 - **联网**：`AiGenerateTest` 需要 `DEEPSEEK_API_KEY` 环境变量，没设就 skip；输出落 `tools/out/ai_*.txt`。
 - 设置页的「模板与规则 → 校验」按钮会检查占位符拼写，改提示词后跑一下。
+
+### 11.5 OCR 图像识别：已移除（2026-12-05）
+
+用户要求取消图像识别，**只保留文本粘贴**。改动清单：
+
+- 依赖：`libs.mlkit.text.chinese` 从 `gradle/libs.versions.toml` 与 `app/build.gradle.kts` 删除（含 `fullImplementation` / `ocrImplementation`）。
+- flavor：`ocr` 从 `build.gradle.kts` 删除，当时只剩 full / lite / tiny；`tools/release.py` 的 `FLAVORS` 同步。（随后用户要求只保留 full，见 §12 AZ。）
+- 代码：删 `JdOcrEngine.kt`、`src/full` 与 `src/lite` 的 `JdOcrProvider.kt`；`JdImportActivity` 重写为纯粘贴；`JdListActivity` / `activity_jd_list.xml` 删截图入口。
+- 数据兼容：`JdRecord.SOURCE_SHOT` 常量**保留**，旧记录详情页显示「截图识别（旧版）」；新导入只产生 `SOURCE_TEXT` / `SOURCE_MANUAL`。
+- 文案：默认提示词与 `ResumeTailor` 请求体不再声称「截图/PDF 识别（OCR）」，改成中性的「粘贴或识别出来的文本，可能有错字/漏字/断行错乱」；老用户提示词靠 `LEGACY_RESUME_SYSTEM_V2` 自动迁移（§11.3）。
+- **`JdParser` 内部的「OCR 行 / 伪 OCR 行」术语保留**：那是解析器的数据格式（`JdFields.OcrLine`，含包围盒比例坐标），与图像识别能力无关，改名会波及解析器和测试 fixture，别顺手删。
+- 备份 `.ocr_removal_backup_20261205/`。验证：单测全绿、三 flavor debug 构建通过、full APK 约 25 MB 且 ML Kit 类 0 个。
 
 ---
 
@@ -584,6 +601,9 @@ git tag v1.1.4 <发版提交> && git push origin v1.1.4
 | 12-04 | AV | **删除广州「芳白城际」FB 与「广花城际」GH**（按用户要求下线两条规划城际）：删除 `lines.FB`/`lines.GH`、17 个站的 `stations[].lines[]` 里 FB/GH 条目、`history.canon` 的对应键；站名全部与其他线路共用，**没有产生孤立站点**；换乘表/`history.ops`/`virtual_transfers` 经核对无引用；`SKIP_LINES["广州"]` 同步移除 GH/FB；⚠️ 运营公司分工**不在 JSON 里**，而在 `tools/unify_maps.py` 的 `OPERATORS["广州"]`（GZCJ 的 `Lines`），漏改会让 `unify_maps --check` 报「引用了不存在的线路」；广州线数 37→35、方向 92→88 |
 | 12-05 | AW | **新增 7 城线网**（南京 15 / 徐州 4 / 成都 17 / 重庆 13 / 郑州 13 / 天津 13 / 苏州 9 条线，均带 OSM 线级 `geometry`），内置城市 5→12；`DataLoader.CITY_DIR_KEYS` 同步；天津 OSM 骨架重抓（站名挂 `railway=stop`+`subway=yes`）、苏州 5 条合成 relation（`synth=suzhou` 标签，勿用 id 区间判断）。新城市无 `history`。 |
 | 12-05 | AX | **移除历史线网地图 + 离线瓦片底图**（用户要求）：① 12 城 JSON 的 `history` 字段字节级删除；② 删 `HistoryActivity`/`TimelineView`/`activity_history.xml`/`history.js` + 抽屉与地图页入口 + Manifest 登记，`map.js` 顶部留恒 false 兼容桩（**历史行程 `TripHistory` 保留**）；③ 删 `src/tiles/`、build.gradle 瓦片 srcDir、`map.js` basemap 渲染层/GCJ/底图开关、`map.html`/`map.css` 对应 UI、`SubwayMapView.resolveMapBaseUrl`，取景统一 contain；④ **`.bmetro` 改为 gzip 压缩的线网 JSON**（删 `MapBundle.java`/`MapBundleTest.java`，格式识别内联 `DataLoader`），不再有 zip/basemap。备份 `.history_removal_backup_20261205/`。验证：单测 107 项 0 失败、四 flavor 构建通过、APK 0 瓦片条目 + 12 城 JSON、`unify_maps --check` 全绿、深圳基线不变。 |
+| 12-05 | AY | **删除 OCR 图像识别，只保留文本粘贴**（§11.5）：删 ML Kit 依赖 / `ocr` flavor / `JdOcrEngine` / 两端 `JdOcrProvider` / JD 列表与导入页截图入口；`SOURCE_SHOT` 仅作旧记录兼容。默认提示词与 `ResumeTailor` 请求体去掉「截图/PDF 识别（OCR）」措辞，新增 `LEGACY_RESUME_SYSTEM_V2` 快照让老用户自动迁移（§11.3）；`tools/release.py` 当时改三包（随后 AZ 改单包）。备份 `.ocr_removal_backup_20261205/`。**随 v1.3.1 发布**（1.3.0 Release 已在 OCR 删除前上传四包）。 |
+| 12-05 | AZ | **只保留 full 一个 flavor**（用户要求）：删 `lite` / `tiny` flavor 与 tiny sourceSets，删 `app/src/lite/` 资源目录（`show_editor_entries` / `app_name` 以 `main` 为准），`tools/release.py` 的 `FLAVORS = ["full"]`。保留 `edition` 维度与 `-full` 后缀，APK 路径不变。顺手修正路线基线：1.3.0 起 `福田口岸→双拥街` 为 **28.7 km**（旧文档写 27.8）。**随 v1.3.1 发布**。 |
+| 12-05 | BA | **北上广深背景清理 + 河道回归**（用户要求）：四城 `background` 的 water/green/building 按站网 bbox 外扩 0.02° 裁掉范围外元素（**类别全保留**，不按类别删）；从本地 Geofabrik GPKG（`gis_osm_waterways_free`，river/canal/stream）重采 `river` 线，RDP 0.00018、≤80 点；`map.js` 河道 stroke 改 `#C2DDF0` 与水体同色。⚠️ 上海 JSON 原本是**紧凑格式**，重写必须用 `separators=(',',':')`，否则 3 MB 涨到 7 MB。**随 v1.3.1 发布**。 |
 
 ---
 
@@ -774,7 +794,7 @@ python tools/osm_tracks.py --city 北京 --lines SD --list
 
 1. **数据层**：`python tools/osm_tracks.py --city 北京 --dry --report tools/out/beijing_tracks_report.json`
    → 看「轨道条数 / 点数 / 里程 / spans 数」和「平均垂距」。
-2. **结构层**：`python tools/route_planner.py 深圳 福田口岸 双拥街` → 23 站 / 27.8 km / 58.9 分；
+2. **结构层**：`python tools/route_planner.py 深圳 福田口岸 双拥街` → 23 站 / 28.7 km / 58.9 分（1.3.0 起）；
    `python tools/unify_maps.py --check` → 全绿（北京有 37 条「站坐标离轨道 >400 m」提示，不阻断）。
 3. **测试层**：`./gradlew :app:testFullDebugUnitTest` → 104 项，0 失败（2 项无 key skip）；
    `LineGeometryTest` 钉住「polyline 字符串 / 对象 / 写回再解析」。

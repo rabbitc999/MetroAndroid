@@ -42,7 +42,7 @@ object JdPipeline {
      * 用改过的原文重新识别：字段整个按新文本重解析，其余决定（通勤口径、手填站点/分钟、
      * 投递状态、已生成的招呼语与简历）原样保留。
      *
-     * 这条路径是给「OCR 认错字」用的：用户在详情页改了原文，字段必须跟着重来，
+     * 这条路径是给「原文有错漏」用的：用户在详情页改了原文，字段必须跟着重来，
      * 不能出现「文本改了、字段还是旧的」这种前后不一致——AI 拿到的 [JdFields.jdText]
      * 也是这一步重新填进去的，所以改完直接生成招呼语/简历就是用新文本。
      *
@@ -197,7 +197,7 @@ object JdPipeline {
             cfg.copy(apiKey = resolveKey(context, cfg.apiKey)),
             store.loadTemplates(),
         )
-        // 原文整段发给 AI（并注明是 OCR 文本），结构化字段只是解析结果，不能替代原文
+        // 原文整段发给 AI（并注明是粘贴/识别文本、可能有错漏），结构化字段只是解析结果，不能替代原文
         val fields = record.fields.withRawFallback(record.rawText)
         return tailor.tailor(
             jd = fields,

@@ -28,7 +28,7 @@ import java.io.File
  * - [KIND_GREETING] → 档案的 greeting
  * - [KIND_RESUME] → 档案的 tailoredResumeMd
  * - [KIND_MAIN_RESUME] → 简历主稿（AI 定制的基线）
- * - [KIND_RAW] → 档案的 rawText；保存即重新识别 + 重算分数（OCR 认错字时用）
+ * - [KIND_RAW] → 档案的 rawText；保存即重新解析 + 重算分数（粘贴文本有错漏时用）
  *
  * 版面保持系统状态栏（不做 immersive），与工程其他页一致。
  */
