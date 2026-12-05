@@ -9,7 +9,9 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.data.DataLoader;
+import com.rabbitc.subway.utils.AntiAddictionMode;
 import com.rabbitc.subway.utils.FutureMode;
+import com.rabbitc.subway.utils.VirtualTransferMode;
 
 /**
  * 所有 Activity 的抽象基类，使用模板方法模式确保数据缓存有效性。
@@ -28,8 +30,10 @@ public abstract class BaseActivity extends AppCompatActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // 注入全局设置上下文，保证子页面读取未来模式时拿到的是用户已保存的值
+        // 注入全局设置上下文，保证子页面读取三个开关时拿到的是用户已保存的值
         FutureMode.init(this);
+        VirtualTransferMode.init(this);
+        AntiAddictionMode.init(this);
         // 检查数据缓存是否有效
         DataCache cache = DataCache.getInstance();
         if (!cache.isCacheValid()) {

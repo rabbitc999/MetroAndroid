@@ -50,6 +50,8 @@ class SettingActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.editorTitle).text = "设置"
 
         FutureMode.init(this)
+        VirtualTransferMode.init(this)
+        AntiAddictionMode.init(this)
 
         keyInput = findViewById(R.id.amapKeyInput)
         statusView = findViewById(R.id.amapKeyStatus)
