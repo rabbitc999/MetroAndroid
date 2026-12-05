@@ -33,4 +33,11 @@ public class VirtualTransfer {
     /** 换乘途经的方向键列表，用于指定特定方向的换乘路径 */
     @SerializedName(value = "via_directions", alternate = {"viaDirections"})
     public List<String> viaDirections;
+
+    /**
+     * 未来撤销：现在模式可用，未来模式下这条虚拟换乘不再存在
+     * （例如深理工↔梅塘的步行接驳，未来由 6 支线北延取代）。
+     */
+    @SerializedName(value = "future_removed", alternate = {"futureRemoved"})
+    public Boolean futureRemoved;
 }

@@ -107,6 +107,8 @@ public class MetroGraph {
 
         for (com.rabbitc.subway.data.parse.VirtualTransfer vt : list) {
             if (vt.stationA == null || vt.stationB == null) continue;
+            // 未来撤销的虚拟换乘：未来模式下不建边
+            if (vt.futureRemoved && FutureMode.isEnabled()) continue;
             Set<String> dirsA = stationLines.get(vt.stationA);
             Set<String> dirsB = stationLines.get(vt.stationB);
             if (dirsA == null || dirsA.isEmpty() || dirsB == null || dirsB.isEmpty()) {

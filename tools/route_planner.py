@@ -403,6 +403,9 @@ class CityData(object):
             a, b = vt.get('station_a'), vt.get('station_b')
             if not a or not b or a == b:
                 continue
+            # 未来撤销的虚拟换乘（深理工↔梅塘步行）在未来模式不存在
+            if vt.get('future_removed') and getattr(self, 'future', False):
+                continue
             secs = max(0, vt.get('time_minutes') or 0) * 60
             self.virtual_walk[tuple(sorted((a, b)))] = secs
 

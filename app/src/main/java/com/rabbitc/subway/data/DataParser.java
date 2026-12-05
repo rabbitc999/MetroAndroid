@@ -238,6 +238,7 @@ public final class DataParser {
                 cacheVt.timeMinutes = vt.timeMinutes;
                 cacheVt.securityCheck = vt.securityCheck;
                 cacheVt.viaDirections = vt.viaDirections;
+                cacheVt.futureRemoved = vt.futureRemoved != null && vt.futureRemoved;
                 virtualTransfers.add(cacheVt);
             }
             cache.setVirtualTransfers(virtualTransfers);

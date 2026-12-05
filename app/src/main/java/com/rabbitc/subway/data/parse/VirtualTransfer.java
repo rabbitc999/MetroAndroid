@@ -17,4 +17,6 @@ public class VirtualTransfer {
     public boolean securityCheck;
     /** 换乘途经方向指引列表 */
     public List<String> viaDirections;
+    /** 未来撤销：现在可用，未来模式不存在（深理工↔梅塘步行接驳） */
+    public boolean futureRemoved;
 }
