@@ -500,7 +500,6 @@ let routeStationSet = new Set();
 
 // 用于存储渲染上下文
 let svg, g, pathGroup, stationGroup, tempLineGroup;
-let platformDotCircles = null;   // 换乘站「各自线路上的点」
 let pathElements, stationCircles, stationLabels;
 let platformCircles;
 let transferShapeGroup = null;
@@ -1219,7 +1218,6 @@ function drawMap(data) {
             attrIfChanged(stationLabels, "y", d => d.y - labelPx);
             attrIfChanged(stationLabels, "font-size", () => labelPx + "px");
             attrIfChanged(stationCircles, "r", d => pxAttr(stationRadiusOf(d, k), k));
-            if (platformDotCircles) attrIfChanged(platformDotCircles, "r", () => pxAttr(2.4, k));
 
             // 缩放停下 140ms 后按当前尺度重算一次标签避让（放大后能多显示站名）
             scheduleDeclutter();
@@ -2424,9 +2422,6 @@ function drawMap(data) {
         }
     }
     const platformCoords = [];
-    const platformDots = [];
-    const lineColorById = {};
-    for (const [lid, ln] of Object.entries(lines)) lineColorById[lid] = ln.color || '#888';
     for (const [stationName, lineMap] of Object.entries(platformCoordLookup)) {
         const visibleIds = visibleLineIdsByStation[stationName];
         // 单线站：站点坐标已经落在线上，再画平台圆只会多一个圈
@@ -2435,25 +2430,9 @@ function drawMap(data) {
         if (Object.keys(lineMap).length < 2) continue;
         for (const [lineId, coord] of Object.entries(lineMap)) {
             if (visibleIds && !visibleIds.has(lineId)) continue;
-            platformCoords.push({
-                x: xScale(coord.lon), y: yScale(coord.lat), stationName, lineId
-            });
-        }
-    }
-    // 「本线点」不按当前模式过滤：未来线路也要在自己的线位上留点，
-    // 否则现在模式看不到这些站，切到未来模式又只有站名没有点。
-    for (const [stationName, lineMap] of Object.entries(platformCoordLookup)) {
-        if (Object.keys(lineMap).length < 2) continue;
-        const st = stationByName.get(stationName);
-        if (!st) continue;
-        for (const [lineId, coord] of Object.entries(lineMap)) {
-            const dx = (coord.lon - st.lon) * 111320 * Math.cos(st.lat * Math.PI / 180);
-            const dy = (coord.lat - st.lat) * 110540;
-            if (Math.hypot(dx, dy) < 30) continue;
-            platformDots.push({
-                x: xScale(coord.lon), y: yScale(coord.lat), stationName, lineId,
-                color: lineColorById[lineId] || '#888'
-            });
+            const px = xScale(coord.lon);
+            const py = yScale(coord.lat);
+            platformCoords.push({ x: px, y: py, stationName, lineId });
         }
     }
     platformCircles = stationGroup.selectAll(".platform-coord")
@@ -2476,21 +2455,6 @@ function drawMap(data) {
         .on("mouseout", function () {
             d3.select("#tooltip").style("opacity", 0);
         });
-
-    // 换乘站的「本线点」：每条线在自己经过的位置各画一个小圆，
-    // 这样未开通 / 分场换乘的车站不会出现「点浮在线外」。
-    platformDotCircles = stationGroup.selectAll(".platform-dot")
-        .data(platformDots)
-        .enter()
-        .append("circle")
-        .attr("class", "platform-dot")
-        .attr("cx", d => d.x)
-        .attr("cy", d => d.y)
-        .attr("r", d => pxAttr(2.4, 1))
-        .attr("fill", d => d.color)
-        .attr("stroke", "#FFFFFF")
-        .attr("stroke-width", 0.8)
-        .style("pointer-events", "none");
 
     // --- 21. 临时图层（路径/高亮） ---
     tempLineGroup = g.insert('g', '.stations').attr("class", "temp-layer");
@@ -2625,7 +2589,6 @@ function updateStyles(k) {
 
     // 站点圆
     attrIfChanged(stationCircles, "r", d => pxAttr(stationRadiusOf(d, k), k));
-    if (platformDotCircles) attrIfChanged(platformDotCircles, "r", () => pxAttr(2.4, k));
     stationCircles.attr("opacity", d => {
         // 现在/未来模式下，只被隐藏方向服务的站不画（例如未来线的规划站）
         if (!historyMode && !d.dirKeys.some(k => dirKeyVisible.has(k))) return 0;
@@ -2737,7 +2700,6 @@ function applyStylesSmoothly(k) {
 
     // 站点圆
     attrIfChanged(stationCircles, "r", d => pxAttr(stationRadiusOf(d, k), k));
-    if (platformDotCircles) attrIfChanged(platformDotCircles, "r", () => pxAttr(2.4, k));
     stationCircles.attr("opacity", d => {
         // 现在/未来模式下，只被隐藏方向服务的站不画（例如未来线的规划站）
         if (!historyMode && !d.dirKeys.some(k => dirKeyVisible.has(k))) return 0;
