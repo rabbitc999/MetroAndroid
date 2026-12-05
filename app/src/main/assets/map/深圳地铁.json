@@ -102174,25 +102174,6 @@
   "filled_unmeasured",
   "note"
  ],
- "basemap": {
-  "dir": "../netmap/shenzhen/basemap",
-  "zmin": 10,
-  "zmax": 13,
-  "ext": "webp",
-  "source": "amap",
-  "attribution": "© 高德地图",
-  "bbox": [
-   113.53,
-   22.44,
-   114.57,
-   23.12
-  ],
-  "tile_size": 256,
-  "offset": [
-   0,
-   0
-  ]
- },
  "history": {
   "ops": [
    {
