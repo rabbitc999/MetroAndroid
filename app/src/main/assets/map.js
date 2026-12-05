@@ -676,19 +676,19 @@ function backgroundInit(data) {
         backgroundLayer.append('g').attr('class', 'bg-green')
             .selectAll('path').data(bg.green).join('path')
             .attr('d', d => areaD(d))
-            .attr('fill', '#E8F2E4').attr('stroke', 'none');
+            .attr('fill', '#DCEAD2').attr('stroke', 'none');
     }
     if (Array.isArray(bg.water) && bg.water.length) {
         backgroundLayer.append('g').attr('class', 'bg-water')
             .selectAll('path').data(bg.water).join('path')
             .attr('d', d => areaD(d))
-            .attr('fill', '#D3E9F7').attr('stroke', 'none');
+            .attr('fill', '#C2DDF0').attr('stroke', 'none');
     }
     if (Array.isArray(bg.river) && bg.river.length) {
         backgroundLayer.append('g').attr('class', 'bg-river')
             .selectAll('path').data(bg.river).join('path')
             .attr('d', d => lineD(d))
-            .attr('fill', 'none').attr('stroke', '#B7D9EE')
+            .attr('fill', 'none').attr('stroke', '#A6CBE4')
             .attr('stroke-width', 1.4).attr('stroke-linecap', 'round');
     }
 }
