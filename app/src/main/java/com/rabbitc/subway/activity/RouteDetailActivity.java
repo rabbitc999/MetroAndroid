@@ -87,6 +87,7 @@ public class RouteDetailActivity extends BaseActivity {
         boolean isInnerTransfer = false;
         boolean isOutTransfer = false;
         boolean isDirText = false;
+        boolean isWalkItem = false;
         String distanceStr;
 
         RouteStationItem(int index, String stationName, String timeStr, String extraText,
@@ -230,8 +231,17 @@ public class RouteDetailActivity extends BaseActivity {
             RouteSegment seg = segments.get(segIdx);
             RouteSegment nextSeg = (segIdx + 1 < segments.size()) ? segments.get(segIdx + 1) : null;
 
-            // 步行段本身不画「等待列车 / 站点明细」，它的提示已经挂在前一段的换乘提示里
-            if (seg.isWalk) continue;
+            // 步行段：单独一行「出站步行 X 分钟到Y」，不画等待列车和站点明细
+            if (seg.isWalk) {
+                RouteStationItem walkItem = new RouteStationItem(
+                        Integer.MAX_VALUE,
+                        "出站步行 " + seg.walkMinutes + " 分钟到" + seg.endStation,
+                        String.format("%.1f 分钟", lastMinute),
+                        null, null);
+                walkItem.isWalkItem = true;
+                displayItems.add(walkItem);
+                continue;
+            }
 
             // 1. 分段标题
             int titleColor = getSegmentTitleColor(seg, linesObj);
@@ -286,16 +296,7 @@ public class RouteDetailActivity extends BaseActivity {
             }
 
             // 5. 换乘或下车提示
-            if (nextSeg != null) {
-                if (nextSeg.isWalk) {
-                    // 下一段就是站外步行：这一段下车后直接走出站步行，不查换乘表
-                    displayItems.add(new RouteStationItem(
-                            Integer.MAX_VALUE,
-                            "下车出站步行 " + nextSeg.walkMinutes + " 分钟到" + nextSeg.endStation,
-                            String.format("%.1f 分钟", lastMinute),
-                            null, null));
-                    continue;
-                }
+            if (nextSeg != null && !nextSeg.isWalk) {
                 double transferSeconds = (seg.dirKey != null && nextSeg.dirKey != null)
                         ? StationUtils.getTransferTime(seg.endStation, seg.dirKey, nextSeg.dirKey)
                         : 0.0;
@@ -615,6 +616,9 @@ public class RouteDetailActivity extends BaseActivity {
             } else if (item.isInnerTransfer) {
                 tvStationName.setTextColor(context.getResources().getColor(R.color.qq_blue_dark));
                 tvIndex.setText("换乘");
+            } else if (item.isWalkItem) {
+                tvStationName.setTextColor(context.getResources().getColor(R.color.qq_blue_dark));
+                tvIndex.setText("步行");
             } else if (item.isDirText) {
                 tvStationName.setTextColor(context.getResources().getColor(R.color.qq_danger));
                 tvIndex.setText(item.extraText);
