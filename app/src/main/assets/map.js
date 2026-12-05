@@ -672,19 +672,6 @@ function backgroundInit(data) {
         X(lon).toFixed(1) + ',' + Y(lat).toFixed(1)).join('L') + 'Z';
     const lineD = pts => 'M' + pts.map(([lon, lat]) =>
         X(lon).toFixed(1) + ',' + Y(lat).toFixed(1)).join('L');
-    if (Array.isArray(bg.sea) && bg.sea.length) {
-        // sea 有两种写法：单个多边形的环数组（含岛屿孔洞），或旧的单环多边形列表
-        const isRings = Array.isArray(bg.sea[0]) && Array.isArray(bg.sea[0][0])
-            && typeof bg.sea[0][0][0] === 'number';
-        const seaPaths = isRings
-            ? [{ rings: bg.sea }]
-            : bg.sea.map(ring => ({ rings: [ring] }));
-        backgroundLayer.append('g').attr('class', 'bg-sea')
-            .selectAll('path').data(seaPaths).join('path')
-            .attr('d', d => d.rings.map(r => areaD(r)).join(''))
-            .attr('fill', '#C6E0F2').attr('stroke', 'none')
-            .attr('fill-rule', 'evenodd');
-    }
     if (Array.isArray(bg.coast) && bg.coast.length) {
         backgroundLayer.append('g').attr('class', 'bg-coast')
             .selectAll('path').data(bg.coast).join('path')
