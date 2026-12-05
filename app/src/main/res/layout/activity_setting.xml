@@ -312,11 +312,10 @@
         style="@style/QqCard"
         android:layout_marginStart="12dp"
         android:layout_marginEnd="12dp"
-        android:layout_marginTop="10dp"
         android:orientation="vertical">
 
         <TextView
-            style="@style/QqSectionTitle"
+            style="@style/QqCardTitle"
             android:text="虚拟换乘"
             app:drawableStartCompat="@drawable/ic_swap"
             app:drawableTint="@color/qq_blue_dark" />
