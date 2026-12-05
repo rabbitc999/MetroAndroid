@@ -376,7 +376,7 @@ OPERATORS = {
             "Hotline": "12306",
             "Description": "负责穗深城际、深大城际、深惠城际、深广中轴城际等线路的运营。",
             "LogoBase64": None,
-            "Lines": ["SS", "SSJQ", "SD", "SD2", "SH", "ZZ"],
+            "Lines": ["SS", "SD", "SD2", "SH", "ZZ"],
         },        {
             "Id": "MTR_SZ",
             "Name": "港铁轨道交通（深圳）有限公司",

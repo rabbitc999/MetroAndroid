@@ -867,14 +867,14 @@
      "end": "长安汽车站"
     },
     {
-     "id": "SSJQ",
-     "start": "机场",
+     "id": "SS",
+     "start": "中堂",
      "end": "前海湾"
     },
     {
-     "id": "SSJQ",
+     "id": "SS",
      "start": "前海湾",
-     "end": "机场"
+     "end": "中堂"
     }
    ],
    "link": [
@@ -3023,6 +3023,16 @@
     {
      "id": "SS",
      "start": "机场",
+     "end": "中堂"
+    },
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "前海湾"
+    },
+    {
+     "id": "SS",
+     "start": "前海湾",
      "end": "中堂"
     }
    ],
@@ -7165,14 +7175,14 @@
      "end": "中堂"
     },
     {
-     "id": "SSJQ",
-     "start": "机场",
+     "id": "SS",
+     "start": "中堂",
      "end": "前海湾"
     },
     {
-     "id": "SSJQ",
+     "id": "SS",
      "start": "前海湾",
-     "end": "机场"
+     "end": "中堂"
     }
    ],
    "link": [
@@ -11086,14 +11096,14 @@
      "end": "长安汽车站"
     },
     {
-     "id": "SSJQ",
-     "start": "机场",
+     "id": "SS",
+     "start": "中堂",
      "end": "前海湾"
     },
     {
-     "id": "SSJQ",
+     "id": "SS",
      "start": "前海湾",
-     "end": "机场"
+     "end": "中堂"
     }
    ],
    "link": [
@@ -15235,14 +15245,14 @@
      "end": "机场东"
     },
     {
-     "id": "SSJQ",
-     "start": "机场",
+     "id": "SS",
+     "start": "中堂",
      "end": "前海湾"
     },
     {
-     "id": "SSJQ",
+     "id": "SS",
      "start": "前海湾",
-     "end": "机场"
+     "end": "中堂"
     }
    ],
    "link": [
@@ -21114,6 +21124,16 @@
      "id": "SS",
      "start": "机场",
      "end": "中堂"
+    },
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "前海湾"
+    },
+    {
+     "id": "SS",
+     "start": "前海湾",
+     "end": "中堂"
     }
    ],
    "link": [],
@@ -22183,6 +22203,16 @@
      "id": "SS",
      "start": "机场",
      "end": "中堂"
+    },
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "前海湾"
+    },
+    {
+     "id": "SS",
+     "start": "前海湾",
+     "end": "中堂"
     }
    ],
    "link": []
@@ -22203,6 +22233,16 @@
      "id": "SS",
      "start": "机场",
      "end": "中堂"
+    },
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "前海湾"
+    },
+    {
+     "id": "SS",
+     "start": "前海湾",
+     "end": "中堂"
     }
    ],
    "link": []
@@ -22222,6 +22262,16 @@
     {
      "id": "SS",
      "start": "机场",
+     "end": "中堂"
+    },
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "前海湾"
+    },
+    {
+     "id": "SS",
+     "start": "前海湾",
      "end": "中堂"
     }
    ],
@@ -22263,6 +22313,16 @@
      "id": "SS",
      "start": "机场",
      "end": "中堂"
+    },
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "前海湾"
+    },
+    {
+     "id": "SS",
+     "start": "前海湾",
+     "end": "中堂"
     }
    ],
    "link": []
@@ -22282,6 +22342,16 @@
     {
      "id": "SS",
      "start": "机场",
+     "end": "中堂"
+    },
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "前海湾"
+    },
+    {
+     "id": "SS",
+     "start": "前海湾",
      "end": "中堂"
     }
    ],
@@ -22303,6 +22373,16 @@
      "id": "SS",
      "start": "机场",
      "end": "中堂"
+    },
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "前海湾"
+    },
+    {
+     "id": "SS",
+     "start": "前海湾",
+     "end": "中堂"
     }
    ],
    "link": []
@@ -22322,6 +22402,16 @@
     {
      "id": "SS",
      "start": "机场",
+     "end": "中堂"
+    },
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "前海湾"
+    },
+    {
+     "id": "SS",
+     "start": "前海湾",
      "end": "中堂"
     }
    ],
@@ -22343,6 +22433,16 @@
      "id": "SS",
      "start": "机场",
      "end": "中堂"
+    },
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "前海湾"
+    },
+    {
+     "id": "SS",
+     "start": "前海湾",
+     "end": "中堂"
     }
    ],
    "link": []
@@ -22362,6 +22462,16 @@
     {
      "id": "SS",
      "start": "机场",
+     "end": "中堂"
+    },
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "前海湾"
+    },
+    {
+     "id": "SS",
+     "start": "前海湾",
      "end": "中堂"
     }
    ],
@@ -22623,6 +22733,16 @@
      "id": "SS",
      "start": "机场",
      "end": "中堂"
+    },
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "前海湾"
+    },
+    {
+     "id": "SS",
+     "start": "前海湾",
+     "end": "中堂"
     }
    ],
    "link": []
@@ -22642,6 +22762,16 @@
     {
      "id": "SS",
      "start": "机场",
+     "end": "中堂"
+    },
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "前海湾"
+    },
+    {
+     "id": "SS",
+     "start": "前海湾",
      "end": "中堂"
     }
    ],
@@ -98887,7 +99017,7 @@
      "routings": [],
      "express_stops": [],
      "is_future": false,
-     "is_future_removed": false,
+     "is_future_removed": true,
      "connect_station": null,
      "via_directions": []
     },
@@ -98987,43 +99117,97 @@
      "routings": [],
      "express_stops": [],
      "is_future": false,
-     "is_future_removed": false,
+     "is_future_removed": true,
      "connect_station": null,
      "via_directions": []
-    }
-   ],
-   "fare_system": "intercity",
-   "dashed": true
-  },
-  "SSJQ": {
-   "name": "穗深城际机前段",
-   "english_name": null,
-   "city": "",
-   "color": "#6E4B9E",
-   "open_year": 2026,
-   "maxspeed": 160,
-   "formation": [
-    "8CRH6"
-   ],
-   "power_kw": 0,
-   "brake": 0,
-   "special": false,
-   "disabled": false,
-   "pending": [],
-   "image": "",
-   "link": [
-    "https://baike.baidu.com/item/穗深城际机前段"
-   ],
-   "resource_links": [],
-   "direction": [
+    },
     {
-     "id": "SSJQ_0",
-     "start": "机场",
+     "id": "SS_2",
+     "start": "中堂",
      "end": "前海湾",
      "is_loop": false,
      "is_fast": false,
-     "direction_type": "",
+     "is_future": true,
+     "is_future_removed": false,
      "station": [
+      {
+       "name": "中堂",
+       "next": 4.716,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "望牛墩",
+       "next": 3.074,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "东莞西站",
+       "next": 3.568,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "洪梅",
+       "next": 8.487,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "东莞港",
+       "next": 4.505,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "厚街",
+       "next": 4.956,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "虎门北",
+       "next": 4.251,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "虎门东",
+       "next": 6.317,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "长安西",
+       "next": 3.815,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "长安",
+       "next": 6.166,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "沙井西",
+       "next": 5.092,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "福海西",
+       "next": 4.626,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "深圳机场北",
+       "next": 3.723,
+       "dwell_time": null,
+       "city": "深圳"
+      },
       {
        "name": "机场",
        "next": 8.4829,
@@ -99048,53 +99232,120 @@
        "dwell_time": null,
        "city": "深圳"
       }
-     ],
-     "routings": [],
-     "express_stops": [],
-     "is_future": true,
-     "is_future_removed": false,
-     "connect_station": null,
-     "via_directions": []
+     ]
     },
     {
-     "id": "SSJQ_1",
+     "id": "SS_3",
      "start": "前海湾",
-     "end": "机场",
+     "end": "中堂",
      "is_loop": false,
      "is_fast": false,
-     "direction_type": "",
+     "is_future": true,
+     "is_future_removed": false,
      "station": [
       {
        "name": "前海湾",
-       "next": 3.0899,
+       "next": 0.1,
        "dwell_time": null,
        "city": "深圳"
       },
       {
        "name": "宝安",
-       "next": 3.5773,
+       "next": 3.0898,
        "dwell_time": null,
        "city": "深圳"
       },
       {
        "name": "西乡",
-       "next": 8.4828,
+       "next": 3.5773,
        "dwell_time": null,
        "city": "深圳"
       },
       {
        "name": "机场",
-       "next": null,
+       "next": 8.4829,
        "dwell_time": null,
        "city": "深圳"
+      },
+      {
+       "name": "深圳机场北",
+       "next": 3.723,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "福海西",
+       "next": 4.626,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "沙井西",
+       "next": 5.092,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "长安",
+       "next": 6.166,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "长安西",
+       "next": 3.815,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "虎门东",
+       "next": 6.317,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "虎门北",
+       "next": 4.251,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "厚街",
+       "next": 4.956,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "东莞港",
+       "next": 4.505,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "洪梅",
+       "next": 8.487,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "东莞西站",
+       "next": 3.568,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "望牛墩",
+       "next": 3.074,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "中堂",
+       "next": null,
+       "dwell_time": null,
+       "city": "东莞"
       }
-     ],
-     "routings": [],
-     "express_stops": [],
-     "is_future": true,
-     "is_future_removed": false,
-     "connect_station": null,
-     "via_directions": []
+     ]
     }
    ],
    "fare_system": "intercity",
