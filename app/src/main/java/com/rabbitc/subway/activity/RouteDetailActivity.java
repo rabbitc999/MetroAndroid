@@ -231,11 +231,14 @@ public class RouteDetailActivity extends BaseActivity {
             RouteSegment seg = segments.get(segIdx);
             RouteSegment nextSeg = (segIdx + 1 < segments.size()) ? segments.get(segIdx + 1) : null;
 
-            // 步行段：单独一行「出站步行 X 分钟到Y」，不画等待列车和站点明细
+            // 步行段：单独一行，不画等待列车和站点明细
             if (seg.isWalk) {
+                boolean firstSeg = segIdx == 0;
+                String walkText = firstSeg
+                        ? "步行 " + seg.walkMinutes + " 分钟到" + seg.endStation + "进站"
+                        : "出站步行 " + seg.walkMinutes + " 分钟到" + seg.endStation + "进站";
                 RouteStationItem walkItem = new RouteStationItem(
-                        Integer.MAX_VALUE,
-                        "出站步行 " + seg.walkMinutes + " 分钟到" + seg.endStation,
+                        Integer.MAX_VALUE, walkText,
                         String.format("%.1f 分钟", lastMinute),
                         null, null);
                 walkItem.isWalkItem = true;
