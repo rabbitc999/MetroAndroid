@@ -49784,7 +49784,7 @@
      "routings": [],
      "express_stops": [],
      "is_future": false,
-     "is_future_removed": false,
+     "is_future_removed": true,
      "connect_station": null,
      "via_directions": []
     },
@@ -49860,7 +49860,7 @@
      "routings": [],
      "express_stops": [],
      "is_future": false,
-     "is_future_removed": false,
+     "is_future_removed": true,
      "connect_station": null,
      "via_directions": []
     },
