@@ -1263,6 +1263,80 @@ def find_random_path(city, start, end, weight, weekday, minutes, attempts=8):
     return shortest
 
 
+# ==================== 最长路线（4 小时以内尽量绕） ====================
+def find_longest_path(city, start, end, weight, weekday, minutes,
+                      budget=4 * 3600, candidates=40):
+    """4 小时内尽量长的路线：绕经离起终点最远的中转站。
+
+    步骤：
+    1. 先算最短路线作为下限基准（必须 >= 1.2 倍）；
+    2. 按「直线绕行距离 d(起,s)+d(s,终)-d(起,终)」给所有站排序，取前 N 个候选；
+    3. 每个候选 s 拼 起→s、s→终 两段最短路，算总时间；
+    4. 选总时间最长且 <= 4 小时、>= 1.2 倍最短的那条。
+    """
+    shortest = find_transfer_path(city, start, end, weight, weekday, minutes)
+    base_sec = compute_total_time(city, shortest['path'], weight, weekday, minutes) \
+        if shortest and shortest.get('path') else 0
+
+    coords = {}
+    for name, st in city.stations.items():
+        if st.get('lon') is not None and st.get('lat') is not None:
+            coords[name] = (st['lon'], st['lat'])
+    if start not in coords or end not in coords:
+        return shortest
+
+    def d(a, b):
+        (x1, y1), (x2, y2) = coords[a], coords[b]
+        return math.hypot((x1 - x2) * 96.0, (y1 - y2) * 111.0)
+
+    direct = d(start, end)
+    ranked = sorted(((d(start, nm) + d(nm, end) - direct, nm) for nm in coords
+                     if nm != start and nm != end), reverse=True)[:max(1, candidates)]
+
+    best, best_sec = None, 0.0
+    for _, mid in ranked:
+        p1 = find_transfer_path(city, start, mid, weight, weekday, minutes)
+        p2 = find_transfer_path(city, mid, end, weight, weekday, minutes)
+        if not p1 or not p2 or not p1.get('path') or not p2.get('path'):
+            continue
+        path = list(p1['path']) + list(p2['path'])[1:]
+        total = compute_total_time(city, path, weight, weekday, minutes)
+        if total > budget:
+            continue
+        if total < base_sec * 1.2:
+            continue
+        if total > best_sec:
+            best_sec = total
+            best = path
+
+    # 再试「两个中转站」的组合，把时长往 4 小时推
+    top = [nm for _, nm in ranked[:6]]
+    for a in top:
+        p1 = find_transfer_path(city, start, a, weight, weekday, minutes)
+        if not p1 or not p1.get('path'):
+            continue
+        for b in top:
+            if b == a:
+                continue
+            p2 = find_transfer_path(city, a, b, weight, weekday, minutes)
+            p3 = find_transfer_path(city, b, end, weight, weekday, minutes)
+            if not p2 or not p3 or not p2.get('path') or not p3.get('path'):
+                continue
+            path = list(p1['path']) + list(p2['path'])[1:] + list(p3['path'])[1:]
+            total = compute_total_time(city, path, weight, weekday, minutes)
+            if total > budget or total < base_sec * 1.2:
+                continue
+            if total > best_sec:
+                best_sec = total
+                best = path
+
+    if not best:
+        return shortest
+    fare, special = fare_with_special(city, best)
+    return {'path': best, 'transfers': count_transfers(city, best), 'fare': fare,
+            'longest': True}
+
+
 # ==================== 主入口（对齐 findTransferPath 三路搜索） ====================
 def find_transfer_path(city, start, end, weight, weekday, minutes):
     w_excl = weight[:5] + (weight[5],)
@@ -1374,6 +1448,7 @@ def main():
     ap.add_argument('--weekday', default='mon', help='星期 mon/tue/wed/thu/fri/sat/sun')
     ap.add_argument('--future', action='store_true', help='未来模式（暂缓线路参与规划）')
     ap.add_argument('--random', action='store_true', help='随机游走：随机绕路，而不是最短路径')
+    ap.add_argument('--longest', action='store_true', help='最长路线：4 小时内尽量绕远')
     ap.add_argument('--map-dir', default=None, help='地图 JSON 目录（默认 app/src/main/assets/map）')
     args = ap.parse_args()
 
@@ -1397,7 +1472,9 @@ def main():
         raise SystemExit('星期必须是 %s' % '/'.join(sorted(DAY_ABBR.values())))
 
     weight = STRATEGIES[args.strategy]
-    if args.random:
+    if args.longest:
+        result = find_longest_path(city, start, end, weight, weekday, hh * 60 + mm)
+    elif args.random:
         result = find_random_path(city, start, end, weight, weekday, hh * 60 + mm)
     else:
         result = find_transfer_path(city, start, end, weight, weekday, hh * 60 + mm)
