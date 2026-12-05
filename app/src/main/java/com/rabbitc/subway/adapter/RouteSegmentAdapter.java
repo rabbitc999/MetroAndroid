@@ -175,7 +175,11 @@ public class RouteSegmentAdapter extends BaseAdapter {
         } else {
             // 获取下一个分段
             RouteSegment nextSeg = segments.get(position + 1);
-            if (nextSeg.virtualWalkMinutes > 0) {
+            if (nextSeg.isWalk) {
+                // 下一段是站外步行：直接写清楚走到哪一站
+                transferHint.setText("下车出站步行 " + nextSeg.walkMinutes
+                        + " 分钟到" + nextSeg.endStation);
+            } else if (nextSeg.virtualWalkMinutes > 0) {
                 // 异名换乘：走出站、过街再进站，两头不是同一座车站
                 transferHint.setText("出站步行 " + nextSeg.virtualWalkMinutes
                         + " 分钟到" + nextSeg.startStation + "换乘" + nextSeg.lineName);

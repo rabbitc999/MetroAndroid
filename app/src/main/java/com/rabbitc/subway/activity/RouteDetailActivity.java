@@ -230,6 +230,9 @@ public class RouteDetailActivity extends BaseActivity {
             RouteSegment seg = segments.get(segIdx);
             RouteSegment nextSeg = (segIdx + 1 < segments.size()) ? segments.get(segIdx + 1) : null;
 
+            // 步行段本身不画「等待列车 / 站点明细」，它的提示已经挂在前一段的换乘提示里
+            if (seg.isWalk) continue;
+
             // 1. 分段标题
             int titleColor = getSegmentTitleColor(seg, linesObj);
             displayItems.add(new HeaderItem(seg.lineName, titleColor));
@@ -284,7 +287,18 @@ public class RouteDetailActivity extends BaseActivity {
 
             // 5. 换乘或下车提示
             if (nextSeg != null) {
-                double transferSeconds = StationUtils.getTransferTime(seg.endStation, seg.dirKey, nextSeg.dirKey);
+                if (nextSeg.isWalk) {
+                    // 下一段就是站外步行：这一段下车后直接走出站步行，不查换乘表
+                    displayItems.add(new RouteStationItem(
+                            Integer.MAX_VALUE,
+                            "下车出站步行 " + nextSeg.walkMinutes + " 分钟到" + nextSeg.endStation,
+                            String.format("%.1f 分钟", lastMinute),
+                            null, null));
+                    continue;
+                }
+                double transferSeconds = (seg.dirKey != null && nextSeg.dirKey != null)
+                        ? StationUtils.getTransferTime(seg.endStation, seg.dirKey, nextSeg.dirKey)
+                        : 0.0;
                 // 异名换乘走站外步行，站内换乘表查不到，按 virtual_transfers 的步行时间算
                 int virtualWalk = nextSeg.virtualWalkMinutes;
                 if (virtualWalk > 0) {
