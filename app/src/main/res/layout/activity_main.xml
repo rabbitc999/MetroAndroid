@@ -256,10 +256,10 @@
                             <Button
                                 android:id="@+id/cheapRouteButton"
                                 style="@style/GridModeButton"
-                                android:text="氪金路线"
+                                android:text="最长路线"
                                 android:enabled="false"
                                 android:layout_marginEnd="8dp"
-                                app:icon="@drawable/ic_money"
+                                app:icon="@drawable/ic_navigation"
                                 app:iconTint="@color/metro_accent"
                                 app:iconGravity="textStart"
                                 app:iconSize="16dp"

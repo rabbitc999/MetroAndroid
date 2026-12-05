@@ -376,6 +376,10 @@ public class MainActivity extends AppCompatActivity {
         if (trip != null && trip.pathNodes != null && !trip.pathNodes.isEmpty()
                 && trip.segments != null) {
             restoreTripResult(trip);
+        } else if ("最长路线".equals(lastQueryMode)) {
+            performLongestQuery();
+        } else if ("随机路线".equals(lastQueryMode)) {
+            performRandomQuery();
         } else {
             performSingleQuery(createWeightForMode(lastQueryMode));
         }
@@ -599,10 +603,9 @@ public class MainActivity extends AppCompatActivity {
         });
 
         cheapRouteButton.setOnClickListener(v -> {
-            SearchWeight weight = new SearchWeight(0, 0, 0, 1, 0);
-            lastQueryMode = "氪金路线";
+            lastQueryMode = "最长路线";
             hideKeyboard();
-            performSingleQuery(weight);
+            performLongestQuery();
         });
 
         customWeightButton.setOnClickListener(v -> showCustomWeightDialog());
@@ -1054,7 +1057,7 @@ public class MainActivity extends AppCompatActivity {
         if ("最短距离".equals(mode)) {
             return SearchWeight.getShortestWeight();
         }
-        if ("氪金路线".equals(mode)) {
+        if ("最长路线".equals(mode) || "氪金路线".equals(mode)) {
             return new SearchWeight(0, 0, 0, 1, 0, 0);
         }
         return SearchWeight.fromContext(this);
@@ -1137,6 +1140,11 @@ public class MainActivity extends AppCompatActivity {
     @SuppressLint("SetTextI18n")
     private void performRandomQuery() {
         performQueryAsync((graph, s, e, w) -> graph.findRandomPath(s, e, w, 20), false);
+    }
+
+    @SuppressLint("SetTextI18n")
+    private void performLongestQuery() {
+        performQueryAsync((graph, s, e, w) -> graph.findLongestPath(s, e, w, 20), false);
     }
 
     @SuppressLint("SetTextI18n")
