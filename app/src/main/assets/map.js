@@ -678,6 +678,13 @@ function backgroundInit(data) {
             .attr('d', d => areaD(d))
             .attr('fill', '#DCEAD2').attr('stroke', 'none');
     }
+    if (Array.isArray(bg.building) && bg.building.length) {
+        backgroundLayer.append('g').attr('class', 'bg-building')
+            .selectAll('path').data(bg.building).join('path')
+            .attr('d', d => areaD(d))
+            .attr('fill', '#EDE9E4').attr('stroke', '#DBD5CD')
+            .attr('stroke-width', 0.4);
+    }
     if (Array.isArray(bg.water) && bg.water.length) {
         backgroundLayer.append('g').attr('class', 'bg-water')
             .selectAll('path').data(bg.water).join('path')
