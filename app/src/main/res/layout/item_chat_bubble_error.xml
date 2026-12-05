@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 失败气泡：浅红底 + 红边 + 红字，结构同 AI 气泡，确保出错时也是同尺寸的红框 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/QqChatRow.Ai">
+
+    <LinearLayout style="@style/QqChatBubbleContainer">
+
+        <LinearLayout
+            android:id="@+id/chatBubbleBox"
+            style="@style/QqChatBubbleBox.Error">
+
+            <TextView
+                android:id="@+id/chatBubbleText"
+                style="@style/QqChatBubbleText.Error" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/chatImageGrid"
+            style="@style/QqChatImageGrid" />
+
+        <LinearLayout
+            android:id="@+id/chatCodeGrid"
+            style="@style/QqChatCodeGrid" />
+    </LinearLayout>
+</LinearLayout>

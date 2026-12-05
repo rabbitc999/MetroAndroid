@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- JD AI 助手：标题栏 / 消息区 / 底栏（输入行 + 工具条），视觉对齐 ai-companion 单聊 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/qq_page_bg"
+    android:fitsSystemWindows="true"
+    tools:ignore="HardcodedText">
+
+    <FrameLayout style="@style/QqChatHeadBar">
+
+        <Button
+            android:id="@+id/chatBack"
+            style="@style/QqBackIconButton"
+            android:layout_gravity="start|center_vertical"
+            android:contentDescription="返回"
+            android:text="" />
+
+        <TextView
+            android:id="@+id/chatTitle"
+            style="@style/QqChatHeadTitle"
+            android:layout_gravity="center"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="AI 助手" />
+
+        <TextView
+            android:id="@+id/chatPressure"
+            style="@style/QqChatHeadMeta"
+            android:layout_gravity="end|center_vertical"
+            android:text="--" />
+    </FrameLayout>
+
+    <ScrollView
+        android:id="@+id/chatScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/chatList"
+            style="@style/QqChatList" />
+    </ScrollView>
+
+    <LinearLayout style="@style/QqChatComposer">
+
+        <LinearLayout style="@style/QqChatInputRow">
+
+            <EditText
+                android:id="@+id/chatInput"
+                style="@style/QqChatInput"
+                android:hint="问点什么，或让我生成招呼语"
+                android:importantForAutofill="no" />
+
+            <ImageButton
+                android:id="@+id/chatSend"
+                style="@style/QqChatSendIconButton"
+                android:contentDescription="发送"
+                android:src="@drawable/ic_send" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/QqChatToolBar">
+
+            <ImageButton
+                android:id="@+id/chatImageBtn"
+                style="@style/QqChatToolIcon.Flex"
+                android:contentDescription="发送图片"
+                android:src="@drawable/ic_image" />
+
+            <ImageButton
+                android:id="@+id/chatQuickGreeting"
+                style="@style/QqChatToolIcon.Flex"
+                android:contentDescription="生成招呼语"
+                android:src="@drawable/ic_greeting" />
+
+            <ImageButton
+                android:id="@+id/chatQuickResume"
+                style="@style/QqChatToolIcon.Flex"
+                android:contentDescription="定制简历"
+                android:src="@drawable/ic_resume" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -26,8 +26,7 @@
 1. map.html 用 file:///android_asset/ 引脚本，浏览器里不存在这个路径；
 2. 城市 JSON 里 stations 是数组，map.js 要的是按站名索引的对象
    （Android 侧由 MetroV2.applyTransforms 转换，这里写了等价转换）；
-3. 底图 dir 是 ../netmap/…，相对 assets/map/ 解析，
-   浏览器里要重指到 app/src/tiles/netmap/。
+3. 离线底图已移除，预览只画线网，不再需要 netmap 瓦片。
 
 map.js / map.css / d3.min.js 全部按原样加载，一行没改。
 （历史线网功能已移除，原先的 history.js 不再加载。）

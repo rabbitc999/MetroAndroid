@@ -108,6 +108,11 @@
         </LinearLayout>
 
         <Button
+            android:id="@+id/jdImageImportBtn"
+            style="@style/QqWideButton.Secondary"
+            android:text="识别 JD 截图（AI）" />
+
+        <Button
             android:id="@+id/jdSaveBtn"
             style="@style/QqWideButton"
             android:text="保存并评分" />

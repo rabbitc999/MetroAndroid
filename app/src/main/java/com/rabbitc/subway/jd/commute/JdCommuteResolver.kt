@@ -5,8 +5,6 @@ import android.text.TextUtils
 import com.rabbitc.subway.data.DataCache
 import com.rabbitc.subway.utils.AmapGeo
 import com.rabbitc.subway.utils.CoordinateUtils
-import com.rabbitc.subway.utils.LocationHelper
-import com.rabbitc.subway.utils.StationUtils
 
 /**
  * 一条 JD 的通勤结论（含两端步行），供评分与详情页展示。
@@ -28,6 +26,8 @@ data class JdCommute(
     val routeDesc: String = "",
     val ok: Boolean = false,
     val cityMatched: Boolean = true,
+    /** 目标城市没有地铁数据，本次是按步行/手填兜底，不是地铁结果。 */
+    val walkOnly: Boolean = false,
     val message: String = "",
 )
 
@@ -65,60 +65,82 @@ class JdCommuteResolver(private val context: Context) {
 
     // ==================== 对外入口 ====================
 
-    /** 按 JD 的「城市·区·商圈」解析通勤。 */
-    fun resolve(city: String?, district: String?, area: String?): JdCommute {
+    /**
+     * 按 JD 的目标城市解析通勤：独立读取该城市地图，不切主规划器的当前城市。
+     * 目标城市可能没有自己的文件（如东莞在深圳/广州地图的 other_cities 里），
+     * 这时会依次尝试所有包含它的地图。
+     */
+    fun resolve(city: String?, district: String?, area: String?, address: String? = null): JdCommute {
         val home = loadHome()
             ?: return JdCommute(message = "未配置住处：请到「设置 → 住处位置」填最近地铁站")
-        val loadedCity = DataCache.getInstance().keyCity ?: ""
-        val cityMatched = cityMatched(loadedCity, city)
-
-        val place = resolveCompany(city, district, area)
-            ?: return JdCommute(
-                homeStation = home.station,
-                cityMatched = cityMatched,
-                message = if (cityMatched) "公司位置定位失败（高德无结果/额度用尽）：点「手填公司站」直接指定，或改用「手填分钟」"
-                else "当前加载的是${loadedCity}地铁数据，JD 城市为${city.orEmpty()}：切城市、手填公司站，或直接用「手填分钟」",
-            )
-
-        if (!cityMatched) {
-            // 城市不符时不强行套用本地路网，只回填公司站，供用户切城市后重算
-            return JdCommute(
-                homeStation = home.station,
-                companyStation = place.station,
-                walkFromStationMeters = place.straightMeters,
-                cityMatched = false,
-                message = "当前加载的是${loadedCity}地铁数据，JD 城市为${city.orEmpty()}；切换到对应城市后可重算",
-            )
+        val targetCity = normalizeCity(city).ifBlank { normalizeCity(DataCache.getInstance().keyCity) }
+        val metas = JdCityMetro.candidates(context, targetCity)
+        if (metas.isEmpty()) {
+            return walkFallback(home, targetCity, address, area, district)
         }
-        return combine(home, place)
+
+        val coord = geocode(targetCity, address, area, district)
+        val text = listOfNotNull(address, area, district).joinToString("")
+        var best: JdCommute? = null
+        for (meta in metas) {
+            val bundle = JdCityMetro.bundle(context, meta) ?: continue
+            val place = placeIn(bundle, coord, text) ?: continue
+            val result = combine(home, place, bundle, targetCity)
+            if (result.ok) return result
+            if (best == null) best = result
+        }
+        return best ?: walkFallback(home, targetCity, address, area, district)
     }
 
     /** 手动指定公司最近地铁站（POI 定位失败时的兜底，也用于人工修正）。 */
-    fun resolveToStation(companyStation: String, straightMeters: Double = 0.0): JdCommute {
+    fun resolveToStation(companyStation: String, straightMeters: Double = 0.0, city: String? = null): JdCommute {
         val home = loadHome()
             ?: return JdCommute(message = "未配置住处：请到「设置 → 住处位置」填最近地铁站")
+        val targetCity = normalizeCity(city).ifBlank { normalizeCity(DataCache.getInstance().keyCity) }
+        val metas = JdCityMetro.candidates(context, targetCity)
+        if (metas.isEmpty()) {
+            return JdCommute(
+                homeStation = home.station,
+                companyStation = companyStation,
+                walkOnly = true,
+                message = "没有「$targetCity」的地铁数据：改用「手填分钟」直接填通勤时间",
+            )
+        }
         val place = Place(companyStation, straightMeters, Double.NaN, Double.NaN)
-        return combine(home, place)
+        var best: JdCommute? = null
+        for (meta in metas) {
+            val bundle = JdCityMetro.bundle(context, meta) ?: continue
+            if (!bundle.stations.containsKey(companyStation)) continue
+            val result = combine(home, place, bundle, targetCity)
+            if (result.ok) return result
+            if (best == null) best = result
+        }
+        // 指定的站名不在目标城市候选图里时，仍返回一个失败结论说明原因
+        return best ?: JdCommute(
+            homeStation = home.station,
+            companyStation = companyStation,
+            message = "「$companyStation」不在「$targetCity」的地铁数据中",
+        )
     }
 
     // ==================== 内部实现 ====================
 
-    private fun combine(home: Home, place: Place): JdCommute {
+    private fun combine(home: Home, place: Place, bundle: JdCityMetro.Bundle, targetCity: String): JdCommute {
         val prefs = context.getSharedPreferences(PREFS_COMMUTE, Context.MODE_PRIVATE)
         val walkSpeed = AmapGeo.walkSpeed(prefs).toDouble()
         val inflate = AmapGeo.walkInflate(prefs).toDouble()
 
-        // 住处侧：手填站优先，否则用 GPS 就近站
+        // 住处侧：手填站优先，否则用 GPS 就近站（只在目标城市图内找）
         var homeStation = home.station
         var walkTo = home.walkingMeters
         var homeLon = home.lon
         var homeLat = home.lat
         if (TextUtils.isEmpty(homeStation)) {
             if (!home.hasCoord) return JdCommute(message = "未配置住处：请到「设置 → 住处位置」填最近地铁站")
-            val nearest = LocationHelper.findNearestStationGcj(homeLon, homeLat)
-                ?: return JdCommute(message = "本地无站点坐标，无法定位住处最近站")
-            homeStation = nearest.name
-            walkTo = AmapGeo.inflateWalkMeters(nearest.distanceMeters, inflate.toFloat()).toDouble()
+            val nearest = JdCityMetro.nearestStation(bundle.stations, homeLon, homeLat)
+                ?: return JdCommute(message = "「$targetCity」地铁数据里没有可用站点坐标")
+            homeStation = nearest.first
+            walkTo = AmapGeo.inflateWalkMeters(nearest.second, inflate.toFloat()).toDouble()
         }
 
         // 公司侧步行：直线 × 膨胀系数
@@ -134,13 +156,16 @@ class JdCommuteResolver(private val context: Context) {
             CoordinateUtils.haversineDistance(homeLon, homeLat, place.lon, place.lat) * inflate / 1000.0
         }
 
-        val engine = CommuteEngine.create(context)
-            ?: return JdCommute(
+        val engine = bundle.engine
+        if (!bundle.stations.containsKey(homeStation)) {
+            return JdCommute(
                 homeStation = homeStation,
                 companyStation = place.station,
-                message = "本地没有可用的地铁数据（所在城市没地铁？）：用「手填分钟」直接填通勤时间",
+                walkFromStationMeters = walkFrom,
+                cityMatched = false,
+                message = "住处站「$homeStation」不在「$targetCity」地铁数据中：请切住处站，或用手填分钟",
             )
-
+        }
         val leg = engine.leg(homeStation, place.station)
         val walkMinutes = (walkTo + walkFrom) / walkSpeed.coerceAtLeast(1.0)
 
@@ -156,7 +181,7 @@ class JdCommuteResolver(private val context: Context) {
             totalMinutes = leg.minutes + walkMinutes,
             transfers = leg.transfers,
             fare = leg.fare,
-            stationKm = leg.km,
+            stationKm = (walkTo + walkFrom) / 1000.0,
             homeToCompanyKm = totalKm,
             routeDesc = leg.routeDesc,
             ok = leg.found,
@@ -164,39 +189,66 @@ class JdCommuteResolver(private val context: Context) {
         )
     }
 
-    /** 公司落点：高德优先，失败退化到站名直配。 */
-    private fun resolveCompany(city: String?, district: String?, area: String?): Place? {
-        val cityName = normalizeCity(city)
-        val key = apiKey()
-        if (key.isNotEmpty()) {
-            val query = buildString {
-                if (!TextUtils.isEmpty(area)) append(area)
-                else if (!TextUtils.isEmpty(district)) append(district)
-            }
-            if (query.isNotEmpty()) {
-                val coord = try {
-                    AmapGeo.resolveAddress(query, cityName, key)
-                } catch (e: Exception) {
-                    null
-                }
-                if (coord != null && coord.size >= 2) {
-                    val nearest = LocationHelper.findNearestStationGcj(coord[0], coord[1])
-                    if (nearest != null) return Place(nearest.name, nearest.distanceMeters, coord[0], coord[1])
-                }
-            }
+    /**
+     * 没有地铁图时的兜底（如宿州）：
+     * 有住处与公司坐标就按直线距离算纯步行；坐标不全则明确提示手填分钟。
+     */
+    private fun walkFallback(
+        home: Home,
+        targetCity: String,
+        address: String?,
+        area: String?,
+        district: String?,
+    ): JdCommute {
+        val coord = geocode(targetCity, address, area, district)
+        if (!home.hasCoord || coord == null) {
+            return JdCommute(
+                homeStation = home.station,
+                walkOnly = true,
+                message = if (targetCity.isBlank()) "JD 没有城市信息：请补城市，或用「手填分钟」"
+                else "「$targetCity」没有地铁数据，且缺少住处/公司坐标：请用「手填分钟」",
+            )
         }
-        // 站名直配：商圈/区名里出现的站名，取最长匹配
-        val text = listOfNotNull(area, district).joinToString("")
-        if (text.isNotEmpty()) {
-            val hit = StationUtils.getActiveStationList()
-                .filter { it.length >= 2 && text.contains(it) }
-                .maxByOrNull { it.length }
-            if (hit != null) {
-                val c = DataCache.getInstance().stationCoords?.get(hit)
-                return Place(hit, 0.0, c?.getOrNull(0) ?: Double.NaN, c?.getOrNull(1) ?: Double.NaN)
-            }
+        val prefs = context.getSharedPreferences(PREFS_COMMUTE, Context.MODE_PRIVATE)
+        val inflate = AmapGeo.walkInflate(prefs).toDouble()
+        val km = CoordinateUtils.haversineDistance(home.lon, home.lat, coord[0], coord[1]) * inflate / 1000.0
+        return JdCommute(
+            homeStation = home.station.ifBlank { "住处" },
+            companyStation = "公司",
+            homeToCompanyKm = km,
+            totalMinutes = km * 12.0 + 10.0,
+            walkOnly = true,
+            ok = true,
+            message = "「$targetCity」没有地铁数据，按直线步行估算",
+        )
+    }
+
+    /**
+     * 高德定位：详细地址 → 商圈 → 区名，逐级尝试；都没有才走站名直配。
+     * 地址里的「1-3年」这类脏值不会一次失败就整单放弃。
+     */
+    private fun geocode(city: String, address: String?, area: String?, district: String?): DoubleArray? {
+        val key = apiKey()
+        if (key.isEmpty() || city.isBlank()) return null
+        val queries = listOf(address, area, district)
+            .mapNotNull { it?.trim()?.takeIf { q -> q.isNotBlank() } }
+            .distinct()
+        for (query in queries) {
+            val coord = runCatching { AmapGeo.resolveAddress(query, city, key) }.getOrNull()
+            if (coord != null && coord.size >= 2) return coord
         }
         return null
+    }
+
+    /** 在指定候选图里落公司站：坐标最近站优先，其次站名直配。 */
+    private fun placeIn(bundle: JdCityMetro.Bundle, coord: DoubleArray?, text: String): Place? {
+        if (coord != null && coord.size >= 2) {
+            val nearest = JdCityMetro.nearestStation(bundle.stations, coord[0], coord[1])
+            if (nearest != null) return Place(nearest.first, nearest.second, coord[0], coord[1])
+        }
+        val hit = JdCityMetro.matchStation(bundle.stations, text) ?: return null
+        val c = hit.second
+        return Place(hit.first, 0.0, c.getOrNull(0) ?: Double.NaN, c.getOrNull(1) ?: Double.NaN)
     }
 
     private fun loadHome(): Home? {
@@ -224,12 +276,5 @@ class JdCommuteResolver(private val context: Context) {
             return s
         }
 
-        /** JD 城市与当前加载城市是否一致；任一侧缺失时视为一致（不阻塞评分）。 */
-        fun cityMatched(loadedCity: String?, jdCity: String?): Boolean {
-            val a = normalizeCity(loadedCity)
-            val b = normalizeCity(jdCity)
-            if (a.isEmpty() || b.isEmpty()) return true
-            return a == b
-        }
     }
 }

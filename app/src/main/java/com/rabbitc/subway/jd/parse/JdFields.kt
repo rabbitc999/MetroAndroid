@@ -24,11 +24,24 @@ data class JdFields(
     var city: String? = null,
     var district: String? = null,
     var area: String? = null,
+    /** 公司详细地址（如「宝安区雪花科创城 1 栋」）；通勤仍按 city/district/area 解析。 */
+    var address: String? = null,
     var experience: String? = null,
     var education: String? = null,
     var hrName: String? = null,
     var hrCompany: String? = null,
     var hrTitle: String? = null,
+    /** 用工性质：全职 / 实习 / 兼职。 */
+    var jobType: String? = null,
+    var department: String? = null,
+    /** 招聘人数原文，如「招 2 人」。 */
+    var headcount: String? = null,
+    /** 作息：双休 / 大小周 / 单休 / 排班。 */
+    var workSchedule: String? = null,
+    /** 发布时间原文，如「3 天前」「2026-12-01」。 */
+    var publishedAt: String? = null,
+    var deadline: String? = null,
+    var companyWebsite: String? = null,
     var skills: List<String> = emptyList(),
     var company: String? = null,
     var companyStage: String? = null,

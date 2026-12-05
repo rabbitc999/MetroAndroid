@@ -1,6 +1,7 @@
 package com.rabbitc.subway.activity
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -9,11 +10,15 @@ import android.text.TextWatcher
 import android.view.View
 import android.widget.EditText
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.rabbitc.subway.R
 import com.rabbitc.subway.jd.JdPipeline
+import com.rabbitc.subway.jd.JdRecord
 import com.rabbitc.subway.jd.JdStores
 import com.rabbitc.subway.jd.JdUi
+import com.rabbitc.subway.jd.ai.JdVisionImport
+import com.rabbitc.subway.jd.ai.JdVisionImportParser
 import com.rabbitc.subway.jd.parse.JdParser
 import com.rabbitc.subway.jd.parse.JdRules
 import com.rabbitc.subway.jd.parse.JobScorer
@@ -21,7 +26,8 @@ import com.rabbitc.subway.jd.parse.JobScorer
 /**
  * 导入页：粘贴 JD 文本，实时预览解析结果，保存时算通勤 + 评分。
  *
- * 图像识别（截图 OCR）已移除，只保留文本粘贴。
+ * 本地截图 OCR 已移除；图片导入改走用户配置的视觉模型（[JdVisionImport]），
+ * 识别成功后自动建档案并直接进入该 JD 的 AI 会话。
  */
 class JdImportActivity : AppCompatActivity() {
 
@@ -35,6 +41,12 @@ class JdImportActivity : AppCompatActivity() {
     /** 解析规则（设置页可改），进页面时读一次。 */
     private var rules: JdRules = JdRules.DEFAULT
 
+    /** 选一张 JD 截图 → 视觉模型转文字 → 自动建档案并进入新会话。 */
+    private val pickJdImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        recognizeAndCreate(uri)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_jd_import)
@@ -46,6 +58,9 @@ class JdImportActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.jdImportBackBtn).setOnClickListener { finish() }
         findViewById<View>(R.id.jdSaveBtn).setOnClickListener { save() }
+        findViewById<View>(R.id.jdImageImportBtn).setOnClickListener {
+            pickJdImage.launch("image/*")
+        }
 
         input.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
@@ -91,6 +106,45 @@ class JdImportActivity : AppCompatActivity() {
             if (!f.companyScale.isNullOrBlank()) append(" · ").append(f.companyScale)
             if (f.welfare.isNotEmpty()) append('\n').append("福利：").append(f.welfare.joinToString("、"))
             if (!f.usable) append('\n').append("⚠ 缺少职位名或薪资，可能贴得不完整")
+        }
+    }
+
+    /** 图片走视觉模型识别；识别结果可用时直接建档案并进入该 JD 的新会话。 */
+    private fun recognizeAndCreate(uri: Uri) {
+        val button = findViewById<View>(R.id.jdImageImportBtn)
+        button.isEnabled = false
+        JdUi.toast(this, "AI 正在识别截图…")
+        JdUi.bg {
+            val result = runCatching { JdVisionImport.recognize(this, uri, rules) }
+            JdUi.ui(this) {
+                button.isEnabled = true
+                val recognized = result.getOrElse {
+                    JdUi.toast(this, "识别失败：${it.message ?: "未知错误"}")
+                    return@ui
+                }
+                input.setText(recognized.rawText)
+                input.setSelection(input.text.length)
+                createRecordAndOpenChat(recognized)
+            }
+        }
+    }
+
+    private fun createRecordAndOpenChat(recognized: JdVisionImportParser.Result) {
+        val record = JdPipeline.recordFromFields(recognized.fields, recognized.rawText, JdRecord.SOURCE_SHOT)
+        if (!record.fields.usable) {
+            JdUi.toast(this, "识别完成，但缺少职位名或薪资，请检查后保存")
+            return
+        }
+        JdUi.bg {
+            val analyzed = runCatching {
+                JdPipeline.analyze(this, record, JobScorer.CommuteMode.METRO)
+            }.getOrElse { record }
+            JdStores.records(this).upsert(analyzed)
+            JdUi.ui(this) {
+                JdUi.toast(this, "已创建：${analyzed.title} · 进入 AI 会话")
+                JdChatActivity.open(this, analyzed.id)
+                finish()
+            }
         }
     }
 

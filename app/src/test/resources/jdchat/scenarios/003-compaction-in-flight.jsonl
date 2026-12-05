@@ -1,0 +1,3 @@
+{"seq":1,"type":"system/message","message":{"role":"system","text":"系统","source":"system","images":[]},"surfaceOp":{"op":"append","startSeq":-1,"endSeq":-1},"summary":"","shadowedSeqs":[],"shadowedTokens":0,"turn":null,"error":null,"provider":"","model":"","at":0}
+{"seq":2,"type":"user/message","message":{"role":"user","text":"问题","source":"user","images":[]},"surfaceOp":{"op":"append","startSeq":-1,"endSeq":-1},"summary":"","shadowedSeqs":[],"shadowedTokens":0,"turn":null,"error":null,"provider":"","model":"","at":0}
+{"seq":3,"type":"compaction/start","message":null,"surfaceOp":null,"summary":"","shadowedSeqs":[],"shadowedTokens":0,"turn":7,"error":null,"provider":"","model":"","at":0}

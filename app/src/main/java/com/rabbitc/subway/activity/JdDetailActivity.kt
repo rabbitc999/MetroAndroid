@@ -68,6 +68,7 @@ class JdDetailActivity : AppCompatActivity() {
         findViewById<View>(R.id.dvRawText).setOnClickListener { editRaw() }
         findViewById<View>(R.id.btnGreeting).setOnClickListener { generateGreeting() }
         findViewById<View>(R.id.btnResume).setOnClickListener { generateResume() }
+        findViewById<View>(R.id.btnAiChat).setOnClickListener { JdChatActivity.open(this, id) }
         greetingPreview.setOnClickListener { openText(JdTextActivity.KIND_GREETING) }
         findViewById<View>(R.id.btnDelete).setOnClickListener { confirmDelete() }
     }
@@ -100,25 +101,71 @@ class JdDetailActivity : AppCompatActivity() {
         headTitle.text = f.title ?: "JD 详情"
 
         tv(R.id.dvJobTitle, f.title ?: "（未识别到职位名）")
-        tv(R.id.dvSalary, f.salary ?: "薪资未识别")
-        tv(R.id.dvCompany, buildString {
-            append(f.company ?: "公司未识别")
-            JdUi.stageLabel(f.companyStage).takeIf { it.isNotEmpty() }?.let { append(" ").append(it) }
-            f.companyScale?.takeIf { it.isNotBlank() }?.let { append(" · ").append(it) }
-            f.companyIndustry?.takeIf { it.isNotBlank() }?.let { append(" · ").append(it) }
-        })
-        tv(R.id.dvLocation, r.location.ifBlank { "位置未识别" })
-        tv(R.id.dvExpEdu, "${f.experience ?: "经验未识别"} / ${f.education ?: "学历未识别"}")
+        // 空字段直接隐藏整行，不留在界面上当「未识别」标签
+        val salaryView = findViewById<TextView>(R.id.dvSalary)
+        salaryView.text = f.salary.orEmpty()
+        salaryView.visibility = if (f.salary.isNullOrBlank()) View.GONE else View.VISIBLE
 
-        val hrText = listOfNotNull(f.hrName, f.hrTitle).joinToString(" · ")
-        findViewById<TextView>(R.id.dvHr).apply {
-            text = hrText.ifBlank { "招聘者未识别" }
-            visibility = if (hrText.isBlank() && f.hrCompany.isNullOrBlank()) View.GONE else View.VISIBLE
+        val companyText = buildString {
+            f.company?.takeIf { it.isNotBlank() }?.let { append(it) }
+            JdUi.stageLabel(f.companyStage).takeIf { it.isNotEmpty() }?.let {
+                if (isNotEmpty()) append(" ")
+                append(it)
+            }
+            f.companyScale?.takeIf { it.isNotBlank() }?.let {
+                if (isNotEmpty()) append(" · ")
+                append(it)
+            }
+            f.companyIndustry?.takeIf { it.isNotBlank() }?.let {
+                if (isNotEmpty()) append(" · ")
+                append(it)
+            }
         }
-        findViewById<TextView>(R.id.dvSkills).apply {
-            text = if (f.skills.isEmpty()) "技能标签未识别" else f.skills.joinToString(" / ")
-            visibility = View.VISIBLE
+        bindMeta(R.id.dvCompany, companyText)
+
+        val locationText = buildString {
+            val area = r.location
+            val address = f.address?.trim().orEmpty()
+            when {
+                address.isBlank() -> append(area)
+                area.isBlank() -> append(address)
+                else -> append(area).append(" · ").append(address)
+            }
         }
+        bindMeta(R.id.dvLocation, locationText)
+        bindMeta(
+            R.id.dvExpEdu,
+            listOfNotNull(
+                f.experience?.takeIf { it.isNotBlank() },
+                f.education?.takeIf { it.isNotBlank() },
+            ).joinToString(" / "),
+        )
+
+        val extras = mutableListOf<String>()
+        f.jobType?.takeIf { it.isNotBlank() }?.let { extras.add(it) }
+        f.department?.takeIf { it.isNotBlank() }?.let { extras.add(it) }
+        f.headcount?.takeIf { it.isNotBlank() }?.let { extras.add(it) }
+        f.workSchedule?.takeIf { it.isNotBlank() }?.let { extras.add(it) }
+        f.publishedAt?.takeIf { it.isNotBlank() }?.let { extras.add("${it}发布") }
+        f.deadline?.takeIf { it.isNotBlank() }?.let { extras.add("截止 $it") }
+        f.companyWebsite?.takeIf { it.isNotBlank() }?.let { extras.add(it) }
+        findViewById<TextView>(R.id.dvExtra).apply {
+            text = extras.joinToString(" · ")
+            visibility = if (extras.isEmpty()) View.GONE else View.VISIBLE
+        }
+
+        bindMeta(
+            R.id.dvHr,
+            listOfNotNull(f.hrName, f.hrCompany, f.hrTitle)
+                .map { it.trim() }
+                .filter { it.isNotBlank() }
+                .distinct()
+                .joinToString(" · "),
+        )
+        bindMeta(
+            R.id.dvSkills,
+            f.skills.map { it.trim() }.filter { it.isNotBlank() }.joinToString(" / "),
+        )
 
         tv(R.id.dvTotal, JdUi.fmt(r.scoreTotal))
         tv(R.id.dvScoreMax, "/ ${JdUi.fmt(r.scoreMax)}")
@@ -154,11 +201,19 @@ class JdDetailActivity : AppCompatActivity() {
         findViewById<TextView>(viewId).text = text
     }
 
+    /** 空字段整行隐藏，不显示「未识别」之类的空标签。 */
+    private fun bindMeta(viewId: Int, text: String) {
+        findViewById<TextView>(viewId).apply {
+            this.text = text
+            visibility = if (text.isBlank()) View.GONE else View.VISIBLE
+        }
+    }
+
     /** JD 原文卡：显示粘贴进来的原始文本 + 来源，没有原文（手填档案）就没有可改的东西。 */
     private fun bindRaw(r: JdRecord) {
         val raw = r.rawText.orEmpty()
         tv(R.id.dvRawSource, when (r.source) {
-            JdRecord.SOURCE_SHOT -> "截图识别（旧版）"
+            JdRecord.SOURCE_SHOT -> "截图识别（AI）"
             JdRecord.SOURCE_MANUAL -> "手动录入"
             else -> "粘贴文本"
         })

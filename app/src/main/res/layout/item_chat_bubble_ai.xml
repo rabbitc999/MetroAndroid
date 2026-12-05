@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AI 气泡：白底、左对齐；文字、图片、SVG/HTML 渲染区都在同一个气泡容器里 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/QqChatRow.Ai">
+
+    <LinearLayout style="@style/QqChatBubbleContainer">
+
+        <LinearLayout
+            android:id="@+id/chatBubbleBox"
+            style="@style/QqChatBubbleBox.Ai">
+
+            <TextView
+                android:id="@+id/chatBubbleText"
+                style="@style/QqChatBubbleText" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/chatImageGrid"
+            style="@style/QqChatImageGrid" />
+
+        <LinearLayout
+            android:id="@+id/chatCodeGrid"
+            style="@style/QqChatCodeGrid" />
+    </LinearLayout>
+</LinearLayout>

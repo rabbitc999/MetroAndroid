@@ -1,0 +1,43 @@
+{
+  "001-basic-append": {
+    "surface": ["你是求职助手", "JD：Java 后端", "帮我写招呼语", "您好，我有五年 Java 经验。"],
+    "transcript": ["你是求职助手", "JD：Java 后端", "帮我写招呼语", "您好，我有五年 Java 经验。"],
+    "surfaceSeqs": [1, 2, 3, 4],
+    "activeLockSeq": null,
+    "pressureTokens": 43,
+    "images": [[], [], [], []]
+  },
+  "002-replace-checkpoint": {
+    "surface": ["系统", "这是之前对话的压缩摘要。基于它继续，不要复述。\n\n<compacted-summary>\n压缩摘要：保留目标与结论\n</compacted-summary>"],
+    "transcript": ["系统", "旧问题一", "旧回答一", "旧问题二", "旧回答二"],
+    "surfaceSeqs": [1, 8],
+    "activeLockSeq": null,
+    "pressureTokens": 37,
+    "images": [[], []]
+  },
+  "003-compaction-in-flight": {
+    "surface": ["系统", "问题"],
+    "transcript": ["系统", "问题"],
+    "surfaceSeqs": [1, 2],
+    "activeLockSeq": 3,
+    "pressureTokens": 18,
+    "images": [[], []]
+  },
+  "004-image-spill": {
+    "surface": ["系统", "看图"],
+    "transcript": ["系统", "看图"],
+    "surfaceSeqs": [1, 2],
+    "activeLockSeq": null,
+    "pressureTokens": 1042,
+    "images": [[], ["jd1_2_0.jpg"]]
+  },
+  "005-open-tool-pair": {
+    "surface": ["系统", "先查一下", "调用 tool_call: search"],
+    "transcript": ["系统", "先查一下", "调用 tool_call: search"],
+    "surfaceSeqs": [1, 2, 3],
+    "activeLockSeq": null,
+    "pressureTokens": 31,
+    "images": [[], [], []],
+    "lastPairBalanced": false
+  }
+}

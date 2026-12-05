@@ -11,6 +11,8 @@ data class AiConfig(
     val model: String = "deepseek-chat",
     val temperature: Double = 0.7,
     val maxOutputTokens: Int = 4096,
+    /** 提供方标识，压缩策略按 {provider, model} 精确匹配；旧配置缺省不影响行为。 */
+    val provider: String = "",
     /** 不落库：运行时传入（设置页/环境变量）。 */
     val apiKey: String = "",
 ) {

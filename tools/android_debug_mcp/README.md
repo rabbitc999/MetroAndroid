@@ -16,7 +16,7 @@ MCP 客户端配置示例：
   "mcpServers": {
     "android-closed-loop-debug": {
       "command": "python",
-      "args": ["D:/Desktop/Workspace/Android/tools/android_debug_mcp/server.py"]
+      "args": ["D:/Desktop/Workspace/MetroAndroid/tools/android_debug_mcp/server.py"]
     }
   }
 }

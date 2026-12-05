@@ -38,6 +38,13 @@ object JdPipeline {
         return JdRecord(fields = fields, source = source, rawText = text)
     }
 
+    /** 视觉模型已经给了结构化字段时直接建档，不再让正则覆盖公司/地址等侧栏信息。 */
+    fun recordFromFields(
+        fields: JdFields,
+        rawText: String,
+        source: String = JdRecord.SOURCE_SHOT,
+    ): JdRecord = JdRecord(fields = fields, source = source, rawText = rawText)
+
     /**
      * 用改过的原文重新识别：字段整个按新文本重解析，其余决定（通勤口径、手填站点/分钟、
      * 投递状态、已生成的招呼语与简历）原样保留。
@@ -73,7 +80,8 @@ object JdPipeline {
         profile: UserProfile? = null,
         cfg: ScoringConfig? = null,
     ): JdRecord {
-        ensureMetroData(context)
+        // 有城市时走求职助手自己的按城市图；没有才回落到主规划器的当前地图
+        if (record.fields.city.isNullOrBlank()) ensureMetroData(context)
         val store = JdStores.profile(context)
         val p = profile ?: store.loadProfile()
         val c = cfg ?: store.loadScoringConfig()
@@ -87,14 +95,25 @@ object JdPipeline {
             } else {
                 JdCommute(message = "还没填通勤分钟：点「手填分钟」填一个单程时间")
             }
-            station.isNotBlank() -> JdCommuteResolver(context).resolveToStation(station)
-            else -> JdCommuteResolver(context).resolve(record.fields.city, record.fields.district, record.fields.area)
+            station.isNotBlank() -> JdCommuteResolver(context).resolveToStation(station, city = record.fields.city)
+            else -> JdCommuteResolver(context).resolve(
+                record.fields.city,
+                record.fields.district,
+                record.fields.area,
+                record.fields.address,
+            )
         }
-        val analysis = JdAnalyzer.evaluate(record.fields, commute, p, mode, c, minutes)
+        // 目标城市没有地铁时，自动降级为步行（有坐标）或手填模式
+        val effectiveMode = when {
+            commute.walkOnly && commute.ok -> JobScorer.CommuteMode.WALK
+            commute.walkOnly -> JobScorer.CommuteMode.MANUAL
+            else -> mode
+        }
+        val analysis = JdAnalyzer.evaluate(record.fields, commute, p, effectiveMode, c, minutes)
         val s = analysis.score
 
         return record.copy(
-            mode = mode.name,
+            mode = effectiveMode.name,
             scoreTotal = s.total,
             scoreMax = s.maxTotal,
             tier = s.tier,
@@ -107,7 +126,7 @@ object JdPipeline {
                 "附加 ${JdUi.fmt(s.extra.score)} / ${JdUi.fmt(s.extra.max)}",
             ),
             commuteMinutes = analysis.commute.totalMinutes,
-            commuteText = commuteSummary(commute, mode),
+            commuteText = commuteSummary(commute, effectiveMode),
             matchScore = analysis.match.score,
             matchDetail = (analysis.match.reasons + analysis.match.mismatches.map { "✗ $it" })
                 .joinToString(" · "),

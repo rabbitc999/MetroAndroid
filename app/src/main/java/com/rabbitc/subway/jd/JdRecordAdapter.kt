@@ -35,18 +35,29 @@ class JdRecordAdapter(private val context: Context) : BaseAdapter() {
         val r = rows[position]
 
         view.findViewById<TextView>(R.id.itemJdTitle).text = r.title.ifBlank { "（未识别到职位名）" }
-        view.findViewById<TextView>(R.id.itemJdSalary).text = r.salary
-        view.findViewById<TextView>(R.id.itemJdCompany).text = buildString {
-            val company = r.company
-            if (company.isNotBlank()) append(company)
-            val stage = JdUi.stageLabel(r.fields.companyStage)
-            if (stage.isNotEmpty()) append(" ").append(stage)
-            val scale = r.fields.companyScale
-            if (!scale.isNullOrBlank()) append(" · ").append(scale)
-            if (isEmpty()) append("（未识别到公司）")
+        // 空字段直接隐藏，不显示「未识别」占位标签
+        view.findViewById<TextView>(R.id.itemJdSalary).apply {
+            text = r.salary
+            visibility = if (r.salary.isBlank()) View.GONE else View.VISIBLE
         }
-        view.findViewById<TextView>(R.id.itemJdLocation).text =
-            r.location.ifBlank { "位置未识别" }
+        view.findViewById<TextView>(R.id.itemJdCompany).apply {
+            text = buildString {
+                r.company.takeIf { it.isNotBlank() }?.let { append(it) }
+                JdUi.stageLabel(r.fields.companyStage).takeIf { it.isNotEmpty() }?.let {
+                    if (isNotEmpty()) append(" ")
+                    append(it)
+                }
+                r.fields.companyScale?.takeIf { it.isNotBlank() }?.let {
+                    if (isNotEmpty()) append(" · ")
+                    append(it)
+                }
+            }
+            visibility = if (text.isBlank()) View.GONE else View.VISIBLE
+        }
+        view.findViewById<TextView>(R.id.itemJdLocation).apply {
+            text = r.location
+            visibility = if (r.location.isBlank()) View.GONE else View.VISIBLE
+        }
         view.findViewById<TextView>(R.id.itemJdScore).text = if (r.scoreTotal <= 0.0) {
             "未评分"
         } else {

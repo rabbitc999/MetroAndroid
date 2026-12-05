@@ -335,6 +335,210 @@
         <item name="android:textColor">@color/qq_primary_button_text</item>
     </style>
 
+    <!-- ===== 聊天页（JD AI 助手）：参考 ai-companion 单聊的底栏与气泡 ===== -->
+
+    <!-- 标题栏用 FrameLayout：标题按屏幕中心，左右元素叠放，不被右侧读数挤偏 -->
+    <style name="QqChatHeadBar">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/head_min_height</item>
+        <item name="android:background">@drawable/bg_head_bar</item>
+        <item name="android:paddingStart">@dimen/head_padding_h</item>
+        <item name="android:paddingTop">@dimen/head_padding_top</item>
+        <item name="android:paddingEnd">@dimen/head_padding_h</item>
+        <item name="android:paddingBottom">@dimen/head_padding_bottom</item>
+        <item name="android:layout_marginBottom">@dimen/head_margin_bottom</item>
+    </style>
+
+    <style name="QqChatHeadTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">@dimen/head_search_inset</item>
+        <item name="android:layout_marginEnd">@dimen/head_search_inset</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">@dimen/head_title_size</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/qq_text</item>
+    </style>
+
+    <!-- 右侧轻量元信息（token 读数等），对齐 QqHeadAction 的留白节奏 -->
+    <style name="QqChatHeadMeta">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">@dimen/gap_8</item>
+        <item name="android:paddingEnd">@dimen/gap_4</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/qq_muted</item>
+    </style>
+
+    <!-- 消息列表：沿用页面左右边距，不再用 gap_12 另起一套 -->
+    <style name="QqChatList">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">@dimen/page_margin</item>
+        <item name="android:paddingTop">@dimen/gap_8</item>
+        <item name="android:paddingEnd">@dimen/page_margin</item>
+        <item name="android:paddingBottom">@dimen/gap_8</item>
+    </style>
+
+    <!-- 底栏：白底容器，上面输入行、下面工具条（对应 ai-companion 的 inputBar + 工具条） -->
+    <style name="QqChatComposer">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@color/white</item>
+    </style>
+
+    <style name="QqChatInputRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">bottom</item>
+        <item name="android:paddingStart">@dimen/gap_12</item>
+        <item name="android:paddingTop">@dimen/gap_8</item>
+        <item name="android:paddingEnd">@dimen/gap_12</item>
+    </style>
+
+    <!-- 输入框：40dp 高、field 底、14dp 圆角，最多撑到 120dp -->
+    <style name="QqChatInput">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">@dimen/chat_input_min_height</item>
+        <item name="android:maxHeight">@dimen/chat_input_max_height</item>
+        <item name="android:background">@drawable/bg_search_bar</item>
+        <item name="android:paddingStart">@dimen/gap_12</item>
+        <item name="android:paddingTop">@dimen/gap_8</item>
+        <item name="android:paddingEnd">@dimen/gap_12</item>
+        <item name="android:paddingBottom">@dimen/gap_8</item>
+        <item name="android:gravity">center_vertical|start</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/qq_text</item>
+        <item name="android:textColorHint">@color/qq_muted</item>
+        <item name="android:maxLines">4</item>
+        <item name="android:scrollbars">vertical</item>
+        <item name="android:inputType">textCapSentences|textMultiLine</item>
+    </style>
+
+    <!-- 底部工具条：图片按钮 + 两个快捷指令 chip -->
+    <style name="QqChatToolBar">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">@dimen/gap_6</item>
+        <item name="android:paddingTop">@dimen/gap_2</item>
+        <item name="android:paddingEnd">@dimen/gap_6</item>
+        <item name="android:paddingBottom">@dimen/gap_6</item>
+    </style>
+
+    <style name="QqChatToolIcon">
+        <item name="android:layout_width">@dimen/chip_button_height</item>
+        <item name="android:layout_height">@dimen/chip_button_height</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="android:padding">@dimen/gap_8</item>
+        <item name="android:tint">@color/qq_muted</item>
+    </style>
+
+    <!-- 工具条里的图标等分铺开（图片 / 招呼语 / 简历） -->
+    <style name="QqChatToolIcon.Flex">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+    </style>
+
+    <!-- 气泡行：左右对齐 + 8dp 间距，避免消息贴在一起 -->
+    <style name="QqChatRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:layout_marginBottom">@dimen/gap_8</item>
+    </style>
+
+    <style name="QqChatRow.Ai">
+        <item name="android:gravity">start</item>
+    </style>
+
+    <style name="QqChatRow.User">
+        <item name="android:gravity">end</item>
+    </style>
+
+    <style name="QqChatBubbleContainer">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <!-- 气泡盒：14dp 圆角、12/10 内边距，白底 / 主蓝 / 错误红三种 -->
+    <style name="QqChatBubbleBox">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">@dimen/gap_12</item>
+        <item name="android:paddingTop">@dimen/gap_10</item>
+        <item name="android:paddingEnd">@dimen/gap_12</item>
+        <item name="android:paddingBottom">@dimen/gap_10</item>
+    </style>
+
+    <style name="QqChatBubbleBox.Ai">
+        <item name="android:background">@drawable/bg_chat_ai</item>
+    </style>
+
+    <style name="QqChatBubbleBox.User">
+        <item name="android:background">@drawable/bg_chat_user</item>
+    </style>
+
+    <style name="QqChatBubbleBox.Error">
+        <item name="android:background">@drawable/bg_chat_error</item>
+    </style>
+
+    <style name="QqChatBubbleText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:maxWidth">@dimen/chat_bubble_max_width</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+        <item name="android:textColor">@color/qq_text</item>
+    </style>
+
+    <style name="QqChatBubbleText.OnUser">
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="QqChatBubbleText.Error">
+        <item name="android:textColor">@color/qq_danger</item>
+    </style>
+
+    <!-- 图片 / SVG·HTML 渲染区：跟在气泡下方，默认隐藏 -->
+    <style name="QqChatImageGrid">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:layout_marginTop">@dimen/gap_6</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
+    <style name="QqChatCodeGrid">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:layout_marginTop">@dimen/gap_6</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
+    <!-- 发送：40dp 主蓝圆角图标按钮，纸飞机白色；禁用时底变灰 -->
+    <style name="QqChatSendIconButton">
+        <item name="android:layout_width">@dimen/chip_button_height</item>
+        <item name="android:layout_height">@dimen/chip_button_height</item>
+        <item name="android:layout_marginStart">@dimen/gap_8</item>
+        <item name="android:background">@drawable/bg_chat_send</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="android:padding">@dimen/gap_10</item>
+        <item name="android:tint">@color/white</item>
+    </style>
+
     <!-- .wide-btn：整宽 44dp 高、12dp 圆角、14sp；默认主蓝 -->
     <style name="QqWideButton" parent="Widget.Material3.Button">
         <item name="android:layout_width">match_parent</item>

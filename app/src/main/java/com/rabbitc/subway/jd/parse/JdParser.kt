@@ -81,6 +81,14 @@ object JdParser {
             findCityLine(cleaned)?.let { (city, district, area) ->
                 f.city = city; f.district = district; f.area = area
             }
+            // 详细地址是选填：显式标签 > 街道级整行打分；都没有就留给通勤解析兜底
+            val allText = all.joinToString("\n") { it.text }
+            f.address = JdAddress.extract(allText)
+            // 城市行没抓到时，从地址/原文补城市·区·商圈
+            val place = JdPlace.complete(f.city, f.district, f.area, f.address, allText)
+            f.city = place.city
+            f.district = place.district
+            f.area = place.area
             findExpEdu(cleaned).let { (exp, edu) ->
                 f.experience = exp; f.education = edu
             }
@@ -331,9 +339,9 @@ object JdParser {
                 val t = l.text.trim()
                 if (c.sectionHead.containsMatchIn(t)) break
                 if (t.contains("职责") || t.contains("任职")) break
-                // 标签行：多个短词、无句读
+                // 标签行：多个短词、无句读；支持 OCR 的「STM32,|,计算机相关专业」
                 if (t.contains("。") || t.contains("；") || t.contains("：")) continue
-                val words = t.split(Regex("\\s+")).filter { it.isNotEmpty() }
+                val words = JdTags.split(t)
                 if (words.size >= 2 && words.all { it.length <= 15 && !it.endsWith("。") }) {
                     out.addAll(words)
                     continue

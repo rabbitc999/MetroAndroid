@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AI 气泡：白底 14dp 圆角，对齐 ai-companion 的 bg_bubble_ai -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/metro_surface" />
+    <corners android:radius="14dp" />
+</shape>

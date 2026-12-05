@@ -109,6 +109,13 @@
                     app:drawableTint="@color/qq_muted" />
 
                 <TextView
+                    android:id="@+id/dvExtra"
+                    style="@style/QqMetaRow"
+                    android:text="用工性质 / 部门 / 作息 / 发布"
+                    app:drawableStartCompat="@drawable/ic_info"
+                    app:drawableTint="@color/qq_muted" />
+
+                <TextView
                     android:id="@+id/dvHr"
                     style="@style/QqMetaRow"
                     android:text="招聘者"
@@ -398,14 +405,20 @@
 
                     <Button
                         android:id="@+id/btnGreeting"
-                        style="@style/QqChipButton.Primary"
-                        android:text="生成招呼语" />
+                        style="@style/QqChipButton"
+                        android:text="AI招呼语" />
 
                     <Button
                         android:id="@+id/btnResume"
                         style="@style/QqChipButton"
                         android:layout_marginStart="@dimen/gap_8"
-                        android:text="定制简历" />
+                        android:text="AI简历" />
+
+                    <Button
+                        android:id="@+id/btnAiChat"
+                        style="@style/QqChipButton"
+                        android:layout_marginStart="@dimen/gap_8"
+                        android:text="AI助手" />
                 </LinearLayout>
 
                 <TextView

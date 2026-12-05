@@ -44,7 +44,7 @@ class JdListActivity : AppCompatActivity() {
         findViewById<View>(R.id.jdSettingsBtn).setOnClickListener {
             startActivity(Intent(this, JdSettingsActivity::class.java))
         }
-        findViewById<View>(R.id.jdPasteBtn).setOnClickListener {
+        findViewById<View>(R.id.jdPasteRow).setOnClickListener {
             startActivity(Intent(this, JdImportActivity::class.java))
         }
         findViewById<View>(R.id.jdCommuteHelperRow).setOnClickListener {

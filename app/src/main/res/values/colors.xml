@@ -24,6 +24,8 @@
     <color name="timeline_tick">#C9CED6</color>
     <color name="qq_field">#F1F2F4</color>
     <color name="qq_danger">#E24B4A</color>
+    <!-- 聊天错误气泡底色：浅红，配 1dp 红边 -->
+    <color name="qq_danger_soft">#FFF1F0</color>
     <color name="qq_warn">#E65100</color>
     <color name="qq_warn_bg">#FFF3E0</color>
 

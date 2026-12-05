@@ -46,115 +46,130 @@
         android:paddingStart="@dimen/page_margin"
         android:paddingEnd="@dimen/page_margin"
         android:paddingBottom="@dimen/page_padding_bottom">
+    <LinearLayout
+        android:id="@+id/jdPasteRow"
+        style="@style/QqCard"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <ImageView
+            android:layout_width="@dimen/row_icon_size"
+            android:layout_height="@dimen/row_icon_size"
+            android:background="@drawable/bg_drawer_row_icon"
+            android:padding="5dp"
+            android:src="@drawable/ic_clipboard"
+            app:tint="@color/qq_blue_dark"
+            android:contentDescription="" />
 
         <LinearLayout
-            style="@style/QqCard"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/head_gap"
             android:orientation="vertical">
 
             <TextView
-                style="@style/QqCardTitle"
-                android:text="导入 JD"
-                app:drawableStartCompat="@drawable/ic_clipboard"
-                app:drawableTint="@color/qq_blue_dark" />
-
-            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/jdPasteBtn"
-                    style="@style/QqChipButton.Primary"
-                    android:text="粘贴文本" />
-            </LinearLayout>
+                android:text="导入 JD"
+                android:textColor="@color/qq_text"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/jdHomeHint"
                 style="@style/QqMetaRow"
+                android:layout_marginTop="0pt"
                 android:text="住处未配置"
                 android:maxLines="2"
                 android:ellipsize="end"
-                app:drawableStartCompat="@drawable/ic_info"
                 app:drawableTint="@color/qq_muted" />
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/jdCommuteHelperRow"
-            style="@style/QqCard"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:src="@drawable/ic_chevron_right"
+            android:contentDescription="" />
+    </LinearLayout>
 
-            <ImageView
-                android:layout_width="@dimen/row_icon_size"
-                android:layout_height="@dimen/row_icon_size"
-                android:background="@drawable/bg_drawer_row_icon"
-                android:padding="5dp"
-                android:src="@drawable/ic_home"
-                app:tint="@color/qq_blue_dark"
-                android:contentDescription="" />
+    <LinearLayout
+        android:id="@+id/jdCommuteHelperRow"
+        style="@style/QqCard"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="@dimen/head_gap"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="通勤助手"
-                    android:textColor="@color/qq_text"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/jdCommuteHelperHint"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="以住处为起点，算全城通勤"
-                    android:textColor="@color/qq_muted"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:src="@drawable/ic_chevron_right"
-                android:contentDescription="" />
-        </LinearLayout>
+        <ImageView
+            android:layout_width="@dimen/row_icon_size"
+            android:layout_height="@dimen/row_icon_size"
+            android:background="@drawable/bg_drawer_row_icon"
+            android:padding="5dp"
+            android:src="@drawable/ic_home"
+            app:tint="@color/qq_blue_dark"
+            android:contentDescription="" />
 
         <LinearLayout
-            style="@style/QqCard"
-            android:layout_height="0dp"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginStart="@dimen/head_gap"
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/jdListTitle"
-                style="@style/QqCardTitle"
-                android:text="投递档案"
-                app:drawableStartCompat="@drawable/ic_list"
-                app:drawableTint="@color/qq_blue_dark" />
-
-            <TextView
-                android:id="@+id/jdEmptyHint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingTop="@dimen/gap_16"
-                android:paddingBottom="@dimen/gap_16"
-                android:gravity="center"
-                android:text="还没有档案，先粘贴一份 JD 试试"
-                android:textColor="@color/qq_muted"
-                android:textSize="13sp" />
+                android:text="通勤助手"
+                android:textColor="@color/qq_text"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
-            <ListView
-                android:id="@+id/jdListView"
+            <TextView
+                android:id="@+id/jdCommuteHelperHint"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:divider="@color/qq_line"
-                android:dividerHeight="1dp" />
+                android:layout_height="wrap_content"
+                android:text="以住处为起点，算全城通勤"
+                android:textColor="@color/qq_muted"
+                android:textSize="12sp" />
         </LinearLayout>
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:src="@drawable/ic_chevron_right"
+            android:contentDescription="" />
+    </LinearLayout>
+
+    <LinearLayout
+        style="@style/QqCard"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/jdListTitle"
+            style="@style/QqCardTitle"
+            android:text="投递档案"
+            app:drawableStartCompat="@drawable/ic_list"
+            app:drawableTint="@color/qq_blue_dark" />
+
+        <TextView
+            android:id="@+id/jdEmptyHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="@dimen/gap_16"
+            android:paddingBottom="@dimen/gap_16"
+            android:gravity="center"
+            android:text="还没有档案，先粘贴一份 JD 试试"
+            android:textColor="@color/qq_muted"
+            android:textSize="13sp" />
+
+        <ListView
+            android:id="@+id/jdListView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:divider="@color/qq_line"
+            android:dividerHeight="1dp" />
+    </LinearLayout>
     </LinearLayout>
 </LinearLayout>

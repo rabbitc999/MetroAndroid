@@ -138,7 +138,8 @@ object JdAnalyzer {
             salaryText = fields.salary.orEmpty(),
             experienceLabel = fields.experience,
             commuteMode = mode,
-            metroMinutes = commute.totalMinutes,
+            // totalMinutes 已含两端步行，这里只传列车时间，步行由评分器按 stationKm 再加一次
+            metroMinutes = commute.metroMinutes,
             stationKm = commute.stationKm,
             distanceKm = commute.homeToCompanyKm,
             manualMinutes = manualMinutes,

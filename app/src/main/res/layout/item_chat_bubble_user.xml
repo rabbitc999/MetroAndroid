@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 用户气泡：主蓝底白字、右对齐；图片同样排在气泡下方 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/QqChatRow.User">
+
+    <LinearLayout style="@style/QqChatBubbleContainer">
+
+        <LinearLayout
+            android:id="@+id/chatBubbleBox"
+            style="@style/QqChatBubbleBox.User">
+
+            <TextView
+                android:id="@+id/chatBubbleText"
+                style="@style/QqChatBubbleText.OnUser" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/chatImageGrid"
+            style="@style/QqChatImageGrid" />
+
+        <LinearLayout
+            android:id="@+id/chatCodeGrid"
+            style="@style/QqChatCodeGrid" />
+    </LinearLayout>
+</LinearLayout>

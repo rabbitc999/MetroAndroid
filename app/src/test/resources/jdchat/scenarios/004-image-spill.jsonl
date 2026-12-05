@@ -1,0 +1,2 @@
+{"seq":1,"type":"system/message","message":{"role":"system","text":"系统","source":"system","images":[]},"surfaceOp":{"op":"append","startSeq":-1,"endSeq":-1},"summary":"","shadowedSeqs":[],"shadowedTokens":0,"turn":null,"error":null,"provider":"","model":"","at":0}
+{"seq":2,"type":"user/message","message":{"role":"user","text":"看图","source":"user","images":["jd1_2_0.jpg"]},"surfaceOp":{"op":"append","startSeq":-1,"endSeq":-1},"summary":"","shadowedSeqs":[],"shadowedTokens":0,"turn":null,"error":null,"provider":"","model":"","at":0}
