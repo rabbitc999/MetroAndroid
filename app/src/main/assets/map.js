@@ -696,7 +696,8 @@ function backgroundInit(data) {
             .selectAll('path').data(bg.river).join('path')
             .attr('d', d => lineD(d))
             .attr('fill', 'none').attr('stroke', '#A6CBE4')
-            .attr('stroke-width', 1.4).attr('stroke-linecap', 'round');
+            .attr('stroke-width', 1.4).attr('stroke-linecap', 'round')
+            .attr('vector-effect', 'non-scaling-stroke');
     }
 }
 
