@@ -991,24 +991,13 @@ public class MetroGraph {
      */
     public PathResult findRandomPath(String start, String end, SearchWeight weight, int maxAttempts) {
         PathResult shortestResult = findTransferPath(start, end, SearchWeight.getShortestWeight());
+        if (shortestResult == null || shortestResult.path.isEmpty()) return shortestResult;
         double maxHours = 4; // 一般地铁有限时，这个不能突破
         double minHours = shortestResult.cost * 1.2 / 60.0;
 
-        for (int attempt = 0; attempt < maxAttempts; attempt++) {
-            // 1. 基于当前时间 + attempt 生成种子，确保每次尝试不同
-            Random rand = new Random();
-
-            // 2. 为每个站点生成高斯随机权重
-            List<String> sortedStations = new ArrayList<>(stationLines.keySet());
-            Collections.sort(sortedStations);
-            Map<String, Double> stationRandomWeight = new HashMap<>();
-            for (String station : sortedStations) {
-                stationRandomWeight.put(station, rand.nextGaussian());
-            }
-
-            // 3. 执行随机 Dijkstra（内部会使用这些权重）
-            PathResult result = doRandomDijkstra(start, end, weight, stationRandomWeight);
-            if (result != null && result.transfers != -1) {
+        for (int attempt = 0; attempt < Math.max(1, maxAttempts); attempt++) {
+            PathResult result = randomizedWalkPath(start, end, weight);
+            if (result != null && result.transfers != -1 && !result.path.isEmpty()) {
                 double totalHours = result.cost / 3600.0;
                 if (totalHours <= maxHours && totalHours >= minHours) {
                     Pair<Double, Double> fare1 = FareCalculator.calculateFareWithoutSpecial(result.path, this);
@@ -1017,13 +1006,111 @@ public class MetroGraph {
                     PrefixFilter.FilterResult unique = PrefixFilter.filterUniquePrefixBlocksWithCount(result.path);
                     result.path = unique.getFilteredList();
                     result.transfers -= unique.getRemovedCount();
-                    return result; // 时间合格，返回
+                    return result;
                 }
             }
         }
-
-        // 5. 降级：返回最短路径
         return shortestResult;
+    }
+
+    /** 随机游走 DFS 的一层：当前节点 + 打乱后的邻居 + 已尝试到第几个。 */
+    private static final class WalkFrame {
+        final String node;
+        final List<Edge> options;
+        int idx;
+
+        WalkFrame(String node, List<Edge> options) {
+            this.node = node;
+            this.options = options;
+        }
+    }
+
+    /**
+     * 随机游走（随机化 DFS + 回退）：每一步在当前站的可用邻居里随机挑一个没走过的，
+     * 撞到死胡同就退回来换下一个方向，直到走到终点。
+     *
+     * <p>和原来的「给每个站撒高斯权重再跑 Dijkstra」是两套完全不同的做法：
+     * 这里不优化任何代价，只是一路随机散步，走出来的路径通常绕路、换乘多。</p>
+     */
+    private PathResult randomizedWalkPath(String start, String end, SearchWeight weight) {
+        if (start.equals(end)) {
+            Set<String> dirs = stationLines.get(start);
+            if (dirs != null && !dirs.isEmpty()) {
+                return new PathResult(0, 0,
+                        Collections.singletonList(GraphKeyUtils.makeNode(dirs.iterator().next(), start)));
+            }
+            return new PathResult(0, 0, Collections.emptyList());
+        }
+
+        Set<String> startDirs = stationLines.get(start);
+        Set<String> endDirs = stationLines.get(end);
+        if (startDirs == null || startDirs.isEmpty() || endDirs == null || endDirs.isEmpty()) {
+            return null;
+        }
+
+        Random rand = new Random();
+        List<String> startNodes = new ArrayList<>();
+        for (String dir : startDirs) {
+            String lineId = GraphKeyUtils.getLineIdFromDirKey(dir);
+            if (StationUtils.isClosed(StationUtils.getStationLineStatus(start, lineId))) continue;
+            startNodes.add(GraphKeyUtils.makeNode(dir, start));
+        }
+        if (startNodes.isEmpty()) return null;
+        Collections.shuffle(startNodes, rand);
+
+        DataCache cache = DataCache.getInstance();
+        int stepLimit = 200 + 4 * stationLines.size();
+
+        for (int restart = 0; restart < 3; restart++) {
+            String first = startNodes.get(restart % startNodes.size());
+            List<String> path = new ArrayList<>();
+            Set<String> visited = new HashSet<>();
+            Set<String> visitedStations = new HashSet<>();
+            Deque<WalkFrame> stack = new ArrayDeque<>();
+
+            path.add(first);
+            visited.add(first);
+            visitedStations.add(GraphKeyUtils.parseNode(first)[1]);
+            stack.push(new WalkFrame(first, shuffledEdges(first, rand)));
+
+            while (!stack.isEmpty()) {
+                WalkFrame frame = stack.peek();
+                if (frame.idx >= frame.options.size()) {
+                    stack.pop();
+                    if (path.size() > 1) path.remove(path.size() - 1);
+                    continue;
+                }
+                Edge edge = frame.options.get(frame.idx++);
+                String next = edge.node;
+                if (next == null || visited.contains(next)) continue;
+                String[] parsed = GraphKeyUtils.parseNode(next);
+                if (parsed.length < 2) continue;
+                if (visitedStations.contains(parsed[1])) continue;
+                if (computeEdgeCost(frame.node, next, weight, cache, false, 0) < 0) continue;
+
+                visited.add(next);
+                visitedStations.add(parsed[1]);
+                path.add(next);
+
+                if (parsed[1].equals(end)) {
+                    int transfers = countTransfers(path);
+                    double totalTimeSec = TimeCalculator.computeTotalTime(path, this, weight, 1783296000);
+                    return new PathResult(transfers, totalTimeSec, path);
+                }
+                if (path.size() > stepLimit) break;
+                stack.push(new WalkFrame(next, shuffledEdges(next, rand)));
+            }
+        }
+        return null;
+    }
+
+    /** 取节点邻居并打乱顺序（随机游走的方向选择）。 */
+    private List<Edge> shuffledEdges(String node, Random rand) {
+        List<Edge> edges = transferGraph.get(node);
+        if (edges == null || edges.isEmpty()) return Collections.emptyList();
+        List<Edge> copy = new ArrayList<>(edges);
+        Collections.shuffle(copy, rand);
+        return copy;
     }
 
     /**

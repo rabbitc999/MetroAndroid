@@ -73,6 +73,20 @@ public class ShenzhenAssetRoutingTest {
     }
 
     @Test
+    public void randomPathIsValid() throws Exception {
+        loadShenzhen();
+        MetroGraph graph = new MetroGraph();
+        graph.buildGraphs(cache.getMetroData(), cache.getKeyCity());
+        PathResult r = graph.findRandomPath("福田口岸", "双拥街",
+                new SearchWeight(0, 0, 0, 1, 0, 0), 8);
+        assertNotNull("随机路线不应为空", r);
+        assertTrue(!r.path.isEmpty());
+        assertTrue(r.path.get(0).contains("福田口岸"));
+        assertTrue(r.path.get(r.path.size() - 1).contains("双拥街"));
+        assertTrue(r.transfers >= 0);
+    }
+
+    @Test
     public void meitangToZhongdaIsRoutable() throws Exception {
         loadShenzhen();
         PathResult r = route("梅塘", "中大");
