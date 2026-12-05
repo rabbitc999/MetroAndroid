@@ -102,17 +102,6 @@
     "note": "城市轨道，按里程阶梯，全网合并计费"
    },
    {
-    "id": "walk",
-    "name": "步行接驳",
-    "mode": "perKm",
-    "baseFare": 0,
-    "ratePerKm": 0,
-    "minFare": 0,
-    "roundTo": 0,
-    "combine": false,
-    "note": "走路锻炼身体，累了就躺平休息，不花钱的"
-   },
-   {
     "id": "intercity",
     "name": "城际铁路",
     "mode": "perKm",
@@ -101512,6 +101501,14 @@
    "time_minutes": 5,
    "security_check": true,
    "via_directions": null
+  },
+  {
+   "station_a": "梅塘",
+   "station_b": "深理工",
+   "time_minutes": 51,
+   "security_check": false,
+   "via_directions": null,
+   "future_removed": true
   }
  ],
  "station_modes": [],
