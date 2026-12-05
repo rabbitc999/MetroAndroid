@@ -73,6 +73,27 @@ public class ShenzhenAssetRoutingTest {
     }
 
     @Test
+    public void virtualTransferSwitchBlocksWalkRoutes() throws Exception {
+        loadShenzhen();
+        com.rabbitc.subway.utils.VirtualTransferMode.setCachedForTest(false);
+        try {
+            MetroGraph graph = new MetroGraph();
+            graph.buildGraphs(cache.getMetroData(), cache.getKeyCity());
+            PathResult r = graph.findTransferPath("梅塘", "深理工",
+                    new SearchWeight(0, 0, 0, 1, 0, 0));
+            assertTrue("关闭虚拟换乘后 梅塘↔深理工 不应连通",
+                    r == null || r.path == null || r.path.isEmpty() || r.transfers == -1);
+            PathResult random = graph.findRandomPath("梅塘", "坪地六联",
+                    new SearchWeight(0, 0, 0, 1, 0, 0), 4);
+            assertTrue("关闭虚拟换乘后随机路线也不能步行",
+                    random == null || random.path == null || random.path.isEmpty()
+                            || random.transfers == -1);
+        } finally {
+            com.rabbitc.subway.utils.VirtualTransferMode.setCachedForTest(null);
+        }
+    }
+
+    @Test
     public void randomPathIsValid() throws Exception {
         loadShenzhen();
         MetroGraph graph = new MetroGraph();

@@ -52,4 +52,9 @@ public final class VirtualTransferMode {
                     .edit().putBoolean(KEY_ENABLED, enabled).apply();
         }
     }
+
+    /** 仅供单元测试：直接改内存缓存，{@code null} 表示清空缓存。 */
+    public static void setCachedForTest(Boolean value) {
+        cached = value;
+    }
 }
