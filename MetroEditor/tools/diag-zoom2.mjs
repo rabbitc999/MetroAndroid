@@ -10,7 +10,7 @@ page.on("console", (m) => logs.push(`[${m.type()}] ${m.text().slice(0, 200)}`));
 await page.goto("http://localhost:5173/", { waitUntil: "networkidle2" });
 await new Promise((r) => setTimeout(r, 800));
 await page.evaluate(async () => {
-  await window.__edDebug.openPath("D:/Desktop/Workspace/Project/MetroAndroid/app/src/main/assets/map/北京地铁.json");
+  await window.__edDebug.openPath("D:/Desktop/Workspace/MetroAndroid/app/src/main/assets/map/北京地铁.json");
 });
 await new Promise((r) => setTimeout(r, 2200));
 

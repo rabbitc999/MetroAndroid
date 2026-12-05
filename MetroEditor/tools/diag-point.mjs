@@ -19,7 +19,7 @@ await page.evaluate(async () => {
   const resp = await fetch("/api/file/open", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ path: "D:/Desktop/Workspace/Project/MetroAndroid/app/src/main/assets/map/深圳地铁.json" }),
+    body: JSON.stringify({ path: "D:/Desktop/Workspace/MetroAndroid/app/src/main/assets/map/深圳地铁.json" }),
   });
   const r = await resp.json();
   const abs = new URL(r.baseUrl, location.href).href;

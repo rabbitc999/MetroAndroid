@@ -8,7 +8,7 @@ await page.goto("http://localhost:5173/", { waitUntil: "networkidle2" });
 await new Promise((r) => setTimeout(r, 800));
 const out = await page.evaluate(async () => {
   const d = window.__edDebug;
-  await d.openPath("D:/Desktop/Workspace/Project/MetroAndroid/app/src/main/assets/map/上海地铁.json");
+  await d.openPath("D:/Desktop/Workspace/MetroAndroid/app/src/main/assets/map/上海地铁.json");
   const v = await import("/src/editor/validate.ts");
   return v.validateData(d.store.data);
 });

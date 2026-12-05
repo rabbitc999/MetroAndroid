@@ -8,7 +8,7 @@ page.on("pageerror", (e) => console.log("[pageerror]", e.message));
 await page.goto("http://localhost:5173/", { waitUntil: "networkidle2" });
 await new Promise((r) => setTimeout(r, 800));
 await page.evaluate(async () => {
-  await window.__edDebug.openPath("D:/Desktop/Workspace/Project/MetroAndroid/app/src/main/assets/map/上海地铁.json");
+  await window.__edDebug.openPath("D:/Desktop/Workspace/MetroAndroid/app/src/main/assets/map/上海地铁.json");
 });
 await new Promise((r) => setTimeout(r, 2200));
 const out = await page.evaluate(async () => {

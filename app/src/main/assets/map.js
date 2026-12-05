@@ -2583,7 +2583,7 @@ function updateStyles(k) {
         const w = (isHighlight && d.groupKey === currentHighlightGroupKey)
             ? scaledWidth * highlightFactor
             : (isHighlight ? scaledWidth * dimFactor : scaledWidth);
-        return (w * 3.2) + "," + (w * 2.0);
+        return (w * 1) + "," + (w * 1);
     });
 
     // 线路样式

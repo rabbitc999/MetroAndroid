@@ -12,7 +12,7 @@ await new Promise((r) => setTimeout(r, 800));
 
 // 1. 打开上海（副本路径直读真实文件不影响——只读打开）
 await page.evaluate(async () => {
-  await window.__edDebug.openPath("D:/Desktop/Workspace/Project/MetroAndroid/app/src/main/assets/map/上海地铁.json");
+  await window.__edDebug.openPath("D:/Desktop/Workspace/MetroAndroid/app/src/main/assets/map/上海地铁.json");
 });
 await new Promise((r) => setTimeout(r, 2200));
 

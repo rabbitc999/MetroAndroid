@@ -3,8 +3,8 @@ import puppeteer from "puppeteer-core";
 
 const EDGE = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 const CITIES = ["北京地铁", "上海地铁", "广州地铁", "深圳地铁"];
-const OUT = "D:/Desktop/Workspace/Project/MetroAndroid/tools/out/";
-const BASE = "D:/Desktop/Workspace/Project/MetroAndroid/app/src/main/assets/map/";
+const OUT = "D:/Desktop/Workspace/MetroAndroid/tools/out/";
+const BASE = "D:/Desktop/Workspace/MetroAndroid/app/src/main/assets/map/";
 
 const browser = await puppeteer.launch({ executablePath: EDGE, headless: true, args: ["--no-sandbox"] });
 const page = await browser.newPage();

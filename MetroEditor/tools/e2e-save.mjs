@@ -7,8 +7,8 @@ const TMP = "C:/Users/rabbitc/AppData/Local/Temp/metro-ed-e2e";
 rmSync(TMP, { recursive: true, force: true });
 mkdirSync(`${TMP}/map`, { recursive: true });
 // 借用真实 assets 做副本（netmap basemap 相对路径 ../ 也能解析）
-cpSync("D:/Desktop/Workspace/Project/MetroAndroid/app/src/main/assets/map/深圳地铁.json", `${TMP}/map/深圳地铁.json`);
-cpSync("D:/Desktop/Workspace/Project/MetroAndroid/app/src/main/assets/netmap", `${TMP}/netmap`, { recursive: true });
+cpSync("D:/Desktop/Workspace/MetroAndroid/app/src/main/assets/map/深圳地铁.json", `${TMP}/map/深圳地铁.json`);
+cpSync("D:/Desktop/Workspace/MetroAndroid/app/src/main/assets/netmap", `${TMP}/netmap`, { recursive: true });
 
 const browser = await puppeteer.launch({ executablePath: EDGE, headless: true, args: ["--no-sandbox"] });
 const page = await browser.newPage();
