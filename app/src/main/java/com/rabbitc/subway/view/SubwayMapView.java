@@ -38,7 +38,7 @@ public class SubwayMapView extends WebView {
 
     // ==================== 常量 ====================
     private static final String MAP_HTML_PATH = "file:///android_asset/map.html";
-    private static final String JS_INJECT_DATA = "javascript:loadDataFromAndroid(JSON.parse(\"%s\"), '%s', '%s');";
+    private static final String JS_INJECT_DATA = "javascript:loadDataFromAndroid(JSON.parse(\"%s\"), '%s');";
     private static final String JS_HIGHLIGHT_LINES = "javascript:highlightLinesFromAndroid(%s);";
     private static final String JS_CLEAR_PATH = "javascript:clearRouteFromAndroid();";
     private static final String JS_DRAW_PATH = "javascript:drawPathFromAndroid(%s);";
@@ -190,21 +190,6 @@ public class SubwayMapView extends WebView {
 
     // ==================== 数据注入 ====================
     /**
-     * 当前地图该用哪个地址当 {@code basemap.dir} 的解析基准。
-     * 导入的包瓦片落在内部存储，内置地图瓦片在 assets，交给 DataLoader 判断。
-     *
-     * @param json 当前线网 JSON，用来读 {@code basemap.dir}
-     */
-    private String resolveMapBaseUrl(String json) {
-        try {
-            return DataLoader.getMapBaseUrl(getContext(), json);
-        } catch (Exception e) {
-            Log.w("SubwayMapView", "计算底图基准地址失败", e);
-            return "file:///android_asset/map/";
-        }
-    }
-
-    /**
      * 将 JSON 数据注入到 JS 环境。
      *
      * @param json 完整的线路数据 JSON 字符串
@@ -227,9 +212,8 @@ public class SubwayMapView extends WebView {
                 }
                 // 函数确认存在后才执行注入，失败会由上面的重试逻辑兜底。
                 // 第二个参数告诉 JS 当前处于未来模式还是现在模式，决定渲染未来/现在的图像。
-                // 第三个参数是当前地图 JSON 的 asset 地址：JS 用它解析 basemap.dir（相对 JSON 文件）。
                 String mode = com.rabbitc.subway.utils.FutureMode.isEnabled() ? "future" : "now";
-                String js = String.format(JS_INJECT_DATA, escaped, mode, resolveMapBaseUrl(json));
+                String js = String.format(JS_INJECT_DATA, escaped, mode);
                 evaluateJavascript(js, null);
             });
         } catch (JSONException e) {

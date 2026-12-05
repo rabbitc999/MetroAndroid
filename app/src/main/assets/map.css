@@ -408,8 +408,6 @@ body {
     --map-outline: #d7dce6;
     --map-accent: #0a84ff;
     --map-accent-soft: rgba(10, 132, 255, 0.14);
-    /* 底图像素本来就被压过一道，这里再叠一层只会把它洗白，所以接近不透明 */
-    --map-basemap-opacity: 0.95;
 }
 
 :root[data-theme="dark"] {
@@ -420,15 +418,6 @@ body {
     --map-outline: #465064;
     --map-accent: #4da3ff;
     --map-accent-soft: rgba(77, 163, 255, 0.18);
-    --map-basemap-opacity: 0.5;
-}
-
-/* 底图瓦片：暗色主题下压暗，否则一张白底图会把深色界面照穿 */
-.basemap {
-    opacity: var(--map-basemap-opacity);
-}
-:root[data-theme="dark"] .basemap {
-    filter: brightness(0.62) saturate(0.85);
 }
 
 body { background: var(--map-bg); color: var(--map-text); }
@@ -445,37 +434,6 @@ body { background: var(--map-bg); color: var(--map-text); }
     stroke-linejoin: round;
 }
 
-#map-controls {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    z-index: 20;
-    display: grid;
-    overflow: hidden;
-    border: 1px solid var(--map-outline);
-    border-radius: 12px;
-    background: var(--map-surface);
-}
-
-#map-controls[hidden] { display: none; }
-#map-controls button {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 6px;
-    border: 0;
-    background: transparent;
-    color: var(--map-text);
-    font: inherit;
-    touch-action: manipulation;
-}
-#map-controls button:active { background: var(--map-outline); }
-/* 底图开关：按下态用主色描边，和普通缩放键区分开 */
-#map-controls button.on {
-    color: var(--map-accent);
-    font-weight: 600;
-    background: var(--map-accent-soft);
-}
-#map-controls button[hidden] { display: none; }
 
 #service-legend {
     position: absolute;

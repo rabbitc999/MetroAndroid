@@ -258,9 +258,9 @@ public class MapManageActivity extends AppCompatActivity {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
-        // .bmetro 就是 zip，部分文件管理器按 application/zip 报 MIME，三个都收
+        // .bmetro 是 gzip 压缩的 JSON，扩展名多样，几个 MIME 都收
         intent.putExtra(Intent.EXTRA_MIME_TYPES,
-                new String[]{"application/zip", "application/json", "application/octet-stream"});
+                new String[]{"application/json", "application/octet-stream", "application/gzip"});
         startActivityForResult(intent, REQUEST_IMPORT);
     }
 
@@ -279,12 +279,11 @@ public class MapManageActivity extends AppCompatActivity {
             Toast.makeText(this, "文件已被删除，请刷新列表", Toast.LENGTH_SHORT).show();
             return;
         }
-        // 导出一律是自包含的 .bmetro（zip：线网 + 底图瓦片），不再按原后缀走。
+        // 导出一律是 gzip 压缩的 .bmetro（线网 JSON），不再按原后缀走。
         String outName = info.fileName.replaceAll("\\.(json|bmetro)$", "") + ".bmetro";
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
-        // 这里不能报 application/zip：系统会按 MIME 给文件名补一个 .zip 后缀，
-        // 变成 xxx.bmetro.zip。报 octet-stream 就能保住 .bmetro。
+        // 报 octet-stream，避免系统按 MIME 给文件名补后缀
         intent.setType("application/octet-stream");
         intent.putExtra(Intent.EXTRA_TITLE, outName);
         startActivityForResult(intent, REQUEST_EXPORT);
@@ -294,8 +293,6 @@ public class MapManageActivity extends AppCompatActivity {
 
     /**
      * 导入：格式识别和落盘都在 {@link DataLoader#importMap} 里，这里只做线程切换和提示。
-     *
-     * <p>带底图的包解出来有二十几 MB，放主线程会直接 ANR。</p>
      */
     private void handleImport(Uri uri) {
         if (uri == null) return;
@@ -327,7 +324,7 @@ public class MapManageActivity extends AppCompatActivity {
     }
 
     /**
-     * 导出：现打一个 .bmetro zip，瓦片要一块块读出来重写，同样必须离开主线程。
+     * 导出：现压一个 .bmetro（gzip 线网 JSON），放后台线程避免卡 UI。
      */
     private void handleExport(Uri uri) {
         if (selectedPosition == -1 || selectedPosition >= mapList.size()) {
@@ -344,7 +341,7 @@ public class MapManageActivity extends AppCompatActivity {
             return;
         }
         final String fileName = info.fileName;
-        Toast.makeText(this, "正在导出（含底图，可能较慢）...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "正在导出...", Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             boolean ok = false;
             String error = null;

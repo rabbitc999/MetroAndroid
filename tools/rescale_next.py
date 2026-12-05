@@ -22,7 +22,7 @@ MAP_DIR = os.path.join(ROOT, "app", "src", "main", "assets", "map")
 NEW_LINES = {
     "深圳": ["SS", "SSJQ", "SD", "SD2", "SH", "ZZ", "DG1", "DG2"],
     "广州": ["G26", "DH", "SSGZ", "GQ", "GFZ", "FD", "GH", "FB", "GFXH"],
-    "北京": ["S2", "FZX", "HMX", "TMX", "HXX", "R1"],
+    "北京": ["S2", "FZX", "HMX", "TMX", "R1"],
     "上海": ["JSR"],
 }
 

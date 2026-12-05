@@ -151,6 +151,14 @@ const TILES  = new URL('../../app/src/tiles/', document.baseURI).href;
 const MAP_DIR = new URL('map/', ASSETS).href;
 
 const CITY_FILES = [
+  { key: '上海', file: '上海地铁.json' },
+  { key: '徐州', file: '徐州地铁.json' },
+  { key: '南京', file: '南京地铁.json' },
+  { key: '成都', file: '成都地铁.json' },
+  { key: '重庆', file: '重庆地铁.json' },
+  { key: '郑州', file: '郑州地铁.json' },
+  { key: '天津', file: '天津地铁.json' },
+  { key: '苏州', file: '苏州地铁.json' },
   { key: '深圳', file: '深圳地铁.json' },
   { key: '广州', file: '广州地铁.json' },
   { key: '北京', file: '北京地铁.json' },
@@ -236,9 +244,6 @@ async function boot() {
   loadCss(new URL('map.css', ASSETS).href);
   await loadScript(new URL('d3.min.js', ASSETS).href);
   await loadScript(new URL('map.js', ASSETS).href);
-  // history.js 必须在 map.js 之后加载：它要调 map.js 里的 drawMap，
-  // 并补上 historyUpdateEntry() 等函数——map.js 的 loadDataFromAndroid 会直接调用它们。
-  await loadScript(new URL('history.js', ASSETS).href);
   ready = true;
   buildCityOptions();
   // URL 参数（给自动截图用，见 README）：

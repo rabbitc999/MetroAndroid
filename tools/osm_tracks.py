@@ -83,10 +83,20 @@ APP_DIR = os.path.join(HERE, "..", "app", "src", "main", "assets", "map")
 OSM_FILE = {
     "上海": "G:/上海地铁~江苏地铁.json", "北京": "G:/北京地铁.json",
     "广州": "G:/广州地铁.json", "深圳": "G:/深圳地铁.json", "合肥": "G:/合肥地铁.json",
+    "南京": "G:/上海地铁~江苏地铁.json", "徐州": "G:/上海地铁~江苏地铁.json",
+    "成都": "G:/成都地铁.json", "重庆": "G:/重庆地铁.json",
+    "郑州": "G:/郑州地铁_geom_full.json",
+    "天津": "G:/天津地铁_geom_full.json",
+    "苏州": "G:/苏州地铁_geom_full.json",
 }
 NET = {"上海": ["上海地铁", "上海市域", "上海磁浮", "松江有轨电车"], "北京": ["北京地铁", "北京市郊铁路"],
        "广州": ["广州地铁", "佛山地铁"], "深圳": ["深圳地铁", "东莞轨道交通", "深圳有轨电车"],
-       "合肥": ["合肥轨道交通"]}
+       "合肥": ["合肥轨道交通"], "南京": ["南京地铁", "南京有轨电车"],
+       "徐州": ["徐州地铁"], "成都": ["成都地铁"],
+       "重庆": ["重庆轨道交通", "重庆市郊铁路"],
+       "郑州": ["郑州地铁", "河南郑许轨道"],
+       "天津": ["天津地铁"],
+       "苏州": ["苏州轨道交通"]}
 # 城际/市郊走 `waypoints` 手绘折线，不建线级轨道（折线模式会和 track 打架）。
 SKIP_LINES = {
     "深圳": {"SS", "SSJQ", "SD", "SD2", "SH", "ZZ"},
@@ -96,10 +106,17 @@ SKIP_LINES = {
     "广州": {"DH", "SSGZ", "GQ", "GFZ", "FD", "GFXH", "G28"},
 }
 URBAN = ("subway", "light_rail", "tram", "monorail", "metro")
-# 城际/快线有些是 route=railway（怀兴城际）、route=subway（京雄快线），
+# 有些 relation 的交路口径和 App 不一样，**只能当合成源，不能进候选**：
+# 苏州 4 号线的「木里 ↔ 龙道浜」把主线（龙道浜—红庄）与支线（红庄—木里）
+# 串成一条，选中它会让 SZ4 的支线轨道把整段干线再画一遍（轨道总长 71 km，
+# 干线重影）。支线的真实线位用合成出来的「红庄 ↔ 木里」那条 relation。
+SKIP_RELS = {
+    "苏州": {8439220, 8439221},
+}# 城际/快线有些是 route=railway（京雄城际）、route=subway（京雄快线），
 # 名字明确时也收进来。
-EXTRA_REL_NAMES = ("怀兴城际线", "北京雄安R1线", "京雄快线")
-EXTRA_REL_LINE = {"HXX": "怀兴城际线", "R1": "北京雄安R1线"}
+EXTRA_REL_NAMES = ("北京雄安R1线", "京雄快线")
+EXTRA_REL_LINE = {"R1": "北京雄安R1线",
+                  "CDS3": "成都市域铁路S3资阳线: 资阳北站 → 福田"}
 GAP_KM = 0.6          # way 断口判定
 RDP_EPS_M = 6.0       # 抽稀容差（米）
 CHAIKIN = 2           # 平滑轮数
@@ -613,7 +630,7 @@ def load_osm(path):
 
 # 未开通线路的线位在 OSM 里不是 route relation，而是**带线路名的
 # railway=construction way**（2026-12 的北京截图里 22/28/M101/1 支线/3 号线/
-# 大兴机场线北延/怀兴/京雄快线都有）。名字和 App 线 id 的对照写在这里。
+# 大兴机场线北延/京雄快线都有）。名字和 App 线 id 的对照写在这里。
 CONSTRUCTION_ALIASES = {
     "B22": ["北京地铁22号线"],
     "B28": ["北京地铁28号线"],
@@ -1159,7 +1176,7 @@ def build_line_geometry(app_line, dirs, rels, ways, way_by_id, stations,
         names = d["names"]
         # 未来方向只有在 OSM 里找到实体线位（施工 way）时才出 spans；
         # 没有实体轨道的规划方向继续跳过，免得区间高亮画到主线上。
-        # 有实体 relation 的线（怀兴/京雄快线在建但已入 OSM）即使未来方向也出 spans；
+        # 有实体 relation 的线（京雄快线在建但已入 OSM）即使未来方向也出 spans；
         # 只有「纯规划、OSM 无实体轨道」的方向才跳过。
         if d.get("future") and not has_future_track and not rels:
             dir_report.append((d.get("id"), None, 0, 0.0, "规划方向，OSM 无实体轨道"))
@@ -1388,7 +1405,10 @@ def main():
     # 以前靠「名字以城市开头」兜底，结果「有轨电车 亦庄T1线」被漏掉。
     prefixes = NET[args.city]
     rels = []
+    skip = SKIP_RELS.get(args.city, set())
     for r in osm_rels:
+        if r["id"] in skip:
+            continue
         t = r.get("tags") or {}
         net = t.get("network") or ""
         route = t.get("route")

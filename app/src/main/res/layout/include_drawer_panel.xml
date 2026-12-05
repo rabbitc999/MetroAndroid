@@ -236,35 +236,6 @@
                         android:contentDescription="" />
                 </LinearLayout>
 
-                <LinearLayout
-                    android:id="@+id/historyMapBtn"
-                    style="@style/QqDrawerRow">
-
-                    <ImageView
-                        android:layout_width="@dimen/row_icon_size"
-                        android:layout_height="@dimen/row_icon_size"
-                        android:background="@drawable/bg_drawer_row_icon"
-                        android:padding="5dp"
-                        android:src="@drawable/ic_clock"
-                        app:tint="@color/qq_blue_dark"
-                        android:contentDescription="" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="@dimen/head_gap"
-                        android:text="历史地图"
-                        android:textSize="14sp"
-                        android:textColor="@color/qq_text" />
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:src="@drawable/ic_chevron_right"
-                        android:contentDescription="" />
-                </LinearLayout>
-
             <LinearLayout
                 android:id="@+id/checkInBtn"
                 style="@style/QqDrawerRow">

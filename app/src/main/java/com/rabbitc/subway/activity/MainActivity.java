@@ -615,9 +615,6 @@ public class MainActivity extends AppCompatActivity {
 
         customWeightButton.setOnClickListener(v -> showCustomWeightDialog());
         setDrawerAction(jdAssistantBtn, v -> startActivity(new Intent(MainActivity.this, JdListActivity.class)));
-        // 历史地图：拖时间轴看线网逐年生长（doc/09），只对有 history 数据的城市有内容
-        setDrawerAction(findViewById(R.id.historyMapBtn),
-                v -> startActivity(new Intent(MainActivity.this, HistoryActivity.class)));
 
         // 菜单仅通过右滑打开（见 AGENTS.md），标题与按钮不再绑定开合菜单
 

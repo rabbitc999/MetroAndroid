@@ -10,7 +10,7 @@
   * 珠三角城际        国家发改委规则：公布票价 0.66 元/公里，不足 9 km 按 5 元起步；
                       同系统内连续乘车合并，跨系统各自收一次起步价
   * 北京市郊铁路      与城市轨道同一张阶梯表，但**各线单独计价**（不与地铁合并）
-  * 国铁城际（怀兴/京雄）400 km/h 动车组二等座 ≈ 0.45 元/公里
+  * 国铁城际（京雄这类）400 km/h 动车组二等座 ≈ 0.45 元/公里
   * 有轨电车/云巴      单一票价 2 元（北京西郊线/亦庄T1 是 3 元起、超 6 km 4 元）
 
 以前这些全靠 price.specialLines 一条条硬编码，只能表达「这条线多少钱」，
@@ -41,7 +41,7 @@ INTERCITY = {"id": "intercity", "name": "城际铁路", "mode": "perKm",
              "note": "广东城际公布票价 0.66 元/公里，不足 9 公里按 5 元起步；"
                      "同系统内连续乘车合并，跨系统分开计费"}
 
-# 国铁城际（怀兴/京雄这类 350~400 km/h 动车组）
+# 国铁城际（京雄这类 350~400 km/h 动车组）
 RAIL = {"id": "rail", "name": "国铁城际", "mode": "perKm",
         "baseFare": 0, "ratePerKm": 0.45, "minFare": 5, "roundTo": 0,
         "combine": True,
@@ -90,7 +90,7 @@ CITY_SYSTEMS = {
 
 LINE_SYSTEMS = {
     "北京地铁.json": {"S2": "suburban", "FZX": "suburban", "HMX": "suburban",
-                      "TMX": "suburban", "HXX": "rail", "R1": "rail",
+                      "TMX": "suburban", "R1": "rail",
                       "XJ": "tram", "YT1": "tram"},
     "上海地铁.json": {"JSR": "suburban", "SJT1": "tram", "SJT2": "tram"},
     "广州地铁.json": {"SSGZ": "intercity", "GFZ": "intercity",

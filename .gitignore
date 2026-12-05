@@ -48,3 +48,8 @@ desktop.ini
 
 # 会话/工具本地状态
 .workbuddy/
+
+# 数据生成过程的临时缓存与删除前备份（不入库）
+.tmp_*/
+.tmp_*
+.history_removal_backup_*/

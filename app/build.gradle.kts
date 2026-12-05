@@ -13,31 +13,30 @@ android {
         applicationId = "com.rabbitc.subway"
         minSdk = 31
         targetSdk = 35
-        versionCode = 255
-        versionName = "1.2.10"
+        versionCode = 256
+        versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     flavorDimensions += listOf("edition")
     productFlavors {
-        // full：五城数据 + 离线底图瓦片 + ML Kit 中文 OCR（约 81 MB）
+        // full：全量线网数据 + ML Kit 中文 OCR
         create("full") {
             dimension = "edition"
             versionNameSuffix = "-full"
         }
-        // lite：去 OCR，保留底图（约 37 MB）
+        // lite：去 OCR，只剩线网数据
         create("lite") {
             dimension = "edition"
             versionNameSuffix = "-lite"
         }
-        // tiny：再去底图瓦片，还剩线路数据本身（约 8 MB）
+        // tiny：复用 lite 实现，最小包
         create("tiny") {
             dimension = "edition"
             versionNameSuffix = "-tiny"
         }
-        // ocr：要 OCR 不要底图瓦片。给「只想拍 JD 截图解析、不在乎离线地图」的人用，
-        // 比 full 少 30 MB 瓦片；数据（五城 JSON）仍然完整，地图退化成空白底。
+        // ocr：要 OCR 的最小包。给「只想拍 JD 截图解析、不在乎离线地图」的人用
         create("ocr") {
             dimension = "edition"
             versionNameSuffix = "-ocr"
@@ -45,18 +44,12 @@ android {
     }
 
     sourceSets {
-        // 底图瓦片有 30 MB、2495 个文件，放在 src/tiles 而不是 main/assets：
-        // 只有 full / lite 把它当资源目录，tiny 因此天然不带瓦片。
-        // 运行时靠 map.js 的兜底发现「JSON 写着 basemap 但没有图」，自动关底图。
-        getByName("full").assets.srcDir("src/tiles")
-        getByName("lite").assets.srcDir("src/tiles")
         // tiny 复用 lite 的无 OCR 实现与资源，不复制第二份
         getByName("tiny") {
             java.srcDirs("src/tiny/java", "src/lite/java")
             res.srcDirs("src/tiny/res", "src/lite/res")
         }
-        // ocr 直接复用 full 的 JdOcrProvider（那里面才是 ML Kit 调用），
-        // 但**不**引入 src/tiles，所以底图瓦片不会被塞进包里
+        // ocr 直接复用 full 的 JdOcrProvider（那里面才是 ML Kit 调用）
         getByName("ocr") {
             java.srcDirs("src/full/java")
         }

@@ -29,7 +29,8 @@
 3. 底图 dir 是 ../netmap/…，相对 assets/map/ 解析，
    浏览器里要重指到 app/src/tiles/netmap/。
 
-map.js / map.css / d3.min.js / history.js 全部按原样加载，一行没改。
+map.js / map.css / d3.min.js 全部按原样加载，一行没改。
+（历史线网功能已移除，原先的 history.js 不再加载。）
 所以这里看到的效果 = 手机上看到的效果。
 
 两个实现坑（改这个文件时注意）

@@ -21,7 +21,6 @@ import com.rabbitc.subway.activity.CityInfoActivity;
 import com.rabbitc.subway.activity.CoverageActivity;
 import com.rabbitc.subway.activity.EditProfileActivity;
 import com.rabbitc.subway.activity.FavoriteRoutesActivity;
-import com.rabbitc.subway.activity.HistoryActivity;
 import com.rabbitc.subway.activity.JdListActivity;
 import com.rabbitc.subway.activity.MapManageActivity;
 import com.rabbitc.subway.activity.MapViewActivity;
@@ -79,7 +78,6 @@ public final class AppDrawer {
         bindRow(activity, R.id.syncBtn, SyncActivity.class);
         bindRow(activity, R.id.checkInBtn, CheckInActivity.class);
         bindRow(activity, R.id.tripHistoryBtn, TripHistoryActivity.class);
-        bindRow(activity, R.id.historyMapBtn, HistoryActivity.class);
         bindRow(activity, R.id.jdAssistantBtn, JdListActivity.class);
         bindRow(activity, R.id.favoriteBtn, FavoriteRoutesActivity.class);
         bindRow(activity, R.id.stationDetectorBtn, StationDetectorActivity.class);

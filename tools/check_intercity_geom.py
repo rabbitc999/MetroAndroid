@@ -25,7 +25,7 @@ REGION_OF_CITY = {"深圳": "sz", "广州": "gz", "北京": "bj", "上海": "sh"
 NEW_LINES = {
     "深圳": ["SS", "SSJQ", "SD", "SD2", "SH", "ZZ", "DG1", "DG2"],
     "广州": ["G26", "DH", "SSGZ", "GQ", "GFZ", "FD", "GH", "FB", "GFXH"],
-    "北京": ["S2", "FZX", "HMX", "TMX", "HXX", "R1"],
+    "北京": ["S2", "FZX", "HMX", "TMX", "R1"],
     "上海": ["JSR"],
 }
 # 人工定死的坐标：--fix 一律跳过，报告里也标出来。

@@ -27,27 +27,25 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 
 ## 0.5 当前状态与待办（交接时先看这段）
 
-**已发布**：v1.1.4（`versionCode 244`，GitHub tag `v1.1.4`），四包齐全（full 80.3 / lite 37.1 / tiny 12.9 / ocr 56.1 MB）。
+**已发布**：以 git tag 为准（最新 `v1.2.10`，`versionCode 255`）。本文件头部的旧版号是历史遗留，发版时按 §9 更新。
 
-**当前状态**：`master` 与 tag `v1.1.4` 一致，没有待发批次。1.1.4 的改动：
+**当前状态（2026-12-05）**：工作区有一批**未提交**改动，两大块：
 
-| 内容 | 说明 |
+| 块 | 内容 |
 |:--|:--|
-| 简历定制发 JD 原文 | 见 §11.2，改动在 `ResumeTailor` / `JdPipeline.tailoredResume` |
-| 项目最多 4 个 | 提示词默认值从「1~3 个」改「最多 4 个」，见 §11.3 |
-| 老用户提示词迁移 | 见 §11.3 的「templates.json 钉死旧默认」坑 |
-| 东莞线名去前缀 | `DG1/DG2` 的 `name` 由「东莞1号线」改「1号线」，`city` 不动 |
+| 新增 7 城线网 | 南京 / 徐州 / 成都 / 重庆 / 郑州 / 天津 / 苏州 的 `assets/map/*.json`（均带 OSM 线级 `geometry`），`DataLoader.CITY_DIR_KEYS` 同步；上海/北京/广州/深圳/合肥原有 5 城不变，共 **12 城**。新城市无 `history` 时间轴（App 会自动隐藏历史地图按钮）。 |
+| **移除历史线网地图 + 离线瓦片底图** | 见下方「本次移除」表。 |
 
-**发 1.1.3 / 1.1.4 时做过的验证**（下次发版照抄）：
+**本次移除（2026-12-05，用户要求）**：
+- **历史线网地图功能整条下线**：删 `HistoryActivity` / `TimelineView` / `activity_history.xml` / `history.js`，删抽屉入口 `historyMapBtn`、地图页 `btnHistoryMap`、Manifest 登记；`map.js` 顶部留了一组恒 false 的兼容占位变量（`historyMode` 等）让残留分支走正常路径。**历史行程 `TripHistory`（用户坐车记录）保留**，别混。
+- **所有 12 城 JSON 的 `history` 字段删除**（字节级删除，其余字节不变）；老城市的史料 CSV（`tools/history/`）仍在，但已无人消费。
+- **离线瓦片底图功能删除**：`src/tiles/` 空目录删除、build.gradle 的瓦片 `assets.srcDir` 删除、`map.js` 的 basemap 渲染层/GCJ 校正/底图开关删除、`map.html`/`map.css` 的底图开关删除、`SubwayMapView` 的 `resolveMapBaseUrl` 删除。
+- **`.bmetro` 包格式简化为 gzip 压缩的线网 JSON**：删 `MapBundle.java` 和 `MapBundleTest.java`，格式识别/读写内联到 `DataLoader`（`Kind`/`kindOf`/`readMapJsonFromBytes`）；导出写 gzip，导入读 gzip/纯 JSON；**不再有 zip/basemap**。
+- 备份在 `.history_removal_backup_20261205/`（含删除前的全部文件），确认无误后可删。
 
-1. `python tools/route_planner.py 深圳 福田口岸 双拥街` → 23 站 / 27.8 km / 58.9 分；
-2. 装机看**城市详情页**（计价系统区块）与**模板与规则 → 简历提示词**（新提示词文本）截图；
-3. `./gradlew :app:testFullDebugUnitTest` → 100 项全过（其中 2 项要 `DEEPSEEK_API_KEY`，没 key 时 skip）；
-4. 解 APK 核对：`assets/netmap/` 只有 guangzhou 1439 / shanghai 827 / shenzhen 589；`aapt2 dump badging` 版本号对得上。
+**验证（本次已跑）**：单测 **107 项 0 失败**（删了 MapBundleTest 的 5 项）、四 flavor `assemble*Debug` 全过、APK 内 0 个瓦片条目 + 12 个城市 JSON、`unify_maps --check` 全绿、深圳基线 23 站 / 58.9 分不变。
 
-**下一位要做的事**：`master` 是干净的，有活直接开工；发下一版前按 §9 升到 **1.1.5 / versionCode 245**。
-
-**别踩的坑（本次新增）**：北京瓦片删掉后，`files/maps/` 里可能还留着旧的北京 JSON 副本——`DataLoader` 会比较长度，不一致就丢旧副本重新拷，所以升级后自动生效，不用手动清。
+**下一位要做的事**：这批改动**未提交**，确认后按 §9 发版（当前 versionCode 255 / 1.2.10，下一版 256 / 1.2.11）。装机时需重点看地图页正常渲染（历史/底图按钮都不该出现）。
 
 ### 🟢 进行中：OSM 线级轨道图（§13）
 
@@ -73,13 +71,13 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 
 - 包名 `com.rabbitc.subway`，Android 地铁浏览与路径规划 App，是 Metro Editor 的**纯消费端**：只读地图数据，不做编辑。
 - `minSdk 31 / target 35 / AGP 8.8.0 / Java 11 + 少量 Kotlin`，单模块 `:app`，四个 flavor：`full`（五城数据 + 离线底图 + OCR，约 80 MB）/ `lite`（去 OCR，约 37 MB）/ `tiny`（再去底图，约 13 MB）/ `ocr`（1.1.0 新增：要 OCR、不要底图瓦片，约 56 MB，复用 `src/full/java` 的 `JdOcrProvider` 但不挂 `src/tiles`）。底图瓦片放 `src/tiles`，只有 full/lite 当资源目录，tiny/ocr 天然不带。**北京已无底图**（§10.1），只剩深圳/广州/上海三城瓦片。
-- 内置**五城**：北京 / 上海 / 广州 / 深圳 / 合肥（`assets/map/*.json`）。README 里「四城」是加合肥之前的旧说法，别被带偏。
+- 内置城市：北京 / 上海 / 广州 / 深圳 / 合肥 / 南京 / 徐州 / 成都 / 重庆 / 郑州 / 天津 / 苏州（`assets/map/*.json`）。README 里「四城/五城」是早期口径，别被带偏。
 - 但 1.0.7 起**一个 JSON 里可能装多个城市**（都靠 `stations[].city` / `lines[].city` 区分，根级 `other_cities` 登记客场城市）：
   | 文件 | 装了什么 | key_city |
   |:--|:--|:--|
   | `深圳地铁.json` | 深圳地铁 + 东莞地铁 1/2 号线 + 6 条城际（穗深/机前/深大/深大大亚湾/深惠/深广中轴） | 深圳 |
   | `广州地铁.json` | 广州地铁 + 佛山/中山部分线 + 6 条城际（东环/穗深穗段/广清/广佛肇/佛莞/广佛西环）+ 26 号线 | 广州 |
-  | `北京地铁.json` | 北京地铁 + 市郊铁路 S2/副中心线/怀密/通密 + 怀兴城际 + 京雄 R1 | 北京 |
+  | `北京地铁.json` | 北京地铁 + 市郊铁路 S2/副中心线/怀密/通密 + 京雄 R1 | 北京 |
 - ⚠️ **站名在一个文件里是全局唯一键**（建图节点、换乘边、Android 侧 `stations` 字典都按站名索引），跨城重名必须消歧，见 §4.11。
 - **坐标系**：JSON 里全是 **WGS-84**；高德离线底图瓦片是 **GCJ-02**，`map.js` 的 `basemapGcjToWgs` 在渲染时按点换算。往 JSON 里写坐标前先想清楚来源是哪套坐标系。
 - 数据结构：一城一个 JSON。`stations[]`（坐标 + 所属线路）+ `lines{}.direction[].station[]`（站序 + 区间距离）+ `transfers[]` / `virtual_transfers[]` + `history`（时间轴 ops）+ `basemap`（底图 bbox）。字段含义见 `doc/02`。
@@ -153,7 +151,7 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 | `intercity` | 广东城际 8 条、深大/深惠/深广中轴 | 公布票价 **0.66 元/km**，不足 9 km 收 5 元 | true |
 | `suburban` | 北京市郊 4 条 / 金山铁路 | 北京：6 km 内 3 元→32 km 6 元，之后每 1 元 20 km，**各线单独计价**；上海：3 元起 + 0.125 元/km | 北京 false / 上海 true |
 | `tram` | 8 条有轨电车 + 云巴 | 2 元一票制；北京西郊线/亦庄T1 是 3 元起、6 km 以上 4 元 | false |
-| `rail` | 怀兴城际、京雄城际 R1 | 国铁动车组 ≈ 0.45 元/km | true |
+| `rail` | 京雄城际 R1 | 国铁动车组 ≈ 0.45 元/km | true |
 
 - 线路用 `lines[].fare_system` 挂系统，缺省 `metro`。`price.systems[]` 定参数，`price.mergeAcrossSystems`（默认 false）控制跨系统是否合并——**默认各自收一次起步价**。
 - 这是必须的：深圳福田→长安 43.1 km，合并算地铁 8 元，分开算才是「地铁 7 元 + 城际 9 元 = 16 元」。
@@ -195,11 +193,10 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 - **深圳 22 号线一期**：柠檬黄 Pantone 107C ≈ `#FCD425`、34.2km/21 站（上沙→黎光）。
 - 规划线一律**仿北京 B22 模板**：direction 全 `is_future`、无 history ops、`history.canon` 挂方向 id。
 
-### 4.10 `history` 是脚本生成的，别手改
-- **北京**：`tools/history/北京.events.csv` 人工维护 → `apply_history.py` 校验/排序/写入 `history`（只写 `ops` + `lines` + `canon`，快照不落盘，运行时由 `map.js` 的 `derive(date)` 推导）。
-- **其余四城**：`build_city_history.py <城市>` 抓维基各线路条目的车站开通日期表生成；人工修正写 `<城市>.overrides.csv`（列 `line,station,date`），**重跑脚本时优先生效**。`--check` 只校验不写盘。
-- 配套：`gen_events.py`（事件对账）、`verify_history.py`（终态验证）。
-- 所以遇到「历史时间轴不对」，先查 csv/overrides，别直接改 JSON 里的 `history`——下次重跑就没了。
+### 4.10 历史线网时间轴：已移除（2026-12-05）
+- 所有城市 JSON 的 `history` 字段已删，App 侧历史线网地图功能（`HistoryActivity` / `TimelineView` / `history.js`）已整条下线。地图页不再有「历史」按钮，抽屉不再有「历史地图」入口。
+- `tools/history/` 下的史料 CSV 和 `apply_history.py` / `build_city_history.py` 等脚本**还留着**，但已无人消费；如确认不再需要可整体清理。
+- ⚠️ 别和「历史行程」（`TripHistory`，用户坐车记录）混——后者仍是活跃功能。
 
 ---
 
@@ -452,7 +449,8 @@ export JAVA_HOME="/c/Program Files/Java/jdk-22"      # 指根目录，不是 bin
 ./gradlew assembleFullRelease assembleLiteRelease assembleTinyRelease assembleOcrRelease
 ```
 - **不要再用 `assembleLiteDebug` 做日常验证**（lite 已于 2026-12-02 停止出包）。lite 的 flavor 代码**保留不删**——`AppDrawer`/`MainActivity` 仍引用 `R.bool.show_editor_entries`，删了会编译失败。但 **release 四包都要发**（1.1.0 起 full+lite+tiny+ocr）。
-- OCR 版要点：`ocrImplementation(libs.mlkit.text.chinese)` 必须单独加，`getByName("ocr").java.srcDirs("src/full/java")` 复用实现；**不能**给它 `assets.srcDir("src/tiles")`，否则就退化成 full 了。
+- OCR 版要点：`ocrImplementation(libs.mlkit.text.chinese)` 必须单独加，`getByName("ocr").java.srcDirs("src/full/java")` 复用实现。
+- **瓦片底图已移除**（2026-12-05）：full/lite/tiny/ocr 不再有瓦片差异，full/ocr ≈ 69 MB（带 OCR 模型）、lite/tiny ≈ 25 MB。`src/tiles/` 已删，别再加回 `assets.srcDir("src/tiles")`。
 - 纯口径改动建议把**两种模式都过一遍**；截图/dump 落 `tools/out/`（已 gitignore），`uiautomator dump` + 正则取 `bounds` 定位控件。
 - 站点资料链接由 `tools/add_station_links.py` 维护（百度百科走卡片接口、维基走 MediaWiki API 并校验城市）：`--check` 校验失效、`--cached-only` 离线复用缓存。百度词条页直连返回 403，不要用 HTTP 状态码判活。
 
@@ -490,16 +488,10 @@ git tag v1.1.4 <发版提交> && git push origin v1.1.4
 
 ## 10. 待清理与已知遗留
 
-### 10.1 底图覆盖（深圳/广州/上海三城；北京已无底图）
-| 城市 | `basemap.bbox` | 瓦片数 | 说明 |
-|:--|:--|--:|:--|
-| 深圳 | `113.53, 22.44, 114.57, 23.12` | 589 | 1.0.7 从 `113.75,22.46,114.42,22.82` 扩出来，覆盖东莞全境 + 惠州大亚湾 |
-| 广州 | `112.42, 22.49, 113.84, 23.71` | 1439 | 1.0.8 西界 112.85→112.42，覆盖广佛肇城际的肇庆/端州/鼎湖（+531 片 / 3.1 MB） |
-| 上海 | `120.94, 30.66, 121.94, 31.55` | 827 | 1.0.8 南界 30.90→30.66（金山铁路金山卫 30.73）、北界 31.42→31.55（+476 片 / 3.2 MB） |
-| 北京 | 无底图 | — | **1.1.3 起删除**（曾经 906 片 / 8.7 MB，`basemap` 字段一并删除，map.js 不再发瓦片请求）。市郊铁路超出很多（S2 沙城 40.69 / 京雄 R1 雄安 39.04 / 怀密线古北口），要覆盖得放到 `115.50~117.20, 39.00~40.70`，+2000 片 / +36 MB，不做 |
-| 合肥 | 无底图 | — | — |
-
-超界站**不是画不出来**，是画在空白背景上（线路、站点、里程、时间都正常），跟 1.0.6 的梅塘同一种表现。
+### 10.1 离线瓦片底图：已移除（2026-12-05）
+- `src/tiles/` 目录、build.gradle 的瓦片 `assets.srcDir`、`map.js` 的 basemap 渲染层/GCJ 校正/底图开关、`.bmetro` 包里的 basemap 全部删除。地图现在是**空白底 + 线网**（`background` 水系/绿地若 JSON 有仍会画）。
+- 取景语义统一为 contain（整张线网装进视野，不裁站）。
+- 用户设备 `files/netmap/` 下可能残留旧瓦片目录，App 不再读取，可忽略（想清就手动删）。
 
 ### 10.2 出瓦片的两个坑（`tools/fetch_tiles.py`）
 - **skip 只认 `.png`**：`fetch_one()` 判重看的是 `src["ext"]`（amap 是 png），已经转成 `.webp` 的旧瓦片不会被识别，重跑会**全量重下**。想让脚本跳过就得把旧瓦片以 `.png` 名义放进去（或者接受重下，498 片约 30 秒）。
@@ -588,6 +580,8 @@ git tag v1.1.4 <发版提交> && git push origin v1.1.4
 | 12-04 | AT | **深圳线网接入 OSM 线级轨道图**：27 条线写回 `geometry`（28 条轨道 / 1364 个 span / 12816 个顶点），东莞 1/2 号线一并接入（`NET` 补 `东莞轨道交通`）；`--fix-stations` 修正 109 个站坐标、补 139 条 `platform_coords`；6 条城际按 `SKIP_LINES` 跳过、继续走 `waypoints`，坪山云巴 OSM 无数据保持无 geometry；`osm_tracks.py` 四处修正：① 每个 relation 内部**先 link 再跨 relation 去重**（7/9 号线末端断段不再被当重影删掉，57.8 km 假双线→32.3 km）；② `dedupe_chains` 补 `_far_end()`，区分「真 Y 形分叉」与「同线双方向局部偏移」；③ `construction_chains` 先展开环线+去重，`closed_loop` 不切往返（15 号线 31.5 km 闭合环）；④ `_same_corridor` 要求重合 ≥1.5 km，折角续接能缝上（19 号线）；`tools/fix_tram_coords.py` 泛化到 `--city`，回算龙华有轨电车 12 个 GCJ-02 站；`unify_maps --check` 全绿、单测通过、预览与模拟器截图验收 |
 | 12-04 | AU | **广州线网接入 OSM 线级轨道图**：27 条线写回 `geometry`（32 条轨道 / 1374 个 span / 14916 个顶点），佛山 2/3/4/11 号线一并接入（`NET` 补 `佛山地铁`）；`--fix-stations` 修正 140 个站坐标、补 140 条 `platform_coords`；城际 + 28 号线按 `SKIP_LINES` 跳过（广州东环城际 `geometry:"polyline"` 保持折线模式），26 号线 OSM 无线位保持无 geometry；新增施工线位别名 G8/G12/G13/G18/G22/G24/F4/F11（13 号线 34.3→60.0、18 号线 58.7→124.7、12 号线 26.5→36.7、G24 从无到 31.4 km）；`tools/fix_tram_coords.py --city 广州` 回算海珠/黄埔 3 条有轨电车 24 个 GCJ-02 站；`unify_maps --check` 全绿、单测通过、预览截图验收 |
 | 12-04 | AV | **删除广州「芳白城际」FB 与「广花城际」GH**（按用户要求下线两条规划城际）：删除 `lines.FB`/`lines.GH`、17 个站的 `stations[].lines[]` 里 FB/GH 条目、`history.canon` 的对应键；站名全部与其他线路共用，**没有产生孤立站点**；换乘表/`history.ops`/`virtual_transfers` 经核对无引用；`SKIP_LINES["广州"]` 同步移除 GH/FB；⚠️ 运营公司分工**不在 JSON 里**，而在 `tools/unify_maps.py` 的 `OPERATORS["广州"]`（GZCJ 的 `Lines`），漏改会让 `unify_maps --check` 报「引用了不存在的线路」；广州线数 37→35、方向 92→88 |
+| 12-05 | AW | **新增 7 城线网**（南京 15 / 徐州 4 / 成都 17 / 重庆 13 / 郑州 13 / 天津 13 / 苏州 9 条线，均带 OSM 线级 `geometry`），内置城市 5→12；`DataLoader.CITY_DIR_KEYS` 同步；天津 OSM 骨架重抓（站名挂 `railway=stop`+`subway=yes`）、苏州 5 条合成 relation（`synth=suzhou` 标签，勿用 id 区间判断）。新城市无 `history`。 |
+| 12-05 | AX | **移除历史线网地图 + 离线瓦片底图**（用户要求）：① 12 城 JSON 的 `history` 字段字节级删除；② 删 `HistoryActivity`/`TimelineView`/`activity_history.xml`/`history.js` + 抽屉与地图页入口 + Manifest 登记，`map.js` 顶部留恒 false 兼容桩（**历史行程 `TripHistory` 保留**）；③ 删 `src/tiles/`、build.gradle 瓦片 srcDir、`map.js` basemap 渲染层/GCJ/底图开关、`map.html`/`map.css` 对应 UI、`SubwayMapView.resolveMapBaseUrl`，取景统一 contain；④ **`.bmetro` 改为 gzip 压缩的线网 JSON**（删 `MapBundle.java`/`MapBundleTest.java`，格式识别内联 `DataLoader`），不再有 zip/basemap。备份 `.history_removal_backup_20261205/`。验证：单测 107 项 0 失败、四 flavor 构建通过、APK 0 瓦片条目 + 12 城 JSON、`unify_maps --check` 全绿、深圳基线不变。 |
 
 ---
 
@@ -618,6 +612,9 @@ git tag v1.1.4 <发版提交> && git push origin v1.1.4
 | 项 | 说明 |
 |:--|:--|
 | OSM 原始文件 | `G:/` 下 13 个（上海+江苏、北京、南京、合肥、深圳、广州、哈尔滨、徐州、天津、西安、郑州、重庆、成都）。北京 = `G:/北京地铁.json` |
+| 天津 | `G:/天津地铁.json` 同郑州：只有 relation 骨架，且 `role=stop` 节点全无坐标。已重抓成 **`G:/天津地铁_geom_full.json`**（28 relation + 784 节点）。天津的车站名大量挂在 `railway=stop` + `subway=yes` 的停车点节点上，只认 `railway=station` 会漏一半站 |
+| 苏州 | 骨架 `.tmp_sz_skel.json` → **`G:/苏州地铁_geom_full.json`**（25 relation + 1031 节点），再由 `tools/synth_suzhou.py` 追加 5 条**合成 relation**（3/6/7/11 号线 + 4 号线支线）。合成元素打 `synth=suzhou` 标签，重跑时按标签清理 —— **不要用 id 区间判断**，真实 OSM 节点 id 已到 120 亿，任何手写阈值都会把真节点删掉 |
+| 郑州 | `G:/郑州地铁.json` 只有 relation 骨架（456 个 stop 里 411 个、119 条 way 全缺），已用 Overpass 按 relation id 重抓成 `G:/郑州地铁_geom.json`，再与带名车站节点 `G:/郑州地铁站.json` 合并成 **`G:/郑州地铁_geom_full.json`**（26 relation + 634 站节点）。郑州的 stop 节点**全都没有 name**，站坐标只能反过来取带名车站节点 |
 | 格式 | Overpass `out geom` 的**原始** JSON：`elements[]` = node / way / relation。不是 App 的地图格式，两者不通用 |
 | 重新抓取 | `tools/fetch_osm_area.py`（本次新建）。已验证抓回来的结果与 `G:/` 现有文件**逐元素一致**，可以放心重抓 |
 | OSM 里有的 | route relation（一个 relation = 一个方向）、stop 成员节点、way 成员内联几何 |
