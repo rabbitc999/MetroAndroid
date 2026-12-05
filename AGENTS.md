@@ -4,7 +4,7 @@
 >
 > - **想「改对东西」→ 读本文件**；想「搞懂系统怎么运转」→ 读 `doc/`（`doc/00-索引.md` 是入口，共 10 篇：6 篇知识库 + 3 篇方案）。
 > - 本文只写**判断依据和踩过的坑**，不重复 `doc/` 里的架构叙述。变更细节看 git 历史，本文末尾只留压缩表。
-> - **已发布版本 1.1.4**（`versionCode 244`，GitHub tag `v1.1.4`）。发下一版就是 **1.1.5 / versionCode 245**。
+> - **已发布版本 1.3.0**（`versionCode 256`，GitHub tag `v1.3.0`）。发下一版就是 **1.3.1 / versionCode 257**。
 > - **本仓库不止地铁**：还有一整套「求职助手」（`jd/` 包，Kotlin），改简历/JD/评分前先看 §11。
 
 ---
@@ -27,9 +27,9 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 
 ## 0.5 当前状态与待办（交接时先看这段）
 
-**已发布**：以 git tag 为准（最新 `v1.2.10`，`versionCode 255`）。本文件头部的旧版号是历史遗留，发版时按 §9 更新。
+**已发布**：v1.3.0（`versionCode 256`，GitHub tag `v1.3.0`），四包齐全。
 
-**当前状态（2026-12-05）**：工作区有一批**未提交**改动，两大块：
+**当前状态（2026-12-05）**：v1.3.0 已提交并强推（`b60b84c`），工作区干净。该批次两大块：
 
 | 块 | 内容 |
 |:--|:--|
@@ -45,7 +45,9 @@ adb install -r app/build/outputs/apk/full/debug/app-full-debug.apk
 
 **验证（本次已跑）**：单测 **107 项 0 失败**（删了 MapBundleTest 的 5 项）、四 flavor `assemble*Debug` 全过、APK 内 0 个瓦片条目 + 12 个城市 JSON、`unify_maps --check` 全绿、深圳基线 23 站 / 58.9 分不变。
 
-**下一位要做的事**：这批改动**未提交**，确认后按 §9 发版（当前 versionCode 255 / 1.2.10，下一版 256 / 1.2.11）。装机时需重点看地图页正常渲染（历史/底图按钮都不该出现）。
+**下一位要做的事**：`master` 干净，有活直接开工。当前 1.3.0 / versionCode 256，下一版 257 / 1.3.1。装机时需重点看地图页正常渲染（历史/底图按钮都不该出现）。
+
+**⚠️ 历史已重写（2026-12-05）**：为清除瓦片历史（4930 个对象 / 40 MB），用 `git-filter-repo --path app/src/tiles/ --invert-paths` 重写了全部 commit，并强推 master + 全部 17 个 tag。`.git` 从 138 MB 降到 58 MB。**任何协作者/其他 clone 都必须重新 clone**，旧 clone 无法再 push（历史分叉）。重写前完整备份在 `D:/Desktop/Workspace/MetroAndroid_PRE_1.3.0_BACKUP_20261205/`（8.9 GB，含旧历史）。
 
 ### 🟢 进行中：OSM 线级轨道图（§13）
 
