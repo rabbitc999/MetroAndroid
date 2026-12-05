@@ -185,6 +185,8 @@ def main():
     ap.add_argument("--replace", action="store_true")
     ap.add_argument("--near", type=float, default=0.0,
                     help="只保留离任一站 <=N km 的要素（0=不限，按 bbox 全收）")
+    ap.add_argument("--no-river", action="store_true",
+                    help="不采集河道线，只保留水域面（水库/湖/塘）")
     ap.add_argument("--dry", action="store_true")
     args = ap.parse_args()
 
@@ -258,25 +260,29 @@ def main():
                   where="fclass IN (%s)" % ",".join("'%s'" % f for f in GREEN_FCLASS))
 
     rows = kept = 0
-    for (blob,) in cur.execute("SELECT geom FROM %s WHERE fclass IN (%s)"
-                               % (WATERWAY_TABLE, ",".join("'%s'" % f for f in RIVER_FCLASS))):
-        rows += 1
-        hb = header_bbox(blob)
-        if hb and (hb[1] < x0 or hb[0] > x1 or hb[3] < y0 or hb[2] > y1):
-            continue
-        kind, lines = gpkg_geometry(blob)
-        if kind != "line":
-            continue
-        for pts in lines:
-            if not in_bbox(pts):
+    if args.no_river:
+        print("  %-30s 跳过（--no-river）" % WATERWAY_TABLE)
+    else:
+        for (blob,) in cur.execute(
+                "SELECT geom FROM %s WHERE fclass IN (%s)"
+                % (WATERWAY_TABLE, ",".join("'%s'" % f for f in RIVER_FCLASS))):
+            rows += 1
+            hb = header_bbox(blob)
+            if hb and (hb[1] < x0 or hb[0] > x1 or hb[3] < y0 or hb[2] > y1):
                 continue
-            if not near_station(pts):
+            kind, lines = gpkg_geometry(blob)
+            if kind != "line":
                 continue
-            simp = rdp(pts, args.eps * 1.5)
-            if len(simp) < 2:
-                continue
-            out["river"].append([[x, y] for x, y in thin(simp, MAX_PTS)])
-            kept += 1
+            for pts in lines:
+                if not in_bbox(pts):
+                    continue
+                if not near_station(pts):
+                    continue
+                simp = rdp(pts, args.eps * 1.5)
+                if len(simp) < 2:
+                    continue
+                out["river"].append([[x, y] for x, y in thin(simp, MAX_PTS)])
+                kept += 1
     print("  %-30s rows %7d kept %6d" % (WATERWAY_TABLE, rows, kept))
 
     for k in out:
