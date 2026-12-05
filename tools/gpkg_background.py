@@ -37,7 +37,7 @@ BUILDING_TABLE = "gis_osm_buildings_a_free"
 GREEN_FCLASS = ("forest", "park", "grass", "meadow", "recreation_ground",
                 "cemetery", "orchard", "vineyard", "village_green",
                 "heath", "scrub", "wetland")
-RIVER_FCLASS = ("river", "canal", "stream", "drain", "ditch")
+RIVER_FCLASS = ("river", "canal", "stream")
 
 MAX_PTS = 80
 MAX_BLD_PTS = 24
@@ -104,6 +104,18 @@ def gpkg_geometry(blob):
         lines = [it[1] for it in value if it[0] == "line"]
         return ("poly", polys) if polys else ("line", lines)
     return None, []
+
+
+def header_bbox(blob):
+    """GPKG 头里的包围盒（minx, maxx, miny, maxy）；没有则返回 None。"""
+    if not blob or len(blob) < 40 or blob[:2] != b"GP":
+        return None
+    env_code = (blob[3] >> 1) & 0x07
+    if env_code == 0:
+        return None
+    import struct as _s
+    v = _s.unpack_from("<4d", blob, 8)
+    return v
 
 
 # ---------------------------------------------------------------- 几何工具
@@ -219,6 +231,9 @@ def main():
         rows = kept = 0
         for (blob,) in cur.execute(sql):
             rows += 1
+            hb = header_bbox(blob)
+            if hb and (hb[1] < x0 or hb[0] > x1 or hb[3] < y0 or hb[2] > y1):
+                continue
             kind, polys = gpkg_geometry(blob)
             if kind != "poly":
                 continue
@@ -246,6 +261,9 @@ def main():
     for (blob,) in cur.execute("SELECT geom FROM %s WHERE fclass IN (%s)"
                                % (WATERWAY_TABLE, ",".join("'%s'" % f for f in RIVER_FCLASS))):
         rows += 1
+        hb = header_bbox(blob)
+        if hb and (hb[1] < x0 or hb[0] > x1 or hb[3] < y0 or hb[2] > y1):
+            continue
         kind, lines = gpkg_geometry(blob)
         if kind != "line":
             continue
