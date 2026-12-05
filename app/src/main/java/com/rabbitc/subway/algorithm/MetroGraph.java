@@ -877,9 +877,12 @@ public class MetroGraph {
             for (RouteSegment current : segments) {
                 if (!merged.isEmpty()) {
                     RouteSegment previous = merged.get(merged.size() - 1);
-                    if (previous.lineId.equals(current.lineId)
+                    if (!previous.isWalk && !current.isWalk
+                            && previous.lineId != null && current.lineId != null
+                            && previous.lineId.equals(current.lineId)
                             && !previous.isOutStationTransfer
                             && !current.isOutStationTransfer
+                            && previous.endStation != null
                             && previous.endStation.equals(current.startStation)) {
                         previous.endStation = current.endStation;
                         previous.stationCount += current.stationCount;

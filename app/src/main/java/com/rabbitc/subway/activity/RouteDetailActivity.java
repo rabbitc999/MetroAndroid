@@ -390,11 +390,16 @@ public class RouteDetailActivity extends BaseActivity {
         double transferTime = 0.0;
         if (lastSeg != null)
         {
-            transferTime = StationUtils.getTransferTime(
-                    seg.startStation,        // 换乘站（当前段的起点）
-                    lastSeg.dirKey,          // 上一方向
-                    seg.dirKey               // 当前方向
-            );
+            if (lastSeg.isWalk) {
+                // 上一段是站外步行段：换乘时间就是步行分钟数
+                transferTime = lastSeg.walkMinutes * 60.0;
+            } else {
+                transferTime = StationUtils.getTransferTime(
+                        seg.startStation,        // 换乘站（当前段的起点）
+                        lastSeg.dirKey,          // 上一方向
+                        seg.dirKey               // 当前方向
+                );
+            }
         }
         double minute = lastMinute + (transferTime / 60.0);
         return String.format("%.1f 分钟", minute);

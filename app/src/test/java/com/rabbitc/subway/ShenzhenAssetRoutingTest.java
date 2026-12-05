@@ -79,4 +79,26 @@ public class ShenzhenAssetRoutingTest {
         assertNotNull("梅塘 → 中大 应该有路径", r);
         assertTrue(r.path.size() >= 2);
     }
+
+    @Test
+    public void meitangToPingdiHasWalkSegment() throws Exception {
+        loadShenzhen();
+        MetroGraph graph = new MetroGraph();
+        graph.buildGraphs(cache.getMetroData(), cache.getKeyCity());
+        PathResult r = graph.findTransferPath("梅塘", "坪地六联",
+                new SearchWeight(0, 0, 0, 1, 0, 0));
+        assertNotNull(r);
+        assertTrue(r.path.size() > 2);
+        java.util.List<com.rabbitc.subway.data.RouteSegment> segs =
+                graph.getRouteSegments(r.path);
+        boolean walk = false;
+        for (com.rabbitc.subway.data.RouteSegment s : segs) {
+            if (s.isWalk) {
+                walk = true;
+                assertTrue(s.walkMinutes > 0);
+                assertNotNull(s.endStation);
+            }
+        }
+        assertTrue("梅塘 → 坪地六联 应包含站外步行段", walk);
+    }
 }

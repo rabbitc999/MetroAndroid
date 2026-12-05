@@ -141,7 +141,8 @@ public class RouteSegmentAdapter extends BaseAdapter {
             start.setText(seg.startStation);
             end.setText(seg.endStation);
             transferHint.setText("从" + seg.startStation + "出站步行 "
-                    + seg.walkMinutes + " 分钟到" + seg.endStation + "进站");
+                    + seg.walkMinutes + " 分钟到" + seg.endStation
+                    + (position == segments.size() - 1 ? "" : "进站"));
             transferHint.setVisibility(View.VISIBLE);
             return;
         }
