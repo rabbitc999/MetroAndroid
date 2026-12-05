@@ -19,6 +19,7 @@ import com.rabbitc.subway.update.UpdateChecker
 import com.rabbitc.subway.utils.AmapGeo
 import com.rabbitc.subway.utils.CoordinateUtils
 import com.rabbitc.subway.utils.FutureMode
+import com.rabbitc.subway.utils.VirtualTransferMode
 import com.rabbitc.subway.utils.LocationHelper
 import com.rabbitc.subway.utils.StationUtils
 
@@ -28,6 +29,8 @@ class SettingActivity : AppCompatActivity() {
     private lateinit var statusView: TextView
     private lateinit var futureSwitch: SwitchCompat
     private lateinit var futureStatus: TextView
+    private lateinit var virtualSwitch: SwitchCompat
+    private lateinit var virtualStatus: TextView
 
     private lateinit var homeAddressInput: EditText
     private lateinit var homeStationInput: AutoCompleteTextView
@@ -48,6 +51,8 @@ class SettingActivity : AppCompatActivity() {
         statusView = findViewById(R.id.amapKeyStatus)
         futureSwitch = findViewById(R.id.amapFutureModeSwitch)
         futureStatus = findViewById(R.id.amapFutureModeStatus)
+        virtualSwitch = findViewById(R.id.virtualTransferSwitch)
+        virtualStatus = findViewById(R.id.virtualTransferStatus)
 
         keyInput.setText(currentKey())
         keyInput.setSelection(keyInput.text?.length ?: 0)
@@ -61,6 +66,7 @@ class SettingActivity : AppCompatActivity() {
         }
 
         setupFutureMode()
+        setupVirtualTransfer()
         setupHomeSettings()
         setupUpdateCheck()
         refreshStatus()
@@ -237,6 +243,28 @@ class SettingActivity : AppCompatActivity() {
                 if (checked) "未来模式已开启，返回查询页重新规划即可生效" else "未来模式已关闭",
                 Toast.LENGTH_SHORT
             ).show()
+        }
+    }
+
+    private fun setupVirtualTransfer() {
+        virtualSwitch.isChecked = VirtualTransferMode.isEnabled()
+        refreshVirtualTransferStatus()
+        virtualSwitch.setOnCheckedChangeListener { _, checked ->
+            VirtualTransferMode.setEnabled(this, checked)
+            refreshVirtualTransferStatus()
+            Toast.makeText(
+                this,
+                if (checked) "虚拟换乘已开启，返回查询页重新规划即可生效" else "虚拟换乘已关闭，规划将不再使用站外步行换乘",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    private fun refreshVirtualTransferStatus() {
+        virtualStatus.text = if (VirtualTransferMode.isEnabled()) {
+            "已开启 · 规划时允许异名站之间的站外步行换乘"
+        } else {
+            "已关闭 · 规划不使用虚拟换乘"
         }
     }
 

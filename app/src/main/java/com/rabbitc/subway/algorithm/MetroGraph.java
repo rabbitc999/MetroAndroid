@@ -18,6 +18,7 @@ import com.rabbitc.subway.data.json.MetroData;
 import com.rabbitc.subway.data.json.Station;
 import com.rabbitc.subway.data.json.StationLine;
 import com.rabbitc.subway.utils.FutureMode;
+import com.rabbitc.subway.utils.VirtualTransferMode;
 import com.rabbitc.subway.utils.GraphKeyUtils;
 import com.rabbitc.subway.utils.PrefixFilter;
 import com.rabbitc.subway.utils.StationUtils;
@@ -101,6 +102,8 @@ public class MetroGraph {
      * </p>
      */
     private void parseVirtualTransfers() {
+        // 用户在设置里关掉虚拟换乘：整批不建边
+        if (!VirtualTransferMode.isEnabled()) return;
         List<com.rabbitc.subway.data.parse.VirtualTransfer> list =
                 DataCache.getInstance().getVirtualTransfers();
         if (list == null || list.isEmpty()) return;

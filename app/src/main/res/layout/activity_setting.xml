@@ -305,6 +305,49 @@
             android:text="已关闭 · 仅规划已开通线路"
             app:drawableStartCompat="@drawable/ic_info"
             app:drawableTint="@color/qq_muted" />
+
+        <TextView
+            style="@style/QqSectionTitle"
+            android:layout_marginTop="14dp"
+            android:text="虚拟换乘"
+            app:drawableStartCompat="@drawable/ic_info"
+            app:drawableTint="@color/qq_blue_dark" />
+
+        <LinearLayout style="@style/QqFieldLine">
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="允许站外步行换乘"
+                    android:textSize="14sp"
+                    android:textColor="@color/qq_text" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="关闭后规划不再使用虚拟换乘（异名站之间的步行换乘）"
+                    android:textSize="12sp"
+                    android:textColor="@color/qq_muted" />
+            </LinearLayout>
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/virtualTransferSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:contentDescription="虚拟换乘开关" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/virtualTransferStatus"
+            style="@style/QqMetaRow"
+            android:text="已开启 · 规划时允许站外步行换乘"
+            app:drawableStartCompat="@drawable/ic_info"
+            app:drawableTint="@color/qq_muted" />
     </LinearLayout>
 
     <!-- 更新检查：只读 GitHub 上的发行版版本号，不上传任何内容 -->
