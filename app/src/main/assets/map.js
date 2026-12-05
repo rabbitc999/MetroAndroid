@@ -528,6 +528,7 @@ let mapHasBasemap = false;
 // 缩放停下后再按当前倍率重算瓦片层级，既能保持清晰，也不用每帧重建。
 let basemapCfg = null;       // 由 JSON 的 basemap 字段解析而来
 let basemapLayer = null;     // <g class="basemap">
+let backgroundLayer = null;  // <g class="background"> 线网底图（水系/绿地）
 let basemapTiles = new Map();// "z/x/y" → <image>，按需复用，避免重复加载
 // 「JSON 说有瓦片」和「包里真有瓦片」是两件事：tiny 版按设计不带那 30 MB 底图，
 // 用户导入的 zip 也可能只给了线路没给图。下面三个变量就是为这种情况准备的。
@@ -655,6 +656,43 @@ function basemapReset() {
 }
 
 /** 建图层：必须插在 g 的第一个孩子，才能压在线网下面 */
+/** 线网底图：水域 / 河道 / 绿地。数据来自 JSON 的 background 字段（WGS-84）。 */
+function backgroundInit(data) {
+    if (backgroundLayer) { backgroundLayer.remove(); backgroundLayer = null; }
+    const bg = data && data.background;
+    if (!bg || !g || !mapXScale || !mapYScale) return;
+    const hasAny = (Array.isArray(bg.water) && bg.water.length)
+        || (Array.isArray(bg.green) && bg.green.length)
+        || (Array.isArray(bg.river) && bg.river.length);
+    if (!hasAny) return;
+    backgroundLayer = g.insert('g', ':first-child').attr('class', 'background');
+    const X = lon => mapXScale(lon);
+    const Y = lat => mapYScale(lat);
+    const areaD = pts => 'M' + pts.map(([lon, lat]) =>
+        X(lon).toFixed(1) + ',' + Y(lat).toFixed(1)).join('L') + 'Z';
+    const lineD = pts => 'M' + pts.map(([lon, lat]) =>
+        X(lon).toFixed(1) + ',' + Y(lat).toFixed(1)).join('L');
+    if (Array.isArray(bg.green) && bg.green.length) {
+        backgroundLayer.append('g').attr('class', 'bg-green')
+            .selectAll('path').data(bg.green).join('path')
+            .attr('d', d => areaD(d))
+            .attr('fill', '#E8F2E4').attr('stroke', 'none');
+    }
+    if (Array.isArray(bg.water) && bg.water.length) {
+        backgroundLayer.append('g').attr('class', 'bg-water')
+            .selectAll('path').data(bg.water).join('path')
+            .attr('d', d => areaD(d))
+            .attr('fill', '#D3E9F7').attr('stroke', 'none');
+    }
+    if (Array.isArray(bg.river) && bg.river.length) {
+        backgroundLayer.append('g').attr('class', 'bg-river')
+            .selectAll('path').data(bg.river).join('path')
+            .attr('d', d => lineD(d))
+            .attr('fill', 'none').attr('stroke', '#B7D9EE')
+            .attr('stroke-width', 1.4).attr('stroke-linecap', 'round');
+    }
+}
+
 function basemapInit(data) {
     basemapReset();
     basemapCfg = basemapParseCfg(data);
@@ -1204,6 +1242,7 @@ function drawMap(data) {
 
     // --- 9.5 底图图层（离线瓦片）：插在 g 的最前面，压在一切线网之下 ---
     basemapInit(data);
+    backgroundInit(data);
 
     // --- 10. 构建平台坐标查找表（优先平台坐标绘制线路） ---
     const platformCoordLookup = {};
