@@ -363,7 +363,21 @@ OPERATORS = {
                       "SZ10", "SZ11", "SZ12", "SZ13", "SZ14", "SZ16", "SZ20",
                       "SZ15", "SZ17", "SZ19", "SZ22", "SZ25", "SZ27", "SZ29", "SZ32", "WALK_SZ"],
         },
+
         {
+            "Id": "GDCJ_SZ",
+            "Name": "广东城际铁路运营有限公司",
+            "ShortName": "广东城际",
+            "EnName": "Guangdong Intercity Railway",
+            "Country": "中国",
+            "City": "深圳",
+            "Founded": 2019,
+            "Website": "https://www.gdcj.com",
+            "Hotline": "12306",
+            "Description": "负责穗深城际、深大城际、深惠城际、深广中轴城际等线路的运营。",
+            "LogoBase64": None,
+            "Lines": ["SS", "SSJQ", "SD", "SD2", "SH", "ZZ"],
+        },        {
             "Id": "MTR_SZ",
             "Name": "港铁轨道交通（深圳）有限公司",
             "ShortName": "港铁（深圳）",

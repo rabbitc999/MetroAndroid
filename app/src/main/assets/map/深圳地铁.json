@@ -91,8 +91,7 @@
    "discount_amount": 0,
    "time_limit_minutes": 0
   },
-  "specialLines": [
-  ],
+  "specialLines": [],
   "fare_cap": 14,
   "systems": [
    {
@@ -866,6 +865,16 @@
      "id": "SZ11",
      "start": "红岭南",
      "end": "长安汽车站"
+    },
+    {
+     "id": "SSJQ",
+     "start": "机场",
+     "end": "前海湾"
+    },
+    {
+     "id": "SSJQ",
+     "start": "前海湾",
+     "end": "机场"
     }
    ],
    "link": [
@@ -2367,6 +2376,16 @@
      "id": "SZ16",
      "start": "园山西坑",
      "end": "田心"
+    },
+    {
+     "id": "SD",
+     "start": "T4枢纽",
+     "end": "聚龙"
+    },
+    {
+     "id": "SD",
+     "start": "聚龙",
+     "end": "T4枢纽"
     }
    ],
    "link": [
@@ -2995,6 +3014,16 @@
      "id": "SZ12",
      "start": "左炮台东",
      "end": "松岗"
+    },
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "机场"
+    },
+    {
+     "id": "SS",
+     "start": "机场",
+     "end": "中堂"
     }
    ],
    "link": [
@@ -3690,6 +3719,16 @@
      "id": "SZ14",
      "start": "沙田",
      "end": "岗厦北"
+    },
+    {
+     "id": "ZZ",
+     "start": "皇岗口岸",
+     "end": "松山湖"
+    },
+    {
+     "id": "ZZ",
+     "start": "松山湖",
+     "end": "皇岗口岸"
     }
    ],
    "link": [
@@ -6672,6 +6711,16 @@
      "id": "SZ7",
      "start": "太安",
      "end": "深大丽湖"
+    },
+    {
+     "id": "ZZ",
+     "start": "皇岗口岸",
+     "end": "松山湖"
+    },
+    {
+     "id": "ZZ",
+     "start": "松山湖",
+     "end": "皇岗口岸"
     }
    ],
    "link": [
@@ -7104,6 +7153,26 @@
      "id": "SZ11",
      "start": "红岭南",
      "end": "长安汽车站"
+    },
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "机场"
+    },
+    {
+     "id": "SS",
+     "start": "机场",
+     "end": "中堂"
+    },
+    {
+     "id": "SSJQ",
+     "start": "机场",
+     "end": "前海湾"
+    },
+    {
+     "id": "SSJQ",
+     "start": "前海湾",
+     "end": "机场"
     }
    ],
    "link": [
@@ -7248,6 +7317,16 @@
      "id": "SZ12",
      "start": "左炮台东",
      "end": "松岗"
+    },
+    {
+     "id": "SD",
+     "start": "T4枢纽",
+     "end": "聚龙"
+    },
+    {
+     "id": "SD",
+     "start": "聚龙",
+     "end": "T4枢纽"
     }
    ],
    "link": [
@@ -8036,6 +8115,16 @@
      "id": "SZ1",
      "start": "罗湖",
      "end": "机场东"
+    },
+    {
+     "id": "SH",
+     "start": "前保",
+     "end": "坪地"
+    },
+    {
+     "id": "SH",
+     "start": "坪地",
+     "end": "前保"
     }
    ],
    "link": [
@@ -8842,6 +8931,16 @@
      "id": "SZ3",
      "start": "坪地六联",
      "end": "福保"
+    },
+    {
+     "id": "SH",
+     "start": "前保",
+     "end": "坪地"
+    },
+    {
+     "id": "SH",
+     "start": "坪地",
+     "end": "前保"
     }
    ],
    "link": [
@@ -9013,6 +9112,16 @@
      "id": "SZ4",
      "start": "牛湖",
      "end": "福田口岸"
+    },
+    {
+     "id": "SD",
+     "start": "T4枢纽",
+     "end": "聚龙"
+    },
+    {
+     "id": "SD",
+     "start": "聚龙",
+     "end": "T4枢纽"
     }
    ],
    "link": [
@@ -9661,6 +9770,16 @@
      "id": "SZ22",
      "start": "黎光",
      "end": "上沙"
+    },
+    {
+     "id": "ZZ",
+     "start": "皇岗口岸",
+     "end": "松山湖"
+    },
+    {
+     "id": "ZZ",
+     "start": "松山湖",
+     "end": "皇岗口岸"
     }
    ],
    "link": [
@@ -10419,6 +10538,16 @@
      "id": "SZ10",
      "start": "黄阁坑",
      "end": "福田口岸"
+    },
+    {
+     "id": "SH",
+     "start": "前保",
+     "end": "坪地"
+    },
+    {
+     "id": "SH",
+     "start": "坪地",
+     "end": "前保"
     }
    ],
    "link": [
@@ -10601,6 +10730,16 @@
      "id": "SZYB1",
      "start": "比亚迪北",
      "end": "坪山"
+    },
+    {
+     "id": "SD",
+     "start": "T4枢纽",
+     "end": "聚龙"
+    },
+    {
+     "id": "SD",
+     "start": "聚龙",
+     "end": "T4枢纽"
     }
    ],
    "link": [
@@ -10945,6 +11084,16 @@
      "id": "SZ11",
      "start": "红岭南",
      "end": "长安汽车站"
+    },
+    {
+     "id": "SSJQ",
+     "start": "机场",
+     "end": "前海湾"
+    },
+    {
+     "id": "SSJQ",
+     "start": "前海湾",
+     "end": "机场"
     }
    ],
    "link": [
@@ -12898,6 +13047,16 @@
      "id": "SZ6",
      "start": "松岗",
      "end": "科学馆"
+    },
+    {
+     "id": "SH",
+     "start": "前保",
+     "end": "坪地"
+    },
+    {
+     "id": "SH",
+     "start": "坪地",
+     "end": "前保"
     }
    ],
    "link": [
@@ -14786,6 +14945,36 @@
      "id": "SZ10",
      "start": "黄阁坑",
      "end": "福田口岸"
+    },
+    {
+     "id": "SD",
+     "start": "T4枢纽",
+     "end": "聚龙"
+    },
+    {
+     "id": "SD",
+     "start": "聚龙",
+     "end": "T4枢纽"
+    },
+    {
+     "id": "SH",
+     "start": "前保",
+     "end": "坪地"
+    },
+    {
+     "id": "SH",
+     "start": "坪地",
+     "end": "前保"
+    },
+    {
+     "id": "ZZ",
+     "start": "皇岗口岸",
+     "end": "松山湖"
+    },
+    {
+     "id": "ZZ",
+     "start": "松山湖",
+     "end": "皇岗口岸"
     }
    ],
    "link": [
@@ -14853,6 +15042,16 @@
      "id": "SZ27",
      "start": "杨美",
      "end": "松坪村"
+    },
+    {
+     "id": "SH",
+     "start": "前保",
+     "end": "坪地"
+    },
+    {
+     "id": "SH",
+     "start": "坪地",
+     "end": "前保"
     }
    ],
    "link": [
@@ -15034,6 +15233,16 @@
      "id": "SZ1",
      "start": "罗湖",
      "end": "机场东"
+    },
+    {
+     "id": "SSJQ",
+     "start": "机场",
+     "end": "前海湾"
+    },
+    {
+     "id": "SSJQ",
+     "start": "前海湾",
+     "end": "机场"
     }
    ],
    "link": [
@@ -16529,6 +16738,16 @@
      "id": "SZ9",
      "start": "文锦",
      "end": "前湾"
+    },
+    {
+     "id": "SH",
+     "start": "前保",
+     "end": "坪地"
+    },
+    {
+     "id": "SH",
+     "start": "坪地",
+     "end": "前保"
     }
    ],
    "link": [
@@ -18201,6 +18420,16 @@
      "id": "SZ15",
      "start": "听海",
      "end": "前保"
+    },
+    {
+     "id": "SH",
+     "start": "前保",
+     "end": "坪地"
+    },
+    {
+     "id": "SH",
+     "start": "坪地",
+     "end": "前保"
     }
    ],
    "platform_coords": {
@@ -18843,6 +19072,16 @@
      "id": "SZ22",
      "start": "黎光",
      "end": "上沙"
+    },
+    {
+     "id": "SD",
+     "start": "T4枢纽",
+     "end": "聚龙"
+    },
+    {
+     "id": "SD",
+     "start": "聚龙",
+     "end": "T4枢纽"
     }
    ],
    "platform_coords": {
@@ -18918,6 +19157,16 @@
      "id": "SZ22",
      "start": "黎光",
      "end": "上沙"
+    },
+    {
+     "id": "ZZ",
+     "start": "皇岗口岸",
+     "end": "松山湖"
+    },
+    {
+     "id": "ZZ",
+     "start": "松山湖",
+     "end": "皇岗口岸"
     }
    ],
    "platform_coords": {
@@ -19792,6 +20041,16 @@
      "id": "SZ27",
      "start": "杨美",
      "end": "松坪村"
+    },
+    {
+     "id": "ZZ",
+     "start": "皇岗口岸",
+     "end": "松山湖"
+    },
+    {
+     "id": "ZZ",
+     "start": "松山湖",
+     "end": "皇岗口岸"
     }
    ],
    "platform_coords": {
@@ -20446,6 +20705,26 @@
      "id": "SZ19",
      "start": "聚龙",
      "end": "南塘围"
+    },
+    {
+     "id": "SD",
+     "start": "T4枢纽",
+     "end": "聚龙"
+    },
+    {
+     "id": "SD",
+     "start": "聚龙",
+     "end": "T4枢纽"
+    },
+    {
+     "id": "SD2",
+     "start": "聚龙",
+     "end": "大亚湾"
+    },
+    {
+     "id": "SD2",
+     "start": "大亚湾",
+     "end": "聚龙"
     }
    ],
    "platform_coords": {
@@ -20825,6 +21104,16 @@
      "id": "DG1",
      "start": "梅塘",
      "end": "东莞西站"
+    },
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "机场"
+    },
+    {
+     "id": "SS",
+     "start": "机场",
+     "end": "中堂"
     }
    ],
    "link": [],
@@ -20851,6 +21140,16 @@
      "id": "DG1",
      "start": "梅塘",
      "end": "东莞西站"
+    },
+    {
+     "id": "ZZ",
+     "start": "皇岗口岸",
+     "end": "松山湖"
+    },
+    {
+     "id": "ZZ",
+     "start": "松山湖",
+     "end": "皇岗口岸"
     }
    ],
    "link": [],
@@ -21867,6 +22166,506 @@
      22.862229
     ]
    }
+  },
+  {
+   "name": "中堂",
+   "lon": 113.6164,
+   "lat": 23.07881,
+   "city": "东莞",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "机场"
+    },
+    {
+     "id": "SS",
+     "start": "机场",
+     "end": "中堂"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "望牛墩",
+   "lon": 113.62317,
+   "lat": 23.03883,
+   "city": "东莞",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "机场"
+    },
+    {
+     "id": "SS",
+     "start": "机场",
+     "end": "中堂"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "洪梅",
+   "lon": 113.61285,
+   "lat": 22.98316,
+   "city": "东莞",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "机场"
+    },
+    {
+     "id": "SS",
+     "start": "机场",
+     "end": "中堂"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "沙田 (东莞)",
+   "lon": 113.6,
+   "lat": 22.905,
+   "city": "东莞",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "机场"
+    },
+    {
+     "id": "SS",
+     "start": "机场",
+     "end": "中堂"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "厚街",
+   "lon": 113.64661,
+   "lat": 22.90025,
+   "city": "东莞",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "机场"
+    },
+    {
+     "id": "SS",
+     "start": "机场",
+     "end": "中堂"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "虎门北",
+   "lon": 113.66661,
+   "lat": 22.86193,
+   "city": "东莞",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "机场"
+    },
+    {
+     "id": "SS",
+     "start": "机场",
+     "end": "中堂"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "虎门东",
+   "lon": 113.68825,
+   "lat": 22.83139,
+   "city": "东莞",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "机场"
+    },
+    {
+     "id": "SS",
+     "start": "机场",
+     "end": "中堂"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "长安西",
+   "lon": 113.72412,
+   "lat": 22.78844,
+   "city": "东莞",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "机场"
+    },
+    {
+     "id": "SS",
+     "start": "机场",
+     "end": "中堂"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "长安",
+   "lon": 113.75889,
+   "lat": 22.78181,
+   "city": "东莞",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "机场"
+    },
+    {
+     "id": "SS",
+     "start": "机场",
+     "end": "中堂"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "沙井西",
+   "lon": 113.78825,
+   "lat": 22.73636,
+   "city": "深圳",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "机场"
+    },
+    {
+     "id": "SS",
+     "start": "机场",
+     "end": "中堂"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "T4枢纽",
+   "lon": 113.812,
+   "lat": 22.628,
+   "city": "深圳",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SD",
+     "start": "T4枢纽",
+     "end": "聚龙"
+    },
+    {
+     "id": "SD",
+     "start": "聚龙",
+     "end": "T4枢纽"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "黄麻布",
+   "lon": 113.845,
+   "lat": 22.655,
+   "city": "深圳",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SD",
+     "start": "T4枢纽",
+     "end": "聚龙"
+    },
+    {
+     "id": "SD",
+     "start": "聚龙",
+     "end": "T4枢纽"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "石岩中心",
+   "lon": 113.935,
+   "lat": 22.68,
+   "city": "深圳",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SD",
+     "start": "T4枢纽",
+     "end": "聚龙"
+    },
+    {
+     "id": "SD",
+     "start": "聚龙",
+     "end": "T4枢纽"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "白坭坑",
+   "lon": 114.145,
+   "lat": 22.655,
+   "city": "深圳",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SD",
+     "start": "T4枢纽",
+     "end": "聚龙"
+    },
+    {
+     "id": "SD",
+     "start": "聚龙",
+     "end": "T4枢纽"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "龙盛五路",
+   "lon": 114.42,
+   "lat": 22.74,
+   "city": "惠州",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SD2",
+     "start": "聚龙",
+     "end": "大亚湾"
+    },
+    {
+     "id": "SD2",
+     "start": "大亚湾",
+     "end": "聚龙"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "大亚湾",
+   "lon": 114.54168,
+   "lat": 22.75826,
+   "city": "惠州",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SD2",
+     "start": "聚龙",
+     "end": "大亚湾"
+    },
+    {
+     "id": "SD2",
+     "start": "大亚湾",
+     "end": "聚龙"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "凤岗",
+   "lon": 114.14,
+   "lat": 22.752,
+   "city": "东莞",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SH",
+     "start": "前保",
+     "end": "坪地"
+    },
+    {
+     "id": "SH",
+     "start": "坪地",
+     "end": "前保"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "大运北",
+   "lon": 114.205,
+   "lat": 22.725,
+   "city": "深圳",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SH",
+     "start": "前保",
+     "end": "坪地"
+    },
+    {
+     "id": "SH",
+     "start": "坪地",
+     "end": "前保"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "坪地",
+   "lon": 114.3,
+   "lat": 22.76,
+   "city": "深圳",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SH",
+     "start": "前保",
+     "end": "坪地"
+    },
+    {
+     "id": "SH",
+     "start": "坪地",
+     "end": "前保"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "九龙山",
+   "lon": 113.995,
+   "lat": 22.72,
+   "city": "深圳",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "ZZ",
+     "start": "皇岗口岸",
+     "end": "松山湖"
+    },
+    {
+     "id": "ZZ",
+     "start": "松山湖",
+     "end": "皇岗口岸"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "光明科学城",
+   "lon": 113.935,
+   "lat": 22.755,
+   "city": "深圳",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "ZZ",
+     "start": "皇岗口岸",
+     "end": "松山湖"
+    },
+    {
+     "id": "ZZ",
+     "start": "松山湖",
+     "end": "皇岗口岸"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "松山湖南",
+   "lon": 113.895,
+   "lat": 22.905,
+   "city": "东莞",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "ZZ",
+     "start": "皇岗口岸",
+     "end": "松山湖"
+    },
+    {
+     "id": "ZZ",
+     "start": "松山湖",
+     "end": "皇岗口岸"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "东莞港",
+   "lat": 22.9106,
+   "lon": 113.60618,
+   "city": "东莞",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "机场"
+    },
+    {
+     "id": "SS",
+     "start": "机场",
+     "end": "中堂"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "深圳机场北",
+   "lat": 22.65381,
+   "lon": 113.79262,
+   "city": "深圳",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SS",
+     "start": "中堂",
+     "end": "机场"
+    },
+    {
+     "id": "SS",
+     "start": "机场",
+     "end": "中堂"
+    }
+   ],
+   "link": []
+  },
+  {
+   "name": "响水河",
+   "lat": 22.75,
+   "lon": 114.481,
+   "city": "惠州",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "SD2",
+     "start": "聚龙",
+     "end": "大亚湾"
+    },
+    {
+     "id": "SD2",
+     "start": "大亚湾",
+     "end": "聚龙"
+    }
+   ],
+   "link": []
   }
  ],
  "lines": {
@@ -97970,6 +98769,1484 @@
    "special": false,
    "disabled": false,
    "pending": false
+  },
+  "SS": {
+   "name": "穗深城际",
+   "english_name": null,
+   "city": "",
+   "color": "#6E4B9E",
+   "open_year": 2019,
+   "maxspeed": 200,
+   "formation": [
+    "8CRH6"
+   ],
+   "power_kw": 0,
+   "brake": 0,
+   "special": true,
+   "disabled": false,
+   "pending": [],
+   "image": "",
+   "link": [
+    "https://baike.baidu.com/item/穗深城际"
+   ],
+   "resource_links": [],
+   "direction": [
+    {
+     "id": "SS_0",
+     "start": "中堂",
+     "end": "机场",
+     "is_loop": false,
+     "is_fast": false,
+     "direction_type": "",
+     "station": [
+      {
+       "name": "中堂",
+       "next": 4.716,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "望牛墩",
+       "next": 3.074,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "东莞西站",
+       "next": 3.568,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "洪梅",
+       "next": 8.487,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "东莞港",
+       "next": 4.505,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "厚街",
+       "next": 4.956,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "虎门北",
+       "next": 4.251,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "虎门东",
+       "next": 6.317,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "长安西",
+       "next": 3.815,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "长安",
+       "next": 6.166,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "沙井西",
+       "next": 5.092,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "福海西",
+       "next": 4.626,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "深圳机场北",
+       "next": 3.723,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "机场",
+       "next": 0,
+       "dwell_time": null,
+       "city": "深圳"
+      }
+     ],
+     "routings": [],
+     "express_stops": [],
+     "is_future": false,
+     "is_future_removed": false,
+     "connect_station": null,
+     "via_directions": [],
+     "waypoints": [
+      {
+       "after": "中堂",
+       "points": [
+        [
+         113.616499,
+         23.078362
+        ],
+        [
+         113.618503,
+         23.068472
+        ],
+        [
+         113.615253,
+         23.058107
+        ],
+        [
+         113.62177,
+         23.042197
+        ]
+       ]
+      },
+      {
+       "after": "望牛墩",
+       "points": [
+        [
+         113.623979,
+         23.036875
+        ],
+        [
+         113.628909,
+         23.026753
+        ],
+        [
+         113.621646,
+         23.013391
+        ]
+       ]
+      },
+      {
+       "after": "东莞西站",
+       "points": [
+        [
+         113.621206,
+         23.012538
+        ],
+        [
+         113.61565,
+         23.003024
+        ],
+        [
+         113.612923,
+         22.983806
+        ]
+       ]
+      },
+      {
+       "after": "洪梅",
+       "points": [
+        [
+         113.612741,
+         22.98226
+        ],
+        [
+         113.596769,
+         22.932342
+        ],
+        [
+         113.606122,
+         22.911669
+        ]
+       ]
+      },
+      {
+       "after": "东莞港",
+       "points": [
+        [
+         113.606295,
+         22.909544
+        ],
+        [
+         113.61063,
+         22.897821
+        ],
+        [
+         113.644073,
+         22.900714
+        ]
+       ]
+      },
+      {
+       "after": "厚街",
+       "points": [
+        [
+         113.648342,
+         22.899945
+        ],
+        [
+         113.653629,
+         22.897255
+        ],
+        [
+         113.657547,
+         22.874441
+        ],
+        [
+         113.665855,
+         22.862662
+        ]
+       ]
+      },
+      {
+       "after": "虎门北",
+       "points": [
+        [
+         113.667363,
+         22.861196
+        ],
+        [
+         113.685597,
+         22.841065
+        ],
+        [
+         113.687672,
+         22.83256
+        ]
+       ]
+      },
+      {
+       "after": "虎门东",
+       "points": [
+        [
+         113.688736,
+         22.830448
+        ],
+        [
+         113.693148,
+         22.804298
+        ],
+        [
+         113.714275,
+         22.790628
+        ],
+        [
+         113.723789,
+         22.788503
+        ]
+       ]
+      },
+      {
+       "after": "长安西",
+       "points": [
+        [
+         113.724498,
+         22.788362
+        ],
+        [
+         113.750672,
+         22.783319
+        ]
+       ]
+      },
+      {
+       "after": "长安",
+       "points": [
+        [
+         113.761878,
+         22.781278
+        ],
+        [
+         113.795643,
+         22.774095
+        ],
+        [
+         113.788342,
+         22.737357
+        ]
+       ]
+      },
+      {
+       "after": "沙井西",
+       "points": [
+        [
+         113.788166,
+         22.735385
+        ],
+        [
+         113.784453,
+         22.691778
+        ]
+       ]
+      },
+      {
+       "after": "福海西",
+       "points": [
+        [
+         113.784363,
+         22.690928
+        ],
+        [
+         113.783479,
+         22.671138
+        ],
+        [
+         113.792053,
+         22.655033
+        ]
+       ]
+      },
+      {
+       "after": "深圳机场北",
+       "points": [
+        [
+         113.793392,
+         22.652606
+        ],
+        [
+         113.797743,
+         22.639111
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "SS_1",
+     "start": "机场",
+     "end": "中堂",
+     "is_loop": false,
+     "is_fast": false,
+     "direction_type": "",
+     "station": [
+      {
+       "name": "机场",
+       "next": 0,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "深圳机场北",
+       "next": 3.723,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "福海西",
+       "next": 4.626,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "沙井西",
+       "next": 5.092,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "长安",
+       "next": 6.166,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "长安西",
+       "next": 3.815,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "虎门东",
+       "next": 6.317,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "虎门北",
+       "next": 4.251,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "厚街",
+       "next": 4.956,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "东莞港",
+       "next": 4.505,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "洪梅",
+       "next": 8.487,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "东莞西站",
+       "next": 3.568,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "望牛墩",
+       "next": 3.074,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "中堂",
+       "next": 0,
+       "dwell_time": null,
+       "city": "东莞"
+      }
+     ],
+     "routings": [],
+     "express_stops": [],
+     "is_future": false,
+     "is_future_removed": false,
+     "connect_station": null,
+     "via_directions": []
+    }
+   ],
+   "fare_system": "intercity"
+  },
+  "SSJQ": {
+   "name": "穗深城际机前段",
+   "english_name": null,
+   "city": "",
+   "color": "#6E4B9E",
+   "open_year": 2026,
+   "maxspeed": 160,
+   "formation": [
+    "8CRH6"
+   ],
+   "power_kw": 0,
+   "brake": 0,
+   "special": false,
+   "disabled": false,
+   "pending": [],
+   "image": "",
+   "link": [
+    "https://baike.baidu.com/item/穗深城际机前段"
+   ],
+   "resource_links": [],
+   "direction": [
+    {
+     "id": "SSJQ_0",
+     "start": "机场",
+     "end": "前海湾",
+     "is_loop": false,
+     "is_fast": false,
+     "direction_type": "",
+     "station": [
+      {
+       "name": "机场",
+       "next": 8.4829,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "西乡",
+       "next": 3.5773,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "宝安",
+       "next": 3.0898,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "前海湾",
+       "next": null,
+       "dwell_time": null,
+       "city": "深圳"
+      }
+     ],
+     "routings": [],
+     "express_stops": [],
+     "is_future": true,
+     "is_future_removed": false,
+     "connect_station": null,
+     "via_directions": []
+    },
+    {
+     "id": "SSJQ_1",
+     "start": "前海湾",
+     "end": "机场",
+     "is_loop": false,
+     "is_fast": false,
+     "direction_type": "",
+     "station": [
+      {
+       "name": "前海湾",
+       "next": 3.0899,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "宝安",
+       "next": 3.5773,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "西乡",
+       "next": 8.4828,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "机场",
+       "next": null,
+       "dwell_time": null,
+       "city": "深圳"
+      }
+     ],
+     "routings": [],
+     "express_stops": [],
+     "is_future": true,
+     "is_future_removed": false,
+     "connect_station": null,
+     "via_directions": []
+    }
+   ],
+   "fare_system": "intercity"
+  },
+  "SD": {
+   "name": "深大城际",
+   "english_name": null,
+   "city": "",
+   "color": "#E4572E",
+   "open_year": 2027,
+   "maxspeed": 160,
+   "formation": [
+    "8CRH6"
+   ],
+   "power_kw": 0,
+   "brake": 0,
+   "special": false,
+   "disabled": false,
+   "pending": [],
+   "image": "",
+   "link": [
+    "https://baike.baidu.com/item/深大城际"
+   ],
+   "resource_links": [],
+   "direction": [
+    {
+     "id": "SD_0",
+     "start": "T4枢纽",
+     "end": "聚龙",
+     "is_loop": false,
+     "is_fast": false,
+     "direction_type": "",
+     "station": [
+      {
+       "name": "T4枢纽",
+       "next": 2.73,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "机场东",
+       "next": 3.1175,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "黄麻布",
+       "next": 10.4878,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "石岩中心",
+       "next": 8.9572,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "龙胜",
+       "next": 3.2219,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "民治北",
+       "next": 2.6868,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "五和",
+       "next": 10.4425,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "白坭坑",
+       "next": 9.6333,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "大运",
+       "next": 11.3525,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "坪山",
+       "next": 6.5705,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "聚龙",
+       "next": null,
+       "dwell_time": null,
+       "city": "深圳"
+      }
+     ],
+     "routings": [],
+     "express_stops": [],
+     "is_future": true,
+     "is_future_removed": false,
+     "connect_station": null,
+     "via_directions": [],
+     "waypoints": [
+      {
+       "after": "机场东",
+       "points": [
+        [
+         113.818082,
+         22.649473
+        ],
+        [
+         113.824677,
+         22.644219
+        ],
+        [
+         113.842806,
+         22.648954
+        ]
+       ]
+      },
+      {
+       "after": "黄麻布",
+       "points": [
+        [
+         113.850574,
+         22.652023
+        ],
+        [
+         113.866646,
+         22.669013
+        ],
+        [
+         113.890678,
+         22.674972
+        ],
+        [
+         113.901515,
+         22.673052
+        ],
+        [
+         113.933607,
+         22.68297
+        ]
+       ]
+      },
+      {
+       "after": "石岩中心",
+       "points": [
+        [
+         113.941342,
+         22.6834
+        ],
+        [
+         113.98091,
+         22.674561
+        ],
+        [
+         114.003348,
+         22.654993
+        ]
+       ]
+      },
+      {
+       "after": "龙胜",
+       "points": [
+        [
+         114.01304,
+         22.641496
+        ],
+        [
+         114.020416,
+         22.637564
+        ]
+       ]
+      },
+      {
+       "after": "民治北",
+       "points": [
+        [
+         114.035119,
+         22.633474
+        ],
+        [
+         114.054382,
+         22.629972
+        ]
+       ]
+      },
+      {
+       "after": "五和",
+       "points": [
+        [
+         114.059196,
+         22.629701
+        ],
+        [
+         114.081845,
+         22.628962
+        ],
+        [
+         114.095255,
+         22.636528
+        ],
+        [
+         114.11549,
+         22.638528
+        ],
+        [
+         114.146153,
+         22.648575
+        ]
+       ]
+      },
+      {
+       "after": "白坭坑",
+       "points": [
+        [
+         114.153062,
+         22.653447
+        ],
+        [
+         114.188447,
+         22.661693
+        ],
+        [
+         114.198725,
+         22.673751
+        ],
+        [
+         114.221658,
+         22.689515
+        ]
+       ]
+      },
+      {
+       "after": "大运",
+       "points": [
+        [
+         114.226875,
+         22.68963
+        ],
+        [
+         114.320217,
+         22.709024
+        ]
+       ]
+      },
+      {
+       "after": "坪山",
+       "points": [
+        [
+         114.334118,
+         22.712144
+        ],
+        [
+         114.375889,
+         22.729464
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "SD_1",
+     "start": "聚龙",
+     "end": "T4枢纽",
+     "is_loop": false,
+     "is_fast": false,
+     "direction_type": "",
+     "station": [
+      {
+       "name": "聚龙",
+       "next": 6.5705,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "坪山",
+       "next": 11.3525,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "大运",
+       "next": 9.6333,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "白坭坑",
+       "next": 10.4425,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "五和",
+       "next": 2.6868,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "民治北",
+       "next": 3.2219,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "龙胜",
+       "next": 8.9572,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "石岩中心",
+       "next": 10.4878,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "黄麻布",
+       "next": 3.1175,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "机场东",
+       "next": 2.73,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "T4枢纽",
+       "next": null,
+       "dwell_time": null,
+       "city": "深圳"
+      }
+     ],
+     "routings": [],
+     "express_stops": [],
+     "is_future": true,
+     "is_future_removed": false,
+     "connect_station": null,
+     "via_directions": []
+    }
+   ],
+   "fare_system": "intercity"
+  },
+  "SD2": {
+   "name": "深大城际大亚湾段",
+   "english_name": null,
+   "city": "",
+   "color": "#F08300",
+   "open_year": 2030,
+   "maxspeed": 160,
+   "formation": [
+    "8CRH6"
+   ],
+   "power_kw": 0,
+   "brake": 0,
+   "special": true,
+   "disabled": false,
+   "pending": [],
+   "image": "",
+   "link": [
+    "https://baike.baidu.com/item/深大城际大亚湾段"
+   ],
+   "resource_links": [],
+   "direction": [
+    {
+     "id": "SD2_0",
+     "start": "聚龙",
+     "end": "大亚湾",
+     "is_loop": false,
+     "is_fast": false,
+     "direction_type": "",
+     "station": [
+      {
+       "name": "聚龙",
+       "next": 4.791,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "龙盛五路",
+       "next": 6.659,
+       "dwell_time": null,
+       "city": "惠州"
+      },
+      {
+       "name": "响水河",
+       "next": 6.593,
+       "dwell_time": null,
+       "city": "惠州"
+      },
+      {
+       "name": "大亚湾",
+       "next": 0,
+       "dwell_time": null,
+       "city": "惠州"
+      }
+     ],
+     "routings": [],
+     "express_stops": [],
+     "is_future": true,
+     "is_future_removed": false,
+     "connect_station": null,
+     "via_directions": []
+    },
+    {
+     "id": "SD2_1",
+     "start": "大亚湾",
+     "end": "聚龙",
+     "is_loop": false,
+     "is_fast": false,
+     "direction_type": "",
+     "station": [
+      {
+       "name": "大亚湾",
+       "next": 0,
+       "dwell_time": null,
+       "city": "惠州"
+      },
+      {
+       "name": "响水河",
+       "next": 6.593,
+       "dwell_time": null,
+       "city": "惠州"
+      },
+      {
+       "name": "龙盛五路",
+       "next": 6.659,
+       "dwell_time": null,
+       "city": "惠州"
+      },
+      {
+       "name": "聚龙",
+       "next": 0,
+       "dwell_time": null,
+       "city": "深圳"
+      }
+     ],
+     "routings": [],
+     "express_stops": [],
+     "is_future": true,
+     "is_future_removed": false,
+     "connect_station": null,
+     "via_directions": []
+    }
+   ],
+   "fare_system": "intercity"
+  },
+  "SH": {
+   "name": "深惠城际",
+   "english_name": null,
+   "city": "",
+   "color": "#00A0A0",
+   "open_year": 2027,
+   "maxspeed": 160,
+   "formation": [
+    "8CRH6"
+   ],
+   "power_kw": 0,
+   "brake": 0,
+   "special": false,
+   "disabled": false,
+   "pending": [],
+   "image": "",
+   "link": [
+    "https://baike.baidu.com/item/深惠城际"
+   ],
+   "resource_links": [],
+   "direction": [
+    {
+     "id": "SH_0",
+     "start": "前保",
+     "end": "坪地",
+     "is_loop": false,
+     "is_fast": false,
+     "direction_type": "",
+     "station": [
+      {
+       "name": "前保",
+       "next": 2.8367,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "怡海",
+       "next": 1.8081,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "鲤鱼门",
+       "next": 7.4411,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "西丽",
+       "next": 8.3537,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "深圳北站",
+       "next": 3.5694,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "五和",
+       "next": 9.9141,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "平湖",
+       "next": 6.4116,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "凤岗",
+       "next": 7.233,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "大运北",
+       "next": 4.5827,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "龙城广场",
+       "next": 6.7496,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "坪地",
+       "next": null,
+       "dwell_time": null,
+       "city": "深圳"
+      }
+     ],
+     "routings": [],
+     "express_stops": [],
+     "is_future": true,
+     "is_future_removed": false,
+     "connect_station": null,
+     "via_directions": [],
+     "waypoints": [
+      {
+       "after": "前保",
+       "points": [
+        [
+         113.883793,
+         22.506585
+        ],
+        [
+         113.890151,
+         22.511696
+        ]
+       ]
+      },
+      {
+       "after": "怡海",
+       "points": [
+        [
+         113.90089,
+         22.522404
+        ],
+        [
+         113.901539,
+         22.524418
+        ]
+       ]
+      },
+      {
+       "after": "鲤鱼门",
+       "points": [
+        [
+         113.901472,
+         22.547874
+        ],
+        [
+         113.916618,
+         22.569759
+        ],
+        [
+         113.922969,
+         22.571501
+        ]
+       ]
+      },
+      {
+       "after": "西丽",
+       "points": [
+        [
+         113.957313,
+         22.571227
+        ],
+        [
+         113.974341,
+         22.570158
+        ],
+        [
+         114.005663,
+         22.586352
+        ],
+        [
+         114.011702,
+         22.60342
+        ],
+        [
+         114.020989,
+         22.610958
+        ]
+       ]
+      },
+      {
+       "after": "深圳北站",
+       "points": [
+        [
+         114.029865,
+         22.617257
+        ],
+        [
+         114.045821,
+         22.629614
+        ],
+        [
+         114.052205,
+         22.630215
+        ]
+       ]
+      },
+      {
+       "after": "五和",
+       "points": [
+        [
+         114.056939,
+         22.629613
+        ],
+        [
+         114.072878,
+         22.633671
+        ],
+        [
+         114.081975,
+         22.653003
+        ],
+        [
+         114.093949,
+         22.661756
+        ],
+        [
+         114.118899,
+         22.694163
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "SH_1",
+     "start": "坪地",
+     "end": "前保",
+     "is_loop": false,
+     "is_fast": false,
+     "direction_type": "",
+     "station": [
+      {
+       "name": "坪地",
+       "next": 6.7498,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "龙城广场",
+       "next": 4.5827,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "大运北",
+       "next": 7.233,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "凤岗",
+       "next": 6.4116,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "平湖",
+       "next": 9.9141,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "五和",
+       "next": 3.5694,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "深圳北站",
+       "next": 8.3537,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "西丽",
+       "next": 7.4411,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "鲤鱼门",
+       "next": 1.8081,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "怡海",
+       "next": 2.8365,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "前保",
+       "next": null,
+       "dwell_time": null,
+       "city": "深圳"
+      }
+     ],
+     "routings": [],
+     "express_stops": [],
+     "is_future": true,
+     "is_future_removed": false,
+     "connect_station": null,
+     "via_directions": []
+    }
+   ],
+   "fare_system": "intercity"
+  },
+  "ZZ": {
+   "name": "深广中轴城际",
+   "english_name": null,
+   "city": "",
+   "color": "#7A4EA0",
+   "open_year": 2032,
+   "maxspeed": 160,
+   "formation": [
+    "8CRH6"
+   ],
+   "power_kw": 0,
+   "brake": 0,
+   "special": false,
+   "disabled": false,
+   "pending": [],
+   "image": "",
+   "link": [
+    "https://baike.baidu.com/item/深广中轴城际"
+   ],
+   "resource_links": [],
+   "direction": [
+    {
+     "id": "ZZ_0",
+     "start": "皇岗口岸",
+     "end": "松山湖",
+     "is_loop": false,
+     "is_fast": false,
+     "direction_type": "",
+     "station": [
+      {
+       "name": "皇岗口岸",
+       "next": 1.7014,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "岗厦北",
+       "next": 4.9984,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "民乐",
+       "next": 3.0064,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "五和",
+       "next": 2.7825,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "岗头西",
+       "next": 2.8427,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "观湖",
+       "next": 6.2237,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "九龙山",
+       "next": 5.74,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "光明科学城",
+       "next": 13.5411,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "松山湖南",
+       "next": 3.1638,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "松山湖",
+       "next": null,
+       "dwell_time": null,
+       "city": "东莞"
+      }
+     ],
+     "routings": [],
+     "express_stops": [],
+     "is_future": true,
+     "is_future_removed": false,
+     "connect_station": null,
+     "via_directions": []
+    },
+    {
+     "id": "ZZ_1",
+     "start": "松山湖",
+     "end": "皇岗口岸",
+     "is_loop": false,
+     "is_fast": false,
+     "direction_type": "",
+     "station": [
+      {
+       "name": "松山湖",
+       "next": 3.1638,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "松山湖南",
+       "next": 13.5411,
+       "dwell_time": null,
+       "city": "东莞"
+      },
+      {
+       "name": "光明科学城",
+       "next": 5.74,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "九龙山",
+       "next": 6.2237,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "观湖",
+       "next": 2.8427,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "岗头西",
+       "next": 2.7825,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "五和",
+       "next": 3.0064,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "民乐",
+       "next": 4.9984,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "岗厦北",
+       "next": 1.7014,
+       "dwell_time": null,
+       "city": "深圳"
+      },
+      {
+       "name": "皇岗口岸",
+       "next": null,
+       "dwell_time": null,
+       "city": "深圳"
+      }
+     ],
+     "routings": [],
+     "express_stops": [],
+     "is_future": true,
+     "is_future_removed": false,
+     "connect_station": null,
+     "via_directions": []
+    }
+   ],
+   "fare_system": "intercity"
   }
  },
  "transfers": [],
