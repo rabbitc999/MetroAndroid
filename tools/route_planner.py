@@ -19,6 +19,7 @@ import heapq
 import json
 import math
 import os
+import random
 import re
 import sys
 
@@ -1192,6 +1193,76 @@ def route_segments(city, path):
     return merged
 
 
+# ==================== 随机游走（对齐 MetroGraph.findRandomPath） ====================
+def random_walk_path(city, start, end, rng, step_limit=None):
+    """随机化 DFS + 回退：每步在当前节点的邻居里随机挑一个没走过的，走不通就退回。"""
+    if start == end:
+        dirs = sorted(city.station_dirs.get(start) or ())
+        return [dirs[0] + '|' + start] if dirs else []
+    starts = [d + '|' + start for d in (city.station_dirs.get(start) or ())]
+    if not starts or not city.station_dirs.get(end):
+        return None
+    rng.shuffle(starts)
+    limit = step_limit or (200 + 4 * len(city.graph))
+
+    def shuffled(node):
+        opts = list(city.graph.get(node) or ())
+        rng.shuffle(opts)
+        return opts
+
+    for restart in range(3):
+        first = starts[restart % len(starts)]
+        path = [first]
+        visited = {first}
+        visited_st = {first.rsplit('|', 1)[1]}
+        frames = [{'node': first, 'opts': shuffled(first), 'i': 0}]
+        while frames:
+            frame = frames[-1]
+            if frame['i'] >= len(frame['opts']):
+                frames.pop()
+                if len(path) > 1:
+                    path.pop()
+                continue
+            nxt = frame['opts'][frame['i']]
+            frame['i'] += 1
+            if not nxt or nxt in visited:
+                continue
+            st = nxt.rsplit('|', 1)[1]
+            if st in visited_st:
+                continue
+            visited.add(nxt)
+            visited_st.add(st)
+            path.append(nxt)
+            if st == end:
+                return path
+            if len(path) > limit:
+                break
+            frames.append({'node': nxt, 'opts': shuffled(nxt), 'i': 0})
+    return None
+
+
+def find_random_path(city, start, end, weight, weekday, minutes, attempts=8):
+    """随机游走找一条「绕路但有效」的路线；不合格（太短/超过 4 小时）就重试。"""
+    shortest = find_transfer_path(city, start, end, weight, weekday, minutes)
+    base_sec = None
+    if shortest and shortest.get('path'):
+        base_sec = compute_total_time(city, shortest['path'], weight, weekday, minutes)
+    rng = random.Random()
+    for _ in range(max(1, attempts)):
+        path = random_walk_path(city, start, end, rng)
+        if not path:
+            continue
+        total = compute_total_time(city, path, weight, weekday, minutes)
+        if total > 4 * 3600:
+            continue
+        if base_sec is not None and total < base_sec * 1.2:
+            continue
+        fare, special = fare_with_special(city, path)
+        return {'path': path, 'transfers': count_transfers(city, path), 'fare': fare,
+                'random': True}
+    return shortest
+
+
 # ==================== 主入口（对齐 findTransferPath 三路搜索） ====================
 def find_transfer_path(city, start, end, weight, weekday, minutes):
     w_excl = weight[:5] + (weight[5],)
@@ -1302,6 +1373,7 @@ def main():
     ap.add_argument('--depart', default='08:00', help='出发时刻 HH:MM（影响候车/拥挤）')
     ap.add_argument('--weekday', default='mon', help='星期 mon/tue/wed/thu/fri/sat/sun')
     ap.add_argument('--future', action='store_true', help='未来模式（暂缓线路参与规划）')
+    ap.add_argument('--random', action='store_true', help='随机游走：随机绕路，而不是最短路径')
     ap.add_argument('--map-dir', default=None, help='地图 JSON 目录（默认 app/src/main/assets/map）')
     args = ap.parse_args()
 
@@ -1325,7 +1397,10 @@ def main():
         raise SystemExit('星期必须是 %s' % '/'.join(sorted(DAY_ABBR.values())))
 
     weight = STRATEGIES[args.strategy]
-    result = find_transfer_path(city, start, end, weight, weekday, hh * 60 + mm)
+    if args.random:
+        result = find_random_path(city, start, end, weight, weekday, hh * 60 + mm)
+    else:
+        result = find_transfer_path(city, start, end, weight, weekday, hh * 60 + mm)
     format_result(city, result, weekday, hh * 60 + mm, weight)
 
 
