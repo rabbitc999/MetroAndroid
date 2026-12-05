@@ -358,7 +358,21 @@ OPERATORS = {
             "Description": "负责广州东环、穗深、广清、广佛肇、佛莞、广佛西环等城际线路的运营。",
             "LogoBase64": None,
             "Lines": [],
-        },        
+        },
+        {
+            "Id": "FSGM",
+            "Name": "佛山市高明区现代有轨电车有限公司",
+            "ShortName": "高明有轨",
+            "EnName": "Gaoming Tram",
+            "Country": "中国",
+            "City": "佛山",
+            "Founded": 2019,
+            "Website": "https://www.foshan.gov.cn",
+            "Hotline": "0757-12345",
+            "Description": "运营高明区现代有轨电车示范线（氢能源有轨电车，沧江路—智湖）。",
+            "LogoBase64": None,
+            "Lines": ["TGM1"],
+        },
     ],
     "深圳": [
         {

@@ -9559,6 +9559,16 @@
      "id": "G1",
      "start": "西塱",
      "end": "广州东站"
+    },
+    {
+     "id": "TGM1",
+     "start": "沧江路",
+     "end": "智湖"
+    },
+    {
+     "id": "TGM1",
+     "start": "智湖",
+     "end": "沧江路"
     }
    ],
    "link": [
@@ -9568,6 +9578,10 @@
     "G1": [
      113.322863,
      23.137437
+    ],
+    "TGM1": [
+     112.85378,
+     22.935109
     ]
    }
   },
@@ -16978,6 +16992,231 @@
     "THP2": [
      113.527896,
      23.170601
+    ]
+   }
+  },
+  {
+   "name": "沧江路",
+   "lon": 112.868374,
+   "lat": 22.897271,
+   "city": "佛山",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "TGM1",
+     "start": "沧江路",
+     "end": "智湖"
+    },
+    {
+     "id": "TGM1",
+     "start": "智湖",
+     "end": "沧江路"
+    }
+   ],
+   "platform_coords": {
+    "TGM1": [
+     112.868374,
+     22.897271
+    ]
+   }
+  },
+  {
+   "name": "跃华路",
+   "lon": 112.866257,
+   "lat": 22.900359,
+   "city": "佛山",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "TGM1",
+     "start": "沧江路",
+     "end": "智湖"
+    },
+    {
+     "id": "TGM1",
+     "start": "智湖",
+     "end": "沧江路"
+    }
+   ],
+   "platform_coords": {
+    "TGM1": [
+     112.866257,
+     22.900359
+    ]
+   }
+  },
+  {
+   "name": "怡乐路",
+   "lon": 112.863461,
+   "lat": 22.90953,
+   "city": "佛山",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "TGM1",
+     "start": "沧江路",
+     "end": "智湖"
+    },
+    {
+     "id": "TGM1",
+     "start": "智湖",
+     "end": "沧江路"
+    }
+   ],
+   "platform_coords": {
+    "TGM1": [
+     112.863461,
+     22.90953
+    ]
+   }
+  },
+  {
+   "name": "荷城",
+   "lon": 112.861194,
+   "lat": 22.916634,
+   "city": "佛山",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "TGM1",
+     "start": "沧江路",
+     "end": "智湖"
+    },
+    {
+     "id": "TGM1",
+     "start": "智湖",
+     "end": "沧江路"
+    }
+   ],
+   "platform_coords": {
+    "TGM1": [
+     112.861194,
+     22.916634
+    ]
+   }
+  },
+  {
+   "name": "文化中心",
+   "lon": 112.859463,
+   "lat": 22.921049,
+   "city": "佛山",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "TGM1",
+     "start": "沧江路",
+     "end": "智湖"
+    },
+    {
+     "id": "TGM1",
+     "start": "智湖",
+     "end": "沧江路"
+    }
+   ],
+   "platform_coords": {
+    "TGM1": [
+     112.859463,
+     22.921049
+    ]
+   }
+  },
+  {
+   "name": "明湖公园",
+   "lon": 112.857899,
+   "lat": 22.92482,
+   "city": "佛山",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "TGM1",
+     "start": "沧江路",
+     "end": "智湖"
+    },
+    {
+     "id": "TGM1",
+     "start": "智湖",
+     "end": "沧江路"
+    }
+   ],
+   "platform_coords": {
+    "TGM1": [
+     112.857899,
+     22.92482
+    ]
+   }
+  },
+  {
+   "name": "新江路",
+   "lon": 112.855919,
+   "lat": 22.929562,
+   "city": "佛山",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "TGM1",
+     "start": "沧江路",
+     "end": "智湖"
+    },
+    {
+     "id": "TGM1",
+     "start": "智湖",
+     "end": "沧江路"
+    }
+   ],
+   "platform_coords": {
+    "TGM1": [
+     112.855919,
+     22.929562
+    ]
+   }
+  },
+  {
+   "name": "阮埇",
+   "lon": 112.850983,
+   "lat": 22.944589,
+   "city": "佛山",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "TGM1",
+     "start": "沧江路",
+     "end": "智湖"
+    },
+    {
+     "id": "TGM1",
+     "start": "智湖",
+     "end": "沧江路"
+    }
+   ],
+   "platform_coords": {
+    "TGM1": [
+     112.850983,
+     22.944589
+    ]
+   }
+  },
+  {
+   "name": "智湖",
+   "lon": 112.848284,
+   "lat": 22.952196,
+   "city": "佛山",
+   "otherNames": [],
+   "lines": [
+    {
+     "id": "TGM1",
+     "start": "沧江路",
+     "end": "智湖"
+    },
+    {
+     "id": "TGM1",
+     "start": "智湖",
+     "end": "沧江路"
+    }
+   ],
+   "platform_coords": {
+    "TGM1": [
+     112.848284,
+     22.952196
     ]
    }
   }
@@ -97868,6 +98107,127 @@
      }
     ]
    }
+  },
+  "TGM1": {
+   "name": "高明有轨电车",
+   "english_name": null,
+   "city": "佛山",
+   "color": "#00B26A",
+   "open_year": 2019,
+   "maxspeed": 70,
+   "formation": [
+    "3模块"
+   ],
+   "power_kw": 0,
+   "brake": 0,
+   "special": true,
+   "disabled": false,
+   "pending": [],
+   "image": "",
+   "link": [
+    "https://baike.baidu.com/item/%E9%AB%98%E6%98%8E%E7%8E%B0%E4%BB%A3%E6%9C%89%E8%BD%A8%E7%94%B5%E8%BD%A6%E7%A4%BA%E8%8C%83%E7%BA%BF"
+   ],
+   "fare_system": "tram",
+   "direction": [
+    {
+     "id": "TGM1_0",
+     "start": "沧江路",
+     "end": "智湖",
+     "is_loop": false,
+     "is_fast": false,
+     "station": [
+      {
+       "name": "沧江路",
+       "next": 0.426
+      },
+      {
+       "name": "跃华路",
+       "next": 1.112
+      },
+      {
+       "name": "怡乐路",
+       "next": 0.865
+      },
+      {
+       "name": "荷城",
+       "next": 0.548
+      },
+      {
+       "name": "文化中心",
+       "next": 0.471
+      },
+      {
+       "name": "明湖公园",
+       "next": 0.593
+      },
+      {
+       "name": "新江路",
+       "next": 0.687
+      },
+      {
+       "name": "体育中心",
+       "next": 1.147
+      },
+      {
+       "name": "阮埇",
+       "next": 0.934
+      },
+      {
+       "name": "智湖",
+       "next": null
+      }
+     ]
+    },
+    {
+     "id": "TGM1_1",
+     "start": "智湖",
+     "end": "沧江路",
+     "is_loop": false,
+     "is_fast": false,
+     "station": [
+      {
+       "name": "智湖",
+       "next": 0.934
+      },
+      {
+       "name": "阮埇",
+       "next": 1.147
+      },
+      {
+       "name": "体育中心",
+       "next": 0.687
+      },
+      {
+       "name": "新江路",
+       "next": 0.593
+      },
+      {
+       "name": "明湖公园",
+       "next": 0.471
+      },
+      {
+       "name": "文化中心",
+       "next": 0.548
+      },
+      {
+       "name": "荷城",
+       "next": 0.865
+      },
+      {
+       "name": "怡乐路",
+       "next": 1.112
+      },
+      {
+       "name": "跃华路",
+       "next": 0.426
+      },
+      {
+       "name": "沧江路",
+       "next": null
+      }
+     ]
+    }
+   ]
   }
  },
  "transfers": [],
