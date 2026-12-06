@@ -16,6 +16,7 @@ import androidx.annotation.NonNull;
 import com.rabbitc.subway.R;
 import com.rabbitc.subway.data.DataCache;
 import com.rabbitc.subway.data.LineDirection;
+import com.rabbitc.subway.data.json.Line;
 import com.rabbitc.subway.data.json.LineGeometry;
 import com.rabbitc.subway.data.json.MetroData;
 import com.rabbitc.subway.data.json.SegmentType;
@@ -40,6 +41,7 @@ import java.util.TreeSet;
  * <p>
  * 自动适配坐标范围，支持未来（规划）线路灰色显示。
  * 以当前显示的线路为基准划定区域：落在区域内的其他线路用 50% 透明度淡显，
+ * 且同样沿各自的真实线位绘制（有实测轨道就不会画成站点插值的示意线），
  * 当前线路上的换乘站用黄点标出。
  * </p>
  */
@@ -52,6 +54,11 @@ public class LineMapView extends View {
     private static final float CONTEXT_STROKE_WIDTH = 6f;
     /** 其他线路 10% 透明度。 */
     private static final int CONTEXT_ALPHA = 26;
+    /**
+     * 背景线路取点时的最小像素间距：OSM 轨道顶点非常密，屏幕距离不到 1px 时
+     * 丢掉后画出来一模一样，却能让整张背景网的点数降一个量级。
+     */
+    private static final float CONTEXT_MIN_POINT_GAP = 0.75f;
     private static final float HIGHLIGHT_CIRCLE_RADIUS = 10f;
     private static final int SMOOTH_SEGMENTS = 12;
     /** 换乘站黄点半径，略大于线宽以便压在线上也能看清。 */
@@ -81,11 +88,12 @@ public class LineMapView extends View {
     private final LineGeometry geometry;
     private String highlightedStation = null;
 
-    // 轨道几何索引（进入 onDraw 时惰性建立）：按 "from|to" 取 span、按 id 取轨道累计里程
-    private final Map<String, LineGeometry.Span> spanByPair = new HashMap<>();
-    private final Map<String, LineGeometry.Track> trackById = new HashMap<>();
-    private final Map<String, double[]> trackCumKm = new HashMap<>();
-    private boolean trackIndexReady = false;
+    // 轨道几何索引（进入 onDraw 时惰性建立）：按 "from|to" 取 span、按 id 取轨道累计里程。
+    // 当前线路与背景线路各持一份 TrackIndex——背景线路也因此能沿自己的实测轨道走。
+    private TrackIndex ownIndex;
+    /** 背景线路的轨道索引，按线路 ID 缓存；数据对象被替换（换城市/重载）时整体失效。 */
+    private final Map<String, TrackIndex> contextIndexes = new HashMap<>();
+    private MetroData indexSource;
 
     // 绘制缓存：边界及变换参数
     private double drawMinLon = 0, drawMaxLon = 0;
@@ -337,6 +345,7 @@ public class LineMapView extends View {
         if (scale <= 0 || getWidth() == 0 || getHeight() == 0) return;
 
         DataCache cache = DataCache.getInstance();
+        MetroData metroData = cache.getMetroData();
         RectF region = new RectF(0, 0, getWidth(), getHeight());
 
         // 当前线路的线路 ID：这些方向属于「当前线路」，不参与淡显
@@ -370,11 +379,12 @@ public class LineMapView extends View {
                 Collections.sort(shapeKey);
                 if (!drawnShapes.add(lineId + "#" + shapeKey)) continue;
 
-                List<PointF> points = getPointsForStations(stations);
-                if (points.size() < 2 || !crossesRegion(points, region)) continue;
-
                 boolean isLoop = Boolean.TRUE.equals(cache.getDirLoopMap().get(dirKey));
-                contextPaths.add(GraphicsViewUtils.createSmoothPath(points, isLoop, SMOOTH_SEGMENTS));
+                // 背景线路也走真实线位：有实测轨道的按 span 切轨道，没有轨道的才退回
+                // 站坐标插值（见 buildContextPath）。
+                Path path = buildContextPath(metroData, lineId, stations, isLoop, region);
+                if (path == null) continue;
+                contextPaths.add(path);
                 contextColors.add(parseColor(lineColors == null ? null : lineColors.get(lineId)));
             }
         }
@@ -430,7 +440,6 @@ public class LineMapView extends View {
 
     // ==================== 绘制当前线路 ====================
     private void drawLines(Canvas canvas) {
-        ensureTrackIndex();
         // 正反两个方向站序互为镜像时只画一个，避免同一走廊双线重影。
         Set<String> drawnShapes = new HashSet<>();
         // 每个方向独立绘制，环线通过闭合参数生成平滑路径，未来方向再覆盖灰色。
@@ -470,23 +479,173 @@ public class LineMapView extends View {
     }
 
     // ==================== 线级轨道图（§13） ====================
-    /** 建立 span / track 索引（只做一次；geometry 为 null 时什么都不做）。 */
-    private void ensureTrackIndex() {
-        if (trackIndexReady) return;
-        trackIndexReady = true;
-        if (geometry == null) return;
-        if (geometry.tracks != null) {
-            for (LineGeometry.Track t : geometry.tracks) {
-                if (t != null && t.id != null) trackById.put(t.id, t);
-            }
-        }
-        if (geometry.spans != null) {
-            for (LineGeometry.Span s : geometry.spans) {
-                if (s != null && s.from != null && s.to != null) {
-                    spanByPair.put(s.from + "|" + s.to, s);
+    /**
+     * 一条线路的轨道索引：站对 → span、轨道 id → 轨道、轨道 id → 顶点累计里程。
+     *
+     * <p>当前线路与背景线路共用这套结构，区别只在各自的 {@link LineGeometry}。
+     * 背景线路以前一律按站坐标插值（Catmull-Rom）画成示意走向，有了这份索引
+     * 之后它们也沿各自的实测轨道走。</p>
+     */
+    private static final class TrackIndex {
+        final Map<String, LineGeometry.Span> spanByPair = new HashMap<>();
+        final Map<String, LineGeometry.Track> trackById = new HashMap<>();
+        /** 轨道 id → 每个顶点的累计里程（km），首次取用时才计算。 */
+        final Map<String, double[]> cumKm = new HashMap<>();
+
+        static TrackIndex build(LineGeometry geometry) {
+            TrackIndex idx = new TrackIndex();
+            if (geometry == null) return idx;
+            if (geometry.tracks != null) {
+                for (LineGeometry.Track t : geometry.tracks) {
+                    if (t != null && t.id != null) idx.trackById.put(t.id, t);
                 }
             }
+            if (geometry.spans != null) {
+                for (LineGeometry.Span s : geometry.spans) {
+                    if (s != null && s.from != null && s.to != null) {
+                        idx.spanByPair.put(s.from + "|" + s.to, s);
+                    }
+                }
+            }
+            return idx;
         }
+
+        /** 没有轨道或没有站对映射时，无法沿轨道出图。 */
+        boolean isEmpty() {
+            return spanByPair.isEmpty() || trackById.isEmpty();
+        }
+    }
+
+    /** 当前线路的轨道索引（首次使用时才建立）。 */
+    private TrackIndex ownIndex() {
+        if (ownIndex == null) ownIndex = TrackIndex.build(geometry);
+        return ownIndex;
+    }
+
+    /** 按线路 ID 取线级轨道图；数据缺失时返回 null。 */
+    private static LineGeometry lineGeometryOf(MetroData metroData, String lineId) {
+        if (metroData == null || metroData.lines == null || lineId == null) return null;
+        Line line = metroData.lines.get(lineId);
+        return line == null ? null : line.geometry;
+    }
+
+    /** 背景线路的轨道索引（按线路缓存；数据对象被替换时整体重建）。 */
+    private TrackIndex contextIndex(MetroData metroData, String lineId) {
+        if (indexSource != metroData) {
+            contextIndexes.clear();
+            indexSource = metroData;
+        }
+        TrackIndex idx = contextIndexes.get(lineId);
+        if (idx == null) {
+            idx = TrackIndex.build(lineGeometryOf(metroData, lineId));
+            contextIndexes.put(lineId, idx);
+        }
+        return idx;
+    }
+
+    /**
+     * 背景线路的绘制路径。
+     *
+     * <p>真实线位优先：线路 JSON 里有 {@code geometry.tracks/spans} 时，按站对把轨道切成
+     * 子段拼成路径（与当前线路 {@link #buildSamples} 同一套里程口径）；轨道覆盖不到的
+     * 站对用站坐标平滑曲线补上。完全没有轨道的老线路（{@code geometry} 缺省为 Catmull-Rom，
+     * {@code "polyline"} 为站间直线）沿用原来的画法，行为与旧版一致。</p>
+     *
+     * @return 落在当前可视区域内的路径；不落在区域内或点数不足时返回 null
+     */
+    private Path buildContextPath(MetroData metroData, String lineId, List<String> stations,
+                                  boolean isLoop, RectF region) {
+        LineGeometry g = lineGeometryOf(metroData, lineId);
+        // "polyline" 模式：只有折线标记、没有轨道数据，站间直接连直线
+        boolean polyline = g != null && g.polyline;
+        TrackIndex idx = polyline ? null : contextIndex(metroData, lineId);
+
+        List<PointF> stationPts = getStationPoints(stations);
+        List<PointF> points = null;
+        if (idx != null && !idx.isEmpty()) {
+            List<PointF> trackPts = buildTrackPoints(idx, stations, stationPts, isLoop);
+            // 有轨道图但这条方向的站对一个都没匹配上（数据异常）时，仍然退回站坐标
+            if (trackPts.size() >= 2) points = trackPts;
+        }
+        boolean fromTrack = points != null;
+        if (!fromTrack) {
+            points = new ArrayList<>(stationPts);
+            points.removeAll(Collections.singleton(null));
+        }
+        if (points.size() < 2 || !crossesRegion(points, region)) return null;
+
+        if (polyline) return GraphicsViewUtils.createPolylinePath(points, isLoop);
+        // 轨道点已经很密，直接折线连接；站坐标插值仍要过一遍 Catmull-Rom
+        if (fromTrack) return pathFromSamples(points);
+        return GraphicsViewUtils.createSmoothPath(points, isLoop, SMOOTH_SEGMENTS);
+    }
+
+    /**
+     * 沿轨道把整条方向拼成一串屏幕点。
+     *
+     * <p>逐站对按 span 的里程区间切轨道子段；某个站对没有 span（OSM 缺段）时不直接连
+     * 长直线，而是把这段连续缺口的站坐标做 Catmull-Rom 平滑补上，避免一条十几站的
+     * 延伸段被画成几根折线。相邻线段首尾点重合（span 在同一里程处分割），
+     * 拼接时跳过重复点即可保持连续。</p>
+     */
+    private List<PointF> buildTrackPoints(TrackIndex idx, List<String> stations,
+                                          List<PointF> stationPts, boolean isLoop) {
+        int n = stations.size();
+        if (n < 2) return new ArrayList<>();
+        int pairs = isLoop ? n : n - 1;
+        List<PointF> out = new ArrayList<>();
+        int gapStart = -1;
+        for (int i = 0; i < pairs; i++) {
+            String a = stations.get(i);
+            String b = stations.get((i + 1) % n);
+            List<PointF> seg = trackSliceScreen(idx, a, b, isLoop);
+            if (seg == null || seg.size() < 2) {
+                if (gapStart < 0) gapStart = i;
+                continue;
+            }
+            if (gapStart >= 0) {
+                appendSmoothRun(out, stationPts, gapStart, i);
+                gapStart = -1;
+            }
+            // 跳过与上一个点像素级重合的顶点：地铁图缩放下 1px 内的差别看不出来，
+            // 却能让整张背景网的点数降一个量级（OSM 轨道点非常密）。
+            appendDedup(out, seg, out.isEmpty() ? 0 : 1);
+        }
+        if (gapStart >= 0) appendSmoothRun(out, stationPts, gapStart, Math.min(pairs, n - 1));
+        return out;
+    }
+
+    /** 追加一段点列，跳过与上一个点相距不足 {@link #CONTEXT_MIN_POINT_GAP} 像素的点。 */
+    private static void appendDedup(List<PointF> out, List<PointF> seg, int skipFirst) {
+        for (int i = skipFirst; i < seg.size(); i++) {
+            PointF p = seg.get(i);
+            if (!out.isEmpty()) {
+                PointF last = out.get(out.size() - 1);
+                float dx = p.x - last.x, dy = p.y - last.y;
+                if (dx * dx + dy * dy < CONTEXT_MIN_POINT_GAP * CONTEXT_MIN_POINT_GAP) continue;
+            }
+            out.add(p);
+        }
+    }
+
+    /**
+     * 把站序 [from, to] 的站坐标做 Catmull-Rom 平滑后补进点列（末站精确补上，
+     * 与 {@link GraphicsViewUtils#createSmoothPoints} 不含终点的口径对齐）。
+     */
+    private static void appendSmoothRun(List<PointF> out, List<PointF> stationPts,
+                                        int from, int to) {
+        List<PointF> sub = new ArrayList<>();
+        for (int i = Math.max(0, from); i <= to && i < stationPts.size(); i++) {
+            PointF p = stationPts.get(i);
+            if (p != null) sub.add(p);
+        }
+        if (sub.size() < 2) return;
+        List<PointF> run = new ArrayList<>(
+                GraphicsViewUtils.createSmoothPoints(sub, false, SMOOTH_SEGMENTS));
+        if (sub.size() > 2) run.add(new PointF(sub.get(sub.size() - 1)));
+        if (run.isEmpty()) return;
+        if (out.isEmpty()) out.addAll(run);
+        else out.addAll(run.subList(1, run.size()));
     }
 
     /**
@@ -500,7 +659,8 @@ public class LineMapView extends View {
      */
     private List<PointF> buildSamples(LineDirection dir, List<String> stations,
                                       List<PointF> points, boolean isLoop) {
-        if (geometry == null || spanByPair.isEmpty()) {
+        TrackIndex idx = ownIndex();
+        if (idx.isEmpty()) {
             return isPolyline(dir)
                     ? GraphicsViewUtils.createPolylinePoints(points, isLoop, SMOOTH_SEGMENTS)
                     : GraphicsViewUtils.createSmoothPoints(points, isLoop, SMOOTH_SEGMENTS);
@@ -511,7 +671,7 @@ public class LineMapView extends View {
         for (int i = 0; i < pairs; i++) {
             String a = stations.get(i);
             String b = stations.get((i + 1) % n);
-            List<PointF> seg = trackSliceScreen(a, b, isLoop);
+            List<PointF> seg = trackSliceScreen(idx, a, b, isLoop);
             if (seg == null || seg.size() < 2) {
                 // 这一段 OSM 没有轨道（缺站/缺段），退回站间直线，别整条线画不出来
                 seg = new ArrayList<>(2);
@@ -524,15 +684,15 @@ public class LineMapView extends View {
     }
 
     /** 取某站对沿轨道的屏幕点列；没有 span 返回 null。方向按 from→to 摆正。 */
-    private List<PointF> trackSliceScreen(String from, String to, boolean isLoop) {
-        LineGeometry.Span sp = spanByPair.get(from + "|" + to);
+    private List<PointF> trackSliceScreen(TrackIndex idx, String from, String to, boolean isLoop) {
+        LineGeometry.Span sp = idx.spanByPair.get(from + "|" + to);
         if (sp == null) return null;
-        LineGeometry.Track tk = trackById.get(sp.track);
+        LineGeometry.Track tk = idx.trackById.get(sp.track);
         if (tk == null || tk.path == null || tk.path.length < 2) return null;
-        double[] cd = trackCumKm.get(sp.track);
+        double[] cd = idx.cumKm.get(sp.track);
         if (cd == null) {
             cd = buildCumKm(tk.path);
-            trackCumKm.put(sp.track, cd);
+            idx.cumKm.put(sp.track, cd);
         }
         double total = cd[cd.length - 1];
         // 环线接缝：站对跨在链的首尾（10 号线「首经贸→丰台站」、2 号线
@@ -912,7 +1072,7 @@ public class LineMapView extends View {
 
     // ==================== 辅助方法 ====================
     /**
-     * 将站点列表转换为屏幕坐标点列表。
+     * 将站点列表转换为屏幕坐标点列表（跳过缺坐标的站，长度可能与入参不同）。
      */
     private List<PointF> getPointsForStations(List<String> stationNames) {
         // Android Canvas 的 y 轴向下，因此纬度越大需要映射到越小的屏幕 y。
@@ -922,6 +1082,21 @@ public class LineMapView extends View {
             if (c != null) {
                 points.add(toScreen(c[0], c[1]));
             }
+        }
+        return points;
+    }
+
+    /**
+     * 与站序严格对齐的屏幕点列表：缺坐标的站留 null 占位。
+     *
+     * <p>沿轨道出图时只靠 span 定位，不依赖站坐标；但「轨道缺段」的兜底要按站序
+     * 取点，所以这里必须保住下标对齐，不能像 {@link #getPointsForStations} 那样跳过。</p>
+     */
+    private List<PointF> getStationPoints(List<String> stationNames) {
+        List<PointF> points = new ArrayList<>(stationNames.size());
+        for (String station : stationNames) {
+            double[] c = coords.get(station);
+            points.add(c == null ? null : toScreen(c[0], c[1]));
         }
         return points;
     }
