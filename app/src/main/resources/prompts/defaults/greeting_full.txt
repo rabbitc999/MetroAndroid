@@ -1,0 +1,8 @@
+您好，我是{{name}}，{{year}} 届 {{major}} {{degree}}，投的是{{company_of}}{{position}}{{location}}。
+{{fact1}}
+{{fact2}}
+{{closing}} 这周周四或周五方便约个时间。
+
+---
+时间原因可只发前两段：
+{{short}}

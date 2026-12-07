@@ -1,0 +1,5 @@
+{# 聊天页注入的个人背景。变量：me.{name,year,major,degree}、projects[].{name,points}。
+   项目取前 6 条（在 Prompts.chatProfileContext 里截断），再多会挤占对话预算。 #}
+【我的背景】{{me.name}}，{{me.year}} 届 {{me.major}} {{me.degree}}
+{% for p in projects %}- {{p.name}}：{{p.points}}
+{% endfor %}

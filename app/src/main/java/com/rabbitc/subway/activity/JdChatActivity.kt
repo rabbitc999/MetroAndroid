@@ -27,6 +27,7 @@ import com.rabbitc.subway.jd.chat.ImagePreviewDialog
 import com.rabbitc.subway.jd.chat.MsgSource
 import com.rabbitc.subway.jd.chat.RichContent
 import com.rabbitc.subway.jd.chat.SessionEvent
+import com.rabbitc.subway.jd.prompt.Prompts
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -85,29 +86,12 @@ class JdChatActivity : Activity() {
         val endpoint = cfg.copy(apiKey = key)
         engine = ChatEngine(log, AiClient(), endpoint, imageStore)
 
-        // 系统段：JD 档案 + 个人配置（对应 dsh 的 section 装配）
+        // 系统段：JD 档案 + 个人配置（对应 dsh 的 section 装配）。
+        // 文案在 resources/prompts/context_jd.tmpl、context_profile.tmpl，空字段整行不出现。
         val profile = JdStores.profile(this).loadProfile()
-        val jdCtx = if (record == null) "" else buildString {
-            appendLine("【当前 JD】${record.title} @ ${record.company}")
-            appendLine("薪资：${record.salary}；地点：${record.location}")
-            record.fields.address?.takeIf { it.isNotBlank() }?.let { appendLine("地址：$it") }
-            val extra = listOfNotNull(
-                record.fields.jobType,
-                record.fields.department,
-                record.fields.headcount,
-                record.fields.workSchedule,
-                record.fields.publishedAt?.let { "${it}发布" },
-                record.fields.deadline?.let { "截止 ${it}" },
-            ).filter { it.isNotBlank() }
-            if (extra.isNotEmpty()) appendLine("其他：${extra.joinToString(" · ")}")
-            appendLine("匹配度：${record.scoreTotal}/${record.scoreMax}（${record.tier}）")
-            record.fields.jdText?.let { appendLine("正文：$it") }
-        }
-        val profileCtx = buildString {
-            appendLine("【我的背景】${profile.name}，${profile.graduationYear} 届 ${profile.major} ${profile.degree}")
-            profile.projects.take(6).forEach { appendLine("- ${it.name}：${it.points.joinToString("；")}") }
-        }
-        engine.inject(jdCtx + "\n" + profileCtx, MsgSource.INJECTED)
+        val jdCtx = record?.let { Prompts.chatJdContext(it) }.orEmpty()
+        val profileCtx = Prompts.chatProfileContext(profile)
+        engine.inject(listOf(jdCtx, profileCtx).filter { it.isNotBlank() }.joinToString("\n"), MsgSource.INJECTED)
         // 上次只发了图片、还没等到回复时，重启后允许直接点发送继续
         imageMessagePending = engine.visibleTranscript().lastOrNull()?.let {
             it.role == "user" && it.text.isBlank() && it.images.isNotEmpty()
@@ -127,11 +111,11 @@ class JdChatActivity : Activity() {
         }
         findViewById<View>(R.id.chatQuickGreeting).setOnClickListener {
             input.setText("根据当前 JD 生成一段招呼语")
-            send(quick = "只输出招呼语正文，不要解释。结构：自我介绍 + 两段项目事实 + 结尾约面试。附短版。", quickKind = "greeting")
+            send(quick = Prompts.quickGreeting(), quickKind = "greeting")
         }
         findViewById<View>(R.id.chatQuickResume).setOnClickListener {
             input.setText("根据当前 JD 定制我的简历")
-            send(quick = "只输出 Markdown 简历正文。数字与项目必须来自我的背景，不得编造；最多 4 个项目。", quickKind = "resume")
+            send(quick = Prompts.quickResume(), quickKind = "resume")
         }
     }
 

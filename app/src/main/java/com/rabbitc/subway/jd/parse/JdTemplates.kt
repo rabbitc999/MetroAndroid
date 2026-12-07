@@ -1,5 +1,6 @@
 package com.rabbitc.subway.jd.parse
 
+import com.rabbitc.subway.jd.prompt.PromptTemplates
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -12,14 +13,18 @@ import kotlinx.serialization.json.Json
  * - [greetingAiSystem] AI 写招呼语的 system 提示词
  * - [resumeAiSystem]   AI 定制简历的 system 提示词
  *
+ * 默认文案不在这个文件里，在 `resources/prompts/defaults/` 目录的 `.txt`（见 [DefaultTexts]）：
+ * 改默认提示词只改文本文件，不用动 Kotlin。用户改过的内容存 templates.json，优先级更高。
+ *
  * 占位符写法 `{{name}}`，可用变量见 [PLACEHOLDERS]；未知占位符原样保留（便于用户写注释）。
+ * 需要「有这条素材才出这一段」时写 `{% if fact2 %} … {% endif %}`，渲染见 [JdTemplateRender]。
  */
 @Serializable
 data class JdTemplates(
-    val greetingFull: String = TPL_GREETING_FULL,
-    val greetingShort: String = TPL_GREETING_SHORT,
-    val greetingAiSystem: String = TPL_GREETING_SYSTEM,
-    val resumeAiSystem: String = TPL_RESUME_SYSTEM,
+    val greetingFull: String = DefaultTexts.greetingFull,
+    val greetingShort: String = DefaultTexts.greetingShort,
+    val greetingAiSystem: String = DefaultTexts.greetingSystem,
+    val resumeAiSystem: String = DefaultTexts.resumeSystem,
 ) {
     companion object {
         val DEFAULT: JdTemplates = JdTemplates()
@@ -74,47 +79,25 @@ data class JdTemplates(
      */
     internal fun migrated(): JdTemplates {
         val upgraded = when (resumeAiSystem.trim()) {
-            LEGACY_RESUME_SYSTEM_V1.trim(), LEGACY_RESUME_SYSTEM_V2.trim() -> TPL_RESUME_SYSTEM
+            LEGACY_RESUME_SYSTEM_V1.trim(), LEGACY_RESUME_SYSTEM_V2.trim() -> DefaultTexts.resumeSystem
             else -> resumeAiSystem
         }
         return if (upgraded == resumeAiSystem) this else copy(resumeAiSystem = upgraded)
     }
 }
 
-// ==================== 默认模板（等于改造前的写死文案） ====================
-
-private const val TPL_GREETING_FULL = """您好，我是{{name}}，{{year}} 届 {{major}} {{degree}}，投的是{{company_of}}{{position}}{{location}}。
-{{fact1}}
-{{fact2}}
-{{closing}} 这周周四或周五方便约个时间。
-
----
-时间原因可只发前两段：
-{{short}}"""
-
-private const val TPL_GREETING_SHORT = """您好，我是{{name}}，{{year}} 届 {{major}} {{degree}}，投的是{{company_of}}{{position}}{{location}}。
-{{fact1}}
-{{fact2}}
-这周周四或周五方便约个时间。"""
-
-private const val TPL_GREETING_SYSTEM = """你是求职招呼语写手。要求：
-1. 只使用给出的真实事实与数字，禁止编造任何经历、数字、技术细节；
-2. 招呼语结构（与参考格式一致）：第一段自我介绍（姓名/学历届别/投递岗位），第二、三段各一个带数字的项目事实（从事实素材里挑与 JD 最相关的），结尾一句动作（约面试时间）；
-3. 语气自然口语化，每段 1-2 句，不要空洞形容词，不要出现「贵公司」这类客套堆砌；
-4. 用简体中文，总长不超过 220 字；
-5. 输出后另起一行加「---」，再给一个只含前两段的短版（时间原因可只发前两段）。"""
-
-private const val TPL_RESUME_SYSTEM = """你是简历定制助手。输入是一份真实主简历 md 与一个 JD，输出针对该 JD 的定制简历底稿 md。
-硬约束：
-1. 数字、经历、项目细节一律来自主简历，禁止编造或夸大；
-2. 保持 md2resume 输入格式：头部字段（# 姓名 / intention: / phone: / email: / major: / education: / github: / theme: / version:）+ ## 二级标题段落（个人优势/项目经历/工作经验/教育经历），条目「### 标题 | 起始 | 结束」；头部允许一行写 2~3 个字段（用 | 分隔），节省版面；
-3. 「个人优势」按与 JD 的相关度重排并微调措辞（不得改数字），首条必须直击 JD 核心要求；
-4. 项目只从主简历「项目经历」里已有的项目里挑，**最多 4 个**（按与 JD 的相关度排序后取前 4 个，不足 4 个就全用）；弱相关的删除——简历上多一个弱项目会稀释主项目可信度。禁止新增主简历里没有的项目；
-5. 「技能标签」按 JD 关键词调整顺序（仍然只用主简历里出现过的技能）；
-6. intention 行写本次 JD 的目标岗位；version 行注明「定制版（岗位名）」；
-7. 总量控制在两页 A4 可排下的规模（md 正文不超过 90 行）。
-关于 JD 原文：下面的 JD 正文是粘贴或识别出来的文本，可能有错字、漏字、断行错乱或串行，请按语义理解其本意，不要因为个别错别字就误判要求；若某个要求因识别不清而无法确定，宁可按宽松理解处理，也不要编造出主简历里没有的能力去迎合。
-只输出 md 正文，不要任何解释。"""
+/**
+ * 四项默认文案的原文，放 `resources/prompts/defaults/` 目录的 `.txt`。
+ *
+ * 按**原文**读、不过模板引擎：里面的 `{{name}}` 是留给用户的占位符，渲染一遍会被吃成空串。
+ * 文件缺失会在第一次用到时抛错（提示缺哪个文件）——那说明打包/资源路径坏了，不该静默降级。
+ */
+internal object DefaultTexts {
+    val greetingFull: String by lazy { PromptTemplates.raw("defaults/greeting_full") }
+    val greetingShort: String by lazy { PromptTemplates.raw("defaults/greeting_short") }
+    val greetingSystem: String by lazy { PromptTemplates.raw("defaults/greeting_system") }
+    val resumeSystem: String by lazy { PromptTemplates.raw("defaults/resume_system") }
+}
 
 /**
  * 1.1.3 及更早的简历提示词（项目 1~3 个、无 JD 原文 OCR 说明）。

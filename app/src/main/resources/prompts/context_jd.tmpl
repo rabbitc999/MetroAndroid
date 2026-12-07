@@ -1,0 +1,10 @@
+{# 聊天页注入的 JD 上下文。变量：title / company / salary / location / address / extras / score / jdText。
+   写法约定：可选行的 `{% if %}` 放在行首，换行留在块内——条件不成立时整行不会留下空行。 #}
+【当前 JD】{{title}} @ {{company}}
+{% if salary %}薪资：{{salary}}
+{% endif %}{% if location %}地点：{{location}}
+{% endif %}{% if address %}地址：{{address}}
+{% endif %}{% if extras %}其他：{{extras}}
+{% endif %}匹配度：{{score}}
+{% if jdText %}正文：{{jdText}}
+{% endif %}

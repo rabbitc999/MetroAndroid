@@ -6,6 +6,7 @@ import com.rabbitc.subway.jd.parse.JdFields
 import com.rabbitc.subway.jd.parse.JdTemplateRender
 import com.rabbitc.subway.jd.parse.JdTemplates
 import com.rabbitc.subway.jd.parse.UserProfile
+import com.rabbitc.subway.jd.prompt.Prompts
 
 /**
  * 结构化 md 简历定制：以主稿（md2resume 格式）为基线，按 JD 产出定制底稿。
@@ -47,28 +48,8 @@ class ResumeTailor(
         // 原文优先：有原文就整段发过去，解析出的 jdText 只是其中一段，拿它当唯一来源会丢信息
         val jdBody = rawJdText?.takeIf { it.isNotBlank() } ?: jd.jdText
 
-        val user = buildString {
-            appendLine("【JD 信息】")
-            appendLine("公司：${jd.company ?: "未知"}；岗位：${jd.title ?: "未知"}；薪资：${jd.salary ?: "未写"}")
-            appendLine("方向判定：$direction")
-            jd.skills.takeIf { it.isNotEmpty() }?.let { appendLine("技能标签：${it.joinToString("、")}") }
-            jdBody?.let {
-                appendLine()
-                appendLine("【JD 原文】")
-                appendLine("下面这段是粘贴或识别出来的 JD 文本，可能有错字、漏字、断行错乱或串行；")
-                appendLine("请按语义理解其本意，不要因为个别错别字误判要求。")
-                appendLine("===== 原文开始 =====")
-                appendLine(it.trim())
-                appendLine("===== 原文结束 =====")
-            }
-            intent?.takeIf { it.isNotBlank() }?.let { appendLine("补充定制要求：$it") }
-            appendLine()
-            appendLine("【偏好行业】${profile.preferredIndustries.joinToString("、")}")
-            appendLine("【偏好标签】${profile.preferredTags.joinToString("、")}")
-            appendLine()
-            appendLine("【主简历 md】")
-            append(resumeMainMd)
-        }
+        // user 段由模板拼：JD 信息 → JD 原文（带分隔标记）→ 补充要求 → 偏好 → 主简历
+        val user = Prompts.resumeUser(jd, profile, direction, jdBody, intent, resumeMainMd)
         return client.complete(endpoint, listOf(
             AiClient.Message("system", system),
             AiClient.Message("user", user),

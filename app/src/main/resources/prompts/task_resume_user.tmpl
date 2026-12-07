@@ -1,0 +1,21 @@
+{# 简历定制的 user 消息：JD 原文在前、主简历在后，模型先看清要求再裁。
+   变量：company/title/salary/direction/skills/jdText/intent/industries/tags/resume。
+   jdText 已经由 Prompts 取「原文优先、解析正文兜底」，这里不再判断来源。 #}
+【JD 信息】
+公司：{{company}}；岗位：{{title}}；薪资：{{salary}}
+方向判定：{{direction}}
+{% if skills %}技能标签：{{skills}}
+{% endif %}{% if jdText %}
+【JD 原文】
+下面这段是粘贴或识别出来的 JD 文本，可能有错字、漏字、断行错乱或串行；
+请按语义理解其本意，不要因为个别错别字误判要求。
+===== 原文开始 =====
+{{jdText}}
+===== 原文结束 =====
+{% endif %}{% if intent %}补充定制要求：{{intent}}
+{% endif %}
+{% if industries %}【偏好行业】{{industries}}
+{% endif %}{% if tags %}【偏好标签】{{tags}}
+{% endif %}
+【主简历 md】
+{{resume}}

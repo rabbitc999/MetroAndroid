@@ -2,6 +2,7 @@ package com.rabbitc.subway.jd.chat
 
 import com.rabbitc.subway.jd.ai.AiClient
 import com.rabbitc.subway.jd.parse.AiConfig
+import com.rabbitc.subway.jd.prompt.Prompts
 import kotlin.math.ceil
 
 /**
@@ -41,9 +42,7 @@ data class PromptAssembly(val sections: List<String>, val tools: String = "") {
     companion object {
         fun jdBase(jdContext: String, profileContext: String) = PromptAssembly(
             listOfNotNull(
-                ("你是求职助手，帮助用户分析 JD、优化招呼语和定制简历。回答简洁、具体、可执行。" +
-                    "需要卡片或图表时，可以用 ```svg 或 ```html 输出自包含内容（不引用外部资源），App 会渲染成图。")
-                    .takeIf { jdContext.isNotBlank() || profileContext.isNotBlank() },
+                Prompts.chatSystem().takeIf { jdContext.isNotBlank() || profileContext.isNotBlank() },
                 jdContext.takeIf { it.isNotBlank() },
                 profileContext.takeIf { it.isNotBlank() },
             )
@@ -117,10 +116,7 @@ class CompactionEngine(
         val startEv = log.append(SessionEvent.COMPACT_START, turn = null)
         try {
             val toSummarize = surface.nodes.subList(1, endIdx + 1).map { it.message }
-            val prompt = buildString {
-                appendLine("把以下对话压缩成一段简洁的中文摘要，保留目标、结论、文件与待办，不要遗漏关键约束：")
-                toSummarize.forEach { appendLine("${it.role}: ${it.text}") }
-            }
+            val prompt = Prompts.compaction(toSummarize.map { it.role to it.text })
             val summary = client.complete(endpoint, listOf(AiClient.Message("user", prompt))).trim()
             if (summary.isBlank() || summary.length >= toSummarize.sumOf { it.text.length }) {
                 log.append(SessionEvent.COMPACT_END, turn = null, error = "SUMMARY_NOT_SHORTER")

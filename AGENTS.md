@@ -13,8 +13,8 @@ adb shell am start -n com.rabbitc.subway/.activity.MainActivity
 ```
 
 - 只发一个 `full` 包；APK 路径保留 `-full` 后缀。
-- 当前版本 1.3.4 / versionCode 260；下一版 1.3.5 / 261。
-- 改完跑 `python tools/regression_check.py`，当前基线 10/10、179 项单测 0 失败 / 2 跳过。
+- 当前版本 1.3.5 / versionCode 261；下一版 1.3.6 / 262。
+- 改完跑 `python tools/regression_check.py`，当前基线 10/10、200 项单测 0 失败 / 2 跳过。
 - 看界面用真机/模拟器截图，不要靠代码猜。
 
 ## 1. 项目是什么
@@ -121,6 +121,15 @@ adb shell am start -n com.rabbitc.subway/.activity.MainActivity
 - `RichContent` + `HtmlPreview`：```svg / ```html 用 WebView 渲染，全屏可缩放；JS 开但无 `@JavascriptInterface`，禁 file/content。
 - WebView 离开页面必须 `destroy()`。
 
+### 5.5 提示词模板
+
+- 文案只在 `app/src/main/resources/prompts/`：`.tmpl` 走引擎，`defaults/` 下的 `.txt` 是设置页四项默认值（按原文读，里面是用户占位符）。
+- 引擎在 `jd/prompt/TemplateEngine.kt`，语法与 JdAssistance 一致：`{{a.b}}` / `{% if %}` / `{% for %}` / `{% include %}` / `{# #}`。缺变量为空串。
+- 取用只走 `jd/prompt/Prompts.kt`。别再在 Kotlin 里 `buildString { appendLine("【岗位信息】") }`，新提示词 = 加模板 + 加一个类型化入口。
+- 空字段整块去掉用 `{% if %}`；行内中性词（未知/未写）在 `Prompts` 里定，模板不管兜底。
+- 模板随 APK 打在 `prompts/` 根目录（Java 资源，不是 Android res），单测同一套 classpath；改文案不用重编 Kotlin。
+- 写 KDoc 提到路径时别出现裸 `/*`（Kotlin 块注释会嵌套，`prompts/*.tmpl` 会把注释吃到文件尾）。
+
 ## 6. 构建与回归
 
 ```bash
@@ -131,7 +140,7 @@ python tools/regression_check.py
 
 回归 10 步：线网一致性 → 深圳基线 → map.js 语法 → 已删功能残留 → 资源引用 → 录制语料 → JVM 单测 → 具名回归 → full debug/release → APK 内容核对。
 
-- 单测基线 179 项，0 失败 / 2 跳过（需真实 API Key）。
+- 单测基线 200 项，0 失败 / 2 跳过（需真实 API Key）。
 - 具名回归 `JD-CHAT-001…007`。
 - APK 必须 12 城齐全、0 瓦片 / 0 ML Kit。
 - 警告 `MultiStopPlanActivity 未经检查`、`已过时 API` 可忽略。

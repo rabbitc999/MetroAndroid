@@ -16,6 +16,7 @@ import androidx.core.content.FileProvider
 import com.rabbitc.subway.R
 import com.rabbitc.subway.jd.JdStores
 import com.rabbitc.subway.jd.JdUi
+import com.rabbitc.subway.jd.parse.JdTemplateRender
 import com.rabbitc.subway.jd.parse.JdTemplates
 import com.rabbitc.subway.jd.parse.JdRules
 import com.rabbitc.subway.jd.parse.ScoringConfig
@@ -450,7 +451,8 @@ class JdTemplateActivity : AppCompatActivity() {
 
     private fun hintOf(item: Item): String = when (item) {
         Item.RULES -> "改词表就够了。每行一个词，改完点右上角保存；正则写坏会当场提示是哪一条。"
-        Item.GREETING -> "招呼语正文。可用：" + placeholders() + "；{{short}} 会被短版替换。"
+        Item.GREETING -> "招呼语正文。可用：" + placeholders() + "；{{short}} 会被短版替换。" +
+            "想「有这条素材才出这一段」可写 {% if fact2 %}…{% endif %}。"
         Item.GREETING_SHORT -> "短版招呼语（时间原因只发前两段时用）。可用：" + placeholders()
         Item.GREETING_PROMPT -> "AI 写招呼语的 system 提示词，同样支持占位符；不写占位符就原样使用。"
         Item.RESUME_PROMPT -> "AI 定制简历的 system 提示词。改这里等于改「怎么裁剪简历」的规则。"
@@ -526,10 +528,15 @@ class JdTemplateActivity : AppCompatActivity() {
                     .filter { it !in known }
                     .distinct()
                     .toList()
+                // 控制块写坏（少 endif / for 语法错）在渲染时才炸，这里先试渲染一遍，别等到生成才报错
+                val broken = runCatching { JdTemplateRender.fill(text, emptyMap()) }.exceptionOrNull()?.message
                 JdUi.toast(
                     this,
-                    if (bad.isEmpty()) "占位符都能对上"
-                    else "未知占位符：${bad.joinToString("、")}（会原样保留）",
+                    when {
+                        broken != null -> "模板语法有问题：$broken"
+                        bad.isEmpty() -> "占位符都能对上"
+                        else -> "未知占位符：${bad.joinToString("、")}（会原样保留）"
+                    },
                 )
             }
         }

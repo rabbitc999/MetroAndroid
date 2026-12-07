@@ -1,0 +1,19 @@
+{# 招呼语 AI 的 user 消息。变量由 Prompts.greetingUser 组装：
+   jd.{company,title,place,salary,experience,education,text,skills}、me.{name,year,major,degree}、
+   direction、facts[]、projects[].{name,points}、closing。
+   缺字段的块整块不出现（下面这些 {% if %}），不要改成用占位符硬留空行。 #}
+【岗位信息】
+公司：{{jd.company}}
+岗位：{{jd.title}}{{jd.place}}
+薪资：{{jd.salary}}；经验：{{jd.experience}}；学历：{{jd.education}}
+{% if jd.text %}【JD 正文】
+{{jd.text}}
+{% endif %}{% if jd.skills %}【技能标签】{{jd.skills}}
+{% endif %}
+【我的信息】{{me.name}}，{{me.year}} 届 {{me.major}} {{me.degree}}
+【方向素材（{{direction}}）】
+{% for fact in facts %}- {{fact}}
+{% endfor %}{% if projects %}【候选项目集】
+{% for p in projects %}- {{p.name}}：{{p.points}}
+{% endfor %}{% endif %}【结尾参考】{{closing}}
+请生成招呼语。
