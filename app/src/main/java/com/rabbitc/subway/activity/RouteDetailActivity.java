@@ -388,9 +388,6 @@ public class RouteDetailActivity extends BaseActivity {
         String name = TextMatchUtils.cleanLineDisplayName(
                 line.name != null ? line.name : lineId);
         String display = (city == null || city.equals(keyCity) || name.startsWith(city)) ? name : city + name;
-        if (line.englishName != null && !line.englishName.isEmpty()) {
-            display += " (" + line.englishName + ")";
-        }
         return display;
     }
 

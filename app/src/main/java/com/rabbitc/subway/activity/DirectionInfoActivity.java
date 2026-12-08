@@ -257,9 +257,6 @@ public class DirectionInfoActivity extends BaseActivity {
             displayBase = city + baseName;
         }
         selectedLineDisplayName = displayBase;
-        if (lineInfo.englishName != null && !lineInfo.englishName.isEmpty()) {
-            selectedLineDisplayName += " (" + lineInfo.englishName + ")";
-        }
         String colorStr = lineInfo.color != null ? lineInfo.color : "#999999";
         if (!colorStr.startsWith("#")) colorStr = "#" + colorStr;
         mLineColor = Color.parseColor(colorStr);
@@ -1099,9 +1096,6 @@ public class DirectionInfoActivity extends BaseActivity {
         String name = TextMatchUtils.cleanLineDisplayName(
                 line.name != null ? line.name : lineId);
         String display = (city.equals(keyCity) || name.startsWith(city)) ? name : city + name;
-        if (line.englishName != null && !line.englishName.isEmpty()) {
-            display += " (" + line.englishName + ")";
-        }
         return display;
     }
 
