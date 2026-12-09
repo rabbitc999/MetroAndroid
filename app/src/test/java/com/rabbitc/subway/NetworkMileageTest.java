@@ -1,7 +1,6 @@
 package com.rabbitc.subway;
 
 import com.google.gson.Gson;
-import com.rabbitc.subway.data.MetroV2;
 import com.rabbitc.subway.data.NetworkMileage;
 import com.rabbitc.subway.data.json.MetroData;
 
@@ -19,7 +18,7 @@ public class NetworkMileageTest {
                 + "\"L3\":{\"direction\":[{\"id\":\"L3_0\",\"station\":[{\"name\":\"A\",\"next\":1.9},{\"name\":\"B\"}]}]},"
                 + "\"L4\":{\"direction\":[{\"id\":\"L4_0\",\"is_future\":true,\"station\":[{\"name\":\"C\",\"next\":3},{\"name\":\"D\"}]}]}"
                 + "}}";
-        MetroData data = new Gson().fromJson(MetroV2.forRouting(json), MetroData.class);
+        MetroData data = new Gson().fromJson(json, MetroData.class);
         assertEquals(5.7, NetworkMileage.total(data, false), 0.001);
         assertEquals(8.7, NetworkMileage.total(data, true), 0.001);
     }

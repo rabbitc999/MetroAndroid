@@ -48,6 +48,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:showBackButton="true"
+                app:showAvatar="true"
                 app:titleText="城市详情" />
 
         </LinearLayout>
@@ -91,7 +92,7 @@
                     </LinearLayout>
 
                     <LinearLayout style="@style/QqSummaryTile" android:layout_marginStart="8dp">
-                        <TextView style="@style/QqSummaryTileLabel" android:text="目前总里程" />
+                        <TextView style="@style/QqSummaryTileLabel" android:text="现在总里程" />
                         <TextView
                             android:id="@+id/cityTotalMileage"
                             style="@style/QqSummaryTileValue"
@@ -214,10 +215,84 @@
                 android:layout_marginBottom="10dp"
                 android:text="线路列表" />
 
+            <!-- 现在时间轴：只列当前有里程的线路 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="现有线路"
+                    android:textColor="@color/qq_blue_dark"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/currentLineSummary"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="end"
+                    android:textColor="@color/qq_muted"
+                    android:textSize="13sp"
+                    tools:text="共 29 条" />
+            </LinearLayout>
+
             <com.rabbitc.subway.widget.LegendListView
                 android:id="@+id/legendListView"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" />
+
+            <!-- 未来时间轴：只列当前尚未开通、未来才有的线路 -->
+            <LinearLayout
+                android:id="@+id/futureLineSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="12dp"
+                    android:background="@color/qq_line" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="规划线路"
+                        android:textColor="@color/qq_blue_dark"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/futureLineSummary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="end"
+                        android:textColor="@color/qq_muted"
+                        android:textSize="13sp"
+                        tools:text="共 4 条" />
+                </LinearLayout>
+
+                <com.rabbitc.subway.widget.LegendListView
+                    android:id="@+id/futureLegendListView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

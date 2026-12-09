@@ -47,12 +47,6 @@ public class Station {
     @SerializedName("platform_coords")
     public Map<String, double[]> platformCoords;
 
-    /** 站点相关链接（如百科词条），由 MetroV2 把 JSON 数组归一化成字符串 */
-    public String link;
-
-    /** 链接数组原值，供站点详情页优先展示 */
-    @SerializedName("resource_links")
-    public List<String> resourceLinks;
-
-    public Map<String, Object> transfers;
+    /** 站点相关链接（如百科词条），v2 原生为数组 */
+    public List<String> link;
 }

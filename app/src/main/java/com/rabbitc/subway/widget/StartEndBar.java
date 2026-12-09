@@ -32,8 +32,16 @@ public class StartEndBar extends LinearLayout {
     private LinearLayout headBar;
     private LinearLayout selectionRow;
     private Button btnBack;
-    /** 右侧 40dp 占位：与返回按钮对称保证标题居中，返回键隐藏时一并隐藏。 */
+    /** 右侧 40dp 占位（第一块）：用于补齐左侧元素，保证标题居中。 */
     private View headSpacer;
+    /** 右侧 40dp 占位（第二块）：左侧同时有头像和返回键时再补一块。 */
+    private View headSpacer2;
+    /** 左侧 40dp 占位：既无头像也无返回键时顶替，保证标题仍居中。 */
+    private View headLeftSpacer;
+    /** 标题栏头像：点击打开左侧抽屉。 */
+    private View headAvatar;
+    private boolean showAvatar;
+    private boolean showBackButton;
 
     /** 由 {@code app:alwaysShowSelection} 控制：两端都未选时是否仍显示这一行（地图页需要）。 */
     private boolean alwaysShowSelection;
@@ -92,6 +100,9 @@ public class StartEndBar extends LinearLayout {
         tvHint = findViewById(R.id.tv_hint);
         btnBack = findViewById(R.id.btn_back);
         headSpacer = findViewById(R.id.head_spacer);
+        headSpacer2 = findViewById(R.id.head_spacer2);
+        headLeftSpacer = findViewById(R.id.head_left_spacer);
+        headAvatar = findViewById(R.id.imgTitleAvatar);
         selectionRow = findViewById(R.id.selectionRow);
         headBar = findViewById(R.id.headBar);
         tvHeadTitle = findViewById(R.id.tv_head_title);
@@ -115,6 +126,7 @@ public class StartEndBar extends LinearLayout {
             boolean showBack = a.getBoolean(R.styleable.StartEndBar_showBackButton, false);
             boolean showHint = a.getBoolean(R.styleable.StartEndBar_showHint, false);
             alwaysShowSelection = a.getBoolean(R.styleable.StartEndBar_alwaysShowSelection, false);
+            showAvatar = a.getBoolean(R.styleable.StartEndBar_showAvatar, false);
             String titleText = a.getString(R.styleable.StartEndBar_titleText);
             a.recycle();
 
@@ -206,11 +218,46 @@ public class StartEndBar extends LinearLayout {
      * @param show {@code true} 显示返回按钮，{@code false} 隐藏
      */
     public void showBackButton(boolean show) {
-        btnBack.setVisibility(show ? View.VISIBLE : View.GONE);
-        // 标题居中依赖「左 40dp 返回键 + 右 40dp 占位」对称；只藏一边标题就会偏 20dp
-        if (headSpacer != null) {
-            headSpacer.setVisibility(show ? View.VISIBLE : View.GONE);
+        showBackButton = show;
+        updateHeadBalance(show);
+    }
+
+    /** 是否显示左侧头像入口。 */
+    public void showAvatar(boolean show) {
+        showAvatar = show;
+        updateHeadBalance(showBackButton);
+    }
+
+    /**
+     * 头像固定在最左（与主界面/地图页一致），返回键紧跟其后；右侧按左侧可见
+     * 元素数量补等量 40dp 占位，使标题在四种「有/无返回键、有/无头像」组合下
+     * 都真正居中。二者都没有时左侧用一个占位顶替。
+     */
+    private void updateHeadBalance(boolean showBack) {
+        if (headAvatar != null) {
+            headAvatar.setVisibility(showAvatar ? View.VISIBLE : View.GONE);
         }
+        btnBack.setVisibility(showBack ? View.VISIBLE : View.GONE);
+
+        // 左侧可见元素数量：头像 + 返回键，都没有则放一个占位。
+        int leftCount = (showAvatar ? 1 : 0) + (showBack ? 1 : 0);
+        if (headLeftSpacer != null) {
+            headLeftSpacer.setVisibility(leftCount == 0 ? View.VISIBLE : View.GONE);
+        }
+        if (leftCount == 0) leftCount = 1;
+
+        // 右侧补等量占位，标题两侧等宽。
+        if (headSpacer != null) {
+            headSpacer.setVisibility(leftCount >= 1 ? View.VISIBLE : View.GONE);
+        }
+        if (headSpacer2 != null) {
+            headSpacer2.setVisibility(leftCount >= 2 ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    /** 给标题栏头像绑定点击入口（由页面打开左侧抽屉）。 */
+    public void setAvatarClickListener(View.OnClickListener listener) {
+        if (headAvatar != null) headAvatar.setOnClickListener(listener);
     }
 
     /**

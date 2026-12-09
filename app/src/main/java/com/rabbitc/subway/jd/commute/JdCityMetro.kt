@@ -3,7 +3,6 @@ package com.rabbitc.subway.jd.commute
 import android.content.Context
 import com.google.gson.Gson
 import com.rabbitc.subway.algorithm.MetroGraph
-import com.rabbitc.subway.data.MetroV2
 import com.rabbitc.subway.data.SearchWeight
 import com.rabbitc.subway.data.json.MetroData
 import com.rabbitc.subway.data.json.Station
@@ -52,13 +51,13 @@ object JdCityMetro {
             context.assets.open("map/${meta.file}").bufferedReader(Charsets.UTF_8).use { it.readText() }
         }.getOrNull() ?: return null
         val data = runCatching {
-            gson.fromJson(MetroV2.forRouting(json), MetroData::class.java)
+            gson.fromJson(json, MetroData::class.java)
         }.getOrNull() ?: return null
         if (data.stations.isNullOrEmpty() || data.lines.isNullOrEmpty()) return null
         val graph = runCatching {
             MetroGraph().apply { buildGraphs(data, meta.keyCity) }
         }.getOrNull() ?: return null
-        val stations = data.stations.mapValues { (_, st: Station) -> doubleArrayOf(st.lon, st.lat) }
+        val stations = data.stations.associate { st: Station -> st.name to doubleArrayOf(st.lon, st.lat) }
         val bundle = Bundle(
             mapCity = meta.keyCity,
             engine = CommuteEngine(graph, SearchWeight.fromContext(context)),

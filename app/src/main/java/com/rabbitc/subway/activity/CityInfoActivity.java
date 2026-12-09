@@ -62,13 +62,15 @@ public class CityInfoActivity extends BaseActivity {
 
     // ---------- 视图 ----------
     private TextView tvCityName, tvVersion, tvUpdateDate, tvTotalMileage, tvFutureMileage, tvOperators;
-    private View cityFutureRow;
+    private TextView tvCurrentLineSummary, tvFutureLineSummary;
+    private View cityFutureRow, futureLineSection;
     private LinearLayout priceTable;
-    private LegendListView lineListView;
+    private LegendListView lineListView, futureLineListView;
 
     // ---------- 数据 ----------
     private final List<LineLegendItem> legendItems = new ArrayList<>();
-    private LineLegendAdapter legendAdapter;
+    private final List<LineLegendItem> futureLegendItems = new ArrayList<>();
+    private LineLegendAdapter legendAdapter, futureLegendAdapter;
     private String startStation;
     private String endStation;
     private StartEndBar startEndBar;
@@ -82,9 +84,9 @@ public class CityInfoActivity extends BaseActivity {
      *
      * <p>依次执行以下展示：
      * <ol>
-     *   <li><b>基本信息</b>：城市名称、文件版本、更新日期、线路总里程（含规划建设里程）</li>
+     *   <li><b>基本信息</b>：城市名称、文件版本、更新日期、现在与未来两套总里程</li>
      *   <li><b>票价表</b>：分段计价规则、线性扩展规则和特殊线路计价规则</li>
-     *   <li><b>线路列表</b>：使用图例列表展示所有线路，支持点击跳转到 {@link DirectionInfoActivity}</li>
+     *   <li><b>线路列表</b>：按时间轴拆成「现有线路」和「规划线路」两段，支持点击跳转到 {@link DirectionInfoActivity}</li>
      * </ol>
      *
      * @param savedInstanceState 保存的实例状态
@@ -158,8 +160,14 @@ public class CityInfoActivity extends BaseActivity {
         tvFutureMileage = findViewById(R.id.cityFutureMileage);
         cityFutureRow = findViewById(R.id.cityFutureRow);
         tvOperators = findViewById(R.id.cityOperators);
+        tvCurrentLineSummary = findViewById(R.id.currentLineSummary);
+        tvFutureLineSummary = findViewById(R.id.futureLineSummary);
+        futureLineSection = findViewById(R.id.futureLineSection);
+        futureLineListView = findViewById(R.id.futureLegendListView);
         legendAdapter = new LineLegendAdapter(this, legendItems);
         lineListView.setAdapter(legendAdapter);
+        futureLegendAdapter = new LineLegendAdapter(this, futureLegendItems);
+        futureLineListView.setAdapter(futureLegendAdapter);
         startEndBar = findViewById(R.id.startEndBar);
         startEndBar.setOnStartEndClickListener(this::finish);
         // 起终点行取消，改为可拖动的悬浮 Tip（与线路详情页一致）：
@@ -528,18 +536,54 @@ public class CityInfoActivity extends BaseActivity {
     }
 
     // ---------- 显示线路列表（图例） ----------
+    /**
+     * 线路列表按时间轴拆成两段：现有线路用「不含未来方向」的里程，规划线路用
+     * 「未来仍存在」的里程。两段都不跟随设置页的全局未来模式，避免同一页面
+     * 里的总里程瓷片与线路列表口径不一致。
+     */
     private void displayLineList() {
-        legendItems.clear();
-        legendItems.addAll(LegendBuilder.buildLegendItems(DataCache.getInstance(), true));
-        legendAdapter.notifyDataSetChanged();
+        DataCache cache = DataCache.getInstance();
 
-        // 点击跳转线路详情
-        lineListView.setItems(legendItems);
-        lineListView.setOnItemSelectedListener(this::openStationLineDetailActivity);
-        lineListView.setOnItemLongClickListener(this::openStationLineDetailActivity);
+        legendItems.clear();
+        legendItems.addAll(LegendBuilder.buildLegendItems(cache, false, false));
+        markFutureChanges(cache, legendItems);
+        legendAdapter.notifyDataSetChanged();
+        bindLegendClicks(lineListView, legendItems);
+        tvCurrentLineSummary.setText("共 " + legendItems.size() + " 条");
+
+        futureLegendItems.clear();
+        futureLegendItems.addAll(LegendBuilder.buildLegendItems(cache, false, true));
+        // 未来时间轴包含所有尚未撤销的线路，这里只留现在完全没有里程的纯规划线路；
+        // 「未来会延长/缩短」的现有线路留在上一段，用标签说明变化。
+        futureLegendItems.removeIf(item -> LegendBuilder.hasCurrentLength(cache, item.lineId));
+        futureLegendAdapter.notifyDataSetChanged();
+        bindLegendClicks(futureLineListView, futureLegendItems);
+        boolean hasFuture = !futureLegendItems.isEmpty();
+        futureLineSection.setVisibility(hasFuture ? View.VISIBLE : View.GONE);
+        tvFutureLineSummary.setText("共 " + futureLegendItems.size() + " 条");
 
         // 关键：强制重新测量 ListView 高度，使其完全展开
         WidgetUtils.setListViewHeightBasedOnChildren(lineListView);
+        if (hasFuture) WidgetUtils.setListViewHeightBasedOnChildren(futureLineListView);
+    }
+
+    /** 两个列表共用同一套点击/长按跳转线路详情的行为。 */
+    private void bindLegendClicks(LegendListView view, List<LineLegendItem> items) {
+        view.setItems(items);
+        view.setOnItemSelectedListener(this::openStationLineDetailActivity);
+        view.setOnItemLongClickListener(this::openStationLineDetailActivity);
+    }
+
+    /**
+     * 现有线路里给会在未来变化的线路加标签：
+     * 延长写「未来延伸」，缩短写「未来缩减」，整条撤销写「未来撤销」。
+     * 只按线路级里程比较，共线区间在两套里程里同口径去重。
+     */
+    private static void markFutureChanges(DataCache cache, List<LineLegendItem> items) {
+        for (LineLegendItem item : items) {
+            String tag = LegendBuilder.futureChangeTag(cache, item.lineId);
+            if (tag != null) item.tags.add(tag);
+        }
     }
 
     private void openStationLineDetailActivity(LineLegendItem item) {

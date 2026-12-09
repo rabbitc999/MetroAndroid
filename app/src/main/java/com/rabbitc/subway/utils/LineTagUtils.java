@@ -45,12 +45,26 @@ public final class LineTagUtils {
      * @return 可见方向列表（不含快车方向、不含空站序方向）；无可见方向时返回空列表
      */
     public static List<Direction> visibleDirections(Line line) {
+        return visibleDirections(line, FutureMode.isEnabled());
+    }
+
+    /**
+     * 按指定时间轴取出可见方向，与全局 {@link FutureMode} 开关解耦。
+     *
+     * <p>城市详情页需要同时展示「现在」和「未来」两套线路，不能让两个列表都跟着
+     * 全局开关走。现在视图剔除 {@code is_future}，未来视图剔除
+     * {@code is_future_removed}，口径与线路详情、地图渲染一致。</p>
+     *
+     * @param line          线路对象，可为 {@code null}
+     * @param futureTimeline {@code true} 取未来时间轴，{@code false} 取现在时间轴
+     * @return 可见方向列表；无可见方向时返回空列表
+     */
+    public static List<Direction> visibleDirections(Line line, boolean futureTimeline) {
         if (line == null || line.direction == null) return Collections.emptyList();
-        boolean futureMode = FutureMode.isEnabled();
         List<Direction> result = new ArrayList<>();
         for (Direction dir : line.direction) {
             if (dir == null || dir.isFast) continue;
-            if (futureMode ? dir.isFutureRemoved : dir.isFuture) continue;
+            if (futureTimeline ? dir.isFutureRemoved : dir.isFuture) continue;
             if (dir.station == null || dir.station.isEmpty()) continue;
             result.add(dir);
         }

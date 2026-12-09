@@ -35,8 +35,8 @@ public final class DataParser {
             return;
         }
 
-        // 1. 使用 Gson 解析整个 JSON 结构；后续步骤只处理内存对象，不再访问原始字符串。
-        MetroData data = GSON.fromJson(MetroV2.forRouting(jsonData), MetroData.class);
+        // 1. 内置地图统一为 v2，Gson 直接反序列化，不再做 v1→v2 / v2→v1 的结构转换。
+        MetroData data = GSON.fromJson(jsonData, MetroData.class);
         if (data == null || data.stations == null || data.stations.isEmpty()
                 || data.lines == null || data.lines.isEmpty()) {
             throw new IllegalArgumentException("地图必须包含站点和线路");
@@ -62,15 +62,15 @@ public final class DataParser {
         Map<String, double[]> stationCoords = new HashMap<>();
         Map<String, Station> stationIndex = new HashMap<>();
         Map<String, Map<String, String>> stationLineStatus = new HashMap<>();
-        Map<String, Map<String, String>> transferStatus = new HashMap<>();
-        Map<String, Double> specialTransferTimeMap = new HashMap<>();
-        if (data.stations != null) {
-            parseStations(data.stations, stationCoords, stationIndex, stationLineStatus,
-                    transferStatus, specialTransferTimeMap);
-        }
+        parseStations(data.stations, stationCoords, stationIndex, stationLineStatus);
         cache.setStationCoords(stationCoords);
         cache.setStationIndex(stationIndex);
         cache.setStationLineStatusMap(stationLineStatus);
+
+        // 换乘规则在 v2 里是根级 transfers，直接展开为站点索引，不再依赖站内内联结构。
+        Map<String, Map<String, String>> transferStatus = new HashMap<>();
+        Map<String, Double> specialTransferTimeMap = new HashMap<>();
+        parseTransfers(data, transferStatus, specialTransferTimeMap);
         cache.setTransferStatusMap(transferStatus);
         cache.setSpecialTransferTimeMap(specialTransferTimeMap);
 
@@ -152,10 +152,6 @@ public final class DataParser {
 
         // 9. 票价解析：普通分段、线性延伸和特殊线路规则统一交给缓存保存。
         parsePrice(data.price, cache);
-        // 9.1 兼容早期数据：特殊线路票价也可能写在根级 special_line_rules
-        //     （北京/上海/广州原本就放在根级，price.specialLines 为空，
-        //     导致首都机场线 25 元、磁浮线 50 元这类规则不生效）。
-        applyRootSpecialLineRules(data, cache);
 
         Map<String, String> directionIdMap = buildDirectionIdMap(data.lines);
 
@@ -269,76 +265,64 @@ public final class DataParser {
     }
 
     /**
-     * 解析站点数据，填充站点坐标表、站点线路状态、换乘状态和特殊换乘时间。
+     * 解析 v2 站点数组，填充站点坐标表、站点线路状态与站点索引。
+     * 站点身份来自条目自带的 name 字段，不再由外层对象键提供。
      *
-     * <p>站点坐标以经纬度数��� {@code double[]{lon, lat}} 存储；
-     * 换乘状态同时处理字符串格式（纯状态）和对象格式（状态+特殊时间），
-     * 特殊换乘时间会同时创建正向和反向键以支持双向查询。</p>
-     *
-     * @param stations               JSON 解析出的站点集合（站点名 → Station）
-     * @param stationCoords          输出：站点坐标表（站点名 → [经度, 纬度]）
-     * @param stationLineStatus      输出：站点线路状态表（站点名 → (线路ID → 状态)）
-     * @param transferStatus         输出：换乘状态表（站点名 → (换乘键 → 状态)）
-     * @param specialTransferTimeMap 输出：站点特殊换乘时间表（站点名|换乘键 → 时间）
+     * @param stations          v2 站点数组
+     * @param stationCoords     输出：站点坐标表（站点名 → [经度, 纬度]）
+     * @param stationIndex      输出：站点对象索引
+     * @param stationLineStatus 输出：站点线路状态表（站点名 → (线路ID → 状态)）
      */
-    private static void parseStations(Map<String, Station> stations,
+    private static void parseStations(List<Station> stations,
                                       Map<String, double[]> stationCoords,
                                       Map<String, Station> stationIndex,
-                                      Map<String, Map<String, String>> stationLineStatus,
-                                      Map<String, Map<String, String>> transferStatus,
-                                      Map<String, Double> specialTransferTimeMap) {
-        for (Map.Entry<String, Station> entry : stations.entrySet()) {
-            String name = entry.getKey();
-            Station st = entry.getValue();
+                                      Map<String, Map<String, String>> stationLineStatus) {
+        for (Station st : stations) {
+            if (st == null || st.name == null || st.name.isEmpty()) continue;
+            String name = st.name;
             stationIndex.putIfAbsent(name, st);
             stationLineStatus.putIfAbsent(name, new HashMap<>());
-
-            // 坐标
             stationCoords.put(name, new double[]{st.lon, st.lat});
 
-            // 站点线路状态
             if (st.lines != null) {
                 Map<String, String> lineStatusMap = new HashMap<>();
                 for (StationLine sl : st.lines) {
+                    if (sl == null || sl.id == null) continue;
                     lineStatusMap.put(sl.id, sl.status != null ? sl.status : "operating");
                 }
                 stationLineStatus.put(name, lineStatusMap);
             }
+        }
+    }
 
-            // 换乘状态 + 特殊时间（注意 JSON 中是字符串或对象的变种）
-            if (st.transfers != null) {
-                Map<String, String> transferMap = new HashMap<>();
-                for (Map.Entry<String, Object> transEntry : st.transfers.entrySet()) {
-                    String key = transEntry.getKey();
-                    Object value = transEntry.getValue();
-                    String status = "operating";
-                    double time = 0;
+    /**
+     * 把 v2 根级 transfers 展开成运行时换乘索引。状态取 transfer_types 的 status
+     * （缺省用类型 id），耗时取规则自带 time，缺省回落到换乘类型的 time；
+     * 特殊耗时同时登记正反两个方向。
+     */
+    private static void parseTransfers(MetroData data,
+                                       Map<String, Map<String, String>> transferStatus,
+                                       Map<String, Double> specialTransferTimeMap) {
+        if (data.transfers == null) return;
+        Map<String, TransferType> types = new HashMap<>();
+        if (data.transferTypes != null) {
+            for (TransferType type : data.transferTypes) {
+                if (type != null && type.id != null) types.put(type.id, type);
+            }
+        }
+        for (TransferRule tr : data.transfers) {
+            if (tr == null || tr.station == null) continue;
+            TransferType type = types.get(tr.type);
+            String status = (type != null && type.status != null) ? type.status : tr.type;
+            if (status == null) status = "OPERATING";
+            String key = tr.from + "|" + tr.to;
+            transferStatus.computeIfAbsent(tr.station, k -> new HashMap<>())
+                    .put(key, status.toLowerCase(Locale.ROOT));
 
-                    // Gson 遇到 JSONObject 会解析为 Map
-                    if (value instanceof Map) {
-                        Map<?, ?> valMap = (Map<?, ?>) value;
-                        Object statusObj = valMap.get("status");
-                        if (statusObj instanceof String) status = (String) statusObj;
-
-                        Object timeObj = valMap.get("time");
-                        if (timeObj instanceof Double) {
-                            time = (Double) timeObj;
-                            if (time > 0) {
-                                specialTransferTimeMap.put(name + "|" + key, time);
-                                // 添加反向键
-                                String[] rev = key.split("\\|");
-                                if (rev.length >= 2) {
-                                    String revKey = rev[1] + "|" + rev[0];
-                                    specialTransferTimeMap.put(name + "|" + revKey, time);
-                                }
-                            }
-                        }
-                    } else if (value instanceof String) {
-                        status = (String) value;
-                    }
-                    transferMap.put(key, status);
-                }
-                transferStatus.put(name, transferMap);
+            double time = tr.time > 0 ? tr.time : (type != null ? type.time : 0);
+            if (time > 0) {
+                specialTransferTimeMap.put(tr.station + "|" + key, time);
+                specialTransferTimeMap.put(tr.station + "|" + tr.to + "|" + tr.from, time);
             }
         }
     }
@@ -426,7 +410,7 @@ public final class DataParser {
             lineFareSystemMap.put(lineId,
                     (line.fareSystem == null || line.fareSystem.isEmpty()) ? "metro" : line.fareSystem);
             if (line.formation != null && !line.formation.isEmpty()) {
-                lineFormationMap.put(lineId, line.formation);
+                lineFormationMap.put(lineId, String.join(" / ", line.formation));
             }
 
             // ---- 方向遍历 & 长度计算合并 ----
@@ -723,37 +707,4 @@ public final class DataParser {
         cache.setMergeAcrossSystems(Boolean.TRUE.equals(price.mergeAcrossSystems));
     }
 
-    /**
-     * 把根级 {@code special_line_rules} 并入缓存里的特殊线路票价（仅在价格表未提供时）。
-     *
-     * <p>同一份语义在数据里有两处存放位置：新版放在 {@code price.specialLines}，
-     * 早期 MetroLang 输出放在根级 {@code special_line_rules}。{@link #parsePrice} 只读前者，
-     * 后者虽然被 Gson 解析进 {@code MetroData.specialLineRules} 却从未进入缓存——
-     * 北京首都机场线 25 元、上海磁浮线 50 元这类规则因此完全不生效。这里做一次回退。</p>
-     */
-    private static void applyRootSpecialLineRules(MetroData data, DataCache cache) {
-        if (data == null || data.specialLineRules == null || data.specialLineRules.isEmpty()) return;
-        List<com.rabbitc.subway.data.parse.SpecialLineRule> existing = cache.getSpecialLineRules();
-        if (existing != null && !existing.isEmpty()) return;
-
-        List<com.rabbitc.subway.data.parse.SpecialLineRule> rules = new ArrayList<>();
-        for (SpecialLineRule sp : data.specialLineRules) {
-            if (sp == null || sp.line == null) continue;
-            com.rabbitc.subway.data.parse.SpecialLineRule rule = new com.rabbitc.subway.data.parse.SpecialLineRule();
-            rule.lineId = sp.line;
-            rule.useLines = Collections.singletonList(sp.line);
-            rule.all = sp.all ? sp.fare : null;
-            rule.defaultFare = sp.all ? sp.fare : null;
-            if (!sp.all && sp.segment != null && sp.segment.from != null && sp.segment.to != null) {
-                com.rabbitc.subway.data.parse.Surcharge surcharge = new com.rabbitc.subway.data.parse.Surcharge();
-                surcharge.node_a = sp.segment.from;
-                surcharge.node_b = sp.segment.to;
-                surcharge.price = sp.fare;
-                rule.surcharge = new ArrayList<>();
-                rule.surcharge.add(surcharge);
-            }
-            rules.add(rule);
-        }
-        if (!rules.isEmpty()) cache.setSpecialLineRules(rules);
-    }
 }

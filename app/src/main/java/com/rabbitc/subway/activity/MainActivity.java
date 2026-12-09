@@ -264,25 +264,25 @@ public class MainActivity extends AppCompatActivity {
      * 切换菜单展开/收起。
      */
     private void toggleMenu() {
-        if (mainDrawer.isDrawerVisible(Gravity.END)) {
-            mainDrawer.closeDrawer(Gravity.END);
+        if (mainDrawer.isDrawerVisible(Gravity.START)) {
+            mainDrawer.closeDrawer(Gravity.START);
         } else {
             hideKeyboard();
-            mainDrawer.openDrawer(Gravity.END);
+            mainDrawer.openDrawer(Gravity.START);
         }
     }
 
     private void setDrawerAction(View button, View.OnClickListener action) {
         button.setOnClickListener(view -> {
-            mainDrawer.closeDrawer(Gravity.END);
+            mainDrawer.closeDrawer(Gravity.START);
             action.onClick(view);
         });
     }
 
     /**
-     * 手势导航设备上右缘滑动默认触发系统"返回"。
-     * 声明右缘手势排除区（系统限制每侧最多 200dp，取竖直居中一段），
-     * 保证该区域右滑优先打开菜单而非触发返回（API 29+）。
+     * 手势导航设备上左缘滑动默认触发系统"返回"。
+     * 声明左缘手势排除区（系统限制每侧最多 200dp，取竖直居中一段），
+     * 保证该区域左滑优先打开菜单而非触发返回（API 29+）。
      */
     private void excludeSystemGestureForDrawer() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
@@ -293,7 +293,7 @@ public class MainActivity extends AppCompatActivity {
             int edgeHeight = (int) (200 * density); // 系统上限 200dp，超出会被整体忽略
             int top = Math.max(0, (decor.getHeight() - edgeHeight) / 2);
             decor.setSystemGestureExclusionRects(Collections.singletonList(new Rect(
-                    decor.getWidth() - edgeWidth, top, decor.getWidth(), top + edgeHeight)));
+                    0, top, edgeWidth, top + edgeHeight)));
         });
     }
 
@@ -484,7 +484,7 @@ public class MainActivity extends AppCompatActivity {
         }
         tvProfileName = findViewById(R.id.tvProfileName);
         imgTitleAvatar = findViewById(R.id.imgTitleAvatar);
-        // 点击标题栏头像也可打开/收起右侧菜单
+        // 标题栏头像从左滑出菜单
         imgTitleAvatar.setOnClickListener(v -> toggleMenu());
         imgDrawerAvatar = findViewById(R.id.imgDrawerAvatar);
         checkInBtn = findViewById(R.id.checkInBtn);
@@ -616,15 +616,15 @@ public class MainActivity extends AppCompatActivity {
         customWeightButton.setOnClickListener(v -> showCustomWeightDialog());
         setDrawerAction(jdAssistantBtn, v -> startActivity(new Intent(MainActivity.this, JdListActivity.class)));
 
-        // 菜单仅通过右滑打开（见 AGENTS.md），标题与按钮不再绑定开合菜单
+        // 菜单统一从左侧滑出（见 AGENTS.md），其余按钮不负责开合菜单
 
         setDrawerAction(findViewById(R.id.editMetroV2Btn),
                 v -> startActivity(new Intent(this, MetroV2Activity.class)));
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (mainDrawer.isDrawerVisible(Gravity.END)) {
-                    mainDrawer.closeDrawer(Gravity.END);
+                if (mainDrawer.isDrawerVisible(Gravity.START)) {
+                    mainDrawer.closeDrawer(Gravity.START);
                 } else {
                     setEnabled(false);
                     getOnBackPressedDispatcher().onBackPressed();

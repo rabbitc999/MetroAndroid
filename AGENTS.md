@@ -14,7 +14,7 @@ adb shell am start -n com.rabbitc.subway/.activity.MainActivity
 
 - 只发一个 `full` 包；APK 路径保留 `-full` 后缀。
 - 当前版本 1.3.5 / versionCode 261；下一版 1.3.6 / 262。
-- 改完跑 `python tools/regression_check.py`，当前基线 10/10、200 项单测 0 失败 / 2 跳过。
+- 改完跑 `python tools/regression_check.py`，当前基线 10/10、203 项单测 0 失败 / 2 跳过。
 - 看界面用真机/模拟器截图，不要靠代码猜。
 
 ## 1. 项目是什么
@@ -43,7 +43,7 @@ adb shell am start -n com.rabbitc.subway/.activity.MainActivity
 5. 头像用 `ShapeableImageView` + 50% 圆角，不用 `ImageView` / `clipToOutline`。
 6. 不持久化 `content://` URI；相册/拍照结果先复制进 `getFilesDir()`，只存本地文件名/路径。
 7. `com.rabbitc.subway.*` 子包用 `R` 必须显式 `import com.rabbitc.subway.R`。
-8. 菜单只由右滑打开（`DrawerLayout` + `Gravity.END`）；主界面右缘保留手势排除区。
+8. 菜单统一从左侧滑出（`DrawerLayout` + `Gravity.START`）；首页/地图页/城市详情页标题栏头像均可点击打开；主界面左缘保留手势排除区。
 9. 顶层三页带底栏，切换用 `CLEAR_TOP|SINGLE_TOP`；二级页 include 浅蓝标题栏，不带底栏。
 10. 图标用 vector drawable，不用 emoji / 文字符号；compound drawable 配 `app:drawableTint`。
 
@@ -76,7 +76,7 @@ adb shell am start -n com.rabbitc.subway/.activity.MainActivity
 - JSON 坐标全是 WGS-84。
 - 站名在单个 JSON 内是全局唯一键；跨城重名必须消歧。
 - 虚拟换乘：`virtual_transfers[]` 建站外步行边。
-- 应用内 `files/maps/` 副本优先于 assets；调试看不到变化先查它。
+- 内置地图只从 assets 直读，不再落 `files/maps/` 副本；`files/maps/` 里只有用户导入/实测文件。
 - 地图 JSON 由外部生成，改前确认不会被下一次导出覆盖。
 
 ## 5. 求职助手
@@ -140,14 +140,14 @@ python tools/regression_check.py
 
 回归 10 步：线网一致性 → 深圳基线 → map.js 语法 → 已删功能残留 → 资源引用 → 录制语料 → JVM 单测 → 具名回归 → full debug/release → APK 内容核对。
 
-- 单测基线 200 项，0 失败 / 2 跳过（需真实 API Key）。
+- 单测基线 203 项，0 失败 / 2 跳过（需真实 API Key）。
 - 具名回归 `JD-CHAT-001…007`。
 - APK 必须 12 城齐全、0 瓦片 / 0 ML Kit。
 - 警告 `MultiStopPlanActivity 未经检查`、`已过时 API` 可忽略。
 
 ## 7. 已知坑
 
-- 改了 assets 地图但界面没变：先看 `files/maps/` 副本，再确认重新构建。
+- 改了 assets 地图但界面没变：确认重新构建并重装 APK（内置地图不再有磁盘副本）。
 - 聊天图片/HTML 不是纯文本，别在 `bindBubble` 里只设 `text`。
 - `JdImportActivity` 识别成功会自动建档案并进会话；字段不完整时不能强建。
 - 图片识别必须 vision 模型；纯文本模型返回 400。

@@ -44,7 +44,7 @@ class MetroV2ViewModel : ViewModel() {
     }
 
     fun open(name: String, json: String) {
-        root = MetroV2.editableCopy(json)
+        root = MetroV2.parse(json).deepCopy()
         mapName.value = name
         target.value = null
         timing.value = Timing()

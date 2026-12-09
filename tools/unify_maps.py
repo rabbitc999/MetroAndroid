@@ -1210,6 +1210,34 @@ def check_geometry(lines, stations):
 # 主流程
 # ---------------------------------------------------------------------------
 
+def check_v2_format(data: dict, path: str) -> None:
+    """内置地图必须是 v2：站点为数组、link/formation 为数组、换乘在根级。
+
+    v1（stations 以站名为键、facilities 根级字典、站内内联 transfers）的解析器
+    已从 App 侧移除，这里在数据入口处把住，避免旧结构混进内置地图后静默失效。
+    """
+    stations = data.get("stations")
+    if not isinstance(stations, list):
+        raise SystemExit(f"{path}：v2 地图的 stations 必须是数组")
+    if "facilities" in data:
+        raise SystemExit(f"{path}：v2 地图不应再有根级 facilities")
+    for station in stations:
+        if not isinstance(station, dict) or not station.get("name"):
+            raise SystemExit(f"{path}：站点缺少 name 字段")
+        if "transfers" in station:
+            raise SystemExit(f"{path}：站点 {station['name']} 仍有 v1 内联 transfers")
+        link = station.get("link")
+        if link is not None and not isinstance(link, list):
+            raise SystemExit(f"{path}：站点 {station['name']} 的 link 必须是数组")
+    for line_id, line in (data.get("lines") or {}).items():
+        formation = line.get("formation")
+        if formation is not None and not isinstance(formation, list):
+            raise SystemExit(f"{path}：线路 {line_id} 的 formation 必须是数组")
+        link = line.get("link")
+        if link is not None and not isinstance(link, list):
+            raise SystemExit(f"{path}：线路 {line_id} 的 link 必须是数组")
+
+
 def unify(path: str) -> dict:
     with io.open(path, encoding="utf-8") as handle:
         data = json.load(handle)
@@ -1217,6 +1245,7 @@ def unify(path: str) -> dict:
     key_city = data.get("key_city")
     if key_city not in OPERATORS:
         raise SystemExit(f"未知城市：{key_city}（{path}）")
+    check_v2_format(data, path)
 
     lines = data.get("lines") or {}
     order = list(lines.keys())

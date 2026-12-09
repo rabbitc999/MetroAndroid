@@ -1,15 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 起终点栏：可选浅蓝通栏标题（titleText）+ 起终点选择行 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <!-- 设计稿 head：40dp 返回箭头 + 居中标题 + 40dp 占位 -->
+    <!-- 设计稿 head：头像/返回键在左 + 居中标题 + 右侧等量占位（标题始终居中） -->
     <LinearLayout
         android:id="@+id/headBar"
         style="@style/QqHeadBar"
         android:visibility="gone">
+
+        <!-- 头像固定在最左（与主界面/地图页一致），点击打开左侧抽屉 -->
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/imgTitleAvatar"
+            android:layout_width="@dimen/head_icon_size"
+            android:layout_height="@dimen/head_icon_size"
+            android:contentDescription="用户头像"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_avatar"
+            android:visibility="gone"
+            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Circle" />
 
         <Button
             android:id="@+id/btn_back"
@@ -18,12 +30,26 @@
             android:contentDescription="返回"
             android:visibility="gone" />
 
+        <!-- 既无头像也无返回键时的左侧占位，保证标题仍居中 -->
+        <View
+            android:id="@+id/head_left_spacer"
+            android:layout_width="@dimen/head_icon_size"
+            android:layout_height="@dimen/head_icon_size"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/tv_head_title"
             style="@style/QqHeadTitle" />
 
+        <!-- 右侧占位：与左侧可见元素等量补齐，保证标题居中 -->
         <View
             android:id="@+id/head_spacer"
+            android:layout_width="@dimen/head_icon_size"
+            android:layout_height="@dimen/head_icon_size"
+            android:visibility="gone" />
+
+        <View
+            android:id="@+id/head_spacer2"
             android:layout_width="@dimen/head_icon_size"
             android:layout_height="@dimen/head_icon_size"
             android:visibility="gone" />

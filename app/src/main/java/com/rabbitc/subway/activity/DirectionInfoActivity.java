@@ -245,7 +245,8 @@ public class DirectionInfoActivity extends BaseActivity {
         // 否则「所属城市」瓷片显示空白、线路名也看不出归属（用户反馈：广州地铁本城线路不显示城市）
         String city = (lineInfo.city != null && !lineInfo.city.isEmpty())
                 ? lineInfo.city : keyCity;
-        String formation = lineInfo.formation != null ? lineInfo.formation : "未知";
+        String formation = lineInfo.formation != null && !lineInfo.formation.isEmpty()
+                ? String.join(" / ", lineInfo.formation) : "未知";
         int openYearInt = lineInfo.openYear;
         String openYear = openYearInt > 0 ? String.valueOf(openYearInt) : "未知";
         int maxSpeed = lineInfo.maxspeed;
@@ -355,7 +356,7 @@ public class DirectionInfoActivity extends BaseActivity {
 
         LoadResult result = new LoadResult();
         result.displayList = buildDisplayList(mainDirs, mLineColor);
-        attachTransferInfo(result.displayList, metroData.stations, linesObj, keyCity);
+        attachTransferInfo(result.displayList, cache.getStationIndex(), linesObj, keyCity);
 
         // 环线基准方向：取第一个可见环线方向，另一个方向展示时反转它
         mLoopBaseDirId = null;
@@ -377,7 +378,7 @@ public class DirectionInfoActivity extends BaseActivity {
         List<Boolean> futureFlags = new ArrayList<>();
         for (Direction dir : chipDirs) {
             List<DisplayItem> perDir = buildDisplayList(Collections.singletonList(dir), mLineColor);
-            attachTransferInfo(perDir, metroData.stations, linesObj, keyCity);
+            attachTransferInfo(perDir, cache.getStationIndex(), linesObj, keyCity);
             result.directionDisplayLists.add(perDir);
             String terminal = effectiveDirectionTerminal(dir, selectedLineId);
             String origin = dir.start != null ? dir.start : "";
@@ -762,8 +763,7 @@ public class DirectionInfoActivity extends BaseActivity {
         String query = TextUtils.isEmpty(city) || lineName.startsWith(city)
                 ? lineName : city + "地铁" + lineName.replaceFirst("^地铁", "");
         List<String> sources = new ArrayList<>();
-        if (lineInfo.resourceLinks != null) sources.addAll(lineInfo.resourceLinks);
-        else if (!TextUtils.isEmpty(lineInfo.link)) Collections.addAll(sources, lineInfo.link.split(" / "));
+        if (lineInfo.link != null) sources.addAll(lineInfo.link);
         Uri wikipedia = Uri.parse("https://zh.wikipedia.org/w/index.php").buildUpon()
                 .appendQueryParameter("search", query).build();
         Uri baidu = Uri.parse("https://baike.baidu.com/search/word").buildUpon()
@@ -1117,7 +1117,7 @@ public class DirectionInfoActivity extends BaseActivity {
         // 概览图优先用它——站点落在本线线位上，也不用为了对齐站点去拽轨道。
         Map<String, double[]> stationCoords = new HashMap<>(baseCoords);
         if (metroData.stations != null) {
-            for (Station st : metroData.stations.values()) {
+            for (Station st : metroData.stations) {
                 if (st == null || st.name == null) continue;
                 double[] pc = null;
                 if (st.platformCoords != null) {

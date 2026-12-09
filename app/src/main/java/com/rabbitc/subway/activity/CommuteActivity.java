@@ -23,7 +23,6 @@ import com.rabbitc.subway.adapter.FuzzyStationAdapter;
 import com.rabbitc.subway.data.SearchWeight;
 import com.rabbitc.subway.algorithm.TimeCalculator;
 import com.rabbitc.subway.data.DataCache;
-import com.rabbitc.subway.data.DataLoader;
 import com.rabbitc.subway.algorithm.MetroGraph;
 import com.rabbitc.subway.R;
 import com.rabbitc.subway.adapter.StationListAdapter;
@@ -86,13 +85,7 @@ public class CommuteActivity extends BaseActivity {
         initViews();
         setupListeners();
 
-        // 加载数据
-        boolean loaded = DataLoader.loadData(this);
-        if (!loaded) {
-            statusText.setText("数据加载失败");
-            statusText.setTextColor(getColor(R.color.qq_danger));
-            return;
-        }
+        // BaseActivity 已保证地图就绪，这里不重复加载。
         DataCache cache = DataCache.getInstance();
         allStations = StationUtils.getActiveStationList();
         setupAutoComplete();

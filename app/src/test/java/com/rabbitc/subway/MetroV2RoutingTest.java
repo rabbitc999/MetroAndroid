@@ -28,20 +28,9 @@ public class MetroV2RoutingTest {
         cache.clear();
     }
 
-    @Test
-    public void legacyMapCanBeEditedAndKeepsFacilitiesAndTransferTime() {
-        String legacy = "{\"stations\":{\"A\":{\"transfers\":{\"L1|L2\":"
-                + "{\"status\":\"operating\",\"time\":42.5}}}},"
-                + "\"facilities\":{\"A\":{\"accessible\":true}},"
-                + "\"lines\":{\"L1\":{\"formation\":\"6A\"}}}";
-        var edited = MetroV2.INSTANCE.editableCopy(legacy);
-        var station = edited.getAsJsonArray("stations").get(0).getAsJsonObject();
-        assertEquals("A", station.get("name").getAsString());
-        assertTrue(station.getAsJsonObject("accessibility").get("accessible").getAsBoolean());
-        var transfer = edited.getAsJsonArray("transfers").get(0).getAsJsonObject();
-        assertEquals(42.5, transfer.get("time").getAsDouble(), 0.001);
-        assertEquals("6A", edited.getAsJsonObject("lines").getAsJsonObject("L1")
-                .getAsJsonArray("formation").get(0).getAsString());
+    @Test(expected = com.google.gson.JsonParseException.class)
+    public void v1MapIsRejected() {
+        MetroV2.INSTANCE.parse("{\"stations\":{\"A\":{}},\"lines\":{}}");
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -107,7 +96,7 @@ public class MetroV2RoutingTest {
     }
 
     @Test
-    public void stationLinkArrayIsNormalizedForRouting() throws Exception {
+    public void stationLinkArrayIsParsedNatively() throws Exception {
         cache.setJsonData("{"
                 + "\"key_city\":\"测试\","
                 + "\"operation_params\":{\"entry_time\":0,\"dwell_time\":0},"
@@ -117,8 +106,8 @@ public class MetroV2RoutingTest {
                 + "{\"name\":\"A\",\"next\":1},{\"name\":\"B\"}]}]}}}");
         DataParser.parse();
         var station = cache.getStationIndex().get("A");
-        assertEquals("https://baike.baidu.com/item/A%E7%AB%99", station.link);
-        assertEquals(1, station.resourceLinks.size());
+        assertEquals(1, station.link.size());
+        assertEquals("https://baike.baidu.com/item/A%E7%AB%99", station.link.get(0));
     }
 
     @Test

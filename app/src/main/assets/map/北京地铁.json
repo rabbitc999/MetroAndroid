@@ -109644,7 +109644,7 @@
    "special": true,
    "disabled": false,
    "pending": false,
-   "link": "",
+   "link": [],
    "fare_system": "metro",
    "direction": [
     {

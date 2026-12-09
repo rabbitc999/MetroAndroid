@@ -21,7 +21,6 @@ import android.widget.Toast;
 import com.rabbitc.subway.R;
 import com.rabbitc.subway.adapter.FuzzyStationAdapter;
 import com.rabbitc.subway.data.DataCache;
-import com.rabbitc.subway.data.DataLoader;
 import com.rabbitc.subway.data.CheckInRecord;
 import com.rabbitc.subway.data.FavoriteRoute;
 import com.rabbitc.subway.data.json.Station;
@@ -107,13 +106,7 @@ public class StationInfoActivity extends BaseActivity {
     protected void onDataReady(Bundle savedInstanceState) {
         setContentView(R.layout.activity_station_info);
 
-        boolean loaded = DataLoader.loadData(this);
-        if (!loaded) {
-            Toast.makeText(this, "数据加载失败", Toast.LENGTH_LONG).show();
-            finish();
-            return;
-        }
-
+        // BaseActivity 已保证地图就绪，这里不重复加载。
         allStations = StationUtils.getStationList();
         initViews();
         setupListeners();
@@ -603,10 +596,8 @@ public class StationInfoActivity extends BaseActivity {
         Map<String, Station> stationIndex = cache.getStationIndex();
         Station info = stationIndex != null ? stationIndex.get(station) : null;
         List<String> sources = new ArrayList<>();
-        if (info != null && info.resourceLinks != null) {
-            sources.addAll(info.resourceLinks);
-        } else if (info != null && !TextUtils.isEmpty(info.link)) {
-            Collections.addAll(sources, info.link.split(" / "));
+        if (info != null && info.link != null) {
+            sources.addAll(info.link);
         }
 
         String city = info != null && !TextUtils.isEmpty(info.city) ? info.city : cache.getKeyCity();

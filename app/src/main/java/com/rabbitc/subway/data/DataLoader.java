@@ -35,13 +35,16 @@ import java.util.zip.InflaterInputStream;
  *
  * <p>离线瓦片底图功能已移除；地图包就是 gzip 压缩的线网数据，不再有 zip/basemap。</p>
  *
- * <p>加载策略（按优先级）：</p>
+ * <p>加载策略（按优先级，无磁盘缓存副本）：</p>
  * <ol>
- *   <li>如果 {@link DataCache} 中已有有效缓存，直接返回</li>
- *   <li>尝试加载上次使用的地图文件（通过 SharedPreferences 记录）</li>
- *   <li>按文件名字典序尝试内部存储中的地图文件</li>
- *   <li>按文件名字典序尝试 assets 中的地图文件</li>
+ *   <li>加载上次使用的地图（SharedPreferences 记录的名字）</li>
+ *   <li>按文件名字典序尝试内部存储中的用户文件（导入/实测副本）</li>
+ *   <li>按文件名字典序尝试 assets 中的内置地图</li>
  * </ol>
+ *
+ * <p>内置地图永远直接读 assets，不再往 {@code files/maps/} 写副本，也不再靠
+ * 副本长度比对来判断是否过期。全局 {@link DataCache} 只承载“当前已加载地图”的
+ * 运行时索引，不承担文件级缓存职责。</p>
  *
  * <p>该类的所有方法均为静态方法，不可实例化。</p>
  *
@@ -63,47 +66,36 @@ public final class DataLoader {
     // ======================== 公共入口 ========================
 
     /**
-     * 加载地铁地图数据，是数据加载的主入口。
+     * 加载地铁地图数据，是数据加载的唯一入口。
      *
-     * <p>按优先级依次尝试：缓存验证、上次使用的地图文件、内部存储文件（按名字典序）、
-     * assets 文件（按名字典序）。任一成功即返回 {@code true}。</p>
+     * <p>依次尝试：上次使用的地图、内部存储的用户文件（名字典序）、assets 内置地图
+     * （名字典序）。每次调用都真正读一次源并重建运行时索引，不因为进程内已有数据
+     * 就跳过；调用方负责只在需要加载时调用。</p>
      *
      * @param context Android 上下文，用于访问 SharedPreferences 和文件系统
      * @return {@code true} 如果数据加载成功，{@code false} 如果所有来源均加载失败
      */
     public static boolean loadData(Context context) {
-        DataCache cache = DataCache.getInstance();
-        // 先复用进程内缓存，避免每次进入页面都重复读取和解析地图文件。
-        if (cache.isCacheValid()) {
-            return true;
-        }
-
         SharedPreferences prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        String lastFile = prefs.getString(KEY_LAST_MAP_FILE, null);
-        // 优先恢复用户上次选择的地图；文件损坏时再继续尝试其他来源。
-        if (lastFile != null && loadMapByName(context, lastFile)) {
+        String active = prefs.getString(KEY_LAST_MAP_FILE, null);
+        if (active != null && !active.isEmpty() && loadMapByName(context, active)) {
             return true;
         }
 
-        File mapsDir = getMapsDir(context);
-        File[] internalFiles = mapsDir.listFiles((dir, name) ->
+        File[] internalFiles = getMapsDir(context).listFiles((dir, name) ->
                 name.endsWith(".json") || name.endsWith(".bmetro"));
-        if (internalFiles != null && internalFiles.length > 0) {
+        if (internalFiles != null) {
             List<File> fileList = new ArrayList<>();
             Collections.addAll(fileList, internalFiles);
             fileList.sort(Comparator.comparing(File::getName));
-            String first = fileList.get(0).getName();
-            // 内部存储文件按稳定顺序选择，保证没有历史记录时加载结果可预测。
-            if (loadMapByName(context, first)) {
-                return true;
+            for (File file : fileList) {
+                if (loadMapByName(context, file.getName())) return true;
             }
         }
 
-        List<String> assetFiles = getAssetFiles(context);
-        if (!assetFiles.isEmpty()) {
-            return loadMapByName(context, assetFiles.get(0));
+        for (String assetName : getAssetFiles(context)) {
+            if (loadMapByName(context, assetName)) return true;
         }
-
         return false;
     }
 
@@ -241,9 +233,12 @@ public final class DataLoader {
             String saved;
             switch (kindOf(allBytes, allBytes.length)) {
                 case GZIP: {
-                    // 校验：能解压出合法 JSON 才落盘
+                    // 只收 v2 地图：stations 必须是数组，v1 结构没有解析器可用。
                     String json = readMapJsonFromBytes(allBytes);
-                    new org.json.JSONObject(json);
+                    if (!isV2Document(json)) {
+                        Log.e(TAG, "导入失败：不是 v2 地图（stations 必须是数组）");
+                        return null;
+                    }
                     saved = base + ".bmetro";
                     saveMapBytesToInternalStorage(context, saved, allBytes);
                     Log.d(TAG, "导入成功（gzip .bmetro）: " + saved);
@@ -251,7 +246,10 @@ public final class DataLoader {
                 }
                 case JSON: {
                     String json = new String(allBytes, StandardCharsets.UTF_8);
-                    new org.json.JSONObject(json);      // 基本校验，坏文件不落盘
+                    if (!isV2Document(json)) {
+                        Log.e(TAG, "导入失败：不是 v2 地图（stations 必须是数组）");
+                        return null;
+                    }
                     saved = base + ".json";
                     saveMapToInternalStorage(context, saved, json);
                     Log.d(TAG, "导入成功（纯 JSON）: " + saved);
@@ -361,14 +359,11 @@ public final class DataLoader {
     // ======================== 核心加载 ========================
 
     /**
-     * 按文件名加载地图数据并进行解析缓存。
+     * 按文件名加载地图数据。
      *
-     * <p>按优先级尝试：</p>
-     * <ol>
-     *   <li>从内部存储加载（.bmetro → 解压 → 解析；.json → 直接解析）</li>
-     *   <li>从 assets 加载（.bmetro → 解压 → 解析后自动保存到内部存储；.json → 直接解析后自动保存）</li>
-     * </ol>
-     * <p>从 assets 加载成功时会自动保存到内部存储并记录为上次使用文件。</p>
+     * <p>内置地图（assets/map 里同名文件）直接读 assets，且会顺手删掉早期版本
+     * 留下的同名磁盘副本；用户导入或实测产生的文件才从内部存储读取，并允许
+     * 同名覆盖内置地图。</p>
      *
      * @param context  Android 上下文
      * @param fileName 地图文件名
@@ -376,27 +371,21 @@ public final class DataLoader {
      * @see DataParser#parse()
      */
     public static boolean loadMapByName(Context context, String fileName) {
+        if (fileName == null || fileName.isEmpty()) return false;
+        byte[] assetRaw = readAssetBytes(context, fileName);
+        boolean builtIn = assetRaw != null;
         File internalFile = new File(getMapsDir(context), fileName);
 
-        // 内置地图第一次加载会在内部存储留一份副本。副本不会自己更新，装上新版 APK 后
-        // 它会一直盖住 assets 里的新地图数据，所以先比一下长度，
-        // 不一致就丢掉旧副本重新拷一份。用户自己导入的同名文件不参与这条规则。
-        if (internalFile.exists() && !isUserImported(context, fileName)) {
-            byte[] assetRaw = readAssetBytes(context, fileName);
-            if (assetRaw != null && assetRaw.length != internalFile.length()) {
-                Log.d(TAG, "内置地图已更新，丢弃旧缓存副本: " + fileName);
-                if (!internalFile.delete()) {
-                    Log.w(TAG, "旧副本删除失败: " + fileName);
-                }
-            }
+        // 内置地图不再落盘缓存：历史版本留下的副本直接清掉，避免它盖住新的 assets 数据。
+        if (builtIn && !isUserImported(context, fileName) && internalFile.exists()
+                && !internalFile.delete()) {
+            Log.w(TAG, "旧内置地图副本删除失败: " + fileName);
         }
 
-        // 先查内部存储；用户导入的数据应覆盖同名的内置地图。
-        // 1. 尝试从内部存储加载
-        if (internalFile.exists()) {
+        // 用户文件（含同名覆盖）优先；内置地图则直接走 assets。
+        if (!builtIn || isUserImported(context, fileName)) {
             try {
-                String json = readMapJsonFromFile(internalFile);
-                if (parseAndCache(json, context, fileName)) {
+                if (internalFile.exists() && parseAndCache(readMapJsonFromFile(internalFile), context, fileName)) {
                     return true;
                 }
             } catch (Exception e) {
@@ -404,27 +393,13 @@ public final class DataLoader {
             }
         }
 
-        // 内部文件不存在或解析失败时，再从 assets 读取并缓存一份副本。
-        // 2. 尝试从 assets 加载
+        if (!builtIn) return false;
         try {
-            byte[] raw = readAssetBytes(context, fileName);
-            if (raw == null) return false;
-            String json = readMapJsonFromBytes(raw);
-            if (parseAndCache(json, context, fileName)) {
-                // 自动保存到内部存储（保持原格式）
-                if (kindOf(raw, raw.length) == Kind.JSON) {
-                    saveMapToInternalStorage(context, fileName, json);
-                } else {
-                    saveMapBytesToInternalStorage(context, fileName, raw);
-                }
-                saveLastMapFile(context, fileName);
-                return true;
-            }
+            return parseAndCache(readMapJsonFromBytes(assetRaw), context, fileName);
         } catch (Exception e) {
-            Log.e(TAG, "从 assets 加载失败", e);
+            Log.e(TAG, "从 assets 加载失败: " + fileName, e);
+            return false;
         }
-
-        return false;
     }
 
     /**
@@ -480,6 +455,15 @@ public final class DataLoader {
     }
 
     // ======================== 私有辅助 ========================
+
+    /** 只接受 v2 文档：stations 为数组；v1 的解析器已移除。 */
+    private static boolean isV2Document(String json) {
+        try {
+            return new org.json.JSONObject(json).getJSONArray("stations") != null;
+        } catch (Exception e) {
+            return false;
+        }
+    }
 
     /** 地图文件格式：gzip 压缩的 JSON，或纯 JSON 文本 */
     private enum Kind { GZIP, JSON, UNKNOWN }

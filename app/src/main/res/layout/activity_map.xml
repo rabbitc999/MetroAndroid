@@ -19,22 +19,23 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-    <!-- head func：左标题「地图」+ 中间搜索胶囊（左右留白相等，真正居中）+ 右侧网格入口 -->
+    <!-- head func：左头像 + 标题「地图」+ 中间搜索胶囊（左右留白相等，真正居中）+ 右侧网格入口 -->
     <RelativeLayout
         style="@style/QqHeadBar"
         android:id="@+id/mapHeadBar">
 
-        <TextView
-            android:id="@+id/tvMapHeadTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/imgTitleAvatar"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_alignParentStart="true"
             android:layout_centerVertical="true"
-            android:gravity="center_vertical"
-            android:text="地图"
-            android:textSize="@dimen/head_title_size"
-            android:textStyle="bold"
-            android:textColor="@color/qq_text" />
+            android:layout_marginTop="0dp"
+            android:layout_marginBottom="@dimen/card_gap"
+            android:contentDescription="用户头像"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_avatar"
+            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Circle" />
 
         <EditText
             android:id="@+id/searchInput"
@@ -42,8 +43,9 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/head_icon_size"
             android:layout_centerVertical="true"
-            android:layout_marginStart="@dimen/head_search_inset"
-            android:layout_marginEnd="@dimen/head_search_inset"
+            android:layout_marginStart="50dp"
+            android:layout_marginEnd="40dp"
+            android:layout_marginTop="0dp"
             android:layout_marginBottom="0dp"
             android:hint="搜索线路或站点"
             android:imeOptions="actionSearch"
@@ -53,6 +55,8 @@
             android:id="@+id/btnMapGrid"
             android:layout_width="@dimen/head_icon_size"
             android:layout_height="@dimen/head_icon_size"
+            android:layout_marginTop="0dp"
+            android:layout_marginBottom="0dp"
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
             android:background="?attr/selectableItemBackgroundBorderless"

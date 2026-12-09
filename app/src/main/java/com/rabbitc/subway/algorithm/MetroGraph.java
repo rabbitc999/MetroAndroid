@@ -292,10 +292,10 @@ public class MetroGraph {
     }
 
     // ==================== 第二阶段：解析站点，建立换乘边 ====================
-    private void parseStations(Map<String, Station> stationsMap) {
-        for (Map.Entry<String, Station> stEntry : stationsMap.entrySet()) {
-            String stationName = stEntry.getKey();
-            Station stInfo = stEntry.getValue();
+    private void parseStations(List<Station> stations) {
+        for (Station stInfo : stations) {
+            if (stInfo == null || stInfo.name == null) continue;
+            String stationName = stInfo.name;
 
             // 收集该站点所有有效方向键（排除已关闭的线路）
             Set<String> dirKeys = new HashSet<>();

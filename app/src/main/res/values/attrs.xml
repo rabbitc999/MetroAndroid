@@ -9,5 +9,7 @@
         <attr name="titleText" format="string" />
         <!-- 两端都未选时是否仍显示起终点行（地图页需要，详情页不需要） -->
         <attr name="alwaysShowSelection" format="boolean" />
+        <!-- 标题栏右侧是否显示头像入口（点击打开左侧抽屉） -->
+        <attr name="showAvatar" format="boolean" />
     </declare-styleable>
 </resources>

@@ -272,6 +272,9 @@ public class LineLegendAdapter extends BaseAdapter {
             case "有快车":   return ContextCompat.getColor(context, R.color.qq_blue);
             case "环线":     return ContextCompat.getColor(context, R.color.qq_blue_dark);
             case "有交路":   return ContextCompat.getColor(context, R.color.qq_blue);
+            case "未来延伸": return ContextCompat.getColor(context, R.color.qq_blue);
+            case "未来缩减": return ContextCompat.getColor(context, R.color.qq_warn);
+            case "未来撤销": return ContextCompat.getColor(context, R.color.qq_danger);
             default:        return ContextCompat.getColor(context, R.color.qq_muted);
         }
     }

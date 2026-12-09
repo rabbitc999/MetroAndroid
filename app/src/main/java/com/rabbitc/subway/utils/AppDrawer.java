@@ -34,7 +34,7 @@ import com.rabbitc.subway.activity.TripHistoryActivity;
 import java.util.Collections;
 
 /**
- * 右侧抽屉的通用绑定：布局上 <include layout="@layout/include_drawer_panel"/>
+ * 左侧抽屉的通用绑定：布局上 <include layout="@layout/include_drawer_panel"/>
  * 放进各页的 DrawerLayout（id 固定 mainDrawer），代码里一行 {@link #bind}
  * 即可接上全部入口。查询页 MainActivity 因「查看地图 / 城市详情」要带
  * 起终点与回传结果，仍走自己的专用绑定，不用本类。
@@ -62,6 +62,12 @@ public final class AppDrawer {
                 lp.width = (int) (activity.getResources().getDisplayMetrics().widthPixels * 0.82f);
                 drawerRoot.setLayoutParams(lp);
             }
+        }
+
+        // 标题栏头像入口（首页之外的页面）：点击从左侧打开抽屉。
+        View titleAvatar = activity.findViewById(R.id.imgTitleAvatar);
+        if (titleAvatar != null) {
+            titleAvatar.setOnClickListener(v -> drawer.openDrawer(android.view.Gravity.START));
         }
 
         // 精简版隐藏地图编辑/实测相关入口，完整版保持可见（与查询页一致）。
@@ -95,8 +101,8 @@ public final class AppDrawer {
         activity.getOnBackPressedDispatcher().addCallback(activity, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (drawer.isDrawerVisible(android.view.Gravity.END)) {
-                    drawer.closeDrawer(android.view.Gravity.END);
+                if (drawer.isDrawerVisible(android.view.Gravity.START)) {
+                    drawer.closeDrawer(android.view.Gravity.START);
                 } else {
                     setEnabled(false);
                     activity.getOnBackPressedDispatcher().onBackPressed();
@@ -109,18 +115,23 @@ public final class AppDrawer {
         refreshProfile(activity);
     }
 
-    /** 把 SharedPreferences 里的头像与昵称刷新到抽屉资料卡（onResume 时再刷一次）。 */
+    /** 把 SharedPreferences 里的头像与昵称刷新到标题栏和抽屉资料卡（onResume 时再刷一次）。 */
     public static void refreshProfile(Activity activity) {
         TextView name = activity.findViewById(R.id.tvProfileName);
         if (name != null) {
             name.setText(ProfileStore.getName(activity));
         }
-        ImageView avatar = activity.findViewById(R.id.imgDrawerAvatar);
-        if (avatar != null) {
-            // 头像来自内部存储文件（不是相册临时 URI），避免重装后 URI 授权失效
-            Bitmap bitmap = ProfileStore.loadAvatar(activity);
-            if (bitmap != null) avatar.setImageBitmap(bitmap);
-            else avatar.setImageResource(R.drawable.ic_avatar);
+        // 头像来自内部存储文件（不是相册临时 URI），避免重装后 URI 授权失效
+        Bitmap bitmap = ProfileStore.loadAvatar(activity);
+        ImageView drawerAvatar = activity.findViewById(R.id.imgDrawerAvatar);
+        if (drawerAvatar != null) {
+            if (bitmap != null) drawerAvatar.setImageBitmap(bitmap);
+            else drawerAvatar.setImageResource(R.drawable.ic_avatar);
+        }
+        ImageView titleAvatar = activity.findViewById(R.id.imgTitleAvatar);
+        if (titleAvatar != null) {
+            if (bitmap != null) titleAvatar.setImageBitmap(bitmap);
+            else titleAvatar.setImageResource(R.drawable.ic_avatar);
         }
     }
 
@@ -149,13 +160,13 @@ public final class AppDrawer {
 
     private static void closeDrawer(final DrawerLayout drawer, final Runnable action) {
         // 等抽屉收起动画过半再跳，避免视觉上「先跳页后收抽屉」的闪动
-        drawer.closeDrawer(android.view.Gravity.END);
+        drawer.closeDrawer(android.view.Gravity.START);
         drawer.postDelayed(action, 150);
     }
 
     /**
-     * 手势导航设备上右缘滑动默认触发系统「返回」。声明右缘手势排除区
-     * （系统限制每侧最多 200dp，取竖直居中一段），保证该区域右滑优先
+     * 手势导航设备上左缘滑动默认触发系统「返回」。声明左缘手势排除区
+     * （系统限制每侧最多 200dp，取竖直居中一段），保证该区域左滑优先
      * 打开抽屉而非触发返回（API 29+）。与查询页实现一致。
      */
     private static void excludeSystemGestureForDrawer(final Activity activity) {
@@ -167,7 +178,7 @@ public final class AppDrawer {
             int edgeHeight = (int) (200 * density); // 系统上限 200dp，超出会被整体忽略
             int top = Math.max(0, (decor.getHeight() - edgeHeight) / 2);
             decor.setSystemGestureExclusionRects(Collections.singletonList(new Rect(
-                    decor.getWidth() - edgeWidth, top, decor.getWidth(), top + edgeHeight)));
+                    0, top, edgeWidth, top + edgeHeight)));
         });
     }
 }

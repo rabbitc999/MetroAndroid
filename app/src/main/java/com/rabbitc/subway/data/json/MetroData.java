@@ -82,8 +82,8 @@ public class MetroData {
     /** 换乘类型定义（id / name / time / status / security_check） */
     @SerializedName("transfer_types")
     public List<TransferType> transferTypes;
-    /** 所有站点数组，每项自带 name 身份字段（v3：数组结构） */
-    public Map<String, Station> stations;
+    /** 所有站点数组，每项自带 name 身份字段（v2 原生结构） */
+    public List<Station> stations;
     /** 所有线路集合，键为线路ID，值为线路详细信息（含方向与站点） */
     public Map<String, Line> lines;
     /** 换乘规则数组（v3：根级数组，站名 + 双向线路 + 类型 + 时间） */
@@ -100,9 +100,6 @@ public class MetroData {
     /** 停站时间规则（v3：按线路或按站点声明） */
     @SerializedName("dwell_rules")
     public List<DwellRule> dwellRules;
-    /** 特殊线路票价规则（v3：根级数组，如机场线统一票价） */
-    @SerializedName("special_line_rules")
-    public List<SpecialLineRule> specialLineRules;
     /** 限速规则列表（MetroLang 暂未输出，保留字段） */
     @SerializedName("speed_limits")
     public List<SpeedLimit> speedLimits;
